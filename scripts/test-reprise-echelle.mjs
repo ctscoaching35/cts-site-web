@@ -86,3 +86,11 @@ test('254 : le site n’écrit aucun seuil de sortie longue, il suit ceux du mot
     assert.ok(!/\b[67]0 ?%/.test(code), `${f} : pas de seuil écrit en dur`);
   }
 });
+
+test('la politique de confidentialité dit les deux questions de la reprise, sous la 9.x, la phrase validée par le coach', () => {
+  const page = readFileSync(`${RACINE}app/confidentialite/page.tsx`, 'utf8').replace(/\s+/g, ' ');
+  const phrase = 'Après un arrêt pour blessure, ton point du dimanche te demande aussi si tu peux reprendre et, pendant la reprise, si tu as eu mal : ce sont des données de santé, posées et lues seulement avec ton accord de lecture, pour régler ta reprise.';
+  assert.equal(page.split(phrase).length, 2, 'une fois');
+  const bloc = page.slice(page.lastIndexOf('{v9 && (', page.indexOf(phrase)), page.indexOf(phrase));
+  assert.ok(bloc.includes('La cause est une donnée de santé') && !bloc.includes(')}</') && !bloc.includes('</li>'), 'dans le même point, sous la 9.x');
+});

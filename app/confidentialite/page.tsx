@@ -193,6 +193,8 @@ export default async function Confidentialite() {
             {v9 && (
               <li>
                 Ton point du dimanche te demande si tu t’es arrêté, combien de temps et pourquoi. La cause est une donnée de santé : nous ne la lisons qu’avec ton accord de lecture, seulement pour adapter ta reprise.
+                {/* Décision 276 (27/11/2026) : le feu vert et la douleur d'une reprise ; phrase validée par le coach, telle quelle. */}
+                {' '}Après un arrêt pour blessure, ton point du dimanche te demande aussi si tu peux reprendre et, pendant la reprise, si tu as eu mal : ce sont des données de santé, posées et lues seulement avec ton accord de lecture, pour régler ta reprise.
               </li>
             )}
             <li>
