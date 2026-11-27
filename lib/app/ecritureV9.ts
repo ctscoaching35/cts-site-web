@@ -12,7 +12,7 @@
  *   - NOLIO : `POST /v1/nolio/seances` rend les séances et le bandeau déjà prêts pour l'API de Nolio.
  * Toute réponse du moteur est lue avant d'être crue (lib/app/moteurV9.ts) ; une réponse illisible arrête, elle n'est pas devinée.
  */
-import { blessureDemandee, questionnaireDuDimanche, seancesCles, type QuestionnaireDimanche, type SeanceCle, type VersionDimanche } from './dimancheV9';
+import { questionnaireDuDimanche, repriseDemandee, seancesCles, type QuestionnaireDimanche, type SeanceCle, type VersionDimanche } from './dimancheV9';
 import { apresUneEcriture, apresUneReponseTardive, etatPourEcrire, type Etat, type EtatDuPlan } from './etatMoteur';
 import { actionDuLundi, type ActionDuLundi, type SemaineEnCours } from './lundiV9';
 import {
@@ -103,7 +103,7 @@ export async function preparerLeQuestionnaire(ports: Ports, { parametres, lundiA
   const version = versionDuQuestionnaire(reponse);
   if (!version) throw new ReponseIllisible('/v1/questionnaire');
   const cles = seancesCles(derniere as Parameters<typeof seancesCles>[0]);
-  return { version, cles, quiz: questionnaireDuDimanche({ version, cles, coache, ligneEffet, accord, blessure: blessureDemandee(reponse) }) };
+  return { version, cles, quiz: questionnaireDuDimanche({ version, cles, coache, ligneEffet, accord, reprise: repriseDemandee(reponse) }) };
 }
 
 // ─── Une réponse qui arrive après ───────────────────────────────────────────────────────────────────

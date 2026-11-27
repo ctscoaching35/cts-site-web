@@ -7,7 +7,8 @@ import { dateLongue } from '@/lib/app/plan';
 // SON POINT DU DIMANCHE, SUR LA PAGE D'UN COACHÉ, EN AUTOMATIQUE COMME À LA MAIN (demande du coach du 26/11/2026 : « je m'appuie dessus pour leur programmation ») : sa dernière réponse des 10 derniers jours, lue dans
 // Nolio à l'ouverture de la page. Un arrêt se voit en premier. Textes lus par le coach seul.
 const CAUSE = { blessure: 'blessure', maladie: 'maladie', autre: 'autre raison' } as const;
-const BLESSURE = { non: 'ne s’est pas fait sentir', un_peu: 'un peu, passé le lendemain', oui: 'gêne ou dure' } as const;
+const FEU = { oui: 'oui', pas_encore: 'pas encore' } as const;
+const REPRISE = { aucune: 'aucune douleur', un_peu: 'encore un peu de douleur', trop: 'trop de douleur, ne court pas' } as const;
 
 export default function SonPointDuDimanche({ point, usr }: { point: PointLu | null | 'illisible'; usr: string }) {
   const titre = <h2 className="text-[0.8125rem] font-extrabold tracking-[0.1em] uppercase text-teal">Son point du dimanche</h2>;
@@ -30,7 +31,8 @@ export default function SonPointDuDimanche({ point, usr }: { point: PointLu | nu
           Arrêt : {arret}{r.cause ? ` · ${CAUSE[r.cause]}` : ''}
         </p>
       )}
-      {r.blessure_ressentie && <p className={clsx('text-sm font-semibold', r.blessure_ressentie === 'oui' ? 'text-[#8A3326]' : 'text-[#4A4866]')}>Blessure : {BLESSURE[r.blessure_ressentie]}</p>}
+      {r.feu_vert && <p className={clsx('text-sm font-semibold', r.feu_vert === 'pas_encore' ? 'text-[#8A3326]' : 'text-[#4A4866]')}>Feu vert pour reprendre : {FEU[r.feu_vert]}</p>}
+      {r.reprise_douleur && <p className={clsx('text-sm font-semibold', r.reprise_douleur === 'trop' ? 'text-[#8A3326]' : 'text-[#4A4866]')}>Semaine de reprise : {REPRISE[r.reprise_douleur]}</p>}
       <dl className="text-sm text-indigo">
         {lignes.filter(([, v]) => v).map(([t, v]) => (
           <div key={t} className="grid grid-cols-[112px_1fr] gap-x-3 py-1"><dt className="font-semibold text-[#5E5C78]">{t}</dt><dd>{v}</dd></div>

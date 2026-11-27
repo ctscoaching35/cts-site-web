@@ -126,20 +126,31 @@ export type QuestionnaireDimanche = { name: string; description: string; items: 
 const choixUnique = (question: string, choix: string[], obligatoire: boolean): Question =>
   ({ question, type: 'unique_choice', is_mandatory: obligatoire, choices: { choices: choix } });
 
-// La blessure (253, moteur 9.1), pendant la remontée : textes du coach (26/11/2026), les mêmes que ceux du contrat, à l’apostrophe près. Le moteur dit seulement quand la poser (`question_blessure`).
-export const QUESTION_BLESSURE = 'Ta blessure s’est-elle fait sentir cette semaine ?';
-export const CHOIX_BLESSURE = ['Non', 'Un peu, et c’était passé le lendemain', 'Oui, elle gêne ou elle dure'];
-const RESSENTIS = ['non', 'un_peu', 'oui'] as const;
-export type BlessureRessentie = (typeof RESSENTIS)[number];
-export const blessureDemandee = (reponseDuQuestionnaire: unknown): boolean => (reponseDuQuestionnaire as { question_blessure?: unknown } | null)?.question_blessure === true;
+// La reprise après une blessure en échelle (276, moteur 9.1 ; elle remplace la question de la 253) : le feu vert et la question de fin de semaine, textes du coach, ceux du contrat à l’apostrophe près.
+export const QUESTION_FEU_VERT = 'Peux-tu reprendre la course la semaine prochaine ? Si tu as vu un professionnel de santé, avec son accord.';
+export const CHOIX_FEU_VERT = ['Oui', 'Pas encore'];
+// Un arrêt dit dans ce point : le moteur n’en connaît pas encore la cause le matin, et un questionnaire de Nolio ne peut pas faire apparaître une question d’après une réponse. La même question, posée sous condition (à valider par le coach).
+export const QUESTION_FEU_VERT_SI_BLESSURE = `Si tu as arrêté pour une blessure : ${QUESTION_FEU_VERT[0].toLowerCase()}${QUESTION_FEU_VERT.slice(1)}`;
+export const QUESTION_REPRISE = 'Cette semaine de reprise, comment ça s’est passé ?';
+export const CHOIX_REPRISE = ['Aucune douleur, je peux en faire plus', 'Encore un peu de douleur, je ne me vois pas augmenter', 'Trop de douleur, je ne cours pas pour le moment'];
+const FEUX = ['oui', 'pas_encore'] as const;
+const DOULEURS = ['aucune', 'un_peu', 'trop'] as const;
+export type FeuVert = (typeof FEUX)[number];
+export type RepriseDouleur = (typeof DOULEURS)[number];
+// Ce que le moteur demande ce dimanche ; null sous le 9.0, qui ne rend pas ces champs : le point reste celui d’avant.
+export type RepriseDemandee = { feuVert: boolean; douleur: boolean };
+export function repriseDemandee(reponseDuQuestionnaire: unknown): RepriseDemandee | null {
+  const r = reponseDuQuestionnaire as { question_feu_vert?: unknown; question_reprise_douleur?: unknown } | null;
+  return typeof r?.question_feu_vert === 'boolean' ? { feuVert: r.question_feu_vert, douleur: r.question_reprise_douleur === true } : null;
+}
 
 // Le questionnaire d'une version. cles : les séances clés de la semaine écrite (rien : pas de question). premiere : le dimanche d'avant
 // la semaine 1 (sans semaine écoulée : ni arrêt, ni séance clé, ni fatigue). coache : la question ouverte du coaché au bout, comme
 // celle d'aujourd'hui. ligneEffet : la ligne d'effet de la version « fatigue » (les mots du coach), à la suite de son ouverture.
 // accord : l'accord de lecture de l'athlète (le même que pour le RPE et le Hooper). La CAUSE d'un arrêt (blessure, maladie, autre) est une donnée de santé (décision 209 du coach,
 // 24/11/2026) : elle ne se pose qu'avec cet accord ; sans lui, l'arrêt et sa durée suffisent, et le moteur le traite « sans cause ».
-export function questionnaireDuDimanche({ version, cles = [], premiere = false, coache = false, ligneEffet = null, accord = false, aLaMain = false, blessure = false }: {
-  version: VersionDimanche; cles?: SeanceCle[]; premiere?: boolean; coache?: boolean; ligneEffet?: string | null; accord?: boolean; aLaMain?: boolean; blessure?: boolean;
+export function questionnaireDuDimanche({ version, cles = [], premiere = false, coache = false, ligneEffet = null, accord = false, aLaMain = false, reprise = null }: {
+  version: VersionDimanche; cles?: SeanceCle[]; premiere?: boolean; coache?: boolean; ligneEffet?: string | null; accord?: boolean; aLaMain?: boolean; reprise?: RepriseDemandee | null;
 }): QuestionnaireDimanche {
   const ouverture = premiere ? null : ouvertureDe(version, accord, coache);
   const description = [accueilDuPoint(coache), ouverture, ouverture && version === 'fatigue' ? ligneEffet : null, aLaMain ? DESCRIPTION_DE_BASE_A_LA_MAIN : descriptionDeBase(coache)].filter(Boolean).join('\n\n');
@@ -149,8 +160,11 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
     items.push(choixUnique(QUESTION_ARRET, CHOIX_ARRET, true));
     items.push(choixUnique(QUESTION_SEMAINES_ARRET, CHOIX_SEMAINES_ARRET, false));
     if (accord) items.push(choixUnique(QUESTION_CAUSE, CHOIX_CAUSE, false));
-    // La blessure (253) : une donnée de santé, avec l'accord seulement ; sans réponse, la remontée suit sa ligne : facultative.
-    if (accord && blessure) items.push(choixUnique(QUESTION_BLESSURE, CHOIX_BLESSURE, false));
+    // L'échelle de reprise (276) : des données de santé, avec l'accord seulement ; sans réponse, le moteur reste prudent (pas de feu vert, même marche) : facultatives.
+    if (accord && reprise) {
+      items.push(choixUnique(reprise.feuVert ? QUESTION_FEU_VERT : QUESTION_FEU_VERT_SI_BLESSURE, CHOIX_FEU_VERT, false));
+      if (reprise.douleur) items.push(choixUnique(QUESTION_REPRISE, CHOIX_REPRISE, false));
+    }
     if (cles.length) items.push({ question: QUESTION_CLES, type: 'multiple_choices', is_mandatory: false, choices: { choices: cles.map((c) => c.libelle) } });
   }
   items.push({ question: QUESTION_JOURS, type: 'multiple_choices', is_mandatory: true, choices: { choices: LIBELLES_JOURS } });
@@ -165,10 +179,10 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
 // `reponses` de `POST /v1/semaine` (contrat 9.0). Un champ non lu est ABSENT, jamais deviné ; `semaines_arret` : 1 à 5 (5 : plus de 4).
 export type ReponsesDimanche = {
   version: VersionDimanche; arret?: Arret; semaines_arret?: 1 | 2 | 3 | 4 | 5; cause?: Cause; cles_pas_faites?: string[];
-  fatigue_oui?: boolean; jours?: string[]; nb_seances?: number; jour_sl?: string; blessure_ressentie?: BlessureRessentie;
+  fatigue_oui?: boolean; jours?: string[]; nb_seances?: number; jour_sl?: string; feu_vert?: FeuVert; reprise_douleur?: RepriseDouleur;
 };
 export type ItemRepondu = { question?: string; order?: number | null; value: unknown };
-export type ChampDimanche = 'arret' | 'semaines_arret' | 'cause' | 'cles_pas_faites' | 'fatigue_oui' | 'jours' | 'nb_seances' | 'jour_sl' | 'blessure_ressentie';
+export type ChampDimanche = 'arret' | 'semaines_arret' | 'cause' | 'cles_pas_faites' | 'fatigue_oui' | 'jours' | 'nb_seances' | 'jour_sl' | 'feu_vert' | 'reprise_douleur';
 
 const vide = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
 
@@ -215,9 +229,16 @@ export function lireReponsesDimanche(items: ItemRepondu[], { version, cles = [],
     return i === null ? null : ((i + 1) as 1 | 2 | 3 | 4 | 5);
   }, (x) => { reponses.semaines_arret = x; });
   if (accord) lire('cause', QUESTION_CAUSE, (v) => { const i = choix(v, CHOIX_CAUSE); return i === null ? null : CAUSES[i]; }, (x) => { reponses.cause = x; });
-  if (accord) lire('blessure_ressentie', QUESTION_BLESSURE, (v) => { const i = choix(v, CHOIX_BLESSURE); return i === null ? null : RESSENTIS[i]; }, (x) => { reponses.blessure_ressentie = x; });
   if (!reponses.arret || reponses.arret === 'non') { delete reponses.semaines_arret; delete reponses.cause; }
   else if (reponses.arret === 'quelques_jours') delete reponses.semaines_arret;
+  // L'échelle de reprise (276), avec l'accord seulement.
+  const feu = (v: unknown) => { const i = choix(v, CHOIX_FEU_VERT); return i === null ? null : FEUX[i]; };
+  if (accord) {
+    lire('feu_vert', QUESTION_FEU_VERT, feu, (x) => { reponses.feu_vert = x; });
+    // Posé sous condition : il ne compte que pour un arrêt dont la cause dite est une blessure.
+    if (reponses.cause === 'blessure') lire('feu_vert', QUESTION_FEU_VERT_SI_BLESSURE, feu, (x) => { reponses.feu_vert = x; });
+    lire('reprise_douleur', QUESTION_REPRISE, (v) => { const i = choix(v, CHOIX_REPRISE); return i === null ? null : DOULEURS[i]; }, (x) => { reponses.reprise_douleur = x; });
+  }
 
   lire('cles_pas_faites', [QUESTION_CLES, QUESTION_CLES_AVANT], (v) => {
     const liste = Array.isArray(v) ? v : [v];
