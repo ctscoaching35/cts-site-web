@@ -79,7 +79,7 @@ test('une série affûtage, course puis récupération : le volume vient des sem
 
 test('une semaine vide n’est jamais parmi les plus grosses ; une semaine exceptionnelle y pèse peu', () => {
   const huit = (...volumes) => volumes.flatMap((min, i) => (min ? semaine(i, [2, min]) : []));
-  assert.equal(luAuDepart(LUNDI, huit(0, 300, 320, 280, 310, 0, 290, 0), []).volume_min, 305, '320, 310, 300, 290 : les vides ne comptent pas');
+  assert.equal(luAuDepart(LUNDI, huit(0, 300, 320, 280, 310, 0, 290, 0), []).volume_min, 300, '320, 280, 310, 290 : les 4 dernières, les vides ne comptent pas (287)');
   assert.equal(luAuDepart(LUNDI, huit(300, 300, 300, 300, 300, 300, 300, 600), []).volume_min, 375, 'un week-end choc : 600, 300, 300, 300');
   // Moins de 4 semaines courues : la moyenne de celles qui existent (une semaine vide ne la fait jamais baisser).
   assert.equal(luAuDepart(LUNDI, huit(0, 0, 0, 0, 0, 0, 200, 100), []).volume_min, 150);
@@ -132,8 +132,8 @@ test('le lecteur : les activités de course, trail et tapis des 8 semaines et le
     'planned/competitions/?date_from=2026-10-05&date_to=2026-11-29&fields=id,date_start&athlete=usr_1',
     'real/trainings/?date_from=2026-10-05&date_to=2026-11-29&fields=id,date_start,duration,distance,sport&athlete=usr_1',
   ]);
-  // Le vélo est écarté ; la semaine de la course (50 + 240) aussi ; restent 200, 100 et 60 : volume 120 ; SL : 100 (la course et le vélo n'y sont pas).
-  assert.deepEqual(r.lu, { volume_min: 120, sl_min: 100 });
+  // Le vélo est écarté ; la semaine de la course (50 + 240) aussi ; restent 200, 100 et 60, allégée (sous 70 % de leur médiane, 287) : volume 150 ; SL : 100 (la course et le vélo n'y sont pas).
+  assert.deepEqual(r.lu, { volume_min: 150, sl_min: 100 });
 });
 
 test('le lecteur : le coach lui-même n’a pas de paramètre d’athlète ; sans activité lue, rien', async () => {
