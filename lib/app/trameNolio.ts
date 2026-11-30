@@ -97,13 +97,21 @@ export function corpsPatch(corps: Record<string, unknown>, genre: Genre) {
 // LA CONSIGNE MISE EN FORME (282), AVEC UN FILET (le coach, 30/11/2026, « Oui, on part comme ça ») : si Nolio refuse une séance qui porte `description_html`, elle repart aussitôt sans ce champ, avec sa `description`
 // en texte simple ; aucun coaché ne reste sans séance. Au journal, un nombre, sans nom. Pas sur un conflit (409, retouchée) ni un trop-plein d'appels (429) ; une erreur de Nolio (5xx) ne rejoue pas : la séance
 // a pu être créée.
+// Le texte simple tiré de la consigne mise en forme : le moteur peut ne plus envoyer `description`.
+export function texteSimple(html: string): string {
+  return html.replace(/<\/(p|div|li|h[1-6]|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '- ').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 let htmlRefusees = 0;
 export async function envoyerAvecRepli<R extends { statut: number }>(corps: Record<string, unknown>, envoyer: (c: Record<string, unknown>) => Promise<R>): Promise<R> {
-  const r = await envoyer(corps);
-  if (typeof corps.description_html !== 'string' || r.statut < 400 || r.statut >= 500 || r.statut === 409 || r.statut === 429) return r;
-  const { description_html: _, ...simple } = corps;
-  void _;
+  const { description_html: html, description, ...reste } = corps;
+  if (typeof html !== 'string' || !html.trim()) return envoyer(corps);
+  // Jamais les deux champs ensemble : Nolio refuse (400) quand leurs textes diffèrent (constat du 30/11/2026).
+  const r = await envoyer({ ...reste, description_html: html });
+  if (r.statut < 400 || r.statut >= 500 || r.statut === 409 || r.statut === 429) return r;
   htmlRefusees += 1;
   console.warn(`description_html refusée : ${htmlRefusees}`);
-  return envoyer(simple);
+  return envoyer({ ...reste, description: typeof description === 'string' && description.trim() ? description : texteSimple(html) });
 }
