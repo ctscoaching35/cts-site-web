@@ -88,7 +88,8 @@ export function corpsPatch(corps: Record<string, unknown>, genre: Genre) {
     const texte = typeof description === 'string' ? description.trim() : '';
     return { name, date_start, date_end, color: color ?? null, ...(texte ? { description_html: enHtml(texte) } : {}) };
   }
-  const { sport, name, date_start, duration, rpe, show_rpe, color, description, workout } = corps;
-  return { sport, name, date_start, duration: duration ?? null, rpe: rpe ?? null, show_rpe: show_rpe ?? false,
-    color: color ?? null, description: description ?? '', workout: workout ?? null };
+  const { sport, name, date_start, duration, rpe, show_rpe, color, description, description_html, workout } = corps;
+  return { sport, name, date_start, duration: duration ?? null, rpe: rpe ?? null, show_rpe: show_rpe ?? false, color: color ?? null,
+    // La consigne mise en forme du moteur 9.1 (282) passe aussi à la réécriture ; sans elle, le texte comme avant.
+    ...(typeof description_html === 'string' && description_html.trim() ? { description_html } : { description: description ?? '' }), workout: workout ?? null };
 }
