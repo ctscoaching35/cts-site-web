@@ -20,8 +20,10 @@ type Fiche = { id: string; coach_id: string; nolio_athlete_id: string; questionn
 
 // Ceux que le coach programme à la main : reliés à Nolio, en coaching, ni anciens ni fiche créée d'elle-même dont le profil attend (la règle du Hooper).
 type Reglages = { programmation?: unknown; mode?: unknown; ancien_le?: unknown; en_attente_profil?: unknown; nolio_athlete_id?: unknown };
-const coacheRelie = (f: Reglages): boolean => f.mode !== 'plan' && !estAncien(f) && !enAttenteDeProfil(f) && /^usr_/.test(String(f.nolio_athlete_id ?? ''));
-export const estALaMain = (f: Reglages): boolean => f.programmation === 'main' && coacheRelie(f);
+const coacheRelie = (f: Reglages): boolean => f.mode !== 'plan' && !estAncien(f) && /^usr_/.test(String(f.nolio_athlete_id ?? ''));
+export const estALaMain = (f: Reglages): boolean => f.programmation === 'main' && coacheRelie(f) && !enAttenteDeProfil(f);
+// Pour le point et son rappel, la fiche dont le profil attend en est aussi (le coach, 30/11/2026, « A » ; elle remplace là la décision du 12/11, le Hooper et ses signaux ne changent pas).
+export const aSonPointALaMain = (f: Reglages): boolean => f.programmation === 'main' && coacheRelie(f);
 // LE FILET (le coach, 30/11/2026 : des coachés n'ont rien reçu le 29/11 ; doctrine A1 : chaque athlète, chaque dimanche) : tout coaché en automatique que son plan n'a pas servi (objectif pas lancé ou sans objectif,
 // saison pas encore créée, semaine d'avant non écrite, course trop loin, passage en échec ou à court de temps). Le même point que celui d'un coaché à la main.
 export const estPourLeFilet = (f: Reglages): boolean => f.programmation !== 'main' && coacheRelie(f);
@@ -81,7 +83,7 @@ const poserSonPoint = async (f: Fiche, jour: string): Promise<string | null> => 
   await garder(f, { point: { jour, nolio_id: String(r.corps?.id ?? '') || null } });
   return 'point du dimanche posé';
 };
-export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'point du dimanche à la main non posé', (f) => poserSonPoint(f, jour));
+export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'point du dimanche à la main non posé', (f) => poserSonPoint(f, jour), aSonPointALaMain);
 // servis : les athlètes que le passage de leur plan a servis (identifiants Nolio).
 export const poserLesPointsDuFilet = (jour: string, servis: Set<string>, budgetMs = 60_000): Promise<Compte[]> =>
   pourChacun(budgetMs, 'point du dimanche (filet) non posé', async (f) => (servis.has(f.nolio_athlete_id) ? null : poserSonPoint(f, jour)), estPourLeFilet, 'filet');
@@ -99,7 +101,7 @@ export const rappelerLesALaMain = (jour: string, heure: string, budgetMs = 60_00
     throw new Error(refusNolio(r, 'le rappel du dimanche'));
   }
   return `rappel programmé à ${heure}`;
-}, (f) => estALaMain(f) || (estPourLeFilet(f) && (f as Fiche).questionnaires?.point?.jour === jour));
+}, (f) => aSonPointALaMain(f) || (estPourLeFilet(f) && (f as Fiche).questionnaires?.point?.jour === jour));
 
 // Chaque soir : ses signaux de la semaine, avec son accord seulement, gardés comme ceux des athlètes dont la semaine s'écrit (le passage du soir ne lit que ces derniers).
 export async function signauxDesALaMain(budgetMs = 40_000, aujourdhui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())): Promise<Compte[]> {
