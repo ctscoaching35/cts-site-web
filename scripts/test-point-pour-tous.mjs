@@ -35,12 +35,12 @@ registerHooks({
     return cle ? { url: `data:text/javascript,${encodeURIComponent(FAUX[cle])}`, shortCircuit: true } : r;
   },
 });
-const { poserLesPointsDuFilet, estPourLeFilet } = await import(`${RACINE}lib/app/pointALaMain.ts`);
+const { poserLesPointsDuFilet, poserLesPointsALaMain, estPourLeFilet, estALaMain, aSonPointALaMain } = await import(`${RACINE}lib/app/pointALaMain.ts`);
 const fiche = (id, plus = {}) => ({ id, coach_id: 'c', nolio_athlete_id: `usr_${id}`, programmation: 'auto', mode: null, ancien_le: null, en_attente_profil: false, questionnaires: null, ...plus });
 
 test('le filet sert les coachés en automatique que leur plan n’a pas servis, une fois', async () => {
   globalThis.__envois = [];
-  globalThis.__fiches = [fiche('a'), fiche('servi'), fiche('ancien', { ancien_le: '2026-11-01' }), fiche('main', { programmation: 'main' }), fiche('attente', { en_attente_profil: true }), fiche('mode', { mode: 'plan' })];
+  globalThis.__fiches = [fiche('a'), fiche('servi'), fiche('ancien', { ancien_le: '2026-11-01' }), fiche('main', { programmation: 'main' }), fiche('attente', { programmation: 'main', en_attente_profil: true }), fiche('mode', { mode: 'plan' })];
   await poserLesPointsDuFilet('2026-12-06', new Set(['usr_servi']));
   assert.deepEqual(globalThis.__envois, ['usr_a']);
   await poserLesPointsDuFilet('2026-12-06', new Set(['usr_servi']));
@@ -54,4 +54,14 @@ test('le passage du matin : les plans, puis le filet pour les coachés non servi
   assert.ok(code.includes('if (o.coache && o.nolioAthlete && (r || dejaPose)) servis.add(o.nolioAthlete);'));
   const journal = code.slice(code.indexOf('console.log(`Point du dimanche'), code.indexOf('return comptes;', code.indexOf('console.log(`Point du dimanche')));
   assert.ok(!/\.plan\b|nolioAthlete|\.nom\b/.test(journal));
+});
+
+test('les fiches en attente de profil reçoivent le point des coachés à la main (30/11), les anciennes et retirées non ; leurs signaux ne changent pas', async () => {
+  globalThis.__envois = [];
+  globalThis.__fiches = [fiche('main', { programmation: 'main' }), fiche('attente', { programmation: 'main', en_attente_profil: true }), fiche('retiree', { programmation: 'main', ancien_le: '2026-11-29', questionnaires: { retire: true } }), fiche('auto')];
+  await poserLesPointsALaMain('2026-12-06');
+  assert.deepEqual(globalThis.__envois, ['usr_main', 'usr_attente']);
+  const attente = fiche('x', { programmation: 'main', en_attente_profil: true });
+  assert.equal(aSonPointALaMain(attente), true);
+  assert.equal(estALaMain(attente), false, 'ses signaux du soir : comme avant');
 });

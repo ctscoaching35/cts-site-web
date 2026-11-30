@@ -64,11 +64,12 @@ function monde({ accords = ['usr_a'], resultats = {} } = {}) {
 }
 const poses = (chemin) => globalThis.__appels.filter(([, c]) => c === chemin).map(([, , corps]) => corps);
 
-test('le dimanche matin : le même point, pour ceux à la main seulement ; la cause d’un arrêt avec l’accord seulement ; posé une fois', async () => {
+test('le dimanche matin : le même point, pour ceux à la main, profil en attente compris ; la cause d’un arrêt avec l’accord seulement ; posé une fois', async () => {
   const fiches = monde();
   await m.poserLesPointsALaMain(DIMANCHE);
   const quiz = poses('planned/quizzes/');
-  assert.deepEqual(quiz.map((q) => [q.athletes[0], q.name, q.date_start, q.hour_start]), [['usr_a', 'Ton point du dimanche', DIMANCHE, '12:00'], ['usr_b', 'Ton point du dimanche', DIMANCHE, '12:00']]);
+  // La fiche dont le profil attend le reçoit aussi (le coach, 30/11/2026, « A »).
+  assert.deepEqual(quiz.map((q) => [q.athletes[0], q.name, q.date_start, q.hour_start]), ['usr_a', 'usr_b', 'usr_attente'].map((u) => [u, 'Ton point du dimanche', DIMANCHE, '12:00']));
   const questions = (q) => q.items.map((i) => i.question).join('|');
   assert.ok(/arrêt/i.test(questions(quiz[0])) && /cause|Pourquoi/i.test(questions(quiz[0])));
   assert.equal(quiz[0].items.length, quiz[1].items.length + 1, 'sans accord, la cause ne se pose pas');
@@ -76,7 +77,7 @@ test('le dimanche matin : le même point, pour ceux à la main seulement ; la ca
   assert.deepEqual(fiches[0].questionnaires.point, { jour: DIMANCHE, nolio_id: 'pqz_usr_a' });
   assert.equal(fiches[0].questionnaires.hooper, 'h_a', 'le reste de la fiche reste');
   await m.poserLesPointsALaMain(DIMANCHE);
-  assert.equal(poses('planned/quizzes/').length, 2, 'une fois');
+  assert.equal(poses('planned/quizzes/').length, 3, 'une fois');
 });
 
 test('le texte du point : à la main, sans « dimanche soir » (choix « B » du coach) ; en automatique, il reste', async () => {
@@ -94,7 +95,7 @@ test('à 19 h : le même rappel à qui n’a pas répondu, une fois ; jamais de 
   await m.poserLesPointsALaMain(DIMANCHE);
   await m.rappelerLesALaMain(DIMANCHE, '19:00');
   await m.rappelerLesALaMain(DIMANCHE, '19:10');
-  assert.deepEqual(poses('planned/messages/'), [{ description: texteDuRappelV9(true), date_start: DIMANCHE, hour_start: '19:00', show_to_the_athlete: false, athletes: ['usr_b'] }]);
+  assert.deepEqual(poses('planned/messages/'), ['usr_b', 'usr_attente'].map((u) => ({ description: texteDuRappelV9(true), date_start: DIMANCHE, hour_start: '19:00', show_to_the_athlete: false, athletes: [u] })));
 });
 
 test('chaque soir, ses signaux avec son accord seulement', async () => {
