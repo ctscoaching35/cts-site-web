@@ -93,3 +93,17 @@ export function corpsPatch(corps: Record<string, unknown>, genre: Genre) {
     // La consigne mise en forme du moteur 9.1 (282) passe aussi à la réécriture ; sans elle, le texte comme avant.
     ...(typeof description_html === 'string' && description_html.trim() ? { description_html } : { description: description ?? '' }), workout: workout ?? null };
 }
+
+// LA CONSIGNE MISE EN FORME (282), AVEC UN FILET (le coach, 30/11/2026, « Oui, on part comme ça ») : si Nolio refuse une séance qui porte `description_html`, elle repart aussitôt sans ce champ, avec sa `description`
+// en texte simple ; aucun coaché ne reste sans séance. Au journal, un nombre, sans nom. Pas sur un conflit (409, retouchée) ni un trop-plein d'appels (429) ; une erreur de Nolio (5xx) ne rejoue pas : la séance
+// a pu être créée.
+let htmlRefusees = 0;
+export async function envoyerAvecRepli<R extends { statut: number }>(corps: Record<string, unknown>, envoyer: (c: Record<string, unknown>) => Promise<R>): Promise<R> {
+  const r = await envoyer(corps);
+  if (typeof corps.description_html !== 'string' || r.statut < 400 || r.statut >= 500 || r.statut === 409 || r.statut === 429) return r;
+  const { description_html: _, ...simple } = corps;
+  void _;
+  htmlRefusees += 1;
+  console.warn(`description_html refusée : ${htmlRefusees}`);
+  return envoyer(simple);
+}

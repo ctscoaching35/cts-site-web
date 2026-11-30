@@ -10,7 +10,7 @@ import { API_URL } from '@/lib/plan';
 import { enTetesMoteur } from './cleMoteur';
 import { corpsNolioSeances, lireSeancesNolio } from './moteurV9';
 import { moteurEstV9 } from './moteurEnLigne';
-import { actionsTrame, corpsPatch, dateDe, empreinte, empreinteSeance, type Voulu } from './trameNolio';
+import { actionsTrame, corpsPatch, dateDe, empreinte, empreinteSeance, type Voulu, envoyerAvecRepli } from './trameNolio';
 import { noteFicheCourse } from './ficheCourse';
 import { ajouterJours, jMoins, joursEntre, type Plan, type Semaine } from './plan';
 import { qualitesDuBloc } from './tableau';
@@ -438,7 +438,7 @@ const contenuRendu = (rendu: Record<string, unknown> | null | undefined, envoye:
   empreinteSeance(rendu && Array.isArray(rendu.workout) ? rendu : envoye);
 
 export async function creer(d: Destinataire, jourId: string, corps: Record<string, unknown>, genre: Genre = 'seance'): Promise<SeanceEnvoyee & { erreur?: string; deja?: boolean }> {
-  const envoi = () => appelNolio('POST', CHEMINS[genre], d.moi ? corps : { ...corps, athletes: [d.usr] });
+  const envoi = () => envoyerAvecRepli(corps, (c) => appelNolio('POST', CHEMINS[genre], d.moi ? c : { ...c, athletes: [d.usr] }));
   let r = await envoi();
   if (genre === 'cycle' && r.statut === 409 && await libererLaSemaine(d, String(corps.date_start), String(corps.date_end))) r = await envoi();
   if (genre === 'cycle' && r.statut === 409) return { jour_id: jourId, nolio_id: null, deja: true };
@@ -732,7 +732,7 @@ export async function mettreAJourSemaineCible(c: Cible, numero: string, semaineE
     if (voulu) {
       // Même nature qu'à l'envoi : réécrite. If-Match sur une séance : refusée (409) si le coach l'a retouchée
       // entre la lecture et l'écriture.
-      const r = await appelNolio('PATCH', `${CHEMINS[genre]}${id}/${requete(d)}`, corpsPatch(voulu, genre), genre === 'seance' ? { 'If-Match': version } : {});
+      const r = await envoyerAvecRepli(voulu, (c) => appelNolio('PATCH', `${CHEMINS[genre]}${id}/${requete(d)}`, corpsPatch(c, genre), genre === 'seance' ? { 'If-Match': version } : {}));
       if (r.statut === 409) {
         garde.push(ancienne);
         bilan.gardees.push(`${date(j.id)} (${quoi} retouché${e} dans Nolio)`);
