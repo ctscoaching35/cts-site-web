@@ -93,6 +93,11 @@ test('282, le filet : une séance refusée avec description_html repart en texte
     const r = await envoyerAvecRepli(corps, async (c) => { envois.push(c); return { statut: c.description_html ? 400 : 201 }; });
     assert.equal(r.statut, 201);
     assert.deepEqual(envois[1], { name: 'Seuil', description: 'Pourquoi' });
+    // Jamais les deux ensemble (Nolio refuse quand les textes diffèrent) ; sans `description` (moteur à venir), le texte simple vient de la mise en forme.
+    assert.deepEqual(envois[0], { name: 'Seuil', description_html: '<p>Pourquoi</p>' });
+    const seule = [];
+    await envoyerAvecRepli({ name: 'Seuil', description_html: '<p><b>Pourquoi</b> : tenir l&#39;allure</p><ul><li>2 &amp; 3</li></ul>' }, async (c) => { seule.push(c); return { statut: c.description_html ? 400 : 201 }; });
+    assert.deepEqual(seule[1], { name: 'Seuil', description: 'Pourquoi : tenir l\'allure\n- 2 & 3' });
     assert.match(journal[0], /^description_html refusée : \d+$/);
     for (const statut of [200, 201, 409, 429, 500]) {
       const n = [];
