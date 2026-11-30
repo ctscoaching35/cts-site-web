@@ -24,7 +24,7 @@ import {
   ecrireLaSemaineDuLundi, ecrireOuReprendre, passeDuLundiSurUnPlan, pointSansReponse, poserLeQuestionnaireDuDimanche, type ContextePlan, type Resultat, type SortDeLaSemaine,
 } from './passeUnPlanV9';
 import { rappelActif } from './rappelDimanche';
-import { poserLesPointsALaMain, rappelerLesALaMain } from './pointALaMain';
+import { poserLesPointsALaMain, poserLesPointsDuFilet, rappelerLesALaMain } from './pointALaMain';
 import { moteurAuMoins91 } from './moteurEnLigne';
 import { seanceTenueActive } from './seanceTenue';
 import { heureDuRappelV9, joursDesSeancesNonRemontees, messageDuRappelV9, TEXTE_RAPPEL_V9_VALIDE } from './rappelDimancheV9';
@@ -229,7 +229,20 @@ export async function questionnaireDuMatinV9(budgetMs = 120_000, jour = aujourdh
   if (jourDeLaSemaine(jour) !== 0) return [];
   const debut = Date.now();
   const aLaMain = await poserLesPointsALaMain(jour, Math.min(60_000, budgetMs));
-  return [...await passer(Math.max(0, budgetMs - (Date.now() - debut)), 'questionnaire non posé', (c) => poserLeQuestionnaireDuDimanche(c, jour)), ...aLaMain];
+  // Les coachés que leur plan a servis ; les autres reçoivent le point du filet (lib/app/pointALaMain.ts), pour qui une minute est gardée.
+  const servis = new Set<string>();
+  const plans = await passer(Math.max(0, budgetMs - (Date.now() - debut) - 60_000), 'questionnaire non posé', async (c, o) => {
+    const r = await poserLeQuestionnaireDuDimanche(c, jour);
+    const dejaPose = c.derniere?.lundi === ajouterJours(jour, -6) && Boolean(c.derniere.questionnaire?.nolio_id);
+    if (o.coache && o.nolioAthlete && (r || dejaPose)) servis.add(o.nolioAthlete);
+    return r;
+  });
+  const filet = await poserLesPointsDuFilet(jour, servis, Math.max(0, budgetMs - (Date.now() - debut)));
+  const comptes = [...plans, ...aLaMain, ...filet];
+  // Au journal, des nombres seulement : de quoi savoir le lundi qui a reçu quoi, sans nom ni identifiant.
+  const nb = (t: Compte[]) => t.filter((x) => !x.erreur && /posé/.test(x.quoi) && !/non posé/.test(x.quoi)).length;
+  console.log(`Point du dimanche ${jour} : par leur plan ${nb(plans)}, à la main ${nb(aLaMain)}, filet ${nb(filet)} ; échecs ${comptes.filter((x) => x.erreur).length}, remis ou temps épuisé ${comptes.filter((x) => /remis|épuisé/.test(x.quoi)).length}.`);
+  return comptes;
 }
 
 // Les jours des séances de course de la semaine non remontées (261, 270) ; aucun sans séance manquante, ou si Nolio ne se lit pas (« une lecture qui échoue ne rappelle personne »).

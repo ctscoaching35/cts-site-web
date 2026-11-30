@@ -19,15 +19,19 @@ import { clientService } from './supabase';
 type Fiche = { id: string; coach_id: string; nolio_athlete_id: string; questionnaires?: DimanchesCoache | null };
 
 // Ceux que le coach programme à la main : reliés à Nolio, en coaching, ni anciens ni fiche créée d'elle-même dont le profil attend (la règle du Hooper).
-export const estALaMain = (f: { programmation?: unknown; mode?: unknown; ancien_le?: unknown; en_attente_profil?: unknown; nolio_athlete_id?: unknown }): boolean =>
-  f.programmation === 'main' && f.mode !== 'plan' && !estAncien(f) && !enAttenteDeProfil(f) && /^usr_/.test(String(f.nolio_athlete_id ?? ''));
+type Reglages = { programmation?: unknown; mode?: unknown; ancien_le?: unknown; en_attente_profil?: unknown; nolio_athlete_id?: unknown };
+const coacheRelie = (f: Reglages): boolean => f.mode !== 'plan' && !estAncien(f) && !enAttenteDeProfil(f) && /^usr_/.test(String(f.nolio_athlete_id ?? ''));
+export const estALaMain = (f: Reglages): boolean => f.programmation === 'main' && coacheRelie(f);
+// LE FILET (le coach, 30/11/2026 : des coachés n'ont rien reçu le 29/11 ; doctrine A1 : chaque athlète, chaque dimanche) : tout coaché en automatique que son plan n'a pas servi (objectif pas lancé ou sans objectif,
+// saison pas encore créée, semaine d'avant non écrite, course trop loin, passage en échec ou à court de temps). Le même point que celui d'un coaché à la main.
+export const estPourLeFilet = (f: Reglages): boolean => f.programmation !== 'main' && coacheRelie(f);
 
-async function lesFiches(): Promise<Fiche[]> {
+async function lesFiches(garde: (f: Reglages) => boolean = estALaMain): Promise<Fiche[]> {
   const { data, error } = await clientService().from('athletes_coaches').select('*').not('nolio_athlete_id', 'is', null);
   if (error) throw new Error(`fiches à la main : ${error.message}`);
   const vus = new Set<string>();
   return ((data ?? []) as (Fiche & Record<string, unknown>)[]).filter((f) => {
-    if (!estALaMain(f) || vus.has(f.nolio_athlete_id)) return false;
+    if (!garde(f) || vus.has(f.nolio_athlete_id)) return false;
     vus.add(f.nolio_athlete_id);
     return true;
   });
@@ -43,12 +47,12 @@ const garder = async (f: Fiche, plus: Partial<DimanchesCoache>) => {
   if (error) throw new Error(`fiche : ${error.message}`);
 };
 
-async function pourChacun(budgetMs: number, quoi: string, faire: (f: Fiche) => Promise<string | null>): Promise<Compte[]> {
+async function pourChacun(budgetMs: number, quoi: string, faire: (f: Fiche) => Promise<string | null>, garde: (f: Reglages) => boolean = estALaMain, qui = 'à la main'): Promise<Compte[]> {
   const debut = Date.now();
   const comptes: Compte[] = [];
   let fiches: Fiche[];
   try {
-    fiches = await lesFiches();
+    fiches = await lesFiches(garde);
   } catch (e) {
     return [{ plan: '', quoi, erreur: e instanceof Error ? e.message : String(e), coache: true }];
   }
@@ -59,7 +63,7 @@ async function pourChacun(budgetMs: number, quoi: string, faire: (f: Fiche) => P
     }
     try {
       const fait = await faire(f);
-      if (fait) comptes.push({ plan: '', quoi: `à la main : ${fait}`, coache: true });
+      if (fait) comptes.push({ plan: '', quoi: `${qui} : ${fait}`, coache: true });
     } catch (e) {
       comptes.push({ plan: '', quoi, erreur: e instanceof Error ? e.message : String(e), coache: true });
     }
@@ -68,7 +72,7 @@ async function pourChacun(budgetMs: number, quoi: string, faire: (f: Fiche) => P
 }
 
 // Le dimanche matin : « Ton point du dimanche », posé une fois, pour midi.
-export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'point du dimanche à la main non posé', async (f) => {
+const poserSonPoint = async (f: Fiche, jour: string): Promise<string | null> => {
   if (f.questionnaires?.point?.jour === jour) return null;
   const d = await destinataire(f.nolio_athlete_id);
   const quiz = questionnaireDuDimanche({ version: 'normale', coache: true, accord: await aSonAccord(f), aLaMain: true });
@@ -76,7 +80,11 @@ export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<
   if (r.statut !== 201 && r.statut !== 200) throw new Error(refusNolio(r, 'le questionnaire du dimanche'));
   await garder(f, { point: { jour, nolio_id: String(r.corps?.id ?? '') || null } });
   return 'point du dimanche posé';
-});
+};
+export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'point du dimanche à la main non posé', (f) => poserSonPoint(f, jour));
+// servis : les athlètes que le passage de leur plan a servis (identifiants Nolio).
+export const poserLesPointsDuFilet = (jour: string, servis: Set<string>, budgetMs = 60_000): Promise<Compte[]> =>
+  pourChacun(budgetMs, 'point du dimanche (filet) non posé', async (f) => (servis.has(f.nolio_athlete_id) ? null : poserSonPoint(f, jour)), estPourLeFilet, 'filet');
 
 // Le dimanche vers 19 h : le même rappel, à qui n'a pas répondu à son point posé ce matin ; un seul par dimanche (le jour se note avant l'envoi).
 export const rappelerLesALaMain = (jour: string, heure: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'rappel à la main non programmé', async (f) => {
@@ -91,7 +99,7 @@ export const rappelerLesALaMain = (jour: string, heure: string, budgetMs = 60_00
     throw new Error(refusNolio(r, 'le rappel du dimanche'));
   }
   return `rappel programmé à ${heure}`;
-});
+}, (f) => estALaMain(f) || (estPourLeFilet(f) && (f as Fiche).questionnaires?.point?.jour === jour));
 
 // Chaque soir : ses signaux de la semaine, avec son accord seulement, gardés comme ceux des athlètes dont la semaine s'écrit (le passage du soir ne lit que ces derniers).
 export async function signauxDesALaMain(budgetMs = 40_000, aujourdhui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())): Promise<Compte[]> {
