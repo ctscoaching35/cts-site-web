@@ -81,3 +81,31 @@ test('282 : la consigne mise en forme passe aussi à la réécriture d’une sé
   assert.ok(!('description' in html));
   assert.equal(corpsPatch({ ...corps, description_html: undefined }, 'seance').description, 'Pourquoi');
 });
+
+test('282, le filet : une séance refusée avec description_html repart en texte simple, un nombre au journal ; ni sur un conflit, un trop-plein ou une panne de Nolio', async () => {
+  const { envoyerAvecRepli } = await import(`${RACINE}lib/app/trameNolio.ts`);
+  const journal = [];
+  const warn = console.warn;
+  console.warn = (m) => journal.push(m);
+  try {
+    const corps = { name: 'Seuil', description: 'Pourquoi', description_html: '<p>Pourquoi</p>' };
+    const envois = [];
+    const r = await envoyerAvecRepli(corps, async (c) => { envois.push(c); return { statut: c.description_html ? 400 : 201 }; });
+    assert.equal(r.statut, 201);
+    assert.deepEqual(envois[1], { name: 'Seuil', description: 'Pourquoi' });
+    assert.match(journal[0], /^description_html refusée : \d+$/);
+    for (const statut of [200, 201, 409, 429, 500]) {
+      const n = [];
+      await envoyerAvecRepli(corps, async (c) => { n.push(c); return { statut }; });
+      assert.equal(n.length, 1, String(statut));
+    }
+    const sans = [];
+    await envoyerAvecRepli({ name: 'x', description: 'y' }, async (c) => { sans.push(c); return { statut: 400 }; });
+    assert.equal(sans.length, 1, 'sans mise en forme, rien à rejouer');
+  } finally {
+    console.warn = warn;
+  }
+  const coaching = readFileSync(`${RACINE}lib/app/coaching.ts`, 'utf8');
+  assert.ok(coaching.includes("envoyerAvecRepli(corps, (c) => appelNolio('POST', CHEMINS[genre]"), 'à la création');
+  assert.ok(coaching.includes('envoyerAvecRepli(voulu, (c) => appelNolio(\'PATCH\''), 'à la réécriture');
+});
