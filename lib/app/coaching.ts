@@ -259,6 +259,15 @@ export function reponsesDe(intake: unknown): Record<string, string | string[]> {
 type JourTraduit = { id: string; nolio: Record<string, unknown> | null; note: Record<string, unknown> | null };
 const SEMAINE = 'semaine';
 const RENFO = ':renfo';
+// LA NOTE « REPOS » (décision 281 du coach, 29/11/2026, « Repos seul ») : chaque jour sans séance de course ni renfo reçoit une note Nolio titrée « Repos », sans texte, le dimanche du Hooper compris, comme sous la
+// 8.x (V6). Rangée sous l'identifiant du jour : une réécriture la garde sans la doubler ; une séance que le coach pose ce jour-là ne la retire pas.
+export function notesDeRepos(semaine: Record<string, unknown>, dejaPris: string[] = []): JourTraduit[] {
+  const jours = (semaine.jours ?? []) as { jour?: string; date?: string; seance?: unknown; renfo?: unknown }[];
+  return jours.filter((j) => j.jour && j.date && !j.seance && !j.renfo)
+    .map((j) => ({ id: `S${String(semaine.numero)}-${j.jour}`, nolio: null, note: { name: 'Repos', note_type: 'rest', color: '#9E9E9E', date_start: j.date } }))
+    .filter((j) => !dejaPris.includes(j.id));
+}
+
 // SOUS LE MOTEUR v1 (9.x) : la semaine est celle que /v1/semaine a rendue, et /v1/nolio/seances rend ses séances et son bandeau déjà prêts pour
 // l'API de Nolio (étapes comprises) ; le renfo y est une séance de plus (« S2-lundi:renfo »), dont les exercices se montent comme avant. La fiche de
 // course et les fiches de la bibliothèque ne partent pas ici. Les envois et les mises à jour (envoyerSemaineCible, mettreAJourSemaineCible) n'y voient
@@ -271,7 +280,7 @@ async function seancesDuMoteurV9(semaine: Record<string, unknown>, profil: Recor
   if (!r.ok) throw new Error(`Moteur /v1/nolio/seances : ${r.status}`);
   const lu = lireSeancesNolio(await r.json());
   if (!lu) throw new Error('Moteur /v1/nolio/seances : la réponse n’a pas la forme du contrat 9.0.');
-  const jours = lu.seances.filter((s) => !s.id.endsWith(RENFO)).map((s) => ({ id: s.id, nolio: s.nolio, note: null })) as JourTraduit[];
+  const jours = [...lu.seances.filter((s) => !s.id.endsWith(RENFO)).map((s) => ({ id: s.id, nolio: s.nolio, note: null })) as JourTraduit[], ...notesDeRepos(semaine, lu.seances.map((s) => s.id))];
   const brut = lu.seances.filter((s) => s.id.endsWith(RENFO) && s.nolio) as { id: string; nolio: Record<string, unknown> }[];
   const renfo = brut.length ? await monterRenfo(brut) : [];
   return { jours, cycle: avecTrame ? lu.cycle : null, renfo };
