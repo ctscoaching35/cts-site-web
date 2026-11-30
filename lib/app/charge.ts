@@ -121,8 +121,9 @@ export function niveauHabituel(semaines: HistoriqueSemaine[]): { volume_min: num
 // Un seul calcul, pour le premier passage d'un plan sans état, le départ d'un objectif et la saison de fond : il donne `lu`, que le moteur v1 lit
 // dans `parametres` à la place du déclaré (CONTRAT_API_CTS.md, « MOTEUR v1 »). Il remplace « la moyenne des 4 dernières semaines » (C8) :
 //   - `sl_min` : sa plus longue sortie des 4 dernières semaines, jours de course exclus (4 semaines : le filet des 110 % porte sur 30 jours) ;
-//   - `volume_min` : la moyenne de ses 4 plus grosses semaines des 8 dernières, les semaines où il a couru une course exclues : la moitié haute, ses semaines de
-//     charge, que l'affûtage, la course et la récupération ne font pas baisser ; une semaine exceptionnelle y pèse peu, une semaine vide n'y est jamais ;
+//   - `volume_min` (décision 287 du coach, 30/11/2026, qui remplace les « 4 plus grosses des 8 » de la 203) : la moyenne de ses 4 dernières semaines NORMALES, prises dans les 8 dernières (moins s'il n'y en a pas 4) :
+//     ni affûtage, ni semaine de course, ni récupération, ni allégée, ni fatigue, ni reprise, ni semaine que le coach a allégée sous 70 % de ce qui était écrit (`connues`, lib/app/luAuDepart.ts, pour les semaines
+//     que le site a écrites). Une semaine que le site n'a pas écrite : pas la semaine d'une course ni celle qui la suit, ni, à partir de 3 semaines, une semaine sous 70 % de leur médiane ;
 //   - sans aucune activité (course, trail ou tapis, lues par le lecteur) : rien, le moteur garde le déclaré du questionnaire.
 // `lundi` : le lundi de la semaine que le moteur va écrire. Les semaines lues sont les complètes qui le précèdent, du lundi au dimanche, comme les
 // lignes du calendrier Nolio (décision du 23/10/2026) : de `lundi` - 56 jours à `lundi` exclu.
@@ -133,19 +134,24 @@ export type LuAuDepart = { volume_min?: number; sl_min?: number };
 export const fenetreDuDepart = (lundi: string): { debut: string; debutSl: string; fin: string } =>
   ({ debut: ajouterJours(lundi, -7 * SEMAINES_LUES_AU_DEPART), debutSl: ajouterJours(lundi, -7 * SEMAINES_DE_LA_SL_AU_DEPART), fin: lundi });
 
-export function luAuDepart(lundi: string, activites: { date: string; min: number }[], competitions: string[]): LuAuDepart | null {
+export const NORMALE_PART = 0.7;
+export function luAuDepart(lundi: string, activites: { date: string; min: number }[], competitions: string[], connues: Map<string, boolean> = new Map()): LuAuDepart | null {
   const { debut, debutSl, fin } = fenetreDuDepart(lundi);
   const jours = new Set(competitions);
   const lues = activites.filter((a) => a.min > 0 && a.date >= debut && a.date < fin);
   const semaines = Array.from({ length: SEMAINES_LUES_AU_DEPART }, (_, i) => {
     const du = ajouterJours(debut, 7 * i);
     const au = ajouterJours(du, 7);
-    return { course: competitions.some((c) => c >= du && c < au), min: lues.filter((a) => a.date >= du && a.date < au).reduce((s, a) => s + a.min, 0) };
+    return { du, course: competitions.some((c) => c >= du && c < au), min: lues.filter((a) => a.date >= du && a.date < au).reduce((s, a) => s + a.min, 0) };
   });
-  const grosses = semaines.filter((s) => !s.course && s.min > 0).map((s) => s.min).sort((a, b) => b - a).slice(0, SEMAINES_RETENUES_AU_DEPART);
+  const apresUneCourse = (du: string) => semaines.some((x) => x.course && ajouterJours(x.du, 7) === du);
+  const candidates = semaines.filter((w) => !w.course && w.min > 0 && connues.get(w.du) !== false && (connues.has(w.du) || !apresUneCourse(w.du)));
+  const m = candidates.length ? mediane(candidates.map((w) => w.min)) : 0;
+  // Avec moins de 3 semaines, aucune comparaison ne dit qu'une est allégée.
+  const normales = candidates.filter((w) => connues.get(w.du) === true || candidates.length < 3 || w.min >= NORMALE_PART * m).slice(-SEMAINES_RETENUES_AU_DEPART).map((w) => w.min);
   const sl = Math.max(0, ...lues.filter((a) => a.date >= debutSl && !jours.has(a.date)).map((a) => a.min));
   const lu: LuAuDepart = {
-    ...(grosses.length ? { volume_min: Math.round(grosses.reduce((s, m) => s + m, 0) / grosses.length) } : {}),
+    ...(normales.length ? { volume_min: Math.round(normales.reduce((s, v) => s + v, 0) / normales.length) } : {}),
     ...(sl > 0 ? { sl_min: Math.round(sl) } : {}),
   };
   return Object.keys(lu).length ? lu : null;

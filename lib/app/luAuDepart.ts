@@ -18,6 +18,37 @@ async function lisible(coachId: string, usr: string | null): Promise<boolean> {
   return Boolean(accord);
 }
 
+// SES SEMAINES ÉCRITES PAR LE SITE DANS LA FENÊTRE (287) : normale (une charge, hors décharge, course, récupération, fatigue et reprise) ou non. Une normale que le coach a allégée dans Nolio sous 70 % de ce qui
+// était écrit ne l'est plus (A1).
+type SemaineLue = { lundi?: unknown; type?: unknown; gabarit?: unknown; echelle?: unknown; volume_min?: unknown };
+export const semaineNormale = (d: SemaineLue, branche: unknown): boolean =>
+  !/assimil|aff[uû]t|course|r[ée]cup|repris|all[ée]g/i.test(String(d.type ?? '')) && (!d.gabarit || d.gabarit === 'G1') && !d.echelle && branche !== 1;
+
+async function semainesConnues(coachId: string, usr: string, debut: string, fin: string, q: string): Promise<Map<string, boolean>> {
+  const connues = new Map<string, boolean>();
+  const service = clientService();
+  const { data: fiches } = await service.from('athletes_coaches').select('id').eq('coach_id', coachId).eq('nolio_athlete_id', usr);
+  const { data: liens } = fiches?.length ? await service.from('coaching').select('plan_id').in('athlete_id', fiches.map((f) => f.id as string)) : { data: null };
+  const { data: ecrites } = liens?.length ? await service.from('semaines_ecrites').select('donnees, branche').in('plan_id', liens.map((l) => l.plan_id as string)) : { data: null };
+  const volumes = new Map<string, number>();
+  for (const e of (ecrites ?? []) as { donnees: SemaineLue | null; branche?: unknown }[]) {
+    const lundi = String(e.donnees?.lundi ?? '');
+    if (!e.donnees || !(lundi >= debut && lundi < fin)) continue;
+    const normale = semaineNormale(e.donnees, e.branche) && connues.get(lundi) !== false;
+    connues.set(lundi, normale);
+    if (normale && typeof e.donnees.volume_min === 'number') volumes.set(lundi, e.donnees.volume_min);
+  }
+  if (!volumes.size) return connues;
+  type Prevue = { id: string; date_start: string; sport?: string | null; duration?: { value?: number } | null };
+  const prevues = await listeNolio<Prevue>(`planned/trainings/?date_from=${debut}&date_to=${ajouterJours(fin, -1)}${q}`);
+  for (const [lundi, ecrit] of volumes) {
+    const dansLaSemaine = prevues.filter((p) => p.date_start.slice(0, 10) >= lundi && p.date_start.slice(0, 10) < ajouterJours(lundi, 7));
+    const course = dansLaSemaine.filter((p) => SPORTS_COURSE.includes(String(p.sport))).reduce((s, p) => s + (p.duration?.value ?? 0) / 60, 0);
+    if (dansLaSemaine.length && course < 0.7 * ecrit) connues.set(lundi, false);
+  }
+  return connues;
+}
+
 export async function lireLuAuDepart(coachId: string, usr: string | null, lundi: string): Promise<LuAuDepart | null> {
   if (!(await lisible(coachId, usr))) return null;
   const { debut, fin } = fenetreDuDepart(lundi);
@@ -29,7 +60,7 @@ export async function lireLuAuDepart(coachId: string, usr: string | null, lundi:
   const reels = (await listeNolio<Reel>(`real/trainings/?date_from=${debut}&date_to=${dernier}&fields=id,date_start,duration,distance,sport${q}`)).map(sansVitesseImpossible);
   const activites = reels.filter((r) => SPORTS_COURSE.includes(String(r.sport)) && r.duration?.value)
     .map((r) => ({ date: r.date_start.slice(0, 10), min: (r.duration as { value: number }).value / 60 }));
-  return luAuDepart(lundi, activites, competitions);
+  return luAuDepart(lundi, activites, competitions, await semainesConnues(coachId, usr as string, debut, fin, q));
 }
 
 // LA DURÉE COURUE DE LA COURSE D'AVANT (moteur v1, 24/11/2026) : `course_precedente.duree_h` est la durée que l'athlète a COURUE, pas son temps visé ; lue dans Nolio, sur
