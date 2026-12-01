@@ -203,10 +203,22 @@ Liste de contrôle, dans l'ordre.
   la carte d'installation vide de « Bienvenue » se masque. Vérifié au rendu à 1 440 et 390 : sélecteur de date, fenêtres d'ajout
   d'une course, page d'une course, « Mon calendrier de courses », profil et ses tests, dossier d'une course de démonstration,
   connexion, « Me connecter », bibliothèque.
+- Fait au lot 3 (02/12/2026) : l'accueil de l'athlète (acheteur d'un plan : ses quatre états, sans objectif, préparation arrêtée,
+  entre deux objectifs, accueil complet) s'ouvre sur le bandeau (date, « Bonjour », compte) par un cadre commun (`Cadre`, dans
+  `AccueilAthlete.tsx`). L'accueil du coaché (`AccueilCoache`) l'avait déjà : il perd ses valeurs en dur. « Ta préparation »
+  (`app/app/plan`), le dossier de course (`DossierObjectif`), la fiche d'une course de préparation et « Tes tests » (`plan/zones`)
+  prennent le bandeau (retour à gauche, nom de la course ou titre) ; `EnTeteCourse` et `CorpsFichePreparation` ont l'option
+  `sansTitre` (dans l'app le titre est dans le bandeau, la fiche privée hors de l'app garde le sien). Les cartes de `TableauDeBord`
+  prennent les jetons (couleurs, tailles, rayons, ombre des cartes ; blocs sable en sauge). Les pages `plan/ensemble`, `plan/jour-j`
+  et `seance/[id]` ne sont que des redirections ; « Aller plus loin » et « Sans plan » avaient déjà le bandeau. Vérifié au rendu à
+  1 440 et 390 en démonstration (acheteur, et coaché avec `?coache=1`), sans débordement à 390. Rien des plans n'est rendu visible.
 - Reste (écarts connus) :
-  - **Hors des pages alignées** : l'accueil de l'athlète et les pages du plan (`AccueilAthlete`, `app/app/plan/*`, `EnTeteApp`,
-    `EnTeteMarque`), toujours sous l'ancien en-tête blanc ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
+  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (encore utilisés par la bibliothèque, « Mon calendrier », « Tes données »
+    de l'espace coach, `EnTeteGratuit`, la fiche privée d'une course) ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
     `TableauAthletes`, `Graphiques`, `SemaineQuiArrive`). Ils prennent déjà les noms de `Ui.tsx` et les jetons, pas encore le bandeau.
+  - **Dessins de l'accueil** : la montagne, la route et le damier d'arrivée (`TableauDeBord`) gardent leurs blancs translucides et leur
+    menthe en valeur de dessin ; les couleurs des séances d'une semaine (`charte`) sont des couleurs de données ; `Graphiques`
+    (31 valeurs) n'est pas repris ; « Aller plus loin » garde quelques `rounded-xl` et `text-teal` (valeurs égales aux jetons).
   - **Palettes de données** : les six couleurs des familles de la bibliothèque (`ToutesLesFiches`), les six couleurs d'état des
     inscriptions (`lib/app/saison.ts`, dont un orange et un vert clair sans jeton) et les couleurs du profil de la course
     (`ProfilCourse`, un dessin) sont des valeurs de données, pas des jetons. L'ambre y sert de couleur de famille et d'état, en plus
@@ -215,4 +227,4 @@ Liste de contrôle, dans l'ordre.
   - **Fenêtre du bas** : la croix de fermeture reste fixe pendant le défilement et passe sur le bord droit du champ du haut.
   - **Tableau « tronçon par tronçon »** d'un dossier de course : cinq colonnes sur téléphone (la trame en tolère trois).
   - **Carte « Installer l'app »** du compte : sans contenu sur un navigateur qui ne propose pas l'installation, il reste le titre.
-- Pages du plan, rien n'est rendu visible avant le lancement : seuls leurs noms de jetons changent.
+- Pages du plan : rien n'est rendu visible avant le lancement (vérifié en démonstration seulement).
