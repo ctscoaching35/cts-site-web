@@ -84,3 +84,7 @@
 @media (min-width: 1024px) { .fiche :global(.terrain) { padding: 18px 20px; } .fiche :global(.comprendre) { gap: 18px; } }
 .textuel :global(.tableau) td:last-child { text-align: left; }
 .textuel :global(.tableau) td { vertical-align: top; }
+
+/* Un document du site (CGV, confidentialité, mentions légales) : ses encadrés et son formulaire type, écrits pour le site,
+   prennent le bloc sauge de la trame. */
+.fiche > :global(section) > :global(div) { padding: 14px; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); background: var(--sauge-clair); font-size: var(--t-texte); }
