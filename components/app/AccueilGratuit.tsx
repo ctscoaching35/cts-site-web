@@ -34,6 +34,8 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
           <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport, et deux calculateurs." ou="Lire" />
         </div>
 
+        {/* Sur ordinateur, les photos se rangent à côté du texte (transparent sous 1024 px). */}
+        <div className={s.accueilDuo}>
         <Photo fichier="sommet" legende="Le trail, même loin de la montagne." alt="Deux personnes sur un rocher, au-dessus d’une rivière et des bois" />
 
         <div className={s.titreS}><h2>Dans la bibliothèque</h2></div>
@@ -54,6 +56,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
           Sans compte, tu vois tes résultats. Pour les garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
           <Link href="/app/me-connecter">Créer mon compte ›</Link>
         </p>
+        </div>
 
         <PlaceFixe planOuvert={planOuvert} coachs />
       </div>

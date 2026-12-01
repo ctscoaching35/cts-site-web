@@ -52,7 +52,8 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
           const al = texteAllureLigne(zones.tableau.lignes[i], profil, decalage);
           return (
             <li key={nom} className={clsx('grid gap-x-2 items-center min-h-[46px] border-t border-indigo/[0.06] text-[0.78rem] text-indigo',
-              aucunRepere ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)]')}>
+              aucunRepere ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)]',
+              !aucunRepere && estSeuil2(nom) && 'lg:pt-2.5 lg:gap-y-1.5')}>
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-[26px] rounded shrink-0" style={{ backgroundColor: TEINTES[i] ?? '#2F2D4E' }} aria-hidden />
                 <span className="min-w-0">

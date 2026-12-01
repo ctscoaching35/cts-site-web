@@ -627,3 +627,65 @@
 @media (min-width: 1024px) and (min-height: 760px) {
   .profilCote > header { position: sticky; top: 92px; }
 }
+
+/* ---------- Ordinateur : passe de design (retour du coach du 01/12/2026 : « on reperd en qualité sur fond blanc ») ----------
+   Le fond clair garde les courbes de niveau des bandeaux, les cartes prennent du relief et répondent à la souris, les titres
+   de section se lisent d'un coup d'œil, plus de texte posé sur le vide. Sous 1024 px, rien ne change. */
+.accueilDuo { display: contents; }
+@media (min-width: 1024px) {
+  .racine { --bord: #DCE6D7; --relief: 0 1px 2px rgba(33, 31, 56, .04), 0 16px 32px -26px rgba(33, 31, 56, .45); --relief-haut: 0 2px 4px rgba(33, 31, 56, .05), 0 24px 38px -24px rgba(33, 31, 56, .55);
+    min-height: calc(100vh - var(--barre-haut, 0px)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' width='400' height='300' fill='none' stroke='%230C6E5F' stroke-opacity='.075' stroke-width='1.2'%3E%3Cpath d='M0 -25C40 -47 120 -39 200 -15S360 -3 400 -25'/%3E%3Cpath d='M0 25C40 7 120 1 200 27S360 43 400 25'/%3E%3Cpath d='M0 75C40 65 120 47 200 69S360 85 400 75'/%3E%3Cpath d='M0 125C40 103 120 111 200 135S360 147 400 125'/%3E%3Cpath d='M0 175C40 157 120 151 200 177S360 193 400 175'/%3E%3Cpath d='M0 225C40 215 120 197 200 219S360 235 400 225'/%3E%3Cpath d='M0 275C40 253 120 261 200 285S360 297 400 275'/%3E%3Cpath d='M0 325C40 307 120 301 200 327S360 343 400 325'/%3E%3Cellipse cx='300' cy='225' rx='46' ry='16'/%3E%3Cellipse cx='300' cy='225' rx='24' ry='7'/%3E%3C/svg%3E"); background-size: 640px 480px; }
+
+  /* Les cartes : un bord un peu plus net, une ombre douce. Celles qui se cliquent se soulèvent. */
+  .rang, .carte, .liste, .fam, .zone, .une, .photo, .fichette { border-color: var(--bord); box-shadow: var(--relief); }
+  .fam .liste, .carte .liste, .carte .rang, .carte .zone { box-shadow: none; }
+  .rang:is(a, button), .fichette, .une, .pilier, .etape .bloc, .ajoutCarte, .liste a b, .liste a .ic, .rang > .ic, .famNav a { transition: transform .18s var(--doux), box-shadow .18s var(--doux), border-color .18s, color .18s, background-color .18s; }
+  .rang:is(a, button):hover, .fichette:hover, .une:hover, .pilier:hover { filter: none; transform: translateY(-2px); box-shadow: var(--relief-haut); }
+  .rang:is(a, button):hover, .fichette:not(.tout):hover, .une:hover { border-color: #A9D3C6; }
+  .rang:is(a, button):active, .fichette:active, .une:active, .pilier:active { transform: scale(.985); }
+  .rang:hover > .ic, .liste a:hover .ic { transform: translateX(3px); color: var(--vert); }
+  .liste a:hover b { filter: none; color: var(--vert); }
+  .famNav a:hover { filter: none; border-color: #A9D3C6; }
+  .pilier { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' width='400' height='300' fill='none' stroke='%23ffffff' stroke-opacity='.1' stroke-width='1.2'%3E%3Cpath d='M0 -25C40 -47 120 -39 200 -15S360 -3 400 -25'/%3E%3Cpath d='M0 25C40 7 120 1 200 27S360 43 400 25'/%3E%3Cpath d='M0 75C40 65 120 47 200 69S360 85 400 75'/%3E%3Cpath d='M0 125C40 103 120 111 200 135S360 147 400 125'/%3E%3Cpath d='M0 175C40 157 120 151 200 177S360 193 400 175'/%3E%3Cpath d='M0 225C40 215 120 197 200 219S360 235 400 225'/%3E%3Cpath d='M0 275C40 253 120 261 200 285S360 297 400 275'/%3E%3Cpath d='M0 325C40 307 120 301 200 327S360 343 400 325'/%3E%3Cellipse cx='300' cy='225' rx='46' ry='16'/%3E%3Cellipse cx='300' cy='225' rx='24' ry='7'/%3E%3C/svg%3E"); background-size: 420px 315px; }
+
+  /* Les titres de section : plus grands, avec une marque menthe. */
+  .titreS { margin-top: 22px; align-items: flex-end; }
+  .titreS h2 { font-size: 22px; }
+  .titreS h2::before { content: ""; display: block; width: 28px; height: 4px; margin-bottom: 9px; border-radius: 2px; background: var(--menthe); }
+
+  /* L'accueil du visiteur : chaque photo, entière, à côté d'un texte. */
+  .accueilDuo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 28px; align-items: start; margin-top: 14px; }
+  .accueilDuo > .photo { max-width: none; align-self: start; }
+  .accueilDuo > .photo:first-child { grid-column: 1 / span 6; grid-row: 1 / span 3; }
+  .accueilDuo > .titreS { grid-column: 7 / -1; grid-row: 1; margin-top: 0; }
+  .accueilDuo > .note { grid-column: 7 / -1; grid-row: 2; }
+  .accueilDuo > .vitrine { grid-column: 7 / -1; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .accueilDuo > .photo:not(:first-child) { grid-column: 1 / span 4; grid-row: 4; margin-top: 14px; }
+  .accueilDuo > .note:last-child { grid-column: 5 / -1; grid-row: 4; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; margin-top: 14px; padding: 28px 40px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); font-size: 17px; line-height: 1.5; font-weight: 600; color: var(--indigo); text-wrap: balance; }
+  .accueilDuo > .note:last-child a { display: flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--vert); color: var(--blanc); font-size: 14px; transition: filter .18s; }
+  .accueilDuo > .note:last-child a:hover { filter: brightness(1.1); }
+
+  /* Le calendrier : chaque course sur sa carte, plus de texte posé sur le fond. */
+  .calCols .etape { padding: 5px 0; }
+  .calCols .etape:not(.princ) .bloc { margin-left: 8px; padding: 12px 16px; border: 1px solid var(--bord); border-radius: 18px; background: var(--blanc); box-shadow: var(--relief); }
+  .calCols .etape.passe:not(.princ) .bloc { background: rgba(255, 255, 255, .6); box-shadow: none; }
+  .calCols .moisT { margin-left: 98px !important; margin-top: 20px !important; }
+  .calCols .etape:hover .bloc { filter: none; transform: translateY(-2px); box-shadow: var(--relief-haut); }
+  .calCols .etape:not(.princ):hover .bloc { border-color: #A9D3C6; }
+  .ajoutCarte { background: rgba(255, 255, 255, .55); }
+  .ajoutCarte:hover { background: var(--blanc); border-color: var(--vert); }
+  .passeesBtn { background: var(--blanc); }
+  .auj span { background: none; }
+
+  /* La bibliothèque : la une et les calculateurs à la même hauteur, sans creux. */
+  .biblioTete > .une { gap: 22px; padding: 16px; }
+  .biblioTete .une b { font-size: 22px; }
+  .biblioTete .une .d { margin-top: 8px; font-size: 13.5px; }
+  .biblioTete .duo { gap: 14px; }
+  .biblioTete .pilier { justify-content: flex-end; padding: 18px; }
+  .biblioTete .pilier .rond { width: 46px; height: 46px; margin-bottom: auto; }
+  .biblioTete .pilier b { font-size: 19px; }
+  .biblioTete .pilier .t { font-size: 13px; }
+  .fam { transition: box-shadow .18s var(--doux); }
+  .fam:hover { box-shadow: var(--relief-haut); }
+}

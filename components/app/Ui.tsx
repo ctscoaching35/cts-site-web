@@ -6,7 +6,7 @@ import { ECRIRE_A_CTS } from '@/lib/app/contact';
 
 export function Carte({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={clsx('bg-white rounded-2xl border border-indigo/[0.08] p-[18px]', className)}>
+    <section id={id} className={clsx('bg-white rounded-2xl border border-indigo/[0.08] p-[18px] lg:shadow-[0_16px_32px_-26px_rgba(33,31,56,0.45)]', className)}>
       {children}
     </section>
   );
