@@ -21,7 +21,7 @@ export type PhotoFiche = { fichier: string; alt: string; format: 'portrait' | 'p
 export const PHOTOS_FICHES: Record<string, PhotoFiche> = {
   'hydratation': { fichier: 'romain-boit', alt: 'Un coureur boit à sa gourde souple au coucher du soleil', format: 'portrait', pos: '50% 45%' },
   'descente': { fichier: 'descente-escaliers', alt: 'Un coureur descend un escalier en pierre dans un jardin', format: 'portrait', pos: '50% 62%' },
-  'renforcement': { fichier: 'chaise-arbre', alt: 'Une coureuse fait la chaise contre un grand arbre', format: 'portrait', pos: '50% 50%' },
+  'renforcement': { fichier: 'chaise-arbre', alt: 'Une coureuse fait la chaise contre un grand arbre', format: 'portrait', pos: '50% 90%' },
   'nutrition': { fichier: 'gourdes-canal', alt: 'Deux coureurs au bord d’un canal, une gourde souple à la main', format: 'paysage', pos: '50% 50%' },
   'chaussures': { fichier: 'chaussures-paves', alt: 'Deux paires de chaussures de trail sur des pavés', format: 'paysage', pos: '50% 60%' },
   'frequence-cardiaque': { fichier: 'montre-trail', alt: 'Une montre de sport affichant « Course Trail »', format: 'portrait', pos: '50% 50%' },
@@ -29,9 +29,9 @@ export const PHOTOS_FICHES: Record<string, PhotoFiche> = {
   'test-parole': { fichier: 'rires-gourde', alt: 'Deux coureurs rient au bord du canal', format: 'portrait', pos: '50% 35%' },
   'nutrition-avant-course': { fichier: 'juliette-ville', alt: 'Une coureuse noue ses cheveux dans une rue de ville au coucher du soleil', format: 'portrait', pos: '50% 40%' },
   'recuperation': { fichier: 'escaliers-assis', alt: 'Deux coureurs assis sur des marches', format: 'portrait', pos: '50% 62%' },
-  'charge-entrainement': { fichier: 'course-canal-dos', alt: 'Deux coureurs sur un chemin le long d’un canal', format: 'portrait', pos: '50% 55%' },
+  'charge-entrainement': { fichier: 'course-canal-dos', alt: 'Deux coureurs sur un chemin le long d’un canal', format: 'portrait', pos: '50% 100%' },
   'ultra': { fichier: 'vallee-montrer', alt: 'Deux coureurs regardent une vallée, l’une montre le chemin', format: 'paysage', pos: '40% 55%' },
-  'piliers-sante': { fichier: 'romain-portrait', alt: 'Un coureur debout, les bras croisés, sur un escalier de pierre', format: 'portrait', pos: '50% 40%' },
+  'piliers-sante': { fichier: 'romain-portrait', alt: 'Un coureur debout, les bras croisés, sur un escalier de pierre', format: 'portrait', pos: '50% 8%' },
 };
 
 export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string };
