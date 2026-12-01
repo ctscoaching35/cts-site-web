@@ -466,3 +466,6 @@
 .reps .pill { margin-top: 0 !important; }
 .rang.act { background: #FBF4E3; border-color: #EBDDB8; }
 .rang.act .eyebrow { color: #6B4A0C; }
+
+/* La tête d'une page du site ouverte dans l'app (fiche, calculateur, document). */
+.cadreTete { background-color: #2F2D4E; }
