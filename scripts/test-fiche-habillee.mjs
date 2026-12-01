@@ -43,3 +43,10 @@ test('chaque photo de fiche existe, et ne sert qu’à une fiche habillée', () 
 test('la page de la trame n’existe pas en production', () => {
   assert.match(lire('app/app/trame/page.tsx'), /NODE_ENV === 'production'\) notFound\(\)/);
 });
+
+test('le message clé et le bloc coaching d’une fiche sortent du corps pour être mis en tête et en bande', () => {
+  const src = lire('lib/app/ficheNative.ts');
+  assert.ok(src.includes('retenir') && src.includes('coaching'));
+  const comp = lire('components/app/FicheHabillee.tsx');
+  assert.ok(comp.includes('f.cle') && comp.includes('f.bande'));
+});
