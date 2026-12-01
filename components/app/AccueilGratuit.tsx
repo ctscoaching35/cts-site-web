@@ -42,11 +42,14 @@ export default function AccueilGratuit({ acces }: { acces: Pick<Acces, 'cas' | '
           </Link>
         </div>
 
-        <Link href="/app/courses" className={clsx(s.rang, s.press)}>
+        <Link href="/app/courses" className={clsx(s.affiche, s.press)}>
+          {/* La photo en entier, à ses proportions (retour du coach, 01/12) : jamais recadrée. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.vignette} src="/app/detail-calendrier.jpg" alt="" width={72} height={72} />
-          <span className={s.txt}><span className={s.eyebrow}>Avec un compte gratuit</span><b>Ton calendrier de courses</b><span>Ta saison d’un coup d’œil.</span></span>
-          <Ic p="chevron" />
+          <img src="/app/gourde.jpg" alt="" width={901} height={1350} />
+          <span className={s.rang}>
+            <span className={s.txt}><span className={s.eyebrow}>Avec un compte gratuit</span><b>Ton calendrier de courses</b><span>Ta saison d’un coup d’œil.</span></span>
+            <Ic p="chevron" />
+          </span>
         </Link>
 
         <Link href="/app/bibliotheque" className={clsx(s.rang, s.press)}>
