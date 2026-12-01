@@ -48,5 +48,21 @@ test('le message clé et le bloc coaching d’une fiche sortent du corps pour ê
   const src = lire('lib/app/ficheNative.ts');
   assert.ok(src.includes('retenir') && src.includes('coaching'));
   const comp = lire('components/app/FicheHabillee.tsx');
-  assert.ok(comp.includes('f.cle') && comp.includes('f.bande'));
+  assert.ok(comp.includes('<MessageCle ') && comp.includes('<BandeIndigo '), 'les briques de la trame, pas des classes à part');
+});
+
+test('la trame : une seule feuille de jetons, des briques communes, un mode d’emploi', () => {
+  const css = lire('components/app/habillage/habillage.module.css');
+  for (const jeton of ['--indigo:', '--vert:', '--menthe:', '--rayon:', '--rayon-bandeau:', '--relief:', '--ombre-couleur:', '--halo:', '--t-texte:', '--t-carte:']) {
+    assert.equal(css.split(jeton).length - 1, 1, `${jeton} se définit une seule fois`);
+  }
+  assert.doesNotMatch(lire('components/app/habillage/fiche.module.css'), /#[0-9A-Fa-f]{6}|font-size: [\d.]+px|border-radius: \d\dpx/, 'la carte de lecture ne porte aucune valeur à elle');
+  const briques = lire('components/app/habillage/Briques.tsx');
+  for (const b of ['TitreSection', 'CarteCouleur', 'MessageCle', 'CarteLecture', 'BandeIndigo', 'Rangee', 'Reperes', 'Carte', 'Champ', 'Bouton', 'PhotoTexte']) {
+    assert.match(briques, new RegExp(`export function ${b}\\(`), b);
+    assert.ok(lire('docs/TRAME_VISUELLE.md').includes(b), `${b} est au catalogue`);
+  }
+  assert.ok(lire('docs/TRAME_VISUELLE.md').split('\n').length <= 250);
+  assert.match(lire('components/app/AccueilGratuit.tsx'), /<CarteCouleur /);
+  assert.match(lire('components/app/habillage/PlaceFixe.tsx'), /<BandeIndigo /);
 });
