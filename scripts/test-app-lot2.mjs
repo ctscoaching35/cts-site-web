@@ -172,5 +172,5 @@ test('la barre du bas : sa place est gardée en bas des pages, sous la fiche ouv
   assert.match(lire('components/app/CadreSite.tsx'), /bottom-\[var\(--barre-app\)\]/);
   const barre = lire('components/app/BarreOnglets.tsx');
   assert.match(barre, /data-barre-app/);
-  assert.match(barre, /bg-\[#8FD1C3\] text-indigo/);
+  assert.match(barre, /bg-menthe text-indigo/);
 });
