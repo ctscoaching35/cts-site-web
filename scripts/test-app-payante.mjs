@@ -65,9 +65,10 @@ test('l’onglet Courses d’un acheteur ou d’un coaché mène toujours à /ap
   assert.doesNotMatch(lire('app/app/layout.tsx'), /hrefOngletCourses|coursesHref/);
 });
 
-test('l’en-tête est unique : « City to Summit », jamais « CTS COACHING », dans l’app de l’athlète ; le compte par les initiales', () => {
+test('l’en-tête est unique : le logo seul, sans nom écrit à côté (30/11/2026) ; le compte par les initiales', () => {
   const marque = lire('components/app/EnTeteMarque.tsx');
-  assert.match(marque, /CITY TO SUMMIT/);
+  assert.match(marque, /\/app\/logo\.png/);
+  assert.doesNotMatch(marque, />\s*CITY TO SUMMIT\s*</);
   for (const f of ['EnTeteApp', 'EnTeteGratuit', 'EnTeteSimple']) {
     const src = lire(`components/app/${f}.tsx`);
     assert.doesNotMatch(src, /CTS COACHING/, f);
@@ -79,9 +80,9 @@ test('l’en-tête est unique : « City to Summit », jamais « CTS COACHING »,
 
 test('la barre d’onglets n’a plus « Données » ni « Compte » ; elle suit l’ordre de lib/app/ongletsApp', () => {
   const barre = lire('components/app/BarreOnglets.tsx');
-  assert.match(barre, /ordreDesOnglets\(gratuit\)/);
+  assert.match(barre, /ordreDesOnglets\(gratuit, coache \|\|/);
   assert.doesNotMatch(barre, /titre: 'Données'|titre: 'Compte'/);
-  assert.match(lire('app/app/layout.tsx'), /<BarreOnglets gratuit=\{gratuit\} \/>/);
+  assert.match(lire('app/app/layout.tsx'), /<BarreOnglets gratuit=\{gratuit\} coache=\{coache\} \/>/);
 });
 
 test('le sélecteur « Ta préparation / Tes données » est sur les deux écrans, et les piliers passent de l’accueil à Tes données', () => {
