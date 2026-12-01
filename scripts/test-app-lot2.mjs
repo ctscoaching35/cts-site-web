@@ -137,9 +137,10 @@ test('le plan ne paraît sur les accueils que si les plans sont en vente', () =>
   assert.match(lire('app/app/page.tsx'), /await planOuvert\(\)/);
 });
 
-test('rien de promis qui n’existe pas : ni agenda, ni rappel, ni fiche « à compléter », ni note de maquette', () => {
+// Habillage (01/12) : « Fiche prête / à compléter », « À faire » et les calculateurs sont codés ; l'agenda et les rappels, non.
+test('rien de promis qui n’existe pas : ni agenda, ni rappel, ni note de maquette', () => {
   for (const f of ['components/app/AccueilGratuit.tsx', 'components/app/AccueilCompte.tsx', 'components/app/habillage/PlaceFixe.tsx', 'lib/app/outilsDuCompte.ts']) {
-    assert.doesNotMatch(affiche(f), /agenda\.|ton agenda|rappel|e-mail à l’ouverture|à compléter|fiche prête|À faire|Note de maquette|calculateurs|écris-nous/i, f);
+    assert.doesNotMatch(affiche(f), /agenda\.|ton agenda|rappel|e-mail à l’ouverture|Note de maquette|écris-nous/i, f);
   }
 });
 

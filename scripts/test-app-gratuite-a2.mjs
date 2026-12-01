@@ -515,7 +515,10 @@ test('« Aller plus loin » : les prix viennent de l’API, jamais écrits ; le 
   const page = readFileSync(`${RACINE}app/app/aller-plus-loin/page.tsx`, 'utf8');
   assert.match(page, /prixDesFormules\(\)/);
   assert.match(page, /planOuvert\(\)/);
-  assert.match(page, /Les plans ouvrent bientôt/);
+  // Retour du coach du 01/12/2026 : hors vente, aucune mention d'un plan ; la carte et « Lequel choisir ? » ne sont pas rendues.
+  assert.doesNotMatch(page, /Les plans ouvrent bientôt/);
+  assert.match(page, /\{ouvert && \(\s*<section/);
+  assert.match(page, /\{ouvert && \(\s*<Carte className="space-y-2">\s*<Surtitre>Lequel choisir/);
   assert.ok(!/\b(39|49|59|79)\s*(€|&nbsp;€)/.test(page), 'aucun prix du plan écrit en dur');
 });
 
