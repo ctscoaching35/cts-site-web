@@ -191,4 +191,9 @@ Liste de contrôle, dans l'ordre.
 
 - L'espace du coach et l'app du coaché (cartes de `components/app/Ui.tsx`) : seuls leurs rayons, bords et ombres sont
   alignés. Leurs pages restent à reprendre, une par une.
-- Les fiches « checklist », « rpe » et « zones », et les calculateurs : encore dans le cadre du site.
+- Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones » (carte de lecture : coches, « Pour comprendre »,
+  tableau des sept zones), les documents légaux (briques de la trame, texte de la page du site) et les deux calculateurs.
+- Les calculateurs gardent leur page du site (HTML et calcul inchangés) : `CadreSite` (option `peau`) y injecte
+  `public/app/peau-calculateur.css`, qui ne contient que des jetons de la trame, copiés de la feuille de l'habillage. Un
+  jeton de plus utilisé par la peau s'ajoute à la liste `JETONS_PEAU` de `CadreSite` (un test le vérifie).
+- Les pages de l'espace du coach et de l'app du coaché restent à reprendre (lot 2).
