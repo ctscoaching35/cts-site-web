@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import Installation from '@/components/app/Installation';
 import { BOUTON, Carte, Surtitre } from '@/components/app/Ui';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
 import { entrerDansLePlan } from '@/lib/app/actionsBienvenue';
 import { confirmationAVenir } from '@/lib/app/confirmation';
 import { confirmationDemandee, invitationAVenir } from '@/lib/app/invitation';
@@ -40,19 +41,17 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
   const nolio = (await donneesTableau(ctx).catch(() => null))?.nolio ?? null;
   const commencee = ctx.jour >= plan.course.date_debut_plan;
   return (
-    <main className="mx-auto max-w-md px-4 py-8 space-y-4">
-      <div className="text-center space-y-2">
-        {/* C11 : le logo de l'en-tête, sans le disque gris qui n'est pas de la charte. */}
-        <Image src="/logo/cts-logo-rond-blanc.png" alt="CTS Coaching" width={64} height={64} className="mx-auto w-16 h-16 object-contain" />
-        {/* Le nom de l'offre (O1 ; décision coach du 20/10/2026, point 5). */}
-        <div className="text-t-sur font-bold tracking-[0.14em] uppercase text-teal">Préparation CTS</div>
-        <h1 className="text-t-page font-extrabold text-indigo tracking-tight leading-tight">{nom ? `Bienvenue ${nom}` : 'Bienvenue'}</h1>
-        <p className="text-t-detail text-gris">{plan.course.nom} · {plan.course.format_clair}</p>
-      </div>
-
+    <Page className={s.etroite}>
+      {/* C11 : le logo de l'en-tête, sans le disque gris qui n'est pas de la charte. Le nom de l'offre (O1 ; décision coach du 20/10/2026, point 5). */}
+      <Bandeau sousCarte accueil={lien('/app', ctx)}>
+        <Titre surtitre="Préparation CTS" titre={nom ? `Bienvenue ${nom}` : 'Bienvenue'}>
+          <p>{plan.course.nom} · {plan.course.format_clair}</p>
+        </Titre>
+      </Bandeau>
+      <Corps monte>
       <dl className="grid grid-cols-2 gap-2.5">
         {c.reperes.map(([cle, valeur]) => (
-          <div key={cle} className="bg-white rounded-bloc border border-bord px-3.5 py-3">
+          <div key={cle} className="bg-blanc rounded-bloc border border-bord shadow-relief px-3.5 py-3">
             <dt className="text-t-micro font-bold tracking-[0.1em] uppercase text-gris">{cle}</dt>
             <dd className="mt-1 text-t-champ font-extrabold text-indigo leading-snug">{valeur}</dd>
           </div>
@@ -82,7 +81,7 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
       </Carte>
 
       {/* C11 : sans le titre « Installer l'app », qui redisait le bouton. */}
-      <Carte className="space-y-2.5">
+      <Carte className="space-y-2.5 empty:hidden">
         <Installation />
       </Carte>
 
@@ -97,6 +96,7 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
         {/* Q4 : le bouton de l'app ; « Entrer » reste après l'avertissement santé, qui doit être lu (CGV). */}
         <button type="submit" className={`${BOUTON} w-full`}>Entrer</button>
       </form>
-    </main>
+      </Corps>
+    </Page>
   );
 }

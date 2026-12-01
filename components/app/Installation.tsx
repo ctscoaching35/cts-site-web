@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BOUTON } from './Ui';
+import { BOUTON_SECONDAIRE } from './Ui';
 
 type Appareil = 'iphone' | 'android' | 'chrome' | 'safari' | 'firefox' | 'installee';
 
@@ -50,7 +50,7 @@ export default function Installation() {
     <div className="space-y-3 text-sm text-gris leading-relaxed">
       {invitation && (
         <>
-          <button type="button" onClick={() => invitation.prompt()} className={`${BOUTON} w-full`}>
+          <button type="button" onClick={() => invitation.prompt()} className={`${BOUTON_SECONDAIRE} w-full`}>
             Installer l’app
           </button>
           <p className="text-t-detail text-gris">L’app CTS s’ouvre ensuite dans sa propre fenêtre, depuis son icône.</p>

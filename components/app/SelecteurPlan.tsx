@@ -12,11 +12,11 @@ export default function SelecteurPlan({ actif, ctx }: { actif: EcranPlan; ctx: C
     { cle: 'donnees', titre: 'Tes données', chemin: '/app/donnees' },
   ];
   return (
-    <nav aria-label="Ton plan" className="grid grid-cols-2 gap-1 bg-sand-dark rounded-xl p-1">
+    <nav aria-label="Ton plan" className="grid grid-cols-2 gap-1 bg-sauge rounded-champ p-1">
       {ecrans.map((e) => (
         <Link key={e.cle} href={lien(e.chemin, ctx)} aria-current={e.cle === actif ? 'page' : undefined}
-          className={clsx('flex items-center justify-center min-h-11 rounded-[9px] text-[0.8125rem] text-center',
-            e.cle === actif ? 'bg-white text-indigo font-extrabold shadow-sm' : 'text-[#5E5C78] font-bold')}>
+          className={clsx('flex items-center justify-center min-h-11 rounded-bouton text-t-detail text-center',
+            e.cle === actif ? 'bg-blanc text-indigo font-extrabold shadow-relief' : 'text-gris font-bold')}>
           {e.titre}
         </Link>
       ))}

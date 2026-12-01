@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import EnTeteApp from '@/components/app/EnTeteApp';
+import { Demonstration } from '@/components/app/EnTeteApp';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { Pastille } from '@/components/app/habillage/Pieces';
+import s from '@/components/app/habillage/habillage.module.css';
 import { GraphiqueCharge, GraphiqueHooper, GraphiqueVolume } from '@/components/app/Graphiques';
 import SelecteurPlan from '@/components/app/SelecteurPlan';
 import { Piliers } from '@/components/app/TableauDeBord';
-import { Carte, LIEN, Surtitre, TITRE } from '@/components/app/Ui';
-import { contexte, lien, type Recherche } from '@/lib/app/contexte';
+import { Carte, LIEN, Surtitre } from '@/components/app/Ui';
+import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { moment } from '@/lib/app/plan';
 import { barresDeVolume, jaugeDuPlan, pointsHooper } from '@/lib/app/tableau';
 import { donneesTableau, saisonDuCoureur } from '@/lib/app/tableauDuPlan';
@@ -47,19 +50,20 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
   const piliers = !ctx.aLaMain && !ctx.sansObjectif && moment(ctx.plan, ctx.jour) !== 'avant'
     ? jaugeDuPlan(d.trame, d.realises, ctx.jour, ctx.coache ? d.debut ?? null : ctx.plan.course.rejoint?.lundi ?? null) : null;
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-        <SelecteurPlan actif="donnees" ctx={ctx} />
-        <div>
-          <h1 className={TITRE}>Tes données</h1>
+    <Page className={s.etroite}>
+      <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
+        <Titre surtitre="Ta préparation" titre="Tes données">
           {/* C40 : une seule phrase de mise à jour, et juste. Validé par le coach le 05/11/2026 (1A). */}
-          <p className="mt-1.5 text-t-detail text-gris leading-relaxed">
+          <p>
             {d.accord ? (ctx.coache ? 'Je les prends dans Nolio avec ton accord : rangées chaque dimanche soir, complétées chaque nuit.'
                 : 'Reprises de Nolio avec ton accord : rangées chaque dimanche soir, complétées chaque nuit.')
               : 'Tes séances faites ou manquées et leur durée : rangées chaque dimanche soir, complétées chaque nuit.'}
           </p>
-        </div>
+        </Titre>
+      </Bandeau>
+      {ctx.demonstration && <Demonstration ctx={ctx} />}
+      <Corps>
+        <SelecteurPlan actif="donnees" ctx={ctx} />
         {rien && !d.accord && (
           <Carte className="text-sm text-gris leading-relaxed">
             {/* B5 (audit du 03/11/2026) : un coaché à la main ou sans objectif, sans accord, n'a rien qui arrive le dimanche. */}
@@ -84,8 +88,8 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
           </Carte>
         )}
         {piliers && <Piliers jauge={piliers} />}
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }
 
@@ -94,8 +98,8 @@ function EnAttente({ titre, texte }: { titre: string; texte: string }) {
   return (
     <Carte className="space-y-2">
       <Surtitre>{titre}</Surtitre>
-      <div className="h-16 rounded-xl border border-dashed border-indigo/15 bg-sand/60 flex items-end gap-1.5 px-3 pb-2" aria-hidden>
-        {[30, 45, 38, 55, 48, 62].map((v, i) => <span key={i} className="flex-1 rounded-sm bg-indigo/[0.06]" style={{ height: `${v}%` }} />)}
+      <div className="h-16 rounded-champ border border-dashed border-bord-champ bg-sauge-clair flex items-end gap-1.5 px-3 pb-2" aria-hidden>
+        {[30, 45, 38, 55, 48, 62].map((v, i) => <span key={i} className="flex-1 rounded-sm bg-sauge" style={{ height: `${v}%` }} />)}
       </div>
       <p className="text-xs text-gris leading-relaxed">{texte}</p>
     </Carte>
