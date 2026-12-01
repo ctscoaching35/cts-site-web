@@ -507,7 +507,7 @@ function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (cham
       <div className={s.etatCorps}>
         <p>Les inscriptions sont ouvertes. Une fois ton dossard pris, passe la course en « Dossard obtenu ».</p>
         {lien('Lien d’inscription')}
-        {c.lien && <a className={clsx(s.btn, s.press)} href={c.lien} target="_blank" rel="noopener noreferrer"><Ic p="lien" />Aller m’inscrire</a>}
+        {c.lien && <a className={clsx(s.btn, s.contour, s.press)} href={c.lien} target="_blank" rel="noopener noreferrer"><Ic p="lien" />Aller m’inscrire</a>}
       </div>
     );
   }
