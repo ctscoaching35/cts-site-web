@@ -187,6 +187,7 @@
 .etape.princ .etat { color: var(--blanc); }
 .etape.princ .etat small { color: #D9DEE9; }
 .mini { grid-column: 2; grid-row: 1 / span 4; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; width: 62px; height: 76px; padding: 6px 4px 4px; border-radius: 12px; background: rgba(255, 255, 255, .08); align-self: center; }
+.mini.sansProfil { height: auto; padding: 0; background: none; justify-content: center; }
 .mini .jm { justify-content: center; min-height: 22px; padding: 2px 4px; font-size: 11px; }
 .sur { grid-column: 1; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--menthe); }
 .etape.passe .jour, .etape.passe .nom { color: var(--gris); }

@@ -223,7 +223,7 @@ function Ligne({ c, jour, ouvrir }: { c: Course; jour: string; ouvrir: () => voi
           <span className={s.nom}>{c.nom}</span>
           <span className={s.meta}>{mesure(c)}</span>
           {resultat}
-          <span className={s.mini}>{c.profil && <Silhouette hauteurs={c.profil} w={54} h={34} />}<span className={s.jm}>{compte}</span></span>
+          <span className={clsx(s.mini, !c.profil && s.sansProfil)}>{c.profil && <Silhouette hauteurs={c.profil} w={54} h={34} />}<span className={s.jm}>{compte}</span></span>
         </span>
       ) : (
         <span className={s.bloc}>
