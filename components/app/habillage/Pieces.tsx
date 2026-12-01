@@ -76,3 +76,14 @@ export function Frise({ mois }: { mois: ReturnType<typeof frise> }) {
     </span>
   );
 }
+
+// Une photo de l'app, en entier et à ses proportions (3:2) : jamais recadrée (retour du coach du 01/12/2026).
+export function Photo({ fichier, alt, legende }: { fichier: 'sommet' | 'vallee' | 'chaussures'; alt: string; legende?: string }) {
+  return (
+    <figure className={s.photo}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/app/${fichier}.jpg`} alt={alt} width={1200} height={801} loading="lazy" />
+      {legende && <figcaption>{legende}</figcaption>}
+    </figure>
+  );
+}

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Frise, Ic, LogoPuce, Pastille, PastilleEtat, type PICTOS } from './habillage/Pieces';
+import { Frise, Ic, LogoPuce, Pastille, Photo, PastilleEtat, type PICTOS } from './habillage/Pieces';
 import { Filo, PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
@@ -75,6 +75,8 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
         <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
         <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
         <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat={`${n} fiches`} />
+
+        <Photo fichier="vallee" alt="Une vallée boisée et sa rivière, deux petites silhouettes sur un rocher" />
 
         <Filo />
 

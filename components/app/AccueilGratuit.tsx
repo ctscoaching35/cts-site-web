@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Ic, LogoPuce, type PICTOS } from './habillage/Pieces';
+import { Ic, LogoPuce, Photo, type PICTOS } from './habillage/Pieces';
 import { Filo, PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { fichesEnAvant, nombreDeFiches, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 
 // L'accueil du visiteur (lot 2, maquette v5 validée par le coach, écran 1) : le surtitre « City to Summit », les quatre
-// piliers, le fil, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, la seule
-// photo de personnes de l'app. Chaque phrase d'un pilier dit ce qui existe : ni agenda ni e-mail d'ouverture des
+// piliers, le fil, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, et les photos
+// des coachs, toujours en entier. Chaque phrase d'un pilier dit ce qui existe : ni agenda ni e-mail d'ouverture des
 // inscriptions, qui ne sont pas codés.
 export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
   const n = nombreDeFiches(familles);
@@ -35,10 +35,13 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
           <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte={`${n} fiches courtes de deux kinés du sport.`} ou="Lire" />
         </div>
 
+        <Photo fichier="sommet" legende="Le trail, même loin de la montagne." alt="Deux personnes sur un rocher, au-dessus d’une rivière et des bois" />
+
         <Filo />
 
         <div className={s.titreS}><h2>Dans la bibliothèque</h2><span className={s.mq}>{n} fiches</span></div>
         <p className={s.note}>Les fiches de Juliette et Romain, kinés du sport, fondées sur la littérature.</p>
+        <Photo fichier="chaussures" alt="Deux paires de chaussures de trail sur des pavés" />
         <div className={s.vitrine}>
           {fichesEnAvant(familles, VITRINE_VISITEUR).map((f) => (
             <Link key={f.slug} href={`/app/bibliotheque/${f.slug}`} className={clsx(s.fichette, s.press)}>
