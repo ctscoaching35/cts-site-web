@@ -34,7 +34,8 @@ export const PHOTOS_FICHES: Record<string, PhotoFiche> = {
   'piliers-sante': { fichier: 'romain-portrait', alt: 'Un coureur debout, les bras croisés, sur un escalier de pierre', format: 'portrait', pos: '50% 8%' },
 };
 
-export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string };
+// retenir : le message clé, mis en tête comme une carte de couleur ; coaching : le bloc « En coaching individualisé », en bande indigo à la fin.
+export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string; retenir: string; coaching: string };
 
 const texte = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
 const premier = (html: string, motif: RegExp) => motif.exec(html)?.[1] ?? '';
@@ -46,8 +47,12 @@ export function lireFiche(slug: string): FicheLue | null {
   const titre = texte(premier(html, /<h1[^>]*>([\s\S]*?)<\/h1>/));
   const corpsBrut = premier(html, /<main[^>]*>([\s\S]*?)<\/main>/);
   if (!titre || !corpsBrut) return null;
-  const corps = corpsBrut
-    .replace(/<!--[\s\S]*?-->/g, '')
+  const sansNote = corpsBrut.replace(/<!--[\s\S]*?-->/g, '');
+  const retenir = premier(sansNote, /<div class="retenir">\s*<p>([\s\S]*?)<\/p>\s*<\/div>/).replace(/^\s*<strong>À retenir\.?<\/strong>\.?\s*/, '');
+  const coaching = premier(sansNote, /<div class="essentiel">([\s\S]*?)<\/div>/);
+  const corps = sansNote
+    .replace(/<div class="retenir">[\s\S]*?<\/div>/, '')
+    .replace(/<div class="essentiel">[\s\S]*?<\/div>/, '')
     .replace(/href="\/bibliotheque\/([a-z0-9-]+)"/g, 'href="/app/bibliotheque/$1"')
     .replace(/href="\/(calculateur[a-z-]*)"/g, 'href="/app/calculateurs/$1"');
   return {
@@ -56,5 +61,7 @@ export function lireFiche(slug: string): FicheLue | null {
     chapeau: texte(premier(html, /<p class="chapeau">([\s\S]*?)<\/p>/)),
     lecture: texte(premier(html, /<p class="lecture">([\s\S]*?)<\/p>/)),
     corps,
+    retenir,
+    coaching,
   };
 }

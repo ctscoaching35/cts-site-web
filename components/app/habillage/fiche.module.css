@@ -60,3 +60,23 @@
   .photo { position: sticky; top: 92px; aspect-ratio: auto; }
   .photo img { height: auto; }
 }
+
+/* Le message clé, en tête de la fiche : une carte de couleur, comme les cartes de l'accueil. */
+.cle { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: 22px; background: var(--vert); color: var(--blanc); box-shadow: 0 24px 38px -26px rgba(12, 110, 95, .7); }
+.cleEtiquette { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #CFE8E1; }
+.cle p { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5; }
+.cle strong { color: var(--blanc); }
+/* Le bloc coaching, en bande indigo à courbes de niveau, comme « Envie qu'on te suive ». */
+.bande { margin-top: 10px; padding: 26px 24px 28px; border-radius: 24px; background-color: var(--indigo); color: #F3F7F0; }
+.bande h2 { margin: 0 0 12px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--blanc); }
+.bande ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.bande li { position: relative; padding-left: 20px; line-height: 1.55; }
+.bande li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--menthe); }
+.bande strong { color: var(--blanc); }
+@media (min-width: 1024px) {
+  .cle { padding: 26px 32px; } .cle p { font-size: 20px; }
+  .bande { padding: 36px 44px 40px; } .bande h2 { font-size: 26px; }
+  .bande ul { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .bande li { padding: 18px 18px 18px 36px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; background: rgba(255, 255, 255, .06); }
+  .bande li::before { left: 16px; top: 1.45em; }
+}

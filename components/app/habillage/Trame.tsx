@@ -23,8 +23,7 @@ const CORPS_FICHE = `
   <tbody><tr><td>Poids avant</td><td>70,0 kg</td></tr><tr><td>Poids après</td><td>68,6 kg</td></tr><tr><td><strong>Pertes</strong></td><td><strong>environ 1,3 L par heure</strong></td></tr></tbody>
 </table></div>
 <div class="attention"><p><strong>Un point d’attention</strong> : l’encadré ambré signale ce qu’il ne faut pas rater, sans alarmer.</p></div>
-<div class="essentiel"><h2>Un encadré indigo</h2><ul><li><strong>Pour ce qui compte</strong> : une courte liste en puces menthe.</li><li><strong>Sur fond sombre</strong>, le texte passe en clair.</li></ul></div>
-<div class="retenir"><p><strong>À retenir.</strong> La conclusion d’une page tient dans un bloc vert, en une ou deux phrases.</p></div>`;
+`;
 
 function Section({ numero, titre, texte, children }: { numero: string; titre: string; texte: string; children: React.ReactNode }) {
   return (
@@ -58,8 +57,13 @@ export default function Trame() {
           </Section>
 
           <Section numero="2" titre="La carte de lecture (fiches, calculateurs)"
-            texte="Une grande carte blanche. Les titres de section portent un tiret menthe ; les encadrés (attention, essentiel, à retenir) ont chacun leur couleur.">
+            texte="Le message clé en carte de couleur, une grande carte blanche pour lire (titres à tiret menthe, encadré ambré pour les points d’attention), puis une bande indigo à courbes de niveau en fin de page.">
+            <aside className={f.cle}><span className={f.cleEtiquette}>À retenir</span><p>Le message clé d’une page passe en tête, dans une carte de couleur, comme les cartes de l’accueil.</p></aside>
             <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: CORPS_FICHE }} />
+            <section className={clsx(f.bande, s.contours)}>
+              <h2>Une bande indigo pour le coaching</h2>
+              <ul><li><strong>Des courbes de niveau</strong> en fond, comme le bandeau.</li><li><strong>Des cartes translucides</strong>, comme « Envie qu’on te suive ».</li><li><strong>Un seul message fort</strong>, en fin de page.</li></ul>
+            </section>
           </Section>
 
           <Section numero="3" titre="Les rangées et les états (calendrier, listes)"

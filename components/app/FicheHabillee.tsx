@@ -22,6 +22,12 @@ export default function FicheHabillee({ fiche, photo, retour, coin }: {
         </Titre>
       </Bandeau>
       <Corps monte>
+        {fiche.retenir && (
+          <aside className={f.cle}>
+            <span className={f.cleEtiquette}>À retenir</span>
+            <p dangerouslySetInnerHTML={{ __html: fiche.retenir }} />
+          </aside>
+        )}
         <div className={clsx(photo && f.avecPhoto)}>
           {photo && (
             <figure className={clsx(f.photo, photo.format === 'portrait' ? f.portrait : f.paysage)} style={{ '--pos': photo.pos } as React.CSSProperties}>
@@ -31,6 +37,7 @@ export default function FicheHabillee({ fiche, photo, retour, coin }: {
           )}
           <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: fiche.corps }} />
         </div>
+        {fiche.coaching && <section className={clsx(f.bande, s.contours)} dangerouslySetInnerHTML={{ __html: fiche.coaching }} />}
         <p className={s.note}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
         <Link href="/app/bibliotheque" className={clsx(f.retourBiblio, s.press)}>Toutes les fiches</Link>
       </Corps>
