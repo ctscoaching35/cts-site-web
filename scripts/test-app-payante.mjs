@@ -82,7 +82,7 @@ test('la barre d’onglets n’a plus « Données » ni « Compte » ; elle suit
   const barre = lire('components/app/BarreOnglets.tsx');
   assert.match(barre, /ordreDesOnglets\(gratuit, coache \|\|/);
   assert.doesNotMatch(barre, /titre: 'Données'|titre: 'Compte'/);
-  assert.match(lire('app/app/layout.tsx'), /<BarreOnglets gratuit=\{gratuit\} coache=\{coache\} \/>/);
+  assert.match(lire('app/app/layout.tsx'), /<BarreOnglets gratuit=\{gratuit\} coache=\{coache\} visiteur=/);
 });
 
 test('le sélecteur « Ta préparation / Tes données » est sur les deux écrans, et les piliers passent de l’accueil à Tes données', () => {
