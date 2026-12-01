@@ -201,7 +201,9 @@ test('lot 1 : aucune alerte ni agenda annoncés, « CTS » et non « City to Sum
   for (const f of ['components/app/AccueilGratuit.tsx', 'components/app/AccueilCoache.tsx', 'components/app/saison/CalendrierSaison.tsx',
     'app/app/courses/page.tsx', 'components/app/habillage/Pieces.tsx', 'components/app/EnTeteMarque.tsx']) {
     const affiche = lire(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join('\n');
-    assert.doesNotMatch(affiche, /alerte|rappel par|mon agenda|City to Summit|CITY TO SUMMIT|écris au coach|contacte ton coach/i, f);
+    assert.doesNotMatch(affiche, /alerte|rappel par|mon agenda|écris au coach|contacte ton coach/i, f);
+    // Lot 2 : « City to Summit » reste le seul surtitre de l'accueil du visiteur (maquette v5).
+    assert.equal(affiche.split(/city to summit/i).length - 1, f === 'components/app/AccueilGratuit.tsx' ? 1 : 0, f);
   }
   assert.doesNotMatch(lire('app/app/courses/page.tsx') + lire('components/app/saison/CalendrierSaison.tsx'), /Côte sauvage|Sept Combes/,
     'les courses inventées restent dans la démonstration');
