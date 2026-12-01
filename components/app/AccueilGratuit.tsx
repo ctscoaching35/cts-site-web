@@ -79,7 +79,7 @@ function Pilier({ ton, picto, href, titre, texte, ou }: {
 
 // Illustration (pas une course) : de la ville au sommet, sous forme de profil.
 function Cime() {
-  const d = 'M0 128H96C120 128 132 120 150 112S182 118 204 96S236 62 256 70S284 44 304 34S332 16 346 14S374 34 390 44';
+  const d = 'M0 128H96C120 128 132 120 150 112S182 118 204 96S236 62 256 70S284 44 304 34S332 16 346 14S374 34 390 44S430 82 480 98S600 124 760 128H1200';
   return (
     <svg className={s.cime} viewBox="0 0 390 190" aria-hidden="true">
       <g fill="#FFFFFF" fillOpacity=".08">
