@@ -616,8 +616,14 @@
   .profilCote > :not(header):not(.corps) { grid-column: 1 / -1; }
   .profilCote .titreS:first-child { margin-top: 0; }
   .zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* La démonstration passe au-dessus des deux colonnes. */
+  .profilCote > :not(header):not(.corps) { order: -1; }
 
   /* ---------- Compte, coaching ---------- */
   .kId { padding: 20px 16px 2px; }
   .coachImg { max-width: none; }
+}
+
+@media (min-width: 1024px) and (min-height: 760px) {
+  .profilCote > header { position: sticky; top: 92px; }
 }

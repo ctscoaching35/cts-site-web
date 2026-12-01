@@ -48,7 +48,13 @@ export function TesBadges({ etat, accord, aujourdhui, donnerAccord = null, coach
       ) : !etat && (
         <p className="text-xs text-[#5E5C78] leading-relaxed">{coache ? 'Je mets tes badges à jour chaque nuit, d’après toutes tes séances de course et de trail dans Nolio.' : 'Tes badges sont mis à jour chaque nuit, d’après toutes tes séances de course et de trail dans Nolio.'}</p>
       )}
-      {accord && FAMILLES.map(([famille, titre]) => (
+      {/* Repliés (retour du coach du 01/12/2026) : le compte en tête, la liste à la demande. */}
+      {accord && (
+      <details className="group">
+        <summary className="cursor-pointer list-none flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">
+          <span className="group-open:hidden">Voir ›</span><span className="hidden group-open:inline">Replier</span>
+        </summary>
+      {FAMILLES.map(([famille, titre]) => (
         <section key={famille} className="pt-2.5">
           <h3 className="text-[0.656rem] font-bold tracking-[0.1em] uppercase text-[#5E5C78] mb-2">{titre}</h3>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
@@ -72,6 +78,8 @@ export function TesBadges({ etat, accord, aujourdhui, donnerAccord = null, coach
           </ul>
         </section>
       ))}
+      </details>
+      )}
     </Carte>
   );
 }

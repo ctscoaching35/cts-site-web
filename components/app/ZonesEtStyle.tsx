@@ -23,6 +23,8 @@ const nomDeZone = (nom: string) => {
 // sa FC n'ayant pas le temps de monter ; le tableau promettait une FC à toutes ses fractions.
 export const NOTE_SEUIL2 = 'En relief, ta FC guide les blocs longs, de 6 à 15 min. Sur les fractions courtes, elle n’a pas '
   + 'le temps de monter : cours-les au ressenti, RPE 7.';
+// C38 : sans test complet, sous la 8.x.
+export const STYLE_SANS_TEST = 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Ta préparation en tient compte : ton point faible loin de ton objectif, ton point fort près de lui.';
 export const estSeuil2 = (nom: string) => /seuil 2/i.test(nom);
 
 // zones : celles du plan (Plan.zones) ; lignes : ses zones et leur RPE (Plan.mode_emploi.effort.zones, sans l'en-tête).
@@ -128,7 +130,7 @@ export function StyleCoureur({ profil, titre, plat = false, v1 = null }: { profi
         <Surtitre>{titre}</Surtitre>
         {/* C38 : Validé par le coach le 05/11/2026 (1A). */}
         <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
-          {v1 ? STYLE_SANS_TEST_V1[v1] : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Ta préparation en tient compte : ton point faible loin de ton objectif, ton point fort près de lui.'}
+          {v1 ? STYLE_SANS_TEST_V1[v1] : STYLE_SANS_TEST}
         </p>
       </Carte>
     );
