@@ -51,3 +51,36 @@
   .photo { position: sticky; top: 92px; aspect-ratio: auto; }
   .photo img { height: auto; }
 }
+
+/* La check-list (fiche « checklist ») : une case vide devant chaque ligne ; la ligne forte (« cle ») en gras. */
+.fiche :global(.coche) li { padding-left: 32px; }
+.fiche :global(.coche) li::before { left: 0; top: .32em; width: 18px; height: 18px; border: 2px solid var(--vert); border-radius: 6px; background: var(--blanc); }
+.fiche :global(.coche) li:global(.cle) { font-weight: 700; color: var(--indigo); }
+
+/* « Pour comprendre » (fiche « rpe ») : le second étage, séparé du premier par un filet menthe ; « Sur le terrain » en bloc sauge. */
+.fiche :global(.comprendre) { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; padding-top: 22px; border-top: 3px solid var(--menthe); }
+.fiche :global(.comprendre) > h2 { margin-top: 0; }
+.fiche :global(.comprendre) > * { margin-block: 0; }
+.fiche :global(.terrain) { padding: 14px; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
+.fiche :global(.schema) { margin-inline: auto; }
+
+/* Les sept zones (fiche « zones ») : une ligne par zone, son nom sur un aplat qui fonce de la récupération au sprint. */
+.fiche :global(table.zones) { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: var(--t-texte); }
+.fiche :global(table.zones) th { padding: 0 12px 2px; text-align: left; font-size: var(--t-sur); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.fiche :global(table.zones) td { padding: 11px 12px; vertical-align: middle; border-block: 1px solid var(--sauge); background: var(--blanc); }
+.fiche :global(table.zones) td:last-child { border-right: 1px solid var(--sauge); border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0; }
+.fiche :global(table.zones) td:global(.nomzone) { border: 0; border-radius: var(--rayon-champ) 0 0 var(--rayon-champ); color: var(--blanc); }
+.fiche :global(table.zones) td:global(.nomzone) strong { display: block; font-size: var(--t-texte); color: inherit; hyphens: none; }
+.fiche :global(table.zones) td:global(.nomzone) span { display: block; font-size: var(--t-note); line-height: 1.4; opacity: .9; }
+.fiche :global(table.zones) small { display: block; font-size: var(--t-note); color: var(--gris); }
+.fiche :global(table.zones) :global(tr.z1) td:global(.nomzone) { background: var(--sauge); color: var(--indigo); }
+.fiche :global(table.zones) :global(tr.z2) td:global(.nomzone) { background: var(--menthe); color: var(--indigo); }
+.fiche :global(table.zones) :global(tr.z3) td:global(.nomzone) { background: color-mix(in srgb, var(--vert) 55%, var(--menthe)); }
+.fiche :global(table.zones) :global(tr.z4) td:global(.nomzone) { background: color-mix(in srgb, var(--vert) 80%, var(--menthe)); }
+.fiche :global(table.zones) :global(tr.z5) td:global(.nomzone) { background: var(--vert); }
+.fiche :global(table.zones) :global(tr.z6) td:global(.nomzone) { background: color-mix(in srgb, var(--vert) 55%, var(--indigo)); }
+.fiche :global(table.zones) :global(tr.z7) td:global(.nomzone) { background: var(--indigo); }
+@media (max-width: 480px) { .fiche :global(table.zones) td { padding: 9px 8px; font-size: var(--t-detail); } .fiche :global(table.zones) td:global(.nomzone) { width: 40%; } }
+@media (min-width: 1024px) { .fiche :global(.terrain) { padding: 18px 20px; } .fiche :global(.comprendre) { gap: 18px; } }
+.textuel :global(.tableau) td:last-child { text-align: left; }
+.textuel :global(.tableau) td { vertical-align: top; }

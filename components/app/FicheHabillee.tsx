@@ -9,8 +9,8 @@ import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
 import { BandeIndigo, Bouton, CarteLecture, MessageCle, Verres } from './habillage/Briques';
 import type { FicheLue, PhotoFiche } from '@/lib/app/ficheNative';
 
-export default function FicheHabillee({ fiche, photo, retour, coin }: {
-  fiche: FicheLue; photo?: PhotoFiche; retour: { href: string; libelle: string }; coin?: { cas: string; email?: string } | null;
+export default function FicheHabillee({ fiche, photo, retour, coin, textuel }: {
+  fiche: FicheLue; photo?: PhotoFiche; textuel?: boolean; retour: { href: string; libelle: string }; coin?: { cas: string; email?: string } | null;
 }) {
   return (
     <Page>
@@ -29,7 +29,7 @@ export default function FicheHabillee({ fiche, photo, retour, coin }: {
               <img src={`/app/photos/${photo.fichier}.jpg`} alt={photo.alt} loading="eager" />
             </figure>
           )}
-          <CarteLecture html={fiche.corps} />
+          <CarteLecture html={fiche.corps} textuel={textuel} />
         </div>
         {fiche.coaching && <BandeIndigo surtitre="Aller plus loin" titre={fiche.coachingTitre || 'En coaching individualisé'}><Verres html={fiche.coaching} /></BandeIndigo>}
         <p className={s.note}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>

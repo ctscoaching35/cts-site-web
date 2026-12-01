@@ -7,7 +7,7 @@ import { lireBibliotheque, ficheParSlug } from '@/lib/app/bibliotheque';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { contexte, lien, type Recherche } from '@/lib/app/contexte';
 import FicheHabillee from '@/components/app/FicheHabillee';
-import { FICHES_HABILLEES, PHOTOS_FICHES, lireFiche } from '@/lib/app/ficheNative';
+import { FICHES_HABILLEES, FICHES_TABLEAUX_TEXTE, PHOTOS_FICHES, lireFiche } from '@/lib/app/ficheNative';
 
 // Une fiche ouverte dans l'app : la page du site elle-même (une seule source), dans un cadre,
 // sous la barre d'onglets. Seules les fiches de l'index de la bibliothèque s'ouvrent ici.
@@ -27,7 +27,7 @@ export default async function Fiche({
   // Les fiches déjà habillées dans l'app (même qualité que les autres pages) ; le texte reste celui de la page du site.
   const retourFiche = { href: ctx ? lien('/app/bibliotheque', ctx) : '/app/bibliotheque', libelle: 'Bibliothèque' };
   const lue = FICHES_HABILLEES.includes(fiche.slug) ? lireFiche(fiche.slug) : null;
-  if (lue) return <FicheHabillee fiche={lue} photo={PHOTOS_FICHES[fiche.slug]} retour={retourFiche} />;
+  if (lue) return <FicheHabillee fiche={lue} photo={PHOTOS_FICHES[fiche.slug]} retour={retourFiche} textuel={FICHES_TABLEAUX_TEXTE.includes(fiche.slug)} />;
   // Dans l'app jusqu'au bout (décision coach du 19/10/2026) : sans l'en-tête du site, ses liens restent dans l'app.
   return <CadreSite src={`/bibliotheque/${fiche.slug}`} titre={fiche.titre} retour={{ href: ctx ? lien('/app/bibliotheque', ctx) : '/app/bibliotheque', libelle: 'Retour' }} />;
 }

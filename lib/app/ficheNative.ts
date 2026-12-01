@@ -7,13 +7,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Les fiches déjà habillées dans l'app ; les autres s'ouvrent encore dans le cadre du site, jusqu'à leur tour.
+// Les fiches habillées dans l'app (toutes celles de la bibliothèque) ; une fiche absente de la liste s'ouvrirait dans le cadre du site.
 export const FICHES_HABILLEES = [
   'batons', 'cafeine', 'charge-entrainement', 'chaussures', 'descente', 'frequence-cardiaque', 'gut-training', 'hydratation',
   'nutrition-avant-course', 'nutrition-quotidien', 'nutrition', 'pieds', 'piliers-sante', 'recuperation', 'renforcement', 'sodium',
   'test-parole', 'ultra', 'vitesse-critique',
+  'checklist', 'rpe', 'zones',
 ];
-// Restent dans le cadre du site, en attendant leur habillage : checklist (coches), rpe (cartes) et zones (tableau des zones).
+// Les fiches dont les tableaux sont du texte, non des chiffres : leur dernière colonne reste à gauche.
+export const FICHES_TABLEAUX_TEXTE = ['checklist', 'rpe', 'zones'];
 
 // La photo d'une fiche (photos du coach, public/app/photos/) : entière à l'ordinateur, à côté du texte ; sur téléphone, un
 // cadrage choisi (pos = le point du cadre qu'on garde) et vérifié photo par photo.

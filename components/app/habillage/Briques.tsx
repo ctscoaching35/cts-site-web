@@ -44,8 +44,10 @@ export function MessageCle({ etiquette = 'À retenir', ton = 'v', html, children
 }
 
 // La carte de lecture : un texte long (fiche, explication). html : le corps d'une page du site, de confiance.
-export function CarteLecture({ html, children }: { html?: string; children?: React.ReactNode }) {
-  return html ? <article className={f.fiche} dangerouslySetInnerHTML={{ __html: html }} /> : <article className={f.fiche}>{children}</article>;
+// textuel : des tableaux de texte (la dernière colonne reste à gauche), non de chiffres.
+export function CarteLecture({ html, children, textuel = false }: { html?: string; children?: React.ReactNode; textuel?: boolean }) {
+  const classe = clsx(f.fiche, textuel && f.textuel);
+  return html ? <article className={classe} dangerouslySetInnerHTML={{ __html: html }} /> : <article className={classe}>{children}</article>;
 }
 
 // La bande indigo à courbes de niveau : un seul message fort, en fin de page. Ses cartes translucides : <Verres>.
