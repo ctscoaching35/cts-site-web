@@ -24,7 +24,7 @@ import { lignesDeZones, lignesDesEtapes, nomDeZone, ORDRE_ZONES, texteAllure, te
 // et `effacerStrategie`, déjà bâtis par la page.
 export type FicheDeCourse = { slug: string; titre: string; texte: string };
 
-const titreDeSection = 'pt-1 text-[1.1875rem] font-extrabold text-indigo tracking-tight';
+const titreDeSection = 'pt-1 text-t-section font-extrabold text-indigo tracking-tight';
 
 export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, profilHref, partager, effacerStrategie = null, avant = null, pied = null, retour = { href: '/app/courses', libelle: 'Tes courses' } }: {
   dossier: Dossier; fiches: FicheDeCourse[]; fiche: (slug: string) => string; nutritionHref: string | null;
@@ -97,15 +97,15 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       {zones.length > 0 ? (
         <Carte className="!pb-2.5">
           <Surtitre>Tes zones</Surtitre>
-          <div className="mt-2.5 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 pb-2 text-[0.625rem] font-bold tracking-[0.08em] uppercase text-[#5E5C78]">
+          <div className="mt-2.5 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 pb-2 text-t-micro font-bold tracking-[0.08em] uppercase text-gris">
             <span>Zone</span><span>FC</span><span>Allure</span>
           </div>
           <ul>
             {zones.map((z) => (
-              <li key={z.zone} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 items-center min-h-[46px] border-t border-indigo/[0.06] text-[0.78rem] text-indigo">
+              <li key={z.zone} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 items-center min-h-[46px] border-t border-sauge text-t-note text-indigo">
                 <span className="font-bold leading-tight">{z.libelle}</span>
-                <span className={texteFc(z.fc) ? '' : 'text-[#5E5C78]'}>{texteFc(z.fc)?.replace(/^FC /, '') ?? '—'}</span>
-                <span className={texteAllure(z.allure) ? '' : 'text-[#5E5C78]'}>{texteAllure(z.allure)?.replace(' /km', '') ?? '—'}</span>
+                <span className={texteFc(z.fc) ? '' : 'text-gris'}>{texteFc(z.fc)?.replace(/^FC /, '') ?? '—'}</span>
+                <span className={texteAllure(z.allure) ? '' : 'text-gris'}>{texteAllure(z.allure)?.replace(' /km', '') ?? '—'}</span>
               </li>
             ))}
           </ul>
@@ -114,7 +114,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       ) : profilHref && (
         <Carte className="space-y-1.5">
           <Surtitre>Tes zones</Surtitre>
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p>
+          <p className="text-t-detail text-gris leading-relaxed">Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p>
           <Link href={profilHref} className={LIEN}>Faire un test ›</Link>
         </Carte>
       )}
@@ -125,19 +125,19 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
           <p className="font-semibold text-indigo">Des exemples, pas un programme.</p>
           <div>
             {[...r.seances_types].sort((a, b) => ORDRE_ZONES.indexOf(a.zone) - ORDRE_ZONES.indexOf(b.zone)).map((s) => (
-              <details key={s.code} className="border-t first:border-t-0 border-indigo/[0.06]">
+              <details key={s.code} className="border-t first:border-t-0 border-sauge">
                 <summary className="cursor-pointer min-h-12 flex items-center justify-between gap-3 py-2">
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-indigo">{nom(s.zone)}</span>
-                    <span className="block text-[0.75rem] text-[#5E5C78]">{s.code} · {s.duree_min} min</span>
+                    <span className="block text-t-note text-gris">{s.code} · {s.duree_min} min</span>
                   </span>
-                  <span aria-hidden className="text-[#5E5C78]">›</span>
+                  <span aria-hidden className="text-gris">›</span>
                 </summary>
                 <div className="pb-3 space-y-2">
-                  <ul className="space-y-1 text-[0.8125rem] text-indigo">
+                  <ul className="space-y-1 text-t-detail text-indigo">
                     {lignesDesEtapes(s.etapes).map((l, i) => <li key={`${i}-${l}`}>{l}</li>)}
                   </ul>
-                  <p className="text-[0.8125rem] leading-relaxed">{s.consigne}</p>
+                  <p className="text-t-detail leading-relaxed">{s.consigne}</p>
                 </div>
               </details>
             ))}

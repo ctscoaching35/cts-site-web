@@ -30,21 +30,21 @@ export function CarteSaison({ plan, ligne, jour, href, reprise = false }: { plan
       <Surtitre ton="clair" as="div">Ta saison de fond</Surtitre>
       <div className="flex justify-between items-start gap-3">
         <div className="min-w-0">
-          <h2 className="text-[1.625rem] font-extrabold leading-tight">
+          <h2 className="text-t-page font-extrabold leading-tight">
             {tests ? 'Semaine de tests' : reprise ? SEMAINE_DE_REPRISE : ligne?.type === 'Assimilation' ? 'Semaine allégée' : theme ? `Bloc ${theme}` : `Saison ${fond.saison}`}
           </h2>
-          <p className="mt-1.5 text-[0.8125rem] text-[#D6D5E6]">Du {dateCourte(fond.debut)} au {dateCourte(fond.fin)}</p>
+          <p className="mt-1.5 text-t-detail text-sur-indigo-discret">Du {dateCourte(fond.debut)} au {dateCourte(fond.fin)}</p>
         </div>
         {!tests && (
           <div className="shrink-0 text-center bg-white/10 rounded-xl px-3 py-2.5">
-            <div className="text-[0.6875rem] text-[#D6D5E6]">Tes tests</div>
+            <div className="text-t-sur text-sur-indigo-discret">Tes tests</div>
             <div className="text-base font-extrabold leading-tight">
               {enSemaines(joursEntre(jour, (fond.tests_les ?? [fond.tests_le]).find((t) => t >= ajouterJours(jour, -6)) ?? fond.tests_le))}
             </div>
           </div>
         )}
       </div>
-      <p className="text-[0.875rem] leading-relaxed">
+      <p className="text-t-texte leading-relaxed">
         {tests ? 'Vitesse critique et test de la parole : tes zones et ton profil à jour, et le thème de ta saison suivante.'
           : theme ? TRAVAIL[theme] ?? '' : 'Une saison pour progresser entre deux objectifs, un thème par bloc.'}
       </p>
@@ -81,7 +81,7 @@ export function BlocsDeLaSaison({ trame, jour }: { trame: LigneTrame[]; jour: st
   return (
     <Carte className="!pb-1.5">
       <Surtitre>Ta saison, bloc par bloc</Surtitre>
-      <p className="mt-1 mb-1 text-xs text-[#5E5C78] leading-relaxed">
+      <p className="mt-1 mb-1 text-xs text-gris leading-relaxed">
         Trois blocs de quatre semaines, la dernière allégée, ton terrain chaque semaine ; je prépare tes séances chaque
         dimanche dans Nolio.
       </p>
@@ -89,18 +89,18 @@ export function BlocsDeLaSaison({ trame, jour }: { trame: LigneTrame[]; jour: st
         {etapes.map((e) => {
           const moment = e.au < jour ? 'fait' : e.du <= jour ? 'encours' : 'avenir';
           return (
-            <li key={e.cle} className={clsx('grid grid-cols-[22px_1fr] gap-x-2.5 py-3 border-t border-indigo/[0.06] first:border-t-0',
-              moment === 'encours' && 'bg-[#E1EFEA] -mx-2.5 px-2.5 rounded-xl border-t-0')}>
+            <li key={e.cle} className={clsx('grid grid-cols-[22px_1fr] gap-x-2.5 py-3 border-t border-sauge first:border-t-0',
+              moment === 'encours' && 'bg-sauge -mx-2.5 px-2.5 rounded-xl border-t-0')}>
               <span aria-hidden className={clsx('mt-0.5 w-[18px] h-[18px] rounded-full',
                 moment === 'fait' ? 'bg-teal' : moment === 'encours' ? 'bg-teal-dark' : 'border-2 border-indigo/25')} />
               <span className="min-w-0">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className={clsx('text-sm text-indigo', moment === 'encours' ? 'font-extrabold' : 'font-bold')}>
-                    {e.titre}{moment === 'encours' && <span className="ml-2 text-[0.6875rem] font-bold text-teal-dark">tu es ici</span>}
+                    {e.titre}{moment === 'encours' && <span className="ml-2 text-t-sur font-bold text-teal-dark">tu es ici</span>}
                   </span>
-                  <span className="text-xs font-bold text-[#5E5C78] whitespace-nowrap">{dateLongue(e.du, true).replace(/^\S+ /, '')}</span>
+                  <span className="text-xs font-bold text-gris whitespace-nowrap">{dateLongue(e.du, true).replace(/^\S+ /, '')}</span>
                 </span>
-                {e.texte && <span className="block mt-1 text-[0.78rem] text-[#4A4866] leading-snug">{e.texte}</span>}
+                {e.texte && <span className="block mt-1 text-t-note text-gris leading-snug">{e.texte}</span>}
               </span>
             </li>
           );

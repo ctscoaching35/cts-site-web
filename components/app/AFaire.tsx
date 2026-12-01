@@ -15,20 +15,20 @@ export default function AFaire({ lignes, series }: { lignes: LigneUrgente[]; ser
   const ligne = 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07]';
   return (
     <Carte id="a-faire" className="!p-5 scroll-mt-6">
-      <h2 className="text-[0.8125rem] font-extrabold tracking-[0.1em] uppercase text-[#8A3326]">{TEXTES_A_FAIRE.titre} · {n}</h2>
+      <h2 className="text-t-detail font-extrabold tracking-[0.1em] uppercase text-danger">{TEXTES_A_FAIRE.titre} · {n}</h2>
       <ul className="mt-1">
         {series > 0 && (
           <li className={ligne}>
-            <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug"><strong>{texteDesSeries(series)}</strong></p>
+            <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug"><strong>{texteDesSeries(series)}</strong></p>
             <Link href="/app/coach/series-du-samedi" className={`${BOUTON_POINT} bg-white text-indigo border border-indigo/20 hover:bg-sand`}>Voir ›</Link>
           </li>
         )}
         {lignes.map(({ athleteId, nom, point }) => (
           <li key={point.cle} className={ligne}>
-            <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+            <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
               <Link href={`/app/coach/athlete/${athleteId}`} className="font-bold text-indigo hover:underline">{nom}</Link>
               {' · '}{point.texte.charAt(0).toUpperCase()}{point.texte.slice(1)}
-              {point.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{point.sous}</span>}
+              {point.sous && <span className="block mt-0.5 text-xs text-gris">{point.sous}</span>}
             </p>
             {!point.sansGeste && (
               <div className="flex items-center gap-2">

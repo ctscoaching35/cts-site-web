@@ -34,18 +34,18 @@ export default function StrategieCourse({ lignes, href, fiche, ultra, externe = 
       {duree && <Lignes lignes={[duree]} />}
       {strategie ? (
         <div className="bg-sand rounded-xl px-4 py-3">
-          <p className="text-xs text-[#5E5C78]">Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>
+          <p className="text-xs text-gris">Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>
           <dl className="mt-1">
             {strategie.cartes.map((c) => (
-              <div key={c.nom} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 border-b last:border-b-0 border-indigo/[0.08]">
+              <div key={c.nom} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 border-b last:border-b-0 border-bord">
                 <dt className="text-sm font-bold text-indigo">{c.nom}</dt>
-                <dd className="text-sm text-indigo">{c.valeur}{c.sous ? <span className="text-[#4A4866]"> {c.sous}</span> : null}</dd>
+                <dd className="text-sm text-indigo">{c.valeur}{c.sous ? <span className="text-gris"> {c.sous}</span> : null}</dd>
               </div>
             ))}
           </dl>
         </div>
       ) : (
-        <p className="text-sm text-[#4A4866] leading-relaxed">
+        <p className="text-sm text-gris leading-relaxed">
           Ta stratégie de course se construit avec le calculateur : il part de ta durée et de ton niveau, et tient compte de
           ton intestin, de la chaleur et de ta sueur. Glucides, boisson, sodium et caféine, heure par heure.
           {!externe && ' Garde-la : elle s’inscrit ici, sans avoir à la refaire.'}
@@ -55,30 +55,30 @@ export default function StrategieCourse({ lignes, href, fiche, ultra, externe = 
         : <Link href={href} className={bouton}>{strategie ? 'Modifier ma stratégie' : 'Construis ta stratégie de course'}</Link>}
       {strategie && effacer && !externe && (
         <details>
-          <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-[#5E5C78] underline underline-offset-2">Effacer ma stratégie</summary>
+          <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-gris underline underline-offset-2">Effacer ma stratégie</summary>
           <form action={effacer} className="pb-1 space-y-2">
             {/* Validé par le coach le 05/11/2026 (1A). */}
-            <p className="text-sm text-[#4A4866]">Ta stratégie gardée s’efface ; le calculateur reste là pour la refaire.</p>
+            <p className="text-sm text-gris">Ta stratégie gardée s’efface ; le calculateur reste là pour la refaire.</p>
             <button type="submit" className={BOUTON_DANGER}>Confirmer</button>
           </form>
         </details>
       )}
       {fiches.length > 0 && (
         <div className="pt-3">
-          <h3 className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-[#5E5C78]">À lire avant ta course</h3>
+          <h3 className="text-t-sur font-bold tracking-[0.12em] uppercase text-gris">À lire avant ta course</h3>
           <ul className="mt-1">
             {fiches.map(({ slug, f }) => {
               const contenu = (
                 <>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-indigo">{f.titre}</span>
-                    <span className="block text-[0.75rem] text-[#5E5C78] mt-0.5 leading-snug">{f.texte}</span>
+                    <span className="block text-t-note text-gris mt-0.5 leading-snug">{f.texte}</span>
                   </span>
-                  <span aria-hidden className="text-[#5E5C78]">›</span>
+                  <span aria-hidden className="text-gris">›</span>
                 </>
               );
               return (
-                <li key={slug} className="border-b last:border-b-0 border-indigo/[0.06]">
+                <li key={slug} className="border-b last:border-b-0 border-sauge">
                   {externe ? <a href={fiche(slug)} className={ligne}>{contenu}</a>
                     : <Link href={fiche(slug)} className={ligne}>{contenu}</Link>}
                 </li>

@@ -1,6 +1,6 @@
 /* L'habillage de l'app (lot 1, maquette validée par le coach le 30/11/2026) : bandeau indigo, courbes de niveau, grandes
    dates, cartes arrondies. Repris de la maquette ; les lots suivants s'en servent. */
-.racine {
+.racine, .jetons {
   /* ===== LES JETONS DE LA TRAME (docs/TRAME_VISUELLE.md) : toute valeur de l'app vient d'ici. ===== */
   /* Couleurs. Indigo : le cadre. Vert : l'action et le message clé. Menthe : l'accent. Blanc : la lecture. Ambre : l'attention. */
   --indigo: #2F2D4E; --indigo-nuit: #211F38; --vert: #0C6E5F; --vert-fonce: #085044; --menthe: #8FD1C3;
@@ -21,9 +21,10 @@
   --t-micro: 10px; --t-sur: 11px; --t-note: 12px; --t-detail: 13px; --t-texte: 14px; --t-fort: 15px; --t-champ: 16px;
   --t-chiffre: 17px; --t-carte: 18px; --t-bande: 22px; --t-section: 19px; --t-page: 27px; --t-accueil: 31px;
   --doux: cubic-bezier(.22, .8, .26, 1);
-  margin: 0 auto; max-width: 42rem; color: var(--encre); font-size: var(--t-texte); line-height: 1.45;
 }
-@media (min-width: 1024px) { .racine { --pas: 18px; --marge: 32px; --t-section: 22px; --t-page: 34px; --t-accueil: 40px; } }
+/* Les jetons sont aussi posés sur la page entière (.jetons, mise en page de l'app) : les briques de Ui.tsx et les espaces hors habillage s'en servent. */
+.racine { margin: 0 auto; max-width: 42rem; color: var(--encre); font-size: var(--t-texte); line-height: 1.45; }
+@media (min-width: 1024px) { .racine, .jetons { --pas: 18px; --marge: 32px; --t-section: 22px; --t-page: 34px; --t-accueil: 40px; } }
 .racine :focus-visible { outline: 3px solid var(--menthe); outline-offset: 2px; }
 .racine h1, .racine h2, .racine h3, .racine h4, .racine p, .racine figure { margin: 0; }
 .eyebrow { font-size: var(--t-sur); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

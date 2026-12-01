@@ -47,7 +47,7 @@ export default function CorpsFichePreparation({ fiche, calculateur, cheminFiche,
           <Puces puces={d.mecanique.puces} />
         </Partie>
       )}
-      <h2 className="pt-3 text-[1.25rem] font-extrabold text-indigo tracking-tight">{j.titre}</h2>
+      <h2 className="pt-3 text-t-section font-extrabold text-indigo tracking-tight">{j.titre}</h2>
       <Partie titre={j.nutrition.titre}>
         <StrategieCourse lignes={j.nutrition.lignes as [string, string][]} href={calculateur} fiche={cheminFiche}
           ultra={Boolean(j.fiche_ultra)} externe={externe} strategie={strategie} effacer={effacer} />

@@ -14,7 +14,7 @@ import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
 // coach du 16/11/2026). Tous les textes viennent de QUESTIONS_COACHING (lib/app/coachingRegles.ts). Ce que l'app sait déjà
 // (l'expérience, les tests, les courses) n'est pas redemandé : le serveur le joint. Le contrôle est refait côté serveur.
 const etiquette = 'block text-xs font-semibold text-indigo mb-1.5';
-const aide = 'mt-1 text-xs text-[#5E5C78] leading-relaxed';
+const aide = 'mt-1 text-xs text-gris leading-relaxed';
 
 type Valeurs = {
   nom: string; naissance: string; ville: string;
@@ -59,7 +59,7 @@ function Section({ n, titre, facultatif, children }: { n: string; titre: string;
     <Carte className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <Surtitre>{n} · {titre}</Surtitre>
-        {facultatif && <span className="text-[0.6875rem] font-semibold text-[#5E5C78]">{facultatif}</span>}
+        {facultatif && <span className="text-t-sur font-semibold text-gris">{facultatif}</span>}
       </div>
       {children}
     </Carte>
@@ -85,7 +85,7 @@ function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3 }: { id: stri
     <div>
       <label htmlFor={id} className={etiquette}>{titre}</label>
       <textarea id={id} rows={lignes} value={valeur} onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-[10px] border border-indigo/20 bg-white px-3 py-2.5 text-sm text-indigo outline-none focus:border-teal" />
+        className="w-full rounded-champ border border-indigo/20 bg-white px-3 py-2.5 text-sm text-indigo outline-none focus:border-teal" />
       {aideTexte && <p className={aide}>{aideTexte}</p>}
     </div>
   );
@@ -99,13 +99,13 @@ function Un({ nom, titre, choix, valeur, onChange, large, sous }: { nom: string;
       <div className={clsx('flex gap-2', large ? 'flex-col' : 'flex-wrap')}>
         {choix.map((c) => (
           <label key={c.cle} className={clsx(large ? 'flex items-start py-2.5 leading-relaxed' : 'inline-flex items-center', 'min-h-11 px-3.5 rounded-xl border text-sm font-semibold cursor-pointer focus-within:ring-2 focus-within:ring-teal/50',
-            valeur === c.cle ? 'border-teal bg-[#E1EFEA] text-teal-dark' : 'border-indigo/20 bg-white text-indigo')}>
+            valeur === c.cle ? 'border-teal bg-sauge text-teal-dark' : 'border-indigo/20 bg-white text-indigo')}>
             <input type="radio" name={nom} value={c.cle} checked={valeur === c.cle} onChange={() => onChange(c.cle)} className="sr-only" />
             {c.titre}
           </label>
         ))}
       </div>
-      {sous && <p className="text-sm text-[#5E5C78] leading-relaxed mt-2">{sous}</p>}
+      {sous && <p className="text-sm text-gris leading-relaxed mt-2">{sous}</p>}
     </fieldset>
   );
 }
@@ -136,7 +136,7 @@ function Plusieurs({ titre, choix, valeur, onChange, aideTexte }: {
       <div className="flex flex-wrap gap-2">
         {choix.map((c) => (
           <label key={c.cle} className={clsx('inline-flex items-center min-h-11 px-3.5 rounded-xl border text-sm font-semibold cursor-pointer focus-within:ring-2 focus-within:ring-teal/50',
-            valeur.includes(c.cle) ? 'border-teal bg-[#E1EFEA] text-teal-dark' : 'border-indigo/20 bg-white text-indigo')}>
+            valeur.includes(c.cle) ? 'border-teal bg-sauge text-teal-dark' : 'border-indigo/20 bg-white text-indigo')}>
             <input type="checkbox" checked={valeur.includes(c.cle)} onChange={() => bascule(c.cle)} className="sr-only" />
             {c.titre}
           </label>
@@ -208,7 +208,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       </Bandeau>
       <Corps>
     <form onSubmit={envoyer} className="space-y-4">
-      {envoyeeLe && <p className="text-[0.8125rem] font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
+      {envoyeeLe && <p className="text-t-detail font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
 
       <Section n="01" titre={Q.toi.titre}>
         <Texte id="nom" titre={Q.toi.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
@@ -279,7 +279,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       </Section>
 
       <Section n="09" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
-        <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" className="mt-1 w-4 h-4 accent-teal shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
           <span>{Q.sante.consentement}</span>
         </label>
@@ -294,7 +294,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
           <legend className={etiquette}>{Q.appel.moments}</legend>
           <div role="group" className="grid grid-cols-[1fr_repeat(3,minmax(0,1fr))] gap-x-2 gap-y-1.5 items-center">
             <span />
-            {PLAGES.map((p) => <span key={p.cle} className="text-center text-xs font-semibold text-[#5E5C78]">{p.titre}</span>)}
+            {PLAGES.map((p) => <span key={p.cle} className="text-center text-xs font-semibold text-gris">{p.titre}</span>)}
             {JOURS.map((j) => (
               <div key={j.cle} className="contents">
                 <span className="text-sm font-semibold text-indigo">{j.titre}</span>
@@ -303,7 +303,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
                   const coche = v.moments.includes(cle);
                   return (
                     <label key={cle} className={clsx('flex items-center justify-center min-h-11 rounded-xl border cursor-pointer focus-within:ring-2 focus-within:ring-teal/50',
-                      coche ? 'border-teal bg-[#E1EFEA] text-teal-dark' : 'border-indigo/20 bg-white text-transparent')}>
+                      coche ? 'border-teal bg-sauge text-teal-dark' : 'border-indigo/20 bg-white text-transparent')}>
                       <input type="checkbox" className="sr-only" checked={coche} aria-label={`${j.titre} ${p.titre.toLowerCase()}`}
                         onChange={() => pose('moments')(coche ? v.moments.filter((x) => x !== cle) : [...v.moments, cle])} />
                       <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -319,9 +319,9 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       </Section>
 
       <div className="space-y-3">
-        {erreur && <p role="alert" className="text-sm text-[#9A3B2C]">{erreur}</p>}
+        {erreur && <p role="alert" className="text-sm text-danger">{erreur}</p>}
         <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>{envoyeeLe ? Q.metAJour : Q.envoyer}</button>
-        <p className="text-xs text-[#5E5C78] leading-relaxed">{Q.ensuite} {Q.effacement}</p>
+        <p className="text-xs text-gris leading-relaxed">{Q.ensuite} {Q.effacement}</p>
       </div>
     </form>
       </Corps>

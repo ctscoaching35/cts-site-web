@@ -31,11 +31,11 @@ type Repere = [titre: string, valeur: string | null, source: string | null];
 type Ligne = { ok: boolean; texte: string };
 type Cle = keyof ValeursDeLaCarte;
 
-const CHAMP = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white disabled:bg-sand disabled:text-[#5E5C78]';
+const CHAMP = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white disabled:bg-sand disabled:text-gris';
 const LIBELLE = 'block text-xs font-semibold text-indigo';
-const AIDE = 'text-[0.72rem] leading-relaxed text-[#5E5C78]';
-const SURLIGNE = 'rounded-xl bg-[#FFF6E5] ring-1 ring-[#C8952E] p-2.5';
-const PUCE = 'inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-[10px] border border-indigo/20 bg-white text-[0.8rem] text-indigo has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal';
+const AIDE = 'text-t-note leading-relaxed text-gris';
+const SURLIGNE = 'rounded-xl bg-ambre-fond ring-1 ring-ambre p-2.5';
+const PUCE = 'inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-champ border border-indigo/20 bg-white text-t-detail text-indigo has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal';
 const SECTION = 'text-sm font-extrabold text-indigo';
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const sansEfforts = (le: string): EffortsDuTest => ({ le, duree1: '', distance1: '', duree2: '', distance2: '' });
@@ -231,14 +231,14 @@ export default function CarteSavoir({
     // « son-profil » : l'adresse que prennent « Son profil › » et la revue du dimanche.
     <Carte id="son-profil" className="!p-5 space-y-4 scroll-mt-6">
       <Surtitre>{t.titre}</Surtitre>
-      <p className={clsx('flex gap-2 items-start rounded-xl p-3 text-sm font-bold', complet ? 'bg-[#E3EFE9] text-[#22604F]' : 'bg-[#FFF6E5] text-[#7A520D]')}>
+      <p className={clsx('flex gap-2 items-start rounded-xl p-3 text-sm font-bold', complet ? 'bg-sauge text-vert-fonce' : 'bg-ambre-fond text-ambre-texte')}>
         <span aria-hidden>{complet ? '✓' : '!'}</span>
         <span>{repere}</span>
       </p>
 
       {/* Sans objectif, la carte reste ouverte : « + Objectif » est dedans. */}
       <details open={ouverte || !complet || !objectif} onToggle={(e) => setOuverte(e.currentTarget.open)}>
-        <summary className={complet ? 'cursor-pointer min-h-10 flex items-center text-[0.8125rem] font-bold text-teal' : 'hidden'}>{t.voirEtModifier}</summary>
+        <summary className={complet ? 'cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-teal' : 'hidden'}>{t.voirEtModifier}</summary>
         <div className="pt-1 space-y-4">
           <form onSubmit={enregistrer} noValidate className="space-y-5">
             <div className="space-y-4">
@@ -276,8 +276,8 @@ export default function CarteSavoir({
               {!objectif && blocSemaine}
 
               <div id="geste-test-vc" className="space-y-2.5 pt-3 border-t border-indigo/[0.07] scroll-mt-6">
-                <h4 className="text-[0.8125rem] font-bold text-indigo">{t.test}</h4>
-                <p className="text-[0.8125rem] text-[#4A4866]">
+                <h4 className="text-t-detail font-bold text-indigo">{t.test}</h4>
+                <p className="text-t-detail text-gris">
                   {vc[0]} : <span className="font-bold text-indigo">{vc[1] ?? t.aTester}</span>{vc[1] && vc[2] ? ` · ${vc[2]}` : ''}
                 </p>
                 <p className={AIDE}>{aideDuTest}</p>
@@ -294,7 +294,7 @@ export default function CarteSavoir({
               </div>
 
               <div id="geste-reperes" className="space-y-2.5 pt-3 border-t border-indigo/[0.07] scroll-mt-6">
-                <h4 className="text-[0.8125rem] font-bold text-indigo">{t.reperes}</h4>
+                <h4 className="text-t-detail font-bold text-indigo">{t.reperes}</h4>
                 <div className="grid grid-cols-2 gap-2.5 items-start">
                   {frequence('fc_seuil1', fc1)}
                   {frequence('fc_seuil2', fc2)}
@@ -305,24 +305,24 @@ export default function CarteSavoir({
 
             <div className="space-y-3 pt-4 border-t border-indigo/[0.12]">
               <h3 className={SECTION}>{TEXTES_COURSES.sesCourses}</h3>
-              {objectif && <h4 className="text-[0.8125rem] font-bold text-indigo">{TEXTES_COURSES.prochaine} · {objectif.nom}</h4>}
+              {objectif && <h4 className="text-t-detail font-bold text-indigo">{TEXTES_COURSES.prochaine} · {objectif.nom}</h4>}
               {!objectif ? (
                 <div className={clsx('flex flex-wrap gap-2', SURLIGNE)}>
-                  <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">
+                  <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-teal text-teal text-t-detail font-bold">
                     + Objectif route
                   </Link>
-                  <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-[10px] bg-teal text-white text-[0.8125rem] font-bold">
+                  <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-teal text-white text-t-detail font-bold">
                     + Objectif trail
                   </Link>
                 </div>
               ) : objectif.envoyeEnEntier ? (
-                <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${objectif.planId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">
+                <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${objectif.planId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-teal text-teal text-t-detail font-bold">
                   {t.modifierObjectif}
                 </Link>
               ) : (
                 <>
                   {objectif.enRoute && <p className={AIDE}>{t.enRoute}</p>}
-                  {objectif.programme && <p className="text-[0.8125rem] text-[#7A520D]">{t.programme}</p>}
+                  {objectif.programme && <p className="text-t-detail text-ambre-texte">{t.programme}</p>}
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className={LIBELLE}>{t.dateDeLaCourse}
                       <SelecteurDate valeur={v.date_course} onValeur={(d) => maj('date_course', d)} desactive={objectif.enRoute} />
@@ -337,7 +337,7 @@ export default function CarteSavoir({
                     <div id="champ-gpx" className={clsx('space-y-1 scroll-mt-6', manque('gpx'))}>
                       <label className={LIBELLE}>{objectif.traceDonnee ? t.nouvelleTrace : t.trace}
                         <input key={cleGpx} type="file" accept=".gpx" onChange={(e) => setGpx(e.target.files?.[0] ?? null)}
-                          className="mt-1.5 block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-[10px] file:border-0 file:bg-[#E1EFEA] file:text-teal-dark file:font-bold" />
+                          className="mt-1.5 block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-champ file:border-0 file:bg-sauge file:text-teal-dark file:font-bold" />
                       </label>
                       {objectif.traceDonnee && <p className={AIDE}>{t.traceGardee}</p>}
                     </div>
@@ -352,7 +352,7 @@ export default function CarteSavoir({
             </button>
             {messages.length > 0 && (
               <div role="status" className="space-y-1">
-                {messages.map((m, i) => <p key={`${i}:${m.texte}`} className={clsx('text-sm', m.ok ? 'text-teal font-semibold' : 'text-[#8A5E10]')}>{m.texte}</p>)}
+                {messages.map((m, i) => <p key={`${i}:${m.texte}`} className={clsx('text-sm', m.ok ? 'text-teal font-semibold' : 'text-ambre-texte')}>{m.texte}</p>)}
               </div>
             )}
           </form>
@@ -361,7 +361,7 @@ export default function CarteSavoir({
 
           {zonesEtStyle && (
             <details className="pt-3 border-t border-indigo/[0.07]">
-              <summary className="cursor-pointer min-h-10 flex items-center text-[0.8125rem] font-bold text-teal">{titreDesZones}</summary>
+              <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-teal">{titreDesZones}</summary>
               <div className="pt-3 space-y-5">{zonesEtStyle}</div>
             </details>
           )}

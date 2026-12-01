@@ -14,19 +14,19 @@ export default function CoursesDePreparation({ planId, courses, jour }: { planId
   const t = TEXTES_PAGE_ATHLETE;
   const rangees = [...courses].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <details id={`courses-${planId}`} className="mx-3.5 mb-3.5 rounded-xl border border-indigo/[0.08] bg-[#FBFAF6] text-indigo">
-      <summary className="cursor-pointer min-h-11 px-3.5 flex items-center text-[0.8125rem] font-bold text-teal">
+    <details id={`courses-${planId}`} className="mx-3.5 mb-3.5 rounded-xl border border-bord bg-sauge-clair text-indigo">
+      <summary className="cursor-pointer min-h-11 px-3.5 flex items-center text-t-detail font-bold text-teal">
         {t.coursesDePreparation}{rangees.length > 0 ? ` · ${rangees.length}` : ''}
       </summary>
       <div className="px-3.5 pb-3.5 space-y-3">
-        {rangees.length === 0 && <p className="text-sm text-[#4A4866]">{t.aucuneCourse}</p>}
+        {rangees.length === 0 && <p className="text-sm text-gris">{t.aucuneCourse}</p>}
         {rangees.map((c) => (
           <div key={`${c.date}-${c.nom}`}>
             <div className="flex items-center gap-3">
               <PastilleDate iso={c.date} />
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-bold">{c.nom}</span>
-                <span className="block text-xs text-[#5E5C78]">{c.distance_km} km{c.discipline === 'route' ? ' sur route' : c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}{c.chrono ? ` · objectif ${c.chrono}` : ''}</span>
+                <span className="block text-xs text-gris">{c.distance_km} km{c.discipline === 'route' ? ' sur route' : c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}{c.chrono ? ` · objectif ${c.chrono}` : ''}</span>
               </span>
             </div>
             {c.date > jour && (
@@ -38,7 +38,7 @@ export default function CoursesDePreparation({ planId, courses, jour }: { planId
           </div>
         ))}
         <details className="text-sm">
-          <summary className="cursor-pointer inline-flex items-center min-h-11 px-4 rounded-xl border border-teal bg-white text-teal text-[0.8125rem] font-bold">{t.ajouterUneCourse}</summary>
+          <summary className="cursor-pointer inline-flex items-center min-h-11 px-4 rounded-xl border border-teal bg-white text-teal text-t-detail font-bold">{t.ajouterUneCourse}</summary>
           <div className="pt-3"><AjouterCourse planId={planId} sansMode /></div>
         </details>
       </div>

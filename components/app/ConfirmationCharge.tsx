@@ -22,7 +22,7 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
   const [demo, setDemo] = useState<string | null>(null);
   const parDemo = demonstration ? (e: React.FormEvent) => { e.preventDefault(); setDemo('Démonstration : rien n’est enregistré.'); } : undefined;
   const message = demo ?? etat?.message ?? null;
-  const champ = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
   const etiquette = 'block text-xs font-semibold text-indigo';
   const valeurs = reponse?.charge ?? achat;
   const note = message && <p role="status" className={etat?.ok ? 'text-sm text-teal font-semibold' : 'text-sm text-indigo'}>{message}</p>;
@@ -34,16 +34,16 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
       <Surtitre>Avant ta première semaine</Surtitre>
       {reponse && !corriger ? (
         <>
-          <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">
+          <p className="text-t-texte text-gris leading-relaxed">
             C’est noté : ta première semaine s’écrira {dimanche} au soir sur {chargeEnClair(reponse.charge, true)}.
           </p>
-          <button type="button" onClick={() => setCorriger(true)} className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">
+          <button type="button" onClick={() => setCorriger(true)} className="inline-flex items-center min-h-11 text-t-detail font-bold text-teal">
             Corriger ›
           </button>
         </>
       ) : (
         <>
-          <p className="text-[0.9375rem] font-bold text-indigo leading-snug">
+          <p className="text-t-fort font-bold text-indigo leading-snug">
             Tu nous disais {chargeEnClair(achat, true)}. C’est toujours vrai ?
           </p>
           {!corriger && (
@@ -73,7 +73,7 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
             </form>
           )}
           {/* C23 (audits du 05/11/2026) : l'heure limite, comme l'e-mail de rappel. Validé par le coach le 05/11/2026 (1A). */}
-          <p className="text-xs text-[#5E5C78] leading-relaxed">
+          <p className="text-xs text-gris leading-relaxed">
             Réponds d’ici {dimanche}, {heureLimite} : ta première semaine s’écrit le soir même sur ta réponse ; sans réponse, sur
             celles de ton achat.
           </p>

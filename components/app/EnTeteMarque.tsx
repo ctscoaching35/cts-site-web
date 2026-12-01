@@ -6,7 +6,7 @@ import Link from 'next/link';
 // initiales qui ouvrent le compte, « Me connecter », « Fermer »). Les trois en-têtes (gratuit, athlète, simple) l'habillent.
 export default function EnTeteMarque({ accueil = '/app', droite = null }: { accueil?: string; droite?: React.ReactNode }) {
   return (
-    <header data-entete className="bg-white border-b border-indigo/[0.08]">
+    <header data-entete className="bg-white border-b border-bord">
       <div className="mx-auto max-w-2xl h-16 px-4 flex items-center justify-between gap-3">
         <Link href={accueil} aria-label="CTS, accueil" className="flex items-center min-h-11 shrink-0">
           <Image src="/app/logo.png" alt="" width={48} height={47} className="w-12 h-auto" />
@@ -21,7 +21,7 @@ export default function EnTeteMarque({ accueil = '/app', droite = null }: { accu
 export function PastilleCompte({ href, initiales }: { href: string; initiales: string }) {
   return (
     <Link href={href} aria-label="Ton compte"
-      className="w-9 h-9 rounded-full bg-[#E1EFEA] text-teal-dark flex items-center justify-center text-[0.8125rem] font-bold shrink-0">
+      className="w-9 h-9 rounded-full bg-sauge text-teal-dark flex items-center justify-center text-t-detail font-bold shrink-0">
       {initiales}
     </Link>
   );

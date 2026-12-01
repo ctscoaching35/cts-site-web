@@ -68,15 +68,15 @@ export default async function Garder({ searchParams }: { searchParams: Recherche
       <Bandeau><Titre titre="Ta séance d’origine" /></Bandeau>
       <Corps>
         <Carte className="space-y-3">
-          {!valide && <p className="text-sm text-[#4A4866]">Ce lien ne correspond à aucune séance.</p>}
+          {!valide && <p className="text-sm text-gris">Ce lien ne correspond à aucune séance.</p>}
           {valide && fait === '1' && <p className="text-sm text-teal font-semibold">C’est fait : ta séance d’origine est de retour dans Nolio.</p>}
           {valide && fait === '0' && (
-            <p className="text-sm text-[#4A4866]">Cette séance n’a pas pu revenir : elle a peut-être déjà été retouchée dans Nolio.</p>
+            <p className="text-sm text-gris">Cette séance n’a pas pu revenir : elle a peut-être déjà été retouchée dans Nolio.</p>
           )}
           {valide && !fait && (
             <>
               {/* C45 : la séance nommée. Validé par le coach le 05/11/2026 (1A). */}
-              <p className="text-sm text-[#4A4866] leading-relaxed">
+              <p className="text-sm text-gris leading-relaxed">
                 {nom ? <>Ta séance de {jour}, <strong className="text-indigo">{nomPourLAthlete(nom)}</strong>, a été allégée</> : `Ta séance de ${jour} a été allégée`} en
                 endurance fondamentale à cause de signaux de fatigue. Si tu te sens bien, tu peux la remettre telle qu’elle
                 était prévue.

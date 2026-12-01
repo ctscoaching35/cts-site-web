@@ -101,26 +101,26 @@ export function BoutonPartager({ modele }: { modele: ModeleCarte }) {
         Partager ma carte en story
       </button>
       {ouvert && (
-        <div role="dialog" aria-modal="true" aria-label="Ta carte de course" className="fixed inset-0 z-50 flex flex-col bg-[#1F1D38]">
+        <div role="dialog" aria-modal="true" aria-label="Ta carte de course" className="fixed inset-0 z-50 flex flex-col bg-indigo-nuit">
           <div className="flex items-center justify-between h-16 px-5 shrink-0">
-            <span className="text-[0.8125rem] font-bold text-sand-dark/80 truncate">{modele.nom} · ton dossier de course</span>
+            <span className="text-t-detail font-bold text-sand-dark/80 truncate">{modele.nom} · ton dossier de course</span>
             <button ref={fermer} type="button" onClick={() => setOuvert(false)} aria-label="Fermer" className="w-11 h-11 flex items-center justify-center text-white shrink-0">
               <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden><path d="M6 6l12 12M18 6L6 18" {...trait} strokeWidth={2} /></svg>
             </button>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto bg-sand rounded-t-3xl px-5 pt-4 pb-8">
             <div className="mx-auto max-w-sm flex flex-col items-center gap-4">
-              <h2 className="text-[1.375rem] font-extrabold text-indigo tracking-tight text-center">Ta carte de course est prête</h2>
-              <div className="w-[216px] rounded-2xl overflow-hidden bg-[#1F1D38] shadow-[0_14px_30px_rgba(31,29,56,0.35)]" style={{ aspectRatio: `${LARGEUR} / ${HAUTEUR}` }}>
+              <h2 className="text-t-bande font-extrabold text-indigo tracking-tight text-center">Ta carte de course est prête</h2>
+              <div className="w-[216px] rounded-bloc overflow-hidden bg-indigo-nuit shadow-couleur" style={{ aspectRatio: `${LARGEUR} / ${HAUTEUR}` }}>
                 {image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={image.url} alt={`Aperçu de ta carte au format story : ${modele.nom}, ${modele.distance_km} km, ${Math.round(modele.dplus_m)} m D+, et son profil`} className="w-full h-full" />
                 ) : <div className="w-full h-full flex items-center justify-center text-xs text-sand-dark/70">{message || 'La carte se prépare…'}</div>}
               </div>
-              <p className="text-sm text-[#4A4866] leading-relaxed text-center">
+              <p className="text-sm text-gris leading-relaxed text-center">
                 Mets-la en story : montre ta course à ceux qui la préparent avec toi, et identifie {COMPTE_INSTAGRAM}.
               </p>
-              {message && image && <p role="status" className="text-sm text-[#9A3B2C] text-center">{message}</p>}
+              {message && image && <p role="status" className="text-sm text-danger text-center">{message}</p>}
               <button type="button" onClick={partager} disabled={!image} className={`${BOUTON} w-full`}>Partager en story</button>
               <button type="button" onClick={telecharger} disabled={!image} className={`${BOUTON_SECONDAIRE} w-full`}>Télécharger l’image</button>
               <button type="button" onClick={() => setOuvert(false)} className="min-h-11 px-4 text-sm font-bold text-teal">Fermer</button>
@@ -140,10 +140,10 @@ export function SupprimerDossier({ action, apres }: { action: () => Promise<Etat
   const [enCours, setEnCours] = useState(false);
   return (
     <details>
-      <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-[#5E5C78] underline underline-offset-2">Supprimer ce dossier</summary>
+      <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-gris underline underline-offset-2">Supprimer ce dossier</summary>
       <div className="pb-1 space-y-2">
-        <p className="text-sm text-[#4A4866]">Ce dossier s’efface, sans retour possible.</p>
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        <p className="text-sm text-gris">Ce dossier s’efface, sans retour possible.</p>
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <button type="button" disabled={enCours} className={BOUTON_DANGER} onClick={async () => {
           setEnCours(true);
           const r = await action();
@@ -162,10 +162,10 @@ export function EffacerStrategie({ action }: { action: () => Promise<EtatDossier
   const [message, setMessage] = useState('');
   return (
     <details>
-      <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-[#5E5C78] underline underline-offset-2">Effacer ma stratégie</summary>
+      <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-sm font-semibold text-gris underline underline-offset-2">Effacer ma stratégie</summary>
       <div className="pb-1 space-y-2">
-        <p className="text-sm text-[#4A4866]">Ta stratégie gardée s’efface ; le calculateur reste là pour la refaire.</p>
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        <p className="text-sm text-gris">Ta stratégie gardée s’efface ; le calculateur reste là pour la refaire.</p>
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <button type="button" className={BOUTON_DANGER} onClick={async () => {
           const r = await action();
           if (!r.ok) { setMessage(r.message); return; }

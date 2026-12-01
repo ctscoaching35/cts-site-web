@@ -13,16 +13,16 @@ export default function EnTeteCourse({ surtitre, nom, lignes }: { surtitre: stri
   return (
     <div className="space-y-3.5">
       <div>
-        <div className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">{surtitre}</div>
-        <h1 className="mt-1.5 text-[1.75rem] font-extrabold text-indigo tracking-tight leading-tight">{nom}</h1>
-        {sousTitre && <p className="mt-1.5 text-[0.8125rem] text-[#5E5C78]">{sousTitre}</p>}
+        <div className="text-t-sur font-bold tracking-[0.14em] uppercase text-teal">{surtitre}</div>
+        <h1 className="mt-1.5 text-t-page font-extrabold text-indigo tracking-tight leading-tight">{nom}</h1>
+        {sousTitre && <p className="mt-1.5 text-t-detail text-gris">{sousTitre}</p>}
       </div>
       {paves.length > 0 && (
         <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {paves.map(([cle, v]) => (
-            <div key={cle} className="bg-white rounded-2xl border border-indigo/[0.08] px-3.5 py-3">
-              <dt className="text-[0.625rem] font-bold tracking-[0.1em] uppercase text-[#5E5C78]">{cle}</dt>
-              <dd className="mt-1 text-[1rem] font-extrabold text-indigo leading-snug">{v}</dd>
+            <div key={cle} className="bg-white rounded-bloc border border-bord px-3.5 py-3">
+              <dt className="text-t-micro font-bold tracking-[0.1em] uppercase text-gris">{cle}</dt>
+              <dd className="mt-1 text-t-champ font-extrabold text-indigo leading-snug">{v}</dd>
             </div>
           ))}
         </dl>

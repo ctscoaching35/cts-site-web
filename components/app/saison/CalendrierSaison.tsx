@@ -266,7 +266,7 @@ function Ligne({ c, jour, reperes, ouvrir }: { c: Course; jour: string; reperes:
     ) : c.etat === 'paspris' ? <span className={s.etat}><small>Pas pris</small></span> : null
   ) : c.etat ? (
     <span className={s.etat}>
-      {c.etat === 'dossard' ? <span style={{ display: 'flex', color: c.principale ? '#8FD1C3' : couleurEtat(c.etat) }}><Ic p="coche" taille="xs" /></span>
+      {c.etat === 'dossard' ? <span style={{ display: 'flex', color: c.principale ? 'var(--menthe)' : couleurEtat(c.etat) }}><Ic p="coche" taille="xs" /></span>
         : <i className={s.dot} style={{ background: couleurEtat(c.etat) }} />}
       {libelleEtat(c.etat)}
       {ouverture && <small className={s.ligne}>{ouverture}</small>}

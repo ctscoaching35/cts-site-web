@@ -105,16 +105,16 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
         {entete('C’est gardé.', <p>Ton profil et tes courses te suivent, sur ton téléphone comme sur ton ordinateur. Le même e-mail te reconnecte, à chaque fois.</p>)}
         <Corps monte>
       <section className={s.carte}>
-          <span className="w-12 h-12 rounded-full bg-[#E1EFEA] text-teal flex items-center justify-center" aria-hidden>
+          <span className="w-12 h-12 rounded-full bg-sauge text-teal flex items-center justify-center" aria-hidden>
             <svg viewBox="0 0 24 24" className="w-6 h-6"><path d="M5 12.5 10 17 19 7" {...coche} /></svg>
           </span>
-          {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+          {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <div className="flex flex-col gap-2.5">
           {/* Un chargement complet : l'app relit la session toute fraîche. */}
           <a href="/app/profil" className={BOUTON}>Retour à mon profil</a>
           <a href="/app/courses" className={BOUTON_SECONDAIRE}>Mes courses</a>
         </div>
-        {planOuvert && <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Si tu achètes un plan plus tard, c’est ce compte qui le reçoit : rien à recréer.</p>}
+        {planOuvert && <p className="text-t-detail text-gris leading-relaxed">Si tu achètes un plan plus tard, c’est ce compte qui le reçoit : rien à recréer.</p>}
       </section>
         </Corps>
       </Page>
@@ -133,14 +133,14 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
               value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
               className={`${CHAMP} !min-h-12 !text-base text-center text-2xl tracking-[0.5em] font-bold`} />
           </label>
-          {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+          {message && <p role="alert" className="text-sm text-danger">{message}</p>}
           <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Valider mon code</button>
           <button type="button" onClick={renvoyer} disabled={enCours || renvoye} className="w-full min-h-11 text-sm text-teal font-semibold disabled:opacity-60">
             {renvoye ? 'Code renvoyé : regarde aussi dans tes indésirables' : 'Renvoyer le code'}
           </button>
           <button type="button" onClick={() => { setEtape('email'); setCode(''); setMessage(''); setRenvoye(false); }}
             className="w-full min-h-11 text-sm text-teal font-semibold">Changer d’e-mail</button>
-          <p className="text-xs text-[#5E5C78] leading-relaxed">Pas de code ? Pense à tes indésirables.</p>
+          <p className="text-xs text-gris leading-relaxed">Pas de code ? Pense à tes indésirables.</p>
       </form>
         </Corps>
       </Page>
@@ -149,9 +149,9 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
 
   if (calendrier) {
     return (
-      <form onSubmit={demander} className="relative space-y-3 bg-white rounded-[20px] border border-sand-dark p-[18px] shadow-[0_14px_30px_-20px_rgba(33,31,56,0.6)]">
+      <form onSubmit={demander} className="relative space-y-3 bg-white rounded-carte border border-sand-dark p-4 shadow-couleur">
         <Surtitre as="div">Compte gratuit</Surtitre>
-        <h2 className="text-[1.375rem] font-extrabold text-indigo tracking-tight leading-tight">Ton calendrier se garde avec un compte</h2>
+        <h2 className="text-t-bande font-extrabold text-indigo tracking-tight leading-tight">Ton calendrier se garde avec un compte</h2>
         <p className="text-sm text-indigo leading-relaxed">Ton e-mail suffit, sans mot de passe.</p>
         <label className="block">
           <span className={etiquette}>Ton e-mail</span>
@@ -159,14 +159,14 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
             className={`${CHAMP} !min-h-12 !text-base`} />
         </label>
         {avecFc && (
-          <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+          <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
             <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
-            <span>{CONSENTEMENT_FC} <span className="block text-xs text-[#5E5C78]">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</span></span>
+            <span>{CONSENTEMENT_FC} <span className="block text-xs text-gris">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</span></span>
           </label>
         )}
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Créer mon compte gratuit</button>
-        <p className="text-xs text-[#5E5C78] leading-relaxed">Aucun e-mail commercial sans ton accord.</p>
+        <p className="text-xs text-gris leading-relaxed">Aucun e-mail commercial sans ton accord.</p>
       </form>
     );
   }
@@ -184,24 +184,24 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
           <input type="email" required autoComplete="email" placeholder="toi@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)}
             className={`${CHAMP} !min-h-12 !text-base`} />
         </label>
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Recevoir mon code</button>
-        <p className="text-xs text-[#5E5C78] leading-relaxed">Ton e-mail sert au code, et à rien d’autre. Tu peux tout effacer quand tu veux.</p>
+        <p className="text-xs text-gris leading-relaxed">Ton e-mail sert au code, et à rien d’autre. Tu peux tout effacer quand tu veux.</p>
       </section>
       <Carte className="space-y-2">
-        <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={liste} onChange={(e) => setListe(e.target.checked)} />
           <span><strong className="text-indigo">Je veux aussi les e-mails de CTS</strong> : la méthode, les nouvelles fiches, les ouvertures de places.</span>
         </label>
-        <p className="text-xs text-[#5E5C78] leading-relaxed">À part, et facultatif : le code marche sans. Tu te désinscris en un clic.</p>
+        <p className="text-xs text-gris leading-relaxed">À part, et facultatif : le code marche sans. Tu te désinscris en un clic.</p>
       </Carte>
       {avecFc && (
         <Carte className="space-y-2">
-          <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+          <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
             <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
             <span>{CONSENTEMENT_FC}</span>
           </label>
-          <p className="text-xs text-[#5E5C78] leading-relaxed">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</p>
+          <p className="text-xs text-gris leading-relaxed">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</p>
         </Carte>
       )}
       <Carte className="space-y-2">

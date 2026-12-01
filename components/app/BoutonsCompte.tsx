@@ -15,7 +15,7 @@ export function Deconnexion({ menu = false }: { menu?: boolean }) {
       }}
     >
       <button type="submit" className={menu
-        ? 'inline-flex items-center min-h-11 px-3 text-xs font-bold text-[#8FD1C3]'
+        ? 'inline-flex items-center min-h-11 px-3 text-xs font-bold text-menthe'
         : 'w-full min-h-12 rounded-xl bg-white border border-indigo/20 text-sm font-bold text-indigo'}>
         {menu ? 'Me déconnecter ›' : 'Me déconnecter'}
       </button>
@@ -31,18 +31,18 @@ export function Suppression({ acheteur = false }: { acheteur?: boolean }) {
         await oublierCeQueLAppareilAGarde();
         await supprimerCompte(formulaire);
       }}
-      className="bg-white rounded-2xl border border-indigo/[0.08] p-[18px] space-y-3"
+      className="bg-white rounded-bloc border border-bord p-4 space-y-3"
     >
       <h2 className="font-bold text-indigo">Supprimer mon compte</h2>
-      <p className="text-sm text-[#4A4866]">Ton compte et tout ce qu’il contient sont effacés, sans retour possible.</p>
+      <p className="text-sm text-gris">Ton compte et tout ce qu’il contient sont effacés, sans retour possible.</p>
       {acheteur && (
-        <p className="text-sm text-[#4A4866]">
+        <p className="text-sm text-gris">
           Ta préparation dans Nolio s’arrête : ce qui est encore à venir en part, et tu quittes l’équipe CTS ; ton compte Nolio
           et tes séances passées restent à toi. Ton achat n’est pas remboursé, sauf pendant ton délai de rétractation.
         </p>
       )}
       <label className="flex items-center gap-2.5 min-h-11 text-sm text-indigo">
-        <input type="checkbox" name="confirmation" value="oui" required className="w-4 h-4 accent-[#9A3B2C]" />
+        <input type="checkbox" name="confirmation" value="oui" required className="w-4 h-4 accent-danger" />
         Je veux supprimer mon compte
       </label>
       {/* C1 (audits du 05/11/2026) : un vrai bouton bordé de rouge, 44 px. */}

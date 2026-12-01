@@ -72,16 +72,16 @@ export function Conseils({ profil, v1 }: { profil: Pick<Profil, 'vc_ms' | 'd_pri
     <Carte className="!py-3">
       <Surtitre>Ce que ta préparation en fait</Surtitre>
       {lignes.map(([titre, texte, picto]) => (
-        <details key={titre} className="group border-b border-indigo/[0.06]">
-          <summary className="cursor-pointer list-none flex items-center gap-3 min-h-[52px] py-1.5 text-[0.875rem] font-bold text-indigo">
+        <details key={titre} className="group border-b border-sauge">
+          <summary className="cursor-pointer list-none flex items-center gap-3 min-h-[52px] py-1.5 text-t-texte font-bold text-indigo">
             <span className={s.rondP}><Ic p={picto} taille="m" /></span>
             <span className="flex-1">{titre}</span>
-            <span aria-hidden className="text-[#5E5C78] transition-transform group-open:rotate-90">›</span>
+            <span aria-hidden className="text-gris transition-transform group-open:rotate-90">›</span>
           </summary>
-          <p className="pb-3 pt-1 text-[0.8125rem] leading-relaxed text-[#4A4866]">{texte}</p>
+          <p className="pb-3 pt-1 text-t-detail leading-relaxed text-gris">{texte}</p>
         </details>
       ))}
-      <p className="pt-2.5 text-[0.72rem] leading-relaxed text-[#5E5C78]">{conseils.note}</p>
+      <p className="pt-2.5 text-t-note leading-relaxed text-gris">{conseils.note}</p>
     </Carte>
   );
 }

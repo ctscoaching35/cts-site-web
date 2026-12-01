@@ -54,14 +54,14 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
         <div>
           <h1 className={TITRE}>Tes données</h1>
           {/* C40 : une seule phrase de mise à jour, et juste. Validé par le coach le 05/11/2026 (1A). */}
-          <p className="mt-1.5 text-[0.8125rem] text-[#5E5C78] leading-relaxed">
+          <p className="mt-1.5 text-t-detail text-gris leading-relaxed">
             {d.accord ? (ctx.coache ? 'Je les prends dans Nolio avec ton accord : rangées chaque dimanche soir, complétées chaque nuit.'
                 : 'Reprises de Nolio avec ton accord : rangées chaque dimanche soir, complétées chaque nuit.')
               : 'Tes séances faites ou manquées et leur durée : rangées chaque dimanche soir, complétées chaque nuit.'}
           </p>
         </div>
         {rien && !d.accord && (
-          <Carte className="text-sm text-[#4A4866] leading-relaxed">
+          <Carte className="text-sm text-gris leading-relaxed">
             {/* B5 (audit du 03/11/2026) : un coaché à la main ou sans objectif, sans accord, n'a rien qui arrive le dimanche. */}
             <p>{ctx.coache && (ctx.aLaMain || ctx.sansObjectif)
               ? 'Tes données arrivent avec ton accord : réponds « oui » au message de ton coach dans Nolio, et ton volume, ta charge et ta forme s’affichent ici.'
@@ -78,7 +78,7 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
         {d.accord && (hooperPret ? <GraphiqueHooper points={points} axe={axe} aLaMain={ctx.aLaMain} />
           : <EnAttente titre="Ta forme du dimanche (Hooper)" texte="Elle s’affiche après deux dimanches : ta fatigue, ton sommeil, ton stress et tes courbatures, à remplir le dimanche à 8 h dans Nolio." />)}
         {!d.accord && !rien && (
-          <Carte className="space-y-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">
+          <Carte className="space-y-1 text-t-detail text-gris leading-relaxed">
             <p>{ctx.coache ? 'Ta charge et ton Hooper s’affichent avec ton accord : je regarde alors dans Nolio ton effort ressenti et ton Hooper.' : 'Ta charge et ton Hooper s’affichent avec ton accord : l’app reprend alors dans Nolio ton effort ressenti et ton Hooper.'}</p>
             {!ctx.coache && <Link href={accord} className={LIEN}>Donner mon accord ›</Link>}
           </Carte>
@@ -97,7 +97,7 @@ function EnAttente({ titre, texte }: { titre: string; texte: string }) {
       <div className="h-16 rounded-xl border border-dashed border-indigo/15 bg-sand/60 flex items-end gap-1.5 px-3 pb-2" aria-hidden>
         {[30, 45, 38, 55, 48, 62].map((v, i) => <span key={i} className="flex-1 rounded-sm bg-indigo/[0.06]" style={{ height: `${v}%` }} />)}
       </div>
-      <p className="text-xs text-[#5E5C78] leading-relaxed">{texte}</p>
+      <p className="text-xs text-gris leading-relaxed">{texte}</p>
     </Carte>
   );
 }

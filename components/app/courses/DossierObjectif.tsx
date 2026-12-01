@@ -24,7 +24,7 @@ import type { Strategie } from '@/lib/app/strategie';
 // du gratuit que le plan n'a pas (le type de la course, la grille de l'effort du jour J) vient de POST /v1/course-libre, appelé
 // d'ici côté serveur (lib/app/coursePlan.ts) : s'il échoue ou tarde, le bloc ne s'affiche pas et le reste s'affiche ; chaque bloc
 // attend la réponse sans retenir les autres (Suspense). Rien d'inventé : un bloc sans donnée ne s'affiche pas.
-const titreDeSection = 'pt-3 text-[1.25rem] font-extrabold text-indigo tracking-tight scroll-mt-20';
+const titreDeSection = 'pt-3 text-t-section font-extrabold text-indigo tracking-tight scroll-mt-20';
 type Moteur = Promise<ReponseCourseLibre | null>;
 
 async function BlocType({ moteur }: { moteur: Moteur }) {
@@ -68,8 +68,8 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
     <section id="jour-j" className="space-y-5 scroll-mt-20">
       {semaineDeCourse ? (
         // La carte de l'accueil (« Semaine de course » et le titre du jour J), mise en avant ici.
-        <div className="bg-teal text-white rounded-2xl p-[18px]">
-          <span className="block text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
+        <div className="bg-teal text-white rounded-bloc p-4">
+          <span className="block text-t-sur font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
           <h2 className="font-bold text-lg">{j.titre}</h2>
         </div>
       ) : <h2 className={titreDeSection}>{j.titre}</h2>}
@@ -91,9 +91,9 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
         <Carte className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <Surtitre as="div">Dans ta préparation</Surtitre>
-            <span className="text-xs font-extrabold text-indigo bg-[#8FD1C3] rounded-full px-2.5 py-1 whitespace-nowrap">{restants > 0 ? `J-${restants}` : 'Jour J'}</span>
+            <span className="text-xs font-extrabold text-indigo bg-menthe rounded-full px-2.5 py-1 whitespace-nowrap">{restants > 0 ? `J-${restants}` : 'Jour J'}</span>
           </div>
-          <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">
+          <p className="text-t-texte text-gris leading-relaxed">
             {place ? `${place.bloc ? `${place.bloc} · semaine` : 'Semaine'} ${place.numero} sur ${place.total}. ` : ''}Ta préparation est construite pour cette course.
           </p>
           <div className="flex flex-col">

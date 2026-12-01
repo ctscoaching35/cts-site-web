@@ -75,14 +75,14 @@ export default function FormulaireConnexion({ suite = '/app' }: { suite?: string
           onChange={(e) => setEmail(e.target.value)} className={champCls}
         />
       </label>
-      {message && <p className="text-sm text-[#9A3B2C]">{message}</p>}
+      {message && <p className="text-sm text-danger">{message}</p>}
       <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>
         Recevoir mon code
       </button>
     </form>
   ) : (
     <form suppressHydrationWarning onSubmit={verifierCode} className="space-y-4">
-      <p className="text-sm text-[#4A4866] leading-relaxed">
+      <p className="text-sm text-gris leading-relaxed">
         Si un compte CTS est rattaché à <strong className="text-indigo">{email}</strong>, tu vas recevoir un code à
         6 chiffres.
       </p>
@@ -95,7 +95,7 @@ export default function FormulaireConnexion({ suite = '/app' }: { suite?: string
           className={`${champCls} text-center text-2xl tracking-[0.5em] font-bold`}
         />
       </label>
-      {message && <p className="text-sm text-[#9A3B2C]">{message}</p>}
+      {message && <p className="text-sm text-danger">{message}</p>}
       <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>
         Me connecter
       </button>
@@ -109,7 +109,7 @@ export default function FormulaireConnexion({ suite = '/app' }: { suite?: string
         Changer d’e-mail
       </button>
       {/* C44 (audits du 05/11/2026) : une phrase qui ne change plus de personne. La phrase de la synthèse. */}
-      <p className="text-xs text-[#5E5C78] leading-relaxed">
+      <p className="text-xs text-gris leading-relaxed">
         Pas de code ? Pense à tes indésirables. Utilise l’adresse de ton achat, ou celle que ton coach a utilisée pour
         t’inviter.
       </p>

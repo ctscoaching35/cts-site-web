@@ -43,17 +43,17 @@ export default function Installation() {
   }, []);
 
   if (!appareil) return null;
-  if (appareil === 'installee') return <p className="text-sm text-[#4A4866]">L’app est installée sur cet appareil.</p>;
+  if (appareil === 'installee') return <p className="text-sm text-gris">L’app est installée sur cet appareil.</p>;
   const edge = typeof navigator !== 'undefined' && /Edg\//.test(navigator.userAgent);
   const navigateur = edge ? 'Edge' : 'Chrome';
   return (
-    <div className="space-y-3 text-sm text-[#4A4866] leading-relaxed">
+    <div className="space-y-3 text-sm text-gris leading-relaxed">
       {invitation && (
         <>
           <button type="button" onClick={() => invitation.prompt()} className={`${BOUTON} w-full`}>
             Installer l’app
           </button>
-          <p className="text-[0.8125rem] text-[#5E5C78]">L’app CTS s’ouvre ensuite dans sa propre fenêtre, depuis son icône.</p>
+          <p className="text-t-detail text-gris">L’app CTS s’ouvre ensuite dans sa propre fenêtre, depuis son icône.</p>
         </>
       )}
       {appareil === 'chrome' && !invitation && (
@@ -63,7 +63,7 @@ export default function Installation() {
             <>Clique dessus, puis sur <strong>« Installer »</strong>.</>,
             <>L’app CTS s’ouvre dans sa propre fenêtre. Tu la retrouves ensuite dans ton Dock (Mac) ou ta barre des tâches (Windows).</>,
           ]} />
-          <p className="text-[0.8125rem] text-[#5E5C78]">
+          <p className="text-t-detail text-gris">
             Pas d’icône ? Ouvre le menu <Pastille>⋮</Pastille> de {navigateur} et cherche « Installer »
             {edge ? ' (dans « Applications »)' : ' (dans « Caster, enregistrer et partager »)'}. Si l’app est déjà installée,
             l’icône n’apparaît pas : ouvre-la depuis ton Dock ou ta barre des tâches.
@@ -77,7 +77,7 @@ export default function Installation() {
             <>Touche <strong>Partager</strong> <Pastille><IconePartager /></Pastille>, en bas de l’écran.</>,
             <>Fais défiler, touche <strong>« Sur l’écran d’accueil »</strong>, puis <strong>« Ajouter »</strong>.</>,
           ]} />
-          <p className="text-[0.8125rem] text-[#5E5C78]">À sa première ouverture, l’app installée te demande ton e-mail et un code, une fois.</p>
+          <p className="text-t-detail text-gris">À sa première ouverture, l’app installée te demande ton e-mail et un code, une fois.</p>
         </>
       )}
       {appareil === 'android' && !invitation && (
@@ -107,7 +107,7 @@ function Etapes({ etapes }: { etapes: React.ReactNode[] }) {
     <ol className="space-y-2.5">
       {etapes.map((e, i) => (
         <li key={i} className="flex gap-3">
-          <span aria-hidden className="w-6 h-6 rounded-full bg-[#E1EFEA] text-teal-dark text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+          <span aria-hidden className="w-6 h-6 rounded-full bg-sauge text-teal-dark text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
           <span className="pt-0.5">{e}</span>
         </li>
       ))}

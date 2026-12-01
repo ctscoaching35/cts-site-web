@@ -24,9 +24,9 @@ export function TypeDeLaCourse({ classe, libelle }: { classe: Classe; libelle: s
       <ol className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="Les quatre types de course">
         {CLASSES.map((k) => (
           <li key={k} aria-current={k === classe ? 'true' : undefined}
-            className={clsx('rounded-xl px-2 py-2.5 text-center', k === classe ? 'bg-teal text-white' : 'bg-sand text-[#4A4866]')}>
-            <span className="block text-[0.8125rem] font-extrabold">{ECHELLE[k].titre}</span>
-            <span className="block text-[0.6875rem] leading-snug">{ECHELLE[k].seuil}</span>
+            className={clsx('rounded-xl px-2 py-2.5 text-center', k === classe ? 'bg-teal text-white' : 'bg-sand text-gris')}>
+            <span className="block text-t-detail font-extrabold">{ECHELLE[k].titre}</span>
+            <span className="block text-t-sur leading-snug">{ECHELLE[k].seuil}</span>
           </li>
         ))}
       </ol>
@@ -50,21 +50,21 @@ export function EffortDuJourJ({ effort: e, nom = nomDeZone, profilHref = null }:
       <p className="font-semibold text-indigo">Pour {e.duree} d’effort :</p>
       <dl className="space-y-3">
         <div>
-          <dt className="text-[0.75rem] font-bold text-[#5E5C78]">Sur le plat</dt>
+          <dt className="text-t-note font-bold text-gris">Sur le plat</dt>
           <dd className="font-bold text-indigo">{e.plat.libelle}</dd>
-          {chiffresPlat.map((x) => <dd key={x} className="text-[0.8125rem]">{x}</dd>)}
+          {chiffresPlat.map((x) => <dd key={x} className="text-t-detail">{x}</dd>)}
         </div>
         <div>
-          <dt className="text-[0.75rem] font-bold text-[#5E5C78]">Dans les côtes</dt>
+          <dt className="text-t-note font-bold text-gris">Dans les côtes</dt>
           <dd className="font-bold text-indigo">{e.cote.libelle}</dd>
-          {chiffresCote.map((x) => <dd key={x} className="text-[0.8125rem]">{x}</dd>)}
+          {chiffresCote.map((x) => <dd key={x} className="text-t-detail">{x}</dd>)}
         </div>
         <div>
-          <dt className="text-[0.75rem] font-bold text-[#5E5C78]">En descente</dt>
+          <dt className="text-t-note font-bold text-gris">En descente</dt>
           <dd>{e.descente}</dd>
         </div>
       </dl>
-      {e.note && <p className="text-[0.8125rem] font-semibold text-indigo">{e.note}</p>}
+      {e.note && <p className="text-t-detail font-semibold text-indigo">{e.note}</p>}
       {!e.chiffres && profilHref && (
         <Link href={profilHref} className={LIEN}>Fais ton test pour avoir tes FC et tes allures ›</Link>
       )}

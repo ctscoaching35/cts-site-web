@@ -60,7 +60,7 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
               {modifiable && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
               {genre === 'ancien' && (
                 <Carte>
-                  <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>
+                  <p className="text-t-detail text-gris leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>
                 </Carte>
               )}
               <SupprimerDossier apres="/app/courses" action={supprimerDossier.bind(null, id)} />

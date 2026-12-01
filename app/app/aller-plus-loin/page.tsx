@@ -51,19 +51,19 @@ export default async function AllerPlusLoin() {
 
         {/* Le plan, en tête et en grand. */}
         {ouvert && (
-        <section className="bg-indigo text-white rounded-[20px] p-5 space-y-4 ring-2 ring-[#8FD1C3]">
+        <section className="bg-indigo text-white rounded-carte p-5 space-y-4 ring-2 ring-menthe">
           <div className="flex items-center justify-between gap-2">
             <Surtitre ton="clair">Le plan adaptatif</Surtitre>
-            <span className="text-[0.6875rem] font-bold text-indigo bg-white rounded-full px-2.5 py-1">30 places fondatrices</span>
+            <span className="text-t-sur font-bold text-indigo bg-white rounded-full px-2.5 py-1">30 places fondatrices</span>
           </div>
-          <h2 className="text-[1.3125rem] leading-tight font-extrabold">Ton plan jusqu’à ta course, qui s’adapte chaque semaine à ce que tu as couru.</h2>
+          <h2 className="text-t-bande leading-tight font-extrabold">Ton plan jusqu’à ta course, qui s’adapte chaque semaine à ce que tu as couru.</h2>
           <ul className="space-y-3">
             {ATOUTS.map((a) => (
               <li key={a.texte} className="flex items-start gap-3">
-                <span className="w-9 h-9 shrink-0 rounded-[10px] bg-white/10 text-[#8FD1C3] flex items-center justify-center">
+                <span className="w-9 h-9 shrink-0 rounded-champ bg-white/10 text-menthe flex items-center justify-center">
                   <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden>{a.icone}</svg>
                 </span>
-                <span className="text-[0.84rem] leading-snug pt-1.5">{a.texte}</span>
+                <span className="text-t-detail leading-snug pt-1.5">{a.texte}</span>
               </li>
             ))}
           </ul>
@@ -72,18 +72,18 @@ export default async function AllerPlusLoin() {
               <div className="grid grid-cols-3 gap-2">
                 {formules.map((m) => (
                   <div key={m} className="bg-white/10 rounded-xl px-2 py-3 text-center">
-                    <span className="block text-[0.6875rem] font-bold text-[#D6D5E6]">{m} mois</span>
-                    <span className="block mt-0.5 text-[1.375rem] font-extrabold">{prix[m]}&nbsp;€</span>
+                    <span className="block text-t-sur font-bold text-sur-indigo-discret">{m} mois</span>
+                    <span className="block mt-0.5 text-t-bande font-extrabold">{prix[m]}&nbsp;€</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs leading-relaxed text-[#D6D5E6]">
+              <p className="text-xs leading-relaxed text-sur-indigo-discret">
                 Paiement unique.{jourParis() <= FIN_LANCEMENT ? ' Prix de lancement jusqu’au 28 février 2027.' : ''} La formule qui colle à ta date est proposée d’office.
               </p>
             </>
           )}
-          {formules.length === 0 && <p className="text-xs leading-relaxed text-[#D6D5E6]">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
-          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-xl bg-white text-indigo text-[0.9375rem] font-bold">Construire mon plan</Link>
+          {formules.length === 0 && <p className="text-xs leading-relaxed text-sur-indigo-discret">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
+          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-xl bg-white text-indigo text-t-fort font-bold">Construire mon plan</Link>
         </section>
         )}
 
@@ -93,29 +93,29 @@ export default async function AllerPlusLoin() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app/coachs.jpg" alt="Romain et Juliette rient au bord de l’eau après une sortie" width={1200} height={801} className="block w-full h-auto rounded-xl" />
           <Surtitre>Le coaching humain</Surtitre>
-          <h2 className="text-[1.0625rem] leading-snug font-extrabold text-indigo">Un coach qui te suit : la relation, l’échange et son jugement, semaine après semaine.</h2>
-          <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
+          <h2 className="text-t-chiffre leading-snug font-extrabold text-indigo">Un coach qui te suit : la relation, l’échange et son jugement, semaine après semaine.</h2>
+          <p className="text-t-detail leading-relaxed text-gris">Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
           <p className="text-lg font-extrabold text-indigo">89&nbsp;€ par mois.</p>
           <Link href="/app/coaching" className="inline-flex w-full items-center justify-center min-h-12 rounded-xl border border-indigo/25 bg-white text-indigo text-sm font-bold">Demander le coaching</Link>
-          <p className="text-xs leading-relaxed text-[#5E5C78]">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
+          <p className="text-xs leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
         </Carte>
 
         {ouvert && (
           <Carte className="space-y-2">
             <Surtitre>Lequel choisir ?</Surtitre>
-            <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">
+            <p className="text-t-detail leading-relaxed text-gris">
               Tu cours régulièrement, sans douleur, et tu veux une préparation qui suit ta vraie vie : le plan. Tu veux un suivi humain, ou tu as une douleur, une maladie, une situation particulière : vois d’abord un professionnel de santé si besoin, puis le coaching.
             </p>
           </Carte>
         )}
 
         {acces.cas === 'visiteur' ? (
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed text-center">
+          <p className="text-t-detail text-gris leading-relaxed text-center">
             Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.{' '}
             <Link href="/app/me-connecter" className="font-bold text-teal whitespace-nowrap">Créer mon compte ›</Link>
           </p>
         ) : (
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed text-center">Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</p>
+          <p className="text-t-detail text-gris leading-relaxed text-center">Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</p>
         )}
       </Corps>
     </Page>

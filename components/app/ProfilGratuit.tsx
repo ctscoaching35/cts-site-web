@@ -129,7 +129,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </section>
 
             {compte && !consentementDonne && aDesFc(saisie) && (
-              <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+              <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
                 <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>{CONSENTEMENT_FC}</span>
               </label>

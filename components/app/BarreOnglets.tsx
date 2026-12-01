@@ -79,8 +79,8 @@ export default function BarreOnglets({ gratuit = false, coache = false, visiteur
                 <Link
                   href={`${CHEMIN_ONGLET[cle]}${suite}`}
                   aria-current={ouvert ? 'page' : undefined}
-                  className={clsx('flex items-center min-h-11 px-4 rounded-full text-[0.875rem] transition-colors',
-                    ouvert ? 'bg-[#8FD1C3] text-indigo font-extrabold' : 'text-[#E8E7F2] font-semibold hover:bg-white/10')}
+                  className={clsx('flex items-center min-h-11 px-4 rounded-full text-t-texte transition-colors',
+                    ouvert ? 'bg-menthe text-indigo font-extrabold' : 'text-sur-indigo font-semibold hover:bg-white/10')}
                 >
                   {TITRE_ONGLET[cle]}
                 </Link>
@@ -90,14 +90,14 @@ export default function BarreOnglets({ gratuit = false, coache = false, visiteur
         </ul>
         {sansCompte ? (
           <Link href="/app/me-connecter" aria-current={chemin === '/app/me-connecter' ? 'page' : undefined}
-            className="ml-auto flex items-center min-h-11 px-4 rounded-full border border-white/60 text-white text-[0.8125rem] font-bold hover:bg-white/10">
+            className="ml-auto flex items-center min-h-11 px-4 rounded-full border border-white/60 text-white text-t-detail font-bold hover:bg-white/10">
             Me connecter
           </Link>
         ) : (
           <Link href={`/app/compte${suite}`} aria-current={chemin === '/app/compte' ? 'page' : undefined}
-            className={clsx('ml-auto flex items-center gap-2.5 min-h-11 pl-1.5 pr-4 rounded-full border text-white text-[0.8125rem] font-bold',
-              chemin === '/app/compte' ? 'border-[#8FD1C3] bg-white/10' : 'border-white/40 hover:bg-white/10')}>
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-sand text-teal text-[0.75rem] font-extrabold" aria-hidden>
+            className={clsx('ml-auto flex items-center gap-2.5 min-h-11 pl-1.5 pr-4 rounded-full border text-white text-t-detail font-bold',
+              chemin === '/app/compte' ? 'border-menthe bg-white/10' : 'border-white/40 hover:bg-white/10')}>
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-sand text-teal text-t-note font-extrabold" aria-hidden>
               {initiale || <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]">{ICONES.profil}</svg>}
             </span>
             Mon compte
@@ -114,7 +114,7 @@ export default function BarreOnglets({ gratuit = false, coache = false, visiteur
       style={{ paddingLeft: 'max(12px, env(safe-area-inset-left))', paddingRight: 'max(12px, env(safe-area-inset-right))' }}
     >
       {/* Cinq onglets (l'acheteur) : chacun la largeur de son nom, pour que « Bibliothèque » tienne sur un petit écran. */}
-      <ul className={clsx('pointer-events-auto mx-auto max-w-md gap-0.5 p-[5px] rounded-[26px] bg-indigo shadow-[0_16px_30px_-14px_rgba(33,31,56,0.8)]',
+      <ul className={clsx('pointer-events-auto mx-auto max-w-md gap-0.5 p-[5px] rounded-bandeau bg-indigo shadow-fenetre',
         quatre ? 'grid grid-cols-4' : 'flex')}>
         {liste.map((cle) => {
           const ouvert = ongletAllume(cle, chemin, gratuit, depuisUneFiche);
@@ -124,9 +124,9 @@ export default function BarreOnglets({ gratuit = false, coache = false, visiteur
                 href={`${CHEMIN_ONGLET[cle]}${suite}`}
                 aria-current={ouvert ? 'page' : undefined}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-[3px] h-[54px] px-0.5 rounded-[21px] tracking-tight whitespace-nowrap transition-colors',
-                  quatre ? 'text-[0.656rem]' : 'text-[0.625rem]',
-                  ouvert ? 'bg-[#8FD1C3] text-indigo font-extrabold' : 'text-[#C2C0D8] font-semibold hover:text-white'
+                  'flex flex-col items-center justify-center gap-[3px] h-[54px] px-0.5 rounded-carte tracking-tight whitespace-nowrap transition-colors',
+                  quatre ? 'text-t-micro' : 'text-t-micro',
+                  ouvert ? 'bg-menthe text-indigo font-extrabold' : 'text-sur-indigo-discret font-semibold hover:text-white'
                 )}
               >
                 <svg viewBox="0 0 24 24" className="w-[23px] h-[23px]" aria-hidden>

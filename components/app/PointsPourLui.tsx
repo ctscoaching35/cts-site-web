@@ -22,14 +22,14 @@ export default function PointsPourLui({ lignes, accordRecu, attend = false }: { 
   if (n === 0 && attend) return null;
   return (
     <Carte id="a-faire" className="!p-5 scroll-mt-6">
-      <h2 className={clsx('text-[0.8125rem] font-extrabold tracking-[0.1em] uppercase', n > 0 ? 'text-[#8A3326]' : 'text-teal')}>{t.aFaire}{n > 0 ? ` · ${n}` : ''}</h2>
+      <h2 className={clsx('text-t-detail font-extrabold tracking-[0.1em] uppercase', n > 0 ? 'text-danger' : 'text-teal')}>{t.aFaire}{n > 0 ? ` · ${n}` : ''}</h2>
       {n === 0 ? <p className="mt-2 text-sm text-teal font-semibold">{t.rienAFaire}</p> : (
         <ul className="mt-1">
           {lignes.map((l) => (l.type === 'point' ? (
             <li key={l.point.cle} className={ligne}>
-              <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+              <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
                 <span className="font-semibold text-indigo">{l.point.texte.charAt(0).toUpperCase()}{l.point.texte.slice(1)}</span>
-                {l.point.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{l.point.sous}</span>}
+                {l.point.sous && <span className="block mt-0.5 text-xs text-gris">{l.point.sous}</span>}
               </p>
               {!l.point.sansGeste && (
                 <div className="flex items-center gap-2">
@@ -41,24 +41,24 @@ export default function PointsPourLui({ lignes, accordRecu, attend = false }: { 
           ) : l.type === 'test' ? (
             // Un test que la v1 a écrit : son résultat est à saisir (lib/app/testsASaisir.ts) ; le geste mène à sa partie de la carte « Ce que j'ai besoin de savoir ».
             <li key={`test:${l.test.cle}`} className={ligne}>
-              <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug"><span className="font-semibold text-indigo">{l.test.texte}</span></p>
+              <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug"><span className="font-semibold text-indigo">{l.test.texte}</span></p>
               <a href={l.test.href} className={geste}>{l.test.geste === 'test_vc' ? t.saisirTest : t.modifierReperes}</a>
             </li>
           ) : l.type === 'alerte' ? (
             // L'alerte du moteur sur un objectif qui n'a pas démarré (entrée 234, lib/app/alerteCoach.ts) : ses phrases, puis « Modifier l'objectif ».
             <li key={`alerte:${l.alerte.planId}`} className={ligne}>
-              <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+              <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
                 <span className="font-semibold text-indigo">{l.alerte.nom}</span>
-                {l.alerte.phrases.map((ph) => <span key={ph} className="block mt-0.5 text-xs text-[#5E5C78]">{ph}</span>)}
+                {l.alerte.phrases.map((ph) => <span key={ph} className="block mt-0.5 text-xs text-gris">{ph}</span>)}
               </p>
               <Link href={l.alerte.href} className={geste}>{t.gesteObjectif}</Link>
             </li>
           ) : (
             // « son-entree » : l'adresse que « Mes athlètes » donne à « Accord reçu ».
             <li key={`entree:${l.ligne.cle}`} id={l.ligne.cle === 'accord' ? 'son-entree' : undefined} className={ligne}>
-              <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+              <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
                 <span className="font-semibold text-indigo">{l.ligne.texte}</span>
-                {l.ligne.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{enMots(l.ligne.sous)}</span>}
+                {l.ligne.sous && <span className="block mt-0.5 text-xs text-gris">{enMots(l.ligne.sous)}</span>}
               </p>
               {l.ligne.bouton === 'accord' && accordRecu && (
                 <form action={accordRecu}>
@@ -84,9 +84,9 @@ export function PointsAVenir({ points }: { points: Point[] }) {
       <ul>
         {points.map((p) => (
           <li key={p.cle} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07]">
-            <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+            <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
               {p.texte.charAt(0).toUpperCase()}{p.texte.slice(1)}
-              {p.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{p.sous}</span>}
+              {p.sous && <span className="block mt-0.5 text-xs text-gris">{p.sous}</span>}
             </p>
             {!p.sansGeste && (
               <div className="flex items-center gap-2">

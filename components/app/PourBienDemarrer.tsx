@@ -57,7 +57,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
   // sur une ligne).
   const lienExterne = (href: string, texte: string) => (
     <a key={href} href={href} target="_blank" rel="noopener"
-      className="flex items-center justify-between min-h-11 border-t border-indigo/[0.06] first:border-t-0 font-bold text-teal">
+      className="flex items-center justify-between min-h-11 border-t border-sauge first:border-t-0 font-bold text-teal">
       <span>{texte}</span><span aria-hidden>›</span>
     </a>
   );
@@ -117,19 +117,19 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
   return (
     <Carte className="space-y-3">
       <Surtitre>Pour bien démarrer</Surtitre>
-      <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+      <p className="text-t-detail text-gris leading-relaxed">
         <strong className="text-indigo">Nolio</strong> : tes séances, au jour le jour, jusqu’à ta montre.{' '}
         <strong className="text-indigo">L’app CTS</strong> : ta course, ta préparation, tes données et tes fiches.
       </p>
       {/* Validé par le coach le 08/11/2026, dans les deux versions (coaché et acheteur). */}
       {adapte && (
-        <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+        <p className="text-t-detail text-gris leading-relaxed">
           {motsDuQuestionnaire('sAdapte', pointDuDimanche, !acheteur)}
         </p>
       )}
       <ol>
         {etapes.map((e) => (
-          <li key={e.libelle ?? e.titre} className="grid grid-cols-[22px_1fr] gap-x-2.5 py-2.5 border-t border-indigo/[0.06] first:border-t-0">
+          <li key={e.libelle ?? e.titre} className="grid grid-cols-[22px_1fr] gap-x-2.5 py-2.5 border-t border-sauge first:border-t-0">
             {e.cocher ? (
               // Une zone d'appui de 44 px centrée sur le rond, sans déplacer la ligne.
               <button type="button" role="checkbox" aria-checked={e.fait} aria-label={e.libelle} onClick={e.cocher}
@@ -138,22 +138,22 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
               </button>
             ) : <span aria-hidden className="mt-0.5">{rond(e.fait)}</span>}
             <span className="min-w-0">
-              <span className={e.fait ? 'block text-sm text-[#5E5C78]' : 'block text-sm font-bold text-indigo'}>
+              <span className={e.fait ? 'block text-sm text-gris' : 'block text-sm font-bold text-indigo'}>
                 {e.titre}<span className="sr-only">{e.fait ? ', fait' : ', à faire'}</span>
               </span>
-              {e.texte && <span className="block mt-0.5 text-[0.8125rem] text-[#4A4866] leading-relaxed">{e.texte}</span>}
+              {e.texte && <span className="block mt-0.5 text-t-detail text-gris leading-relaxed">{e.texte}</span>}
             </span>
           </li>
         ))}
       </ol>
       {questionnaire && (
-        <p className="p-3 rounded-xl bg-sand text-xs text-[#4A4866] leading-relaxed">
+        <p className="p-3 rounded-xl bg-sand text-xs text-gris leading-relaxed">
           {motsDuQuestionnaire('pourBienDemarrer', pointDuDimanche, !acheteur)}
         </p>
       )}
       <div className="flex justify-end">
         <button type="button" onClick={() => { setMasquee(true); if (!demonstration) masquerDemarrage(planId).catch(() => {}); }}
-          className="min-h-11 text-[0.8125rem] font-bold text-[#5E5C78]">
+          className="min-h-11 text-t-detail font-bold text-gris">
           Masquer
         </button>
       </div>

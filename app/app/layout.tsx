@@ -7,6 +7,7 @@ import { demonstrationOuverte } from '@/lib/app/demonstration';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { versionCoachee } from '@/lib/app/contexte';
+import h from '@/components/app/habillage/habillage.module.css';
 
 // C6 (audits du 05/11/2026) : chaque écran a son titre, dans le navigateur et pour les lecteurs d'écran (« Accueil · CTS »),
 // au lieu de « CTS Coaching » partout.
@@ -35,7 +36,7 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
   const gratuit = estGratuit(acces);
   const coache = !gratuit && await versionCoachee();
   return (
-    <div className="min-h-screen bg-sand pb-[calc(var(--barre-app)+10px)] lg:pt-[var(--barre-haut,0px)]">
+    <div className={`${h.jetons} min-h-screen bg-creme pb-[calc(var(--barre-app)+10px)] lg:pt-[var(--barre-haut,0px)]`}>
       {/* L'annonce d'installation de Chrome et Edge arrive tôt, parfois avant que l'app l'écoute : gardée dès le chargement,
           pour le bouton « Installer l'app » (components/app/Installation.tsx ; retour du coach du 20/10/2026). */}
       <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALLATION }} />

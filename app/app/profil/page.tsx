@@ -101,8 +101,8 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
   const lignesDeLEntrainement = (lignesAffichees: [string, string][]) => (
     <dl>
       {lignesAffichees.map(([cle, valeur]) => (
-        <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2.5 border-b last:border-b-0 border-indigo/[0.06] text-[0.84rem] text-indigo">
-          <dt className="font-semibold text-[#5E5C78]">{cle}</dt><dd>{valeur}</dd>
+        <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2.5 border-b last:border-b-0 border-sauge text-t-detail text-indigo">
+          <dt className="font-semibold text-gris">{cle}</dt><dd>{valeur}</dd>
         </div>
       ))}
     </dl>
@@ -112,18 +112,18 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
       <Surtitre>{entrainement ? 'Ton profil d’entraînement' : 'Ta carte de coureur'}</Surtitre>
       {/* Rempli d'abord, avant le premier objectif (décision coach du 23/10/2026) : vide, son formulaire ouvert. */}
       {vide && (
-        <p className="pt-1 text-[0.8125rem] leading-relaxed text-[#4A4866]">
+        <p className="pt-1 text-t-detail leading-relaxed text-gris">
           À remplir une fois, avant ta première course : ton niveau et ta semaine habituelle. Tes objectifs ne
           demanderont ensuite que ta course et ta charge du moment.
         </p>
       )}
       {rempliLignes.length > 0 && lignesDeLEntrainement(rempliLignes)}
-      {mesures.length > 0 && <div className={rempliLignes.length > 0 ? 'border-t border-indigo/[0.06]' : ''}>{lignesDeLEntrainement(mesures)}</div>}
+      {mesures.length > 0 && <div className={rempliLignes.length > 0 ? 'border-t border-sauge' : ''}>{lignesDeLEntrainement(mesures)}</div>}
       {entrainement && (
         <details className="group pt-1" open={vide}>
-          <summary className="cursor-pointer min-h-11 flex items-center text-[0.8125rem] font-bold text-teal">{vide ? 'Remplir mon profil' : 'Modifier mon profil'}</summary>
+          <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">{vide ? 'Remplir mon profil' : 'Modifier mon profil'}</summary>
           {!vide && (
-            <p className="pb-2 text-[0.72rem] leading-relaxed text-[#5E5C78]">
+            <p className="pb-2 text-t-note leading-relaxed text-gris">
               {ctx.aLaMain
                 // C47 : Validé par le coach le 05/11/2026 (1A).
                 ? 'Il sert à tes prochains objectifs ; ton coach en tient compte pour ta semaine suivante.'
@@ -159,21 +159,21 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
             {FICHES_TESTS.map(([cle, titre, fiche]) => (zones && !testsProposes(zones).includes(cle as CleTest) ? null : (
               <li key={cle}>
                 <Link href={saisie ? `${saisie}#${cle}` : lien(`/app/bibliotheque/${fiche}`, ctx)}
-                  className="flex items-center justify-between gap-3 min-h-12 border-t border-indigo/[0.06] text-[0.8125rem] font-bold text-indigo hover:text-teal">
+                  className="flex items-center justify-between gap-3 min-h-12 border-t border-sauge text-t-detail font-bold text-indigo hover:text-teal">
                   <span>{titre}</span>
-                  <span className={valeurDuTest[cle] ? 'text-teal whitespace-nowrap' : 'text-[#8A5E0A] whitespace-nowrap'}>
+                  <span className={valeurDuTest[cle] ? 'text-teal whitespace-nowrap' : 'text-ambre-texte whitespace-nowrap'}>
                     {valeurDuTest[cle] ?? 'à tester'}<span aria-hidden> ›</span>
                   </span>
                 </Link>
               </li>
             )))}
           </ul>
-          <details className="border-t border-indigo/[0.06]">
-            <summary className="cursor-pointer min-h-11 flex items-center text-[0.8125rem] font-bold text-teal">Comment ça marche</summary>
+          <details className="border-t border-sauge">
+            <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">Comment ça marche</summary>
             <div className="space-y-2 pb-1">
               {/* C34 (audits du 05/11/2026) : « son résultat se lit dans Nolio » seulement avec l'accord de lecture ; sans lui,
                   il l'entre ici. Validé par le coach le 05/11/2026 (1A ; la phrase sans accord). */}
-              <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+              <p className="text-t-detail text-gris leading-relaxed">
                 {d.ecrit && !ctx.aLaMain
                   ? (d.accord || !saisie
                     ? (ctx.coache ? 'Quand un repère manque, je mets le test à la place d’une séance ; tu retrouves son résultat dans Nolio.'
@@ -182,7 +182,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
                       <Link href={saisie} className="font-bold text-teal whitespace-nowrap">entre ton résultat ici ›</Link></>)
                   : 'Trois tests de terrain donnent tes repères : leur protocole, ce qu’ils changent et leurs limites.'}
               </p>
-              {ctx.coache && saisie && <p className="text-xs text-[#5E5C78]">{ctx.aLaMain
+              {ctx.coache && saisie && <p className="text-xs text-gris">{ctx.aLaMain
                 // C47 : à la main ou sans objectif, aucune semaine ne s'écrit le dimanche. Validé par le coach le 05/11/2026 (1A).
                 ? 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, je le vois sur ta fiche et j’en tiens compte pour ta semaine suivante.'
                 : 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, tes séances à partir de la semaine que je te prépare dimanche, et je le vois sur ta fiche.'}</p>}

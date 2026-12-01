@@ -70,7 +70,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
         <div className="my-6 px-2">
           <Surtitre as="div">{`Nouvel objectif majeur${route ? ' · route' : fiche ? ' · trail' : ''}`}</Surtitre>
           <h1 className={`${TITRE} mt-1.5`}>Ta prochaine course</h1>
-          <p className="text-sm text-[#4A4866] leading-relaxed mt-2">
+          <p className="text-sm text-gris leading-relaxed mt-2">
             {fiche
               ? court
                 ? `Ton profil d’entraînement part avec ta demande (ci-dessous) : seules ta charge du moment${depuisNolio ? ' (reprise de tes séances Nolio : vérifie-la)' : ''} et ta course sont demandées. Je relis ta demande et je lance ta préparation.`
@@ -78,7 +78,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
               : 'Tes réponses du dernier plan sont reprises : mets à jour ce que tu cours en ce moment et saisis ta course.'}
           </p>
           {/* OM4 : un objectif majeur à la fois ; une course avant l'objectif en cours est une course de préparation. */}
-          <p className="text-sm text-[#5E5C78] mt-2">
+          <p className="text-sm text-gris mt-2">
             Une course avant ton objectif en cours ? Ajoute-la plutôt comme course de préparation, dans ton objectif. Un
             objectif après lui démarre le lundi qui suit ta récupération.
           </p>
@@ -86,12 +86,12 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
         {/* Son profil d'entraînement, montré (décision coach du 20/10/2026 : « le coureur n'a jamais de visu sur son
             profil ») et modifiable dans son onglet Profil. */}
         {fiche && court && (
-          <div className="mb-6 mx-2 bg-white rounded-2xl border border-indigo/[0.08] px-4 py-3">
-            <div className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-teal">Ton profil d’entraînement</div>
+          <div className="mb-6 mx-2 bg-white rounded-bloc border border-bord px-4 py-3">
+            <div className="text-t-sur font-bold tracking-[0.12em] uppercase text-teal">Ton profil d’entraînement</div>
             <dl className="pt-1">
               {lignesDuProfil(await profilDeLaFiche(fiche.id)).map(([cle, valeur]) => (
-                <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2 border-b last:border-b-0 border-indigo/[0.06] text-[0.84rem] text-indigo">
-                  <dt className="font-semibold text-[#5E5C78]">{cle}</dt><dd>{valeur}</dd>
+                <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2 border-b last:border-b-0 border-sauge text-t-detail text-indigo">
+                  <dt className="font-semibold text-gris">{cle}</dt><dd>{valeur}</dd>
                 </div>
               ))}
             </dl>
@@ -101,9 +101,9 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
         {/* Le profil d'abord (décision coach du 23/10/2026) : sans lui, son formulaire ; une fois enregistré, la page se
             recharge sur le questionnaire court. */}
         {fiche && !court ? (
-          <div className="mx-2 bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-3">
-            <div className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-teal">Ton profil de coureur, d’abord</div>
-            <p className="text-sm text-[#4A4866] leading-relaxed">
+          <div className="mx-2 bg-white rounded-bloc border border-bord p-5 space-y-3">
+            <div className="text-t-sur font-bold tracking-[0.12em] uppercase text-teal">Ton profil de coureur, d’abord</div>
+            <p className="text-sm text-gris leading-relaxed">
               Une seule fois : ton niveau et ta semaine habituelle. Tes prochains objectifs ne demanderont plus que ta
               course et ta charge du moment. Tu le retrouves dans ton onglet Profil.
             </p>
@@ -147,7 +147,7 @@ function Aiguillage({ enCours, coache, liens = {} }: {
         <div className="px-2">
           <Surtitre as="div">Nouvel objectif majeur</Surtitre>
           <h1 className={`${TITRE} mt-1.5`}>Ta prochaine course</h1>
-          <p className="text-sm text-[#4A4866] mt-3 leading-relaxed">
+          <p className="text-sm text-gris mt-3 leading-relaxed">
             Un objectif majeur, c’est la course que toute ta préparation vise : une à trois par saison. Les autres courses
             de ta saison sont des courses de préparation : elles se glissent dans ta préparation, sans la changer.
           </p>
@@ -161,21 +161,21 @@ function Aiguillage({ enCours, coache, liens = {} }: {
           ) : (
             <Link href={majeur} className={`${BOUTON} ${bouton}`}>C’est mon objectif majeur</Link>
           )}
-          {coache && <p className="text-[0.8125rem] text-[#5E5C78] text-center">C’est mon objectif majeur : un trail, ou un 10 km, un semi ou un marathon.</p>}
-          {!coache && <p className="text-[0.8125rem] text-[#5E5C78] text-center">Une nouvelle préparation, construite pour cette course.</p>}
+          {coache && <p className="text-t-detail text-gris text-center">C’est mon objectif majeur : un trail, ou un 10 km, un semi ou un marathon.</p>}
+          {!coache && <p className="text-t-detail text-gris text-center">Une nouvelle préparation, construite pour cette course.</p>}
           {enCours ? (
             <>
               <Link href={`${plan}#ajouter-course`} className={`${BOUTON_SECONDAIRE} ${bouton} min-h-12`}>C’est une course de préparation ›</Link>
-              {!coache && <p className="text-[0.8125rem] text-[#5E5C78] text-center">Elle s’ajoute gratuitement à ta préparation en cours.</p>}
+              {!coache && <p className="text-t-detail text-gris text-center">Elle s’ajoute gratuitement à ta préparation en cours.</p>}
             </>
           ) : (
-            <p className="text-sm text-[#4A4866] leading-relaxed">
+            <p className="text-sm text-gris leading-relaxed">
               {coache ? 'Une course de préparation s’ajoute à ton objectif majeur : propose-le d’abord.'
                 : 'Une course de préparation s’ajoute à une préparation : choisis d’abord ton objectif majeur.'}
             </p>
           )}
         </div>
-        {coache && <p className="px-2 text-sm text-[#5E5C78]">Je relis chaque objectif majeur avant de le lancer.</p>}
+        {coache && <p className="px-2 text-sm text-gris">Je relis chaque objectif majeur avant de le lancer.</p>}
       </main>
     </div>
   );
@@ -191,7 +191,7 @@ async function demonstration(searchParams: Promise<Record<string, string | strin
         <Entete />
         <main className="mx-auto max-w-xl px-4 py-8 space-y-4">
           <Link href={lien('/app/objectif/nouveau', ctx)} className={LIEN}>‹ Nouvel objectif</Link>
-          <p className="text-sm text-[#4A4866] leading-relaxed">
+          <p className="text-sm text-gris leading-relaxed">
             Démonstration : le questionnaire d’un nouvel objectif ne s’ouvre qu’avec les comptes ; il part vers le paiement (un
             acheteur) ou chez le coach (un coaché).
           </p>

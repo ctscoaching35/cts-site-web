@@ -51,7 +51,7 @@ export default async function SansPlan() {
 function Compte({ email }: { email: string }) {
   return (
     <div className="pt-6 space-y-2">
-      <p className="text-xs text-[#5E5C78]">Connecté avec {email || 'un compte sans adresse'}. Pas le bon compte ?</p>
+      <p className="text-xs text-gris">Connecté avec {email || 'un compte sans adresse'}. Pas le bon compte ?</p>
       <Deconnexion />
     </div>
   );

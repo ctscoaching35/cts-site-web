@@ -38,32 +38,32 @@ export default function CeQuIlALu({ lu, realise, ancienne, mots = MOTS_DU_COACH.
   const lues = lu.lues;
   const familles: Record<string, string> = { ...FAMILLE, ...mots.famille };
   return (
-    <details className="group bg-white rounded-2xl border border-indigo/[0.08] p-5">
+    <details className="group bg-white rounded-bloc border border-bord p-5">
       <summary className="cursor-pointer list-none min-h-8 flex items-center justify-between gap-3">
         <Surtitre as="div">Ce qu’il a lu</Surtitre>
-        <span className="text-xs text-[#5E5C78]">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
+        <span className="text-xs text-gris">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
       </summary>
       <div className="mt-3 space-y-2">
-        {!lu.sansRetours && <p className="text-sm text-[#3B3957]">{reponsesDuSamedi(lu.questionnaire, lu.questionnaire_du, ancienne,
+        {!lu.sansRetours && <p className="text-sm text-indigo">{reponsesDuSamedi(lu.questionnaire, lu.questionnaire_du, ancienne,
           { etat: lu.questionnaire_etat, ...lu.reponse, ...(lu.tardive ? { tardive: true } : {}) })}</p>}
         {realise && (
-          <p className="text-sm text-[#3B3957]">
+          <p className="text-sm text-indigo">
             {/* « sans RPE » dit déjà sa charge : la parenthèse reste pour une semaine sans séance faite. */}
             Semaine écoulée : {semaineEcoulee(realise, mots)}{realise.rpe_lu || faiteSansRpe(realise) ? '' : mots.sansEffortLu}.
           </p>
         )}
         {/* La première semaine d'une saison de fond (08/11/2026) : son questionnaire seul, dit plus haut ; rien d'autre. */}
         {lu.premiere ? null : lues === undefined ? (
-          <p className="text-sm text-[#3B3957]">{lu.sansRetours ? 'Première semaine : rien n’est lu.' : mots.pasLues}</p>
+          <p className="text-sm text-indigo">{lu.sansRetours ? 'Première semaine : rien n’est lu.' : mots.pasLues}</p>
         ) : lues.length === 0 ? (
-          <p className="text-sm text-[#3B3957]">Aucune séance de qualité faite sur les 4 dernières semaines.</p>
+          <p className="text-sm text-indigo">Aucune séance de qualité faite sur les 4 dernières semaines.</p>
         ) : (
           <>
-            <p className="text-[0.8125rem] text-[#5E5C78]">{mots.explique}</p>
+            <p className="text-t-detail text-gris">{mots.explique}</p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[0.72rem] uppercase tracking-[0.08em] text-[#5E5C78]">
+                  <tr className="text-left text-t-note uppercase tracking-[0.08em] text-gris">
                     <th className="py-1.5 pr-3 font-bold">Date</th><th className="py-1.5 pr-3 font-bold">Famille</th>
                     <th className="py-1.5 pr-3 font-bold">Qualité</th><th className="py-1.5 pr-3 font-bold">{mots.colonneEffort}</th><th className="py-1.5 font-bold">Écrite par</th>
                   </tr>

@@ -55,7 +55,7 @@ export default function ToutesLesFiches({ familles, suite, children }: { famille
           <div className={s.famGrille}>
           {familles.map((f, i) => (
             <section key={f.titre} id={`famille-${i}`} className={s.fam}>
-              <div className={s.famT} style={{ background: teinte(i).fond, color: teinte(i).clair ? '#FFFFFF' : '#211F38' }}>
+              <div className={s.famT} style={{ background: teinte(i).fond, color: teinte(i).clair ? 'var(--blanc)' : 'var(--indigo-nuit)' }}>
                 <span className={s.rondF}><Ic p={teinte(i).picto} taille="m" /></span>
                 <h3>{f.titre}</h3>
               </div>

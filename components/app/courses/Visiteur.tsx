@@ -108,10 +108,10 @@ export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[
       }} />}
       avant={(
         <Carte className="space-y-1.5">
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+          <p className="text-t-detail text-gris leading-relaxed">
             Sans compte, ce dossier tient le temps de cette visite. Pour le garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.
           </p>
-          <Link href="/app/me-connecter" className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">Me connecter pour le garder ›</Link>
+          <Link href="/app/me-connecter" className="inline-flex items-center min-h-11 text-t-detail font-bold text-teal">Me connecter pour le garder ›</Link>
         </Carte>
       )}
       pied={(

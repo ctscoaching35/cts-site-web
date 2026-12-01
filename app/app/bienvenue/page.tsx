@@ -45,27 +45,27 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
         {/* C11 : le logo de l'en-tête, sans le disque gris qui n'est pas de la charte. */}
         <Image src="/logo/cts-logo-rond-blanc.png" alt="CTS Coaching" width={64} height={64} className="mx-auto w-16 h-16 object-contain" />
         {/* Le nom de l'offre (O1 ; décision coach du 20/10/2026, point 5). */}
-        <div className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Préparation CTS</div>
-        <h1 className="text-[1.75rem] font-extrabold text-indigo tracking-tight leading-tight">{nom ? `Bienvenue ${nom}` : 'Bienvenue'}</h1>
-        <p className="text-[0.8125rem] text-[#5E5C78]">{plan.course.nom} · {plan.course.format_clair}</p>
+        <div className="text-t-sur font-bold tracking-[0.14em] uppercase text-teal">Préparation CTS</div>
+        <h1 className="text-t-page font-extrabold text-indigo tracking-tight leading-tight">{nom ? `Bienvenue ${nom}` : 'Bienvenue'}</h1>
+        <p className="text-t-detail text-gris">{plan.course.nom} · {plan.course.format_clair}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-2.5">
         {c.reperes.map(([cle, valeur]) => (
-          <div key={cle} className="bg-white rounded-2xl border border-indigo/[0.08] px-3.5 py-3">
-            <dt className="text-[0.625rem] font-bold tracking-[0.1em] uppercase text-[#5E5C78]">{cle}</dt>
-            <dd className="mt-1 text-[1rem] font-extrabold text-indigo leading-snug">{valeur}</dd>
+          <div key={cle} className="bg-white rounded-bloc border border-bord px-3.5 py-3">
+            <dt className="text-t-micro font-bold tracking-[0.1em] uppercase text-gris">{cle}</dt>
+            <dd className="mt-1 text-t-champ font-extrabold text-indigo leading-snug">{valeur}</dd>
           </div>
         ))}
       </dl>
 
       <Carte className="text-center">
         {/* Validé par le coach le 05/11/2026 (1A ; « Ta préparation a commencé le … »). */}
-        <p className="text-[0.9375rem] font-bold text-indigo">{commencee ? `Ta préparation a commencé le ${dateLongue(plan.course.date_debut_plan, true).replace(/^\S+ /, '')}.` : c.debut}</p>
-        <p className="mt-1 text-[0.8125rem] text-[#5E5C78]">{c.rendez_vous}</p>
+        <p className="text-t-fort font-bold text-indigo">{commencee ? `Ta préparation a commencé le ${dateLongue(plan.course.date_debut_plan, true).replace(/^\S+ /, '')}.` : c.debut}</p>
+        <p className="mt-1 text-t-detail text-gris">{c.rendez_vous}</p>
       </Carte>
 
-      <Carte className="text-[0.8125rem] text-[#4A4866] leading-relaxed space-y-1">
+      <Carte className="text-t-detail text-gris leading-relaxed space-y-1">
         <p><strong className="text-indigo">Nolio</strong> : tes séances, au jour le jour, jusqu’à ta montre.</p>
         <p><strong className="text-indigo">L’app CTS</strong> : ta course, ta préparation, tes données et tes fiches.</p>
         {/* B-PL-45 : l'invitation à accepter, dite dès la première ouverture ; une semaine avant le départ pour une
@@ -89,7 +89,7 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
       <Carte className="space-y-2.5">
         <Surtitre>{plan.avertissement.surtitre}</Surtitre>
         {plan.avertissement.paragraphes.map((p, i) => (
-          <p key={i} className="text-[0.8125rem] text-[#4A4866] leading-relaxed">{p}</p>
+          <p key={i} className="text-t-detail text-gris leading-relaxed">{p}</p>
         ))}
       </Carte>
 

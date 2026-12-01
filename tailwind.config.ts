@@ -8,6 +8,8 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Les jetons de la trame visuelle de l'app (docs/TRAME_VISUELLE.md ; valeurs dans habillage.module.css, posées sur la page
+      // de l'app par `.jetons`) : dans l'app, on écrit `text-gris` ou `rounded-carte`, jamais une valeur.
       colors: {
         // Palette officielle CTS — non négociable
         teal: {
@@ -24,7 +26,16 @@ const config: Config = {
           DEFAULT: '#F3F7F0',
           dark: '#E8EFE3',
         },
+        vert: 'var(--vert)', 'vert-fonce': 'var(--vert-fonce)', menthe: 'var(--menthe)', creme: 'var(--creme)', sauge: 'var(--sauge)',
+        'sauge-clair': 'var(--sauge-clair)', blanc: 'var(--blanc)', encre: 'var(--encre)', gris: 'var(--gris)', bord: 'var(--bord)',
+        'bord-champ': 'var(--bord-champ)', 'bord-survol': 'var(--bord-survol)', 'indigo-nuit': 'var(--indigo-nuit)', ambre: 'var(--ambre)',
+        'ambre-fond': 'var(--ambre-fond)', 'ambre-bord': 'var(--ambre-bord)', 'ambre-texte': 'var(--ambre-texte)', danger: 'var(--danger)',
+        'sur-indigo': 'var(--sur-indigo)', 'sur-indigo-discret': 'var(--sur-indigo-discret)', verre: 'var(--verre)', 'verre-bord': 'var(--verre-bord)',
       },
+      fontSize: Object.fromEntries(['micro', 'sur', 'note', 'detail', 'texte', 'fort', 'champ', 'chiffre', 'carte', 'bande', 'section', 'page', 'accueil']
+        .map((n) => [`t-${n}`, `var(--t-${n})`])),
+      borderRadius: { champ: 'var(--rayon-champ)', bouton: 'var(--rayon-bouton)', bloc: 'var(--rayon-bloc)', carte: 'var(--rayon)', bandeau: 'var(--rayon-bandeau)' },
+      boxShadow: { relief: 'var(--relief)', 'relief-haut': 'var(--relief-haut)', couleur: 'var(--ombre-couleur)', fenetre: 'var(--ombre-fenetre)', halo: 'var(--halo)' },
       fontFamily: {
         sans: ['var(--font-montserrat)', 'sans-serif'],
         display: ['var(--font-montserrat)', 'sans-serif'],

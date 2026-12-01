@@ -67,7 +67,7 @@ export default function FormulaireZones({
         </div>
       )}
       {!consentementDonne && (
-        <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" name="consentement" className="mt-1 w-4 h-4 accent-teal" />
           <span>{consentement}</span>
         </label>
@@ -85,11 +85,11 @@ export default function FormulaireZones({
 // Effacer ses repères (C1 et C30, audits du 05/11/2026) : un vrai bouton de 44 px, et une confirmation avant.
 export function EffacerReperes({ planId, libelle }: { planId: string; libelle: string }) {
   return (
-    <details className="bg-white rounded-2xl border border-indigo/[0.08] px-[18px]">
-      <summary className="cursor-pointer list-none flex items-center min-h-12 text-sm font-bold text-[#9A3B2C]">{libelle}</summary>
+    <details className="bg-white rounded-bloc border border-bord px-4">
+      <summary className="cursor-pointer list-none flex items-center min-h-12 text-sm font-bold text-danger">{libelle}</summary>
       <form action={effacerZones.bind(null, planId)} className="pb-4 space-y-2">
         {/* Validé par le coach le 05/11/2026 (1A). */}
-        <p className="text-sm text-[#4A4866] leading-relaxed">Tes valeurs sont effacées : tes séances repartent de ton effort ressenti.</p>
+        <p className="text-sm text-gris leading-relaxed">Tes valeurs sont effacées : tes séances repartent de ton effort ressenti.</p>
         <button type="submit" className={BOUTON_DANGER}>Confirmer</button>
       </form>
     </details>

@@ -23,7 +23,7 @@ export function DemarrerNolio({ planId, actif, lundi, premier, dernier, programm
   planId: string; actif: boolean; lundi: string; premier: string; dernier: string; programme: boolean; libelle?: string; pourquoi?: string; aide?: string; classe?: string;
 }) {
   const [etat, action, enCours] = useActionState<EtatGeste, FormData>(demarrerDansNolio.bind(null, planId), null);
-  const champ = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
   return (
     <form action={action} className="space-y-2">
       <label className="block max-w-[240px] text-xs font-semibold text-indigo">Démarre le lundi
@@ -57,10 +57,10 @@ export function RetirerCourse({ planId, date, nom }: { planId: string; date: str
   if (etat?.ok) return <Message etat={etat} />;
   return (
     <details className="text-xs min-w-0 open:basis-full">
-      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-[#5E5C78] underline underline-offset-2">Retirer</summary>
+      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-gris underline underline-offset-2">Retirer</summary>
       <form action={action} className="mt-1 space-y-2">
-        <p className="text-[#4A4866] leading-relaxed">{nom} quitte ta préparation ; dans Nolio, sa course et le rappel de sa fiche partent.</p>
-        <button type="submit" disabled={enCours} className="min-h-11 px-4 rounded-[10px] border border-indigo/25 bg-white text-indigo text-sm font-bold disabled:opacity-50">
+        <p className="text-gris leading-relaxed">{nom} quitte ta préparation ; dans Nolio, sa course et le rappel de sa fiche partent.</p>
+        <button type="submit" disabled={enCours} className="min-h-11 px-4 rounded-champ border border-indigo/25 bg-white text-indigo text-sm font-bold disabled:opacity-50">
           {enCours ? 'Retrait…' : `Retirer ${nom}`}
         </button>
         <Message etat={etat} />
@@ -77,7 +77,7 @@ export function ModifierCourse({ planId, course, sansMode = false }: {
 }) {
   return (
     <details className="text-xs min-w-0 open:basis-full">
-      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-[#5E5C78] underline underline-offset-2">Modifier</summary>
+      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-gris underline underline-offset-2">Modifier</summary>
       <div className="mt-1 pb-2"><AjouterCourse planId={planId} ancienne={course.date} sansMode={sansMode} initial={{ ...course, chrono: course.chrono ?? null }} /></div>
     </details>
   );
@@ -99,15 +99,15 @@ export function AjouterCourse({ planId, initial, ancienne, sansMode = false }: {
   // En gestion par défaut ; à fond seulement loin de l'objectif, jamais un ultra (CP1, décision coach du 01/11/2026) : le
   // moteur le vérifie.
   const [aFond, setAFond] = useState(initial?.mode === 'a_fond');
-  const champ = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="discipline" value={route ? 'route' : 'trail'} />
       <input type="hidden" name="mode" value={aFond ? 'a_fond' : 'gestion'} />
-      <div role="group" aria-label="Discipline" className="inline-flex p-1 rounded-xl bg-[#F2EFE8] gap-1">
+      <div role="group" aria-label="Discipline" className="inline-flex p-1 rounded-xl bg-sauge gap-1">
         {([[false, 'Trail'], [true, 'Route']] as const).map(([r, nom]) => (
           <button key={nom} type="button" aria-pressed={route === r} onClick={() => setRoute(r)}
-            className={`min-h-10 px-4 rounded-[9px] text-sm ${route === r ? 'bg-white text-indigo font-bold shadow-sm' : 'text-[#4A4866] font-semibold'}`}>
+            className={`min-h-10 px-4 rounded-champ text-sm ${route === r ? 'bg-white text-indigo font-bold shadow-sm' : 'text-gris font-semibold'}`}>
             {nom}
           </button>
         ))}
@@ -132,21 +132,21 @@ export function AjouterCourse({ planId, initial, ancienne, sansMode = false }: {
         </label>
       </div>
       {!sansMode && <div className="text-xs font-semibold text-indigo">Comment tu la cours ?
-        <div role="group" aria-label="Comment tu la cours" className="mt-1.5 flex p-1 rounded-xl bg-[#F2EFE8] gap-1">
+        <div role="group" aria-label="Comment tu la cours" className="mt-1.5 flex p-1 rounded-xl bg-sauge gap-1">
           {([[false, 'En gestion'], [true, 'À fond']] as const).map(([f, nom]) => (
             <button key={nom} type="button" aria-pressed={aFond === f} onClick={() => setAFond(f)}
-              className={`flex-1 min-h-10 px-3 rounded-[9px] text-sm ${aFond === f ? 'bg-white text-indigo font-bold shadow-sm' : 'text-[#4A4866] font-semibold'}`}>
+              className={`flex-1 min-h-10 px-3 rounded-champ text-sm ${aFond === f ? 'bg-white text-indigo font-bold shadow-sm' : 'text-gris font-semibold'}`}>
               {nom}
             </button>
           ))}
         </div>
-        <span className="mt-1 block font-normal text-[#5E5C78]">{aFond
+        <span className="mt-1 block font-normal text-gris">{aFond
           ? 'À fond, pour une course de moins de 3 h : un vrai test, avec une récupération plus longue après.'
           : 'En gestion : environ 7 sur 10, ton objectif reste devant.'}</span>
       </div>}
       {!route && <label className="flex flex-col gap-1.5 text-xs font-semibold text-indigo">{ancienne ? 'Nouvelle trace GPX — facultative' : 'Trace GPX — facultative'}
-        <input name="gpx" type="file" accept=".gpx" className="block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-[10px] file:border-0 file:bg-[#E1EFEA] file:text-teal-dark file:font-bold" />
-        <span className="font-normal text-[#5E5C78]">{ancienne
+        <input name="gpx" type="file" accept=".gpx" className="block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-champ file:border-0 file:bg-sauge file:text-teal-dark file:font-bold" />
+        <span className="font-normal text-gris">{ancienne
           ? 'Sans elle, sa trace d’avant est gardée.'
           : 'Avec elle, sa fiche de course montre son profil et ses tronçons.'}</span>
       </label>}
@@ -168,7 +168,7 @@ export function DonnerAccord({ planId, demonstration = false }: { planId: string
   return (
     <form action={action} onSubmit={demonstration ? (e) => { e.preventDefault(); setDemo({ ok: false, message: 'Démonstration : rien ne s’enregistre.' }); } : undefined}
       className="space-y-2">
-      <p className="text-[0.8rem] text-[#4A4866] leading-relaxed">
+      <p className="text-t-detail text-gris leading-relaxed">
         {/* La phrase du questionnaire d'achat (PL7, décision coach du 04/11/2026), et C18 : « et voir ma semaine ici ».
             Validé par le coach le 05/11/2026 (1A ; l'ajout). */}
         J’accepte que l’app lise aussi dans Nolio mon RPE, mon ressenti, mon Hooper et la trace de mes séances test
@@ -206,8 +206,8 @@ export function AjouterTrace({ planId }: { planId: string }) {
   return (
     <form action={action} className="space-y-3">
       <label className="flex flex-col gap-1.5 text-xs font-semibold text-indigo">Ajoute la trace de ta course
-        <input name="gpx" type="file" accept=".gpx" required className="block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-[10px] file:border-0 file:bg-[#E1EFEA] file:text-teal-dark file:font-bold" />
-        <span className="font-normal text-[#5E5C78]">Le fichier .gpx du site de la course : sa fiche montre alors son profil et ses tronçons. Ta préparation, elle, ne change pas.</span>
+        <input name="gpx" type="file" accept=".gpx" required className="block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-champ file:border-0 file:bg-sauge file:text-teal-dark file:font-bold" />
+        <span className="font-normal text-gris">Le fichier .gpx du site de la course : sa fiche montre alors son profil et ses tronçons. Ta préparation, elle, ne change pas.</span>
       </label>
       <button type="submit" disabled={enCours} className={BOUTON}>{enCours ? 'Lecture de la trace…' : 'Ajouter la trace'}</button>
       <Message etat={etat} />
@@ -221,7 +221,7 @@ export function ReessayerSemaine({ planId }: { planId: string }) {
   if (etat?.ok) return <Message etat={etat} />;
   return (
     <form action={action} className="space-y-1">
-      <button type="submit" disabled={enCours} className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal disabled:opacity-50">
+      <button type="submit" disabled={enCours} className="inline-flex items-center min-h-11 text-t-detail font-bold text-teal disabled:opacity-50">
         {enCours ? 'Envoi…' : 'Réessayer ›'}
       </button>
       <Message etat={etat} />
@@ -235,7 +235,7 @@ export function AppliquerLaSemaineDuLundi({ planId, numero }: { planId: string; 
   if (etat?.ok) return <Message etat={etat} />;
   return (
     <form action={action} className="space-y-1">
-      <button type="submit" disabled={enCours} className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal disabled:opacity-50">
+      <button type="submit" disabled={enCours} className="inline-flex items-center min-h-11 text-t-detail font-bold text-teal disabled:opacity-50">
         {enCours ? 'Écriture…' : 'Appliquer ce que le moteur aurait écrit ›'}
       </button>
       <Message etat={etat} />
@@ -250,13 +250,13 @@ export function ArreterPreparation({ planId, nom }: { planId: string; nom: strin
   if (etat?.ok) return <div className="basis-full"><Message etat={etat} /></div>;
   return (
     <details className="basis-full text-xs">
-      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-[#5E5C78] underline underline-offset-2">Arrêter cette préparation (remboursée)</summary>
+      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-gris underline underline-offset-2">Arrêter cette préparation (remboursée)</summary>
       <form action={action} className="mt-1 space-y-2">
-        <p className="text-[#4A4866] leading-relaxed">
+        <p className="text-gris leading-relaxed">
           La préparation {/^[aeiouyhàâéèêëîïôûAEIOUYHÀÂÉÈÊÎÔÛ]/.test(nom) ? 'd’' : 'de '}{nom} s’arrête : plus d’invitation ni de séance écrite, ce qui est encore à venir quitte son Nolio,
           et il quitte ton équipe s’il n’y est que pour elle. Le remboursement, lui, se fait dans Stripe.
         </p>
-        <button type="submit" disabled={enCours} className="min-h-11 px-3 rounded-lg border border-[#E2725B]/50 font-bold text-[#B5462F] disabled:opacity-50">
+        <button type="submit" disabled={enCours} className="min-h-11 px-3 rounded-lg border border-danger/50 font-bold text-danger disabled:opacity-50">
           {enCours ? 'Arrêt…' : 'Confirmer l’arrêt'}
         </button>
         <Message etat={etat} />

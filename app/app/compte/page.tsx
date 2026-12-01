@@ -119,22 +119,22 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         {coach && (
           <CarteSombre className="space-y-2.5">
             <Surtitre ton="clair">Ton coach</Surtitre>
-            <p className="text-[1.0625rem] font-bold">{coach.prenom}</p>
-            <p className="text-[0.8125rem] leading-relaxed text-[#D6D5E6]">
+            <p className="text-t-chiffre font-bold">{coach.prenom}</p>
+            <p className="text-t-detail leading-relaxed text-sur-indigo-discret">
               {/* Le prénom du coach (§8, point 4, audit du 03/11/2026) : « Juliette relit… » pour ses coachés. */}
               {coach.texte} {ctx.aLaMain ? 'J’écris tes séances dans Nolio.' : 'Je relis ta préparation et je peux changer une semaine à tout moment.'}
             </p>
             {/* Q5 et Q18 (décisions coach du 05/11/2026 au soir, « A ») : plus de bouton vers le site de Nolio, qui n'ouvrait
                 pas sa conversation ; ses mots restent dans Nolio, la carte le dit. Validé par le coach le 05/11/2026 (1A) ; « sur
                 WhatsApp ou » ajouté le 12/11/2026 (lot 2, point 3, texte validé). */}
-            <p className="text-[0.8125rem] leading-relaxed text-white font-semibold">
+            <p className="text-t-detail leading-relaxed text-white font-semibold">
               Écris-moi sur WhatsApp ou dans ton appli Nolio. Mes mots sur ta semaine sont dans Nolio.
             </p>
           </CarteSombre>
         )}
 
         {estCoach && (
-          <Link href="/app/coach" className="flex items-center justify-between min-h-[52px] px-[18px] bg-white rounded-2xl border border-indigo/[0.08] text-sm font-bold text-teal">
+          <Link href="/app/coach" className="flex items-center justify-between min-h-[52px] px-4 bg-white rounded-bloc border border-bord text-sm font-bold text-teal">
             <span>Espace coach</span><span aria-hidden>›</span>
           </Link>
         )}
@@ -146,7 +146,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
               <span className="w-2.5 h-2.5 mt-1.5 rounded-full bg-teal shrink-0" aria-hidden />
               <div>
                 <p className="text-sm font-bold text-indigo">Nolio</p>
-                <p className="mt-0.5 text-[0.8rem] text-[#4A4866] leading-relaxed">
+                <p className="mt-0.5 text-t-detail text-gris leading-relaxed">
                   {ctx.aLaMain ? 'Ton coach y écrit tes séances.' : (ctx.coache ? 'J’y prépare tes séances chaque dimanche soir, d’après ta semaine et ton questionnaire.' : 'Tes séances y arrivent chaque dimanche soir, d’après ta semaine et ton questionnaire.')}
                   {/* Nolio ne relie une activité à sa séance que le même jour (décision coach du 04/11/2026 au soir) : la
                       phrase de l'acheteur et du coaché, ici et dans l'e-mail de bienvenue. */}
@@ -155,10 +155,10 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
               </div>
             </div>
             <div className="flex gap-3 py-3.5">
-              <span className={`w-2.5 h-2.5 mt-1.5 rounded-full shrink-0 ${d.accord ? 'bg-teal' : 'bg-[#C9A25A]'}`} aria-hidden />
+              <span className={`w-2.5 h-2.5 mt-1.5 rounded-full shrink-0 ${d.accord ? 'bg-teal' : 'bg-ambre'}`} aria-hidden />
               <div className="space-y-1.5">
                 <p className="text-sm font-bold text-indigo">Tes données</p>
-                <p className="text-[0.8rem] text-[#4A4866] leading-relaxed">
+                <p className="text-t-detail text-gris leading-relaxed">
                   {ctx.coache
                     ? (d.accord
                       ? 'Je consulte dans Nolio tes séances faites, ton RPE, ton ressenti et ton Hooper, seulement pour ajuster ta préparation et afficher tes graphiques.'
@@ -182,7 +182,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             nous écrit pour son achat ou l'app, jamais pour son entraînement. Validé par le coach le 05/11/2026 (1A ; le texte de
             la décision). */}
         {!ctx.coache && (
-          <a href={ECRIRE_A_CTS} className="flex items-center justify-between gap-3 min-h-[52px] px-[18px] py-3 bg-white rounded-2xl border border-indigo/[0.08] text-sm text-indigo">
+          <a href={ECRIRE_A_CTS} className="flex items-center justify-between gap-3 min-h-[52px] px-4 py-3 bg-white rounded-bloc border border-bord text-sm text-indigo">
             <span>Une question sur ton achat ou sur l’app ? <strong className="text-teal whitespace-nowrap">Écris-nous ›</strong></span>
           </a>
         )}
@@ -193,10 +193,10 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         </Carte>
 
         {/* Les documents s'ouvrent dans l'app (décision coach du 19/10/2026) ; les CGV, quand les plans sont en vente. */}
-        <nav aria-label="Les documents" className="bg-white rounded-2xl border border-indigo/[0.08] px-[18px]">
+        <nav aria-label="Les documents" className="bg-white rounded-bloc border border-bord px-4">
           {[...(cgv ? [['cgv', 'Conditions générales']] : []), ['confidentialite', 'Confidentialité'], ['mentions-legales', 'Mentions légales']].map(([slug, titre]) => (
-            <Link key={slug} href={`/app/document/${slug}`} className="flex items-center justify-between min-h-[52px] border-b last:border-b-0 border-indigo/[0.06] text-sm font-semibold text-indigo">
-              <span>{titre}</span><span aria-hidden className="text-[#5E5C78]">›</span>
+            <Link key={slug} href={`/app/document/${slug}`} className="flex items-center justify-between min-h-[52px] border-b last:border-b-0 border-sauge text-sm font-semibold text-indigo">
+              <span>{titre}</span><span aria-hidden className="text-gris">›</span>
             </Link>
           ))}
         </nav>
