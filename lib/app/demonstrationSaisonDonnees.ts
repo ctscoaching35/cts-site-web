@@ -26,8 +26,8 @@ export function coursesInventees(jour: string): Course[] {
   ];
 }
 
-// Un test de vitesse critique inventé (3 et 12 minutes), calculé comme celui d'un compte.
+// Des tests inventés (vitesse critique en 3 et 12 minutes, test de la parole), calculés comme ceux d'un compte.
 export function testsInventes(): TestsGratuits {
-  const c = calculer({ ...SAISIE_VIDE, e1t: '3', e1d: '780', e2t: '12', e2d: '2760' }, '2026-01-01');
+  const c = calculer({ ...SAISIE_VIDE, e1t: '3', e1d: '780', e2t: '12', e2d: '2760', fc1: '152', al1: '5:35' }, '2026-01-01');
   return c.ok ? c.tests : {};
 }

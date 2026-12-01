@@ -6,6 +6,7 @@ import { effacerDossierBrouillon, garderDossierBrouillon, lireDossierBrouillon }
 import { ID_VISITEUR, dossierSur, modeleCarte, nomDeLaCourse, parametresNutrition, type Dossier } from '@/lib/app/courseLibre';
 import { lireStrategie } from '@/lib/app/strategiePure';
 import { AllerPlusLoin } from '../AllerPlusLoin';
+import { SANS_PLAN_APRES_FICHE } from '@/lib/app/propositions';
 import CadreSite from '../CadreSite';
 import { Carte } from '../Ui';
 import clsx from 'clsx';
@@ -45,7 +46,7 @@ function useDossier() {
 }
 
 // Sous l'invitation à créer son compte (lot 1) : la fiche de course de la visite, et le chemin pour en créer une.
-export function ListeVisiteur() {
+export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
   const [dossier] = useDossier();
   return (
     <>
@@ -70,12 +71,12 @@ export function ListeVisiteur() {
         </section>
       ) : null}
       <Link href="/app/courses/nouvelle" className={clsx(s.btn, dossier ? s.contour : null, s.press)}>{dossier ? 'Une nouvelle course' : 'Créer une fiche de course'}</Link>
-      <AllerPlusLoin />
+      <AllerPlusLoin planOuvert={planOuvert} />
     </>
   );
 }
 
-export function DossierVisiteur({ fiches }: { fiches: FicheDeCourse[] }) {
+export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[]; planOuvert: boolean }) {
   const [dossier, setDossier] = useDossier();
   if (!dossier) {
     return (
@@ -115,7 +116,7 @@ export function DossierVisiteur({ fiches }: { fiches: FicheDeCourse[] }) {
       )}
       pied={(
         <>
-          <AllerPlusLoin />
+          <AllerPlusLoin planOuvert={planOuvert} sansPlan={SANS_PLAN_APRES_FICHE} />
           <SupprimerDossier apres="/app/courses" action={async () => { effacerDossierBrouillon(); return { ok: true, message: '' }; }} />
         </>
       )} />

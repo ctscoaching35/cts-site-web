@@ -469,3 +469,6 @@
 
 /* La tête d'une page du site ouverte dans l'app (fiche, calculateur, document). */
 .cadreTete { background-color: #2F2D4E; }
+.offres.plusLoin { gap: 10px; margin-top: 0; padding: 18px 16px; }
+.plusLoin .h2 { font-size: 18px; line-height: 1.25; text-wrap: balance; }
+.offres.plusLoin > p:not(.h2) { font-size: 13px; line-height: 1.5; color: #E8EFE3; }

@@ -9,6 +9,8 @@ import { pageCourses, titreCourses } from '@/lib/app/accesCourses';
 import { effacerStrategieDossier, supprimerDossier } from '@/lib/app/actionsCourses';
 import { ID_VISITEUR, modeleCarte, parametresNutrition } from '@/lib/app/courseLibre';
 import { dossierDuCompte } from '@/lib/app/dossiersGratuit';
+import { SANS_PLAN_APRES_FICHE } from '@/lib/app/propositions';
+import { planOuvert } from '@/lib/planAcces';
 import { fichesDeCourse } from '@/lib/app/fichesDeCourse';
 import { ID_DEMONSTRATION, ficheDeDemonstration } from '@/lib/app/demonstrationFiche';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
@@ -32,19 +34,20 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
         <DossierCourse dossier={demo} fiches={fiches.filter((f) => f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
           nutritionHref={`/app/courses/${ID_DEMONSTRATION}/nutrition`} profilHref="/app/profil?compte=1"
           partager={<BoutonPartager modele={modeleCarte(demo.reponse)} />} retour={{ href: '/app/courses?compte=1', libelle: 'Tes courses' }}
-          pied={<AllerPlusLoin />} />
+          pied={<AllerPlusLoin planOuvert={await planOuvert()} sansPlan={SANS_PLAN_APRES_FICHE} />} />
       );
     }
   }
   const { acces, genre } = await pageCourses();
   if (id === ID_VISITEUR) {
     if (genre !== 'visiteur') redirect('/app/courses');
-    return <DossierVisiteur fiches={fiches} />;
+    return <DossierVisiteur fiches={fiches} planOuvert={await planOuvert()} />;
   }
   if (genre === 'visiteur') redirect('/app/courses');
   const dossier = await dossierDuCompte(acces.compteId ?? '', id);
   if (!dossier) notFound();
   const modifiable = genre === 'gratuit';
+  const plans = await planOuvert();
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;
   return (
         <DossierCourse dossier={dossier} fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
@@ -54,7 +57,7 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
           effacerStrategie={modifiable ? <EffacerStrategie action={effacerStrategieDossier.bind(null, id)} /> : null}
           pied={(
             <>
-              {modifiable && <AllerPlusLoin />}
+              {modifiable && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
               {genre === 'ancien' && (
                 <Carte>
                   <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>

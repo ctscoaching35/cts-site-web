@@ -1,21 +1,31 @@
 import Link from 'next/link';
+import clsx from 'clsx';
+import s from './habillage/habillage.module.css';
+import { Ic } from './habillage/Pieces';
 
-const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-
-// « Aller plus loin » : l'encadré de l'accueil, du profil et des courses ; il mène à la page « Aller plus loin » de l'app gratuite
-// (lot A2), qui présente le plan puis le coaching.
-export function AllerPlusLoin({ titre = 'Pour t’entraîner : le plan adaptatif, ou le coaching humain.',
+// « Aller plus loin » : l'encart d'après un test, une fiche de course, les courses du visiteur. Plans en vente (planOuvert,
+// lib/planAcces.ts) : il mène à « Aller plus loin », qui présente le plan puis le coaching. Sinon, le coaching seul, sans
+// aucune mention d'un plan (retour du coach du 01/12/2026 ; maquette v5 : « avant la vente des plans, le coaching seul »).
+export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : le plan adaptatif, ou le coaching humain.',
   texte = 'Un plan de 3, 4 ou 6 mois qui s’adapte chaque semaine à ce que tu cours. Ou un coach qui te suit, à 89 € par mois.',
-  lienTexte = 'Voir les deux offres' }: { titre?: string; texte?: string; lienTexte?: string }) {
-  return (
-    <Link href="/app/aller-plus-loin" className="flex flex-col gap-2 bg-indigo text-white rounded-2xl px-4 py-[18px] min-h-11">
-      <span className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-sand-dark">Aller plus loin</span>
-      <span className="text-[1.0625rem] font-extrabold leading-snug">{titre}</span>
-      {texte && <span className="text-[0.78rem] leading-snug text-sand-dark">{texte}</span>}
-      <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold mt-1">
-        {lienTexte}
-        <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden><path d="M9 6l6 6-6 6" {...trait} strokeWidth={2} /></svg>
-      </span>
-    </Link>
+  lienTexte = 'Voir les deux offres', sansPlan }: {
+  planOuvert: boolean; titre?: string; texte?: string; lienTexte?: string; sansPlan?: { titre: string; texte?: string; lienTexte: string };
+}) {
+  const vue = planOuvert ? { titre, texte, lienTexte } : {
+    titre: sansPlan?.titre ?? 'Pour t’entraîner : le coaching individualisé.',
+    texte: sansPlan ? sansPlan.texte ?? '' : 'Un coach te suit et adapte ta semaine à ta forme et à ta vie, à 89 € par mois.',
+    lienTexte: sansPlan?.lienTexte ?? 'Demander un coaching',
+  };
+  const contenu = (
+    <>
+      <span className={s.eyebrow}>Aller plus loin</span>
+      <p className={s.h2}>{vue.titre}</p>
+      {vue.texte && <p>{vue.texte}</p>}
+      <span className={clsx(s.btn, s.clair)}>{vue.lienTexte}<Ic p="fleche" /></span>
+    </>
   );
+  const cadre = clsx(s.offres, s.plusLoin, s.contours, s.press);
+  return planOuvert
+    ? <Link href="/app/aller-plus-loin" className={cadre}>{contenu}</Link>
+    : <Link href="/app/coaching" className={cadre}>{contenu}</Link>;
 }

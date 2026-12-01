@@ -18,7 +18,7 @@ const coche = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLine
 // suite : où la personne revient une fois connectée (la demande de coaching, qui passe par un compte ; le calendrier).
 // calendrier : le visiteur arrivé sur « Courses » (lot 1, maquette du 30/11/2026) ; la phrase de la maquette qui annonçait
 // une alerte d'inscription est retirée, les alertes ne sont pas codées.
-export default function FormulaireMeConnecter({ suite = null, calendrier = false }: { suite?: string | null; calendrier?: boolean }) {
+export default function FormulaireMeConnecter({ suite = null, calendrier = false, planOuvert = false }: { suite?: string | null; calendrier?: boolean; planOuvert?: boolean }) {
   const router = useRouter();
   const [etape, setEtape] = useState<'email' | 'code' | 'fait'>('email');
   const [email, setEmail] = useState('');
@@ -104,7 +104,7 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
           <a href="/app/profil" className={BOUTON}>Retour à mon profil</a>
           <a href="/app/courses" className={BOUTON_SECONDAIRE}>Mes courses</a>
         </div>
-        <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Si tu achètes un plan plus tard, c’est ce compte qui le reçoit : rien à recréer.</p>
+        {planOuvert && <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">Si tu achètes un plan plus tard, c’est ce compte qui le reçoit : rien à recréer.</p>}
       </div>
     );
   }

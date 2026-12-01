@@ -15,6 +15,7 @@ import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { saisonDuCoache, saisonDuCompte } from '@/lib/app/saisonDonnees';
 import { supabaseConfigure } from '@/lib/app/supabase';
+import { planOuvert } from '@/lib/planAcces';
 import { datesDesFiches } from '@/lib/app/demonstration';
 import { dossiersDuCompte } from '@/lib/app/dossiersGratuit';
 import { donneesTableau, fichesDePreparation } from '@/lib/app/tableauDuPlan';
@@ -81,7 +82,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
         </Bandeau>
         <Corps monte>
           <FormulaireMeConnecter calendrier suite="/app/courses" />
-          <ListeVisiteur />
+          <ListeVisiteur planOuvert={await planOuvert()} />
         </Corps>
       </Page>
     );

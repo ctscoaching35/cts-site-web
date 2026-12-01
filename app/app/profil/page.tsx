@@ -5,9 +5,8 @@ import { TesBadges } from '@/components/app/Badges';
 import ProfilAthlete from '@/components/app/ProfilAthlete';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
-import EnTeteApp from '@/components/app/EnTeteApp';
-import { Carte, Surtitre, TITRE } from '@/components/app/Ui';
-import { contexte, lien, type Recherche } from '@/lib/app/contexte';
+import { Carte, Surtitre } from '@/components/app/Ui';
+import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { type CleTest } from '@/lib/app/plan';
 import { allure, profilCoureur, testsProposes } from '@/lib/app/zones';
 import { StyleCoureur, TableauZones } from '@/components/app/ZonesEtStyle';
@@ -16,7 +15,14 @@ import { lignesDeLaCarte, lignesDuNiveau, lignesDuProfil, monProfilDEntrainement
   profilPourLeQuestionnaire } from '@/lib/app/profilEntrainement';
 import { niveauHabituelDeDemonstration, profilDEntrainementDeDemonstration } from '@/lib/app/demonstration';
 import { donneesTableau } from '@/lib/app/tableauDuPlan';
-import EnTeteGratuit from '@/components/app/EnTeteGratuit';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { Pastille } from '@/components/app/habillage/Pieces';
+import s from '@/components/app/habillage/habillage.module.css';
+import { Demonstration } from '@/components/app/EnTeteApp';
+import { testsDeDemonstration } from '@/lib/app/demonstrationSaison';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
+import { supabaseConfigure } from '@/lib/app/supabase';
+import { planOuvert } from '@/lib/planAcces';
 import ProfilGratuit from '@/components/app/ProfilGratuit';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
@@ -42,15 +48,15 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
   // L'app gratuite (lot A1) : le profil sans plan, un visiteur (sans rien enregistrer) ou un compte gratuit (qui l'enregistre).
   const acces = await lireAcces();
   if (estGratuit(acces)) {
-    const gardee = acces.cas === 'gratuit' && acces.compteId ? await profilDuCompteGratuit(acces.compteId) : null;
+    let gardee = acces.cas === 'gratuit' && acces.compteId ? await profilDuCompteGratuit(acces.compteId) : null;
+    const recherche = await searchParams;
+    // La démonstration (développement seulement) : ?compte=1 montre la carte d'un profil inventé, après les tests.
+    if (!supabaseConfigure() && demonstrationOuverte() && recherche.compte === '1') {
+      gardee = { tests: await testsDeDemonstration(), consentementFc: true, liste: false } as unknown as NonNullable<typeof gardee>;
+    }
     return (
-      <>
-        <EnTeteGratuit acces={acces} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6">
-          <ProfilGratuit compte={acces.cas === 'gratuit'} gardee={gardee ? { tests: gardee.tests } : null}
-            consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={(await searchParams).test === '1'} />
-        </main>
-      </>
+      <ProfilGratuit compte={acces.cas === 'gratuit'} gardee={gardee ? { tests: gardee.tests } : null} email={acces.email}
+        consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={recherche.test === '1'} planOuvert={await planOuvert()} />
     );
   }
   const ctx = await contexte(searchParams, { sansObjectif: true });
@@ -86,11 +92,31 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     ['Seuil 2', profil.fc_seuil2 !== null ? String(profil.fc_seuil2) : null, 'bpm', 'Mesurée en séance', 'fc_seuil2'],
   ];
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-        <h1 className={TITRE}>Ton profil de coureur</h1>
-
+    <Page>
+      <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
+        <Titre titre="Ton profil de coureur">
+          <p>Tes repères, tirés de tes tests. Ils règlent les cibles de tes séances{d.ecrit ? ' et tes zones dans Nolio' : ''}.</p>
+        </Titre>
+        {/* C39 : les trois repères alignés ; C36 : un repère « à tester » ouvre son test. */}
+        <section className={s.styleC} aria-label="Tes repères">
+          <div className={s.reperes}>
+            {reperes.map(([titre, valeur, unite, test, cle]) => {
+              const contenu = (
+                <>
+                  <span>{titre}</span>
+                  <b>{valeur ?? 'à tester'}</b>
+                  <small>{valeur ? `${unite} · ${test.charAt(0).toLowerCase()}${test.slice(1)}` : `${test} ›`}</small>
+                </>
+              );
+              const cadre = valeur ? s.repere : `${s.repere} ${s.am}`;
+              return valeur || !saisie ? <div key={titre} className={cadre}>{contenu}</div>
+                : <Link key={titre} href={`${saisie}#${cle}`} className={cadre}>{contenu}</Link>;
+            })}
+          </div>
+        </section>
+      </Bandeau>
+      {ctx.demonstration && <Demonstration ctx={ctx} />}
+      <Corps>
         {/* Ta carte de coureur (lot 2, décision A du coach du 12/11/2026) : en tête, la même pour un acheteur et un coaché ;
             ce qu'il a rempli (« Modifier › » ouvre le formulaire de « Ton profil d'entraînement », plus bas, qu'un coaché
             seul a), puis ce qui se mesure, en lecture seule, s'il existe : son volume habituel et sa plus longue sortie récente
@@ -122,26 +148,6 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
             )}
           </Carte>
         )}
-
-        <p className="text-[0.8125rem] text-[#5E5C78] leading-relaxed">
-          Tes repères, tirés de tes tests. Ils règlent les cibles de tes séances{d.ecrit ? ' et tes zones dans Nolio' : ''}.
-        </p>
-
-        {/* C39 : les trois tuiles alignées (leur titre sur deux lignes réservées : « Vitesse critique » en prenait deux). */}
-        <section className="grid grid-cols-3 gap-2" aria-label="Tes repères">
-          {reperes.map(([titre, valeur, unite, test, cle]) => {
-            const contenu = (
-              <>
-                <span className="min-h-[2.5em] text-[0.625rem] font-bold tracking-[0.1em] uppercase text-teal leading-[1.25]">{titre}</span>
-                <span className={clsx('font-extrabold', valeur ? 'text-[1.375rem] text-indigo' : 'text-base text-[#8A5E10] py-1')}>{valeur ?? 'à tester'}</span>
-                <span className="text-[0.6875rem] text-[#5E5C78] leading-snug">{valeur ? `${unite} · ${test.charAt(0).toLowerCase()}${test.slice(1)}` : `${test} ›`}</span>
-              </>
-            );
-            const cadre = 'bg-white rounded-[14px] border border-indigo/[0.08] p-3 flex flex-col gap-1 min-h-11';
-            return valeur || !saisie ? <div key={titre} className={cadre}>{contenu}</div>
-              : <Link key={titre} href={`${saisie}#${cle}`} className={cadre}>{contenu}</Link>;
-          })}
-        </section>
 
         {/* AT2 (décision coach du 04/11/2026) : les zones et les tests en haut, sous les repères ; avant, vers 2 500 px,
             sous les badges. */}
@@ -213,8 +219,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
 
         {/* Ses badges (BG1 à BG3, maquette validée par le coach le 20/10/2026). */}
         <TesBadges etat={badges.etat} accord={badges.accord} aujourdhui={ctx.jour} donnerAccord={ctx.coache ? null : `${lien('/app/compte', ctx)}#accord`} coache={ctx.coache} />
-
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }

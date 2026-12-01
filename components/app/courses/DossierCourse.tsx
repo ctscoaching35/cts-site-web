@@ -122,7 +122,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       {/* Une séance type par zone : des exemples, jamais un programme (AF.7). */}
       {r.seances_types.length > 0 && (
         <Partie titre="Une séance type par zone">
-          <p className="font-semibold text-indigo">Des exemples, pas un plan.</p>
+          <p className="font-semibold text-indigo">Des exemples, pas un programme.</p>
           <div>
             {[...r.seances_types].sort((a, b) => ORDRE_ZONES.indexOf(a.zone) - ORDRE_ZONES.indexOf(b.zone)).map((s) => (
               <details key={s.code} className="border-t first:border-t-0 border-indigo/[0.06]">
