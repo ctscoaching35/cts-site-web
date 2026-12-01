@@ -12,13 +12,13 @@ import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import s from '../habillage/habillage.module.css';
-import { Frise, Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
+import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
 import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
 import {
   aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
-  frise, passees, prochainePrincipale, resumeAVenir, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
+  passees, prochainePrincipale, resumeAVenir, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
 
 const TYPES: Record<string, string> = { roulant: 'Roulant', vallonne: 'Vallonné', montagne: 'Montagne', montagne_raide: 'Montagne raide' };
@@ -185,15 +185,6 @@ export default function CalendrierSaison(p: Props) {
           </button>
         ) : (
           <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
-        )}
-        {courses.length > 0 && (
-          <div className={s.calFrise}>
-            <div className={s.saisonMini}><Frise mois={frise(courses, jour)} /></div>
-            <div className={s.legende}>
-              <span><i className={s.p} />principale</span><span><i />secondaire</span>
-              {p.creerDossier && <><RepereFiche prete /><RepereFiche prete={false} /></>}
-            </div>
-          </div>
         )}
       </div>
 

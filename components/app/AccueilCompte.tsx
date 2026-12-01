@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Frise, Ic, LogoPuce, Pastille, Photo, PastilleEtat, RepereFiche, type PICTOS } from './habillage/Pieces';
+import { Ic, LogoPuce, Pastille, Photo, PastilleEtat, RepereFiche, type PICTOS } from './habillage/Pieces';
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
 import { aDesTests, type TestsGratuits } from '@/lib/app/profilGratuit';
-import { formate, frise, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
+import { formate, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
 import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
@@ -58,7 +58,6 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
           {courses.length > 0 && (
             <Link href={calendrier} className={clsx(s.saisonMini, s.press)}>
               <span className={s.teteSaison}><b>Ta saison</b><span>{resumeAVenir(courses, jour)}</span></span>
-              <Frise mois={frise(courses, jour)} />
             </Link>
           )}
           <div className={s.gestes}>

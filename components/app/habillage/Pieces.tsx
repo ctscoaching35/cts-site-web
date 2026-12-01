@@ -6,7 +6,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage.module.css';
-import { couleurEtat, libelleEtat, type Etat, type frise } from '@/lib/app/saison';
+import { couleurEtat, libelleEtat, type Etat } from '@/lib/app/saison';
 
 export const PICTOS = {
   drapeau: <><path d="M6 21V4" /><path d="M6 5h11l-2.5 3.5L17 12H6" /></>,
@@ -76,19 +76,6 @@ export function Silhouette({ hauteurs, w, h, clair = false }: { hauteurs: number
       <path className={s.aire} d={`${d}V${h}H0z`} />
       <path className={s.trait} d={d} />
     </svg>
-  );
-}
-
-export function Frise({ mois }: { mois: ReturnType<typeof frise> }) {
-  return (
-    <span className={s.frise} aria-hidden="true">
-      {mois.map((m) => (
-        <span key={m.mois} className={clsx(s.mois, m.ici && s.ici)}>
-          <span className={s.pts}>{m.points.map((p, i) => <i key={i} className={clsx(p.principale && s.p, p.passee && s.x)} />)}</span>
-          <span className={s.l}>{m.lettre}</span>
-        </span>
-      ))}
-    </span>
   );
 }
 

@@ -7,14 +7,14 @@ import { CarteSaison } from './SaisonDeFond';
 import { CarteTestVitesseCritique } from './TableauDeBord';
 import { Carte, LIEN } from './Ui';
 import s from './habillage/habillage.module.css';
-import { Frise, Ic, LogoPuce, Pastille, PastilleEtat, Silhouette } from './habillage/Pieces';
+import { Ic, LogoPuce, Pastille, PastilleEtat, Silhouette } from './habillage/Pieces';
 import type { Acces } from '@/lib/app/acces';
 import { initiales, lien, prenom, recuperationDuCoache, type Contexte } from '@/lib/app/contexte';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import { dateLongue, joursEntre, slugFiche } from '@/lib/app/plan';
 import { monProfilDEntrainement } from '@/lib/app/profilEntrainement';
-import { aVenir, courues, formate, frise, joursAvant, mesure, prochaine, prochainePrincipale, texteOuverture, type Course } from '@/lib/app/saison';
+import { aVenir, courues, formate, joursAvant, mesure, prochaine, prochainePrincipale, texteOuverture, type Course } from '@/lib/app/saison';
 import { saisonDuCoache } from '@/lib/app/saisonDonnees';
 import { fichesDeLaSemaine } from '@/lib/app/tableau';
 import { donneesTableau, testVcNonRepropose } from '@/lib/app/tableauDuPlan';
@@ -105,7 +105,6 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
               <span className={s.txt}><b>Tes courses</b><span>{aVenir(courses, jour).length} à venir, {courues(courses, jour).length} {courues(courses, jour).length > 1 ? 'courues' : 'courue'} cette saison.</span></span>
               <Ic p="chevron" />
             </span>
-            <Frise mois={frise(courses, jour)} />
           </Link>
 
           <div className={s.nolio}>
