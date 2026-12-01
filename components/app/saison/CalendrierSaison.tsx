@@ -155,7 +155,8 @@ export default function CalendrierSaison(p: Props) {
         <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} modifiable={disponible && ouverte.source !== 'coach'}
           creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null}
           changer={(champs, m) => changer(ouverte, champs, m)} retirer={() => retirer(ouverte)} />
-        {message}
+        {/* Le message vit hors de la page : il lui faut les couleurs de l'habillage. */}
+        <div className={s.racine}>{message}</div>
       </>
     );
   }
