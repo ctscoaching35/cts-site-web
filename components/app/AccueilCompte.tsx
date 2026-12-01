@@ -34,7 +34,7 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
           <Pastille href="/app/compte" initiales={initiales} />
         </div>
         <h1 className="sr-only">Accueil</h1>
-        <div className={s.zonePro}>
+        <div className={clsx(s.zonePro, s.zoneCompte)}>
           {pro ? (
             <Link href={saPage} className={clsx(s.prochaine, s.press)}>
               <span className={s.eyebrow}>Ta prochaine course</span>
@@ -82,10 +82,14 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
           </Link>
         )}
         <div className={s.titreS}><h2>Tes quatre outils</h2></div>
+        <div className={s.grilleOutils}>
         <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
         <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
         <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
         <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches et les calculateurs" />
+        </div>
+
+        <div className={s.rangeeLire}>
 
         <Photo fichier="vallee" alt="Une vallée boisée et sa rivière, deux petites silhouettes sur un rocher" />
 
@@ -97,6 +101,7 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
             </Link>
           ))}
           <Link href="/app/bibliotheque" className={s.toute}>Toute la bibliothèque ›</Link>
+        </div>
         </div>
 
         <PlaceFixe planOuvert={planOuvert} />

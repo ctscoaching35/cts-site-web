@@ -9,7 +9,7 @@ import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau'
 // l'accueil. Avant, la page par défaut de Next, en anglais, sans rien pour revenir.
 export default function Erreur({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <Page>
+    <Page className={s.etroite}>
       <Bandeau>
         <Titre titre="Cette page n’a pas pu s’afficher">
           <p>Un service ne répond pas pour l’instant. Réessaie dans un moment ; tes séances, elles, sont toujours dans Nolio.</p>

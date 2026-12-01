@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BOUTON } from '@/components/app/Ui';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { planOuvert } from '@/lib/planAcces';
+import s from '@/components/app/habillage/habillage.module.css';
 import { Deconnexion } from '@/components/app/BoutonsCompte';
 import { redirect } from 'next/navigation';
 import { ficheDuCompte } from '@/lib/app/demandes';
@@ -32,7 +33,7 @@ export default async function SansPlan() {
   // plan, il est ici comme un acheteur (décision coach du 23/10/2026).
   if (await ficheDuCompte(String(data.claims.sub))) redirect('/app');
   return (
-    <Page>
+    <Page className={s.etroite}>
       {/* Q4 (audits du 05/11/2026) : au style de l'app. Sans plans en vente, aucune mention d'un plan (01/12/2026). */}
       <Bandeau>
         <Titre titre={ouvert ? 'Tu n’as pas encore de plan' : 'Rien à afficher pour l’instant'} />

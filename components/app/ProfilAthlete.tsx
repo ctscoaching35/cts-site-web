@@ -39,7 +39,7 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
   const jours = Array.isArray(profil.jours_disponibles) ? profil.jours_disponibles : [];
   const champ = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
   return (
-    <form action={action} className="space-y-3.5">
+    <form action={action} onReset={(e) => e.preventDefault()} className="space-y-3.5">
       <fieldset className="space-y-2.5">
         <legend className="text-[0.8125rem] font-bold text-indigo">{moi ? 'Ton niveau' : 'Son niveau'}</legend>
         <label className="block text-xs font-semibold text-indigo">
@@ -137,7 +137,7 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
         <div className="text-xs font-semibold text-indigo">Jours disponibles</div>
         <div className="flex flex-wrap gap-1.5">
           {JOURS.map((j) => (
-            <label key={j} className="inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-[10px] border border-indigo/20 text-[0.8rem] text-indigo has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal">
+            <label key={j} className="inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-[10px] border border-indigo/20 text-[0.8rem] text-indigo has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal/60 cursor-pointer">
               <input type="checkbox" name="jours_disponibles" value={j} defaultChecked={jours.includes(j)} className="sr-only" />
               {j.charAt(0).toUpperCase() + j.slice(1, 3)}.
             </label>

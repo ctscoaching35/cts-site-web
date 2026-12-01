@@ -5,6 +5,7 @@ import CalendrierSaison from '@/components/app/saison/CalendrierSaison';
 import FormulaireMeConnecter from '@/components/app/FormulaireMeConnecter';
 import EnTeteApp, { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
 import { ListeVisiteur } from '@/components/app/courses/Visiteur';
 import { comptePayant, genreCourses, titreCourses } from '@/lib/app/accesCourses';
 import { lireAcces } from '@/lib/app/acces';
@@ -74,7 +75,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
   const courseOuverte = typeof c === 'string' ? c : null;
   if (genre === 'visiteur' && !(demonstration && (compte === '1' || compte === 'vide'))) {
     return (
-      <Page>
+      <Page className={s.etroite}>
         <Bandeau sousCarte droite={<CoinGratuit cas="visiteur" />}>
           <Titre surtitre="Tes courses" titre="Mon calendrier de courses" >
             <p>Ta saison sur une ligne, et où en sont tes inscriptions.</p>

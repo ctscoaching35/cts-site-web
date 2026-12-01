@@ -47,11 +47,12 @@ export default function ToutesLesFiches({ familles, suite, children }: { famille
         </>
       ) : (
         <>
-          {children}
+          <div className={s.biblioTete}>{children}</div>
           <div className={s.titreS}><h2>Les fiches</h2></div>
           <nav className={s.famNav} aria-label="Aller à une famille">
             {familles.map((f, i) => <a key={f.titre} href={`#famille-${i}`}><i style={{ background: teinte(i).fond }} />{f.titre}</a>)}
           </nav>
+          <div className={s.famGrille}>
           {familles.map((f, i) => (
             <section key={f.titre} id={`famille-${i}`} className={s.fam}>
               <div className={s.famT} style={{ background: teinte(i).fond, color: teinte(i).clair ? '#FFFFFF' : '#211F38' }}>
@@ -61,6 +62,7 @@ export default function ToutesLesFiches({ familles, suite, children }: { famille
               <div className={clsx(s.liste)}>{f.fiches.map(ligne)}</div>
             </section>
           ))}
+          </div>
         </>
       )}
     </>

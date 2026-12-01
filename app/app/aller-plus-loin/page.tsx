@@ -6,6 +6,7 @@ import { pageGratuite } from '@/lib/app/accesGratuit';
 import { prixDesFormules } from '@/lib/app/prix';
 import { planOuvert } from '@/lib/planAcces';
 import { gratuitOuvert } from '@/lib/app/gratuit';
+import s from '@/components/app/habillage/habillage.module.css';
 
 // Le titre seulement quand l'app gratuite est ouverte pour cette visite : en mode « coupe », la page est introuvable et
 // son titre ne transparaît pas (le titre par défaut, comme toute adresse inexistante).
@@ -39,14 +40,14 @@ export default async function AllerPlusLoin() {
   const [prix, ouvert] = await Promise.all([prixDesFormules(), planOuvert()]);
   const formules = prix ? ['3', '4', '6'].filter((m) => typeof prix[m] === 'number') : [];
   return (
-    <Page>
+    <Page className={ouvert ? undefined : s.etroite}>
       <Bandeau droite={<CoinGratuit cas={acces.cas} email={acces.email} />}>
         <Titre surtitre="Aller plus loin" titre="Tu sais ce que ta course demande. Maintenant, t’y préparer.">
           <p>{ouvert ? 'Deux façons de t’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'
             : 'T’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'}</p>
         </Titre>
       </Bandeau>
-      <Corps>
+      <Corps className={ouvert ? s.colonnes : undefined}>
 
         {/* Le plan, en tête et en grand. */}
         {ouvert && (

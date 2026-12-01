@@ -80,7 +80,7 @@ export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[
   const [dossier, setDossier] = useDossier();
   if (!dossier) {
     return (
-      <Page>
+      <Page className={s.etroite}>
         <Bandeau retour={{ href: '/app/courses', libelle: 'Tes courses' }}>
           <Titre surtitre="Ta fiche de course" titre={dossier === undefined ? 'Ta fiche se charge…' : 'Cette fiche n’est plus là'} />
         </Bandeau>

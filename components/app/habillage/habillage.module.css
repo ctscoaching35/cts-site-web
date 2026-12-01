@@ -517,3 +517,107 @@
   .panneau { top: 50%; bottom: auto; left: 50%; right: auto; width: min(560px, 92vw); max-height: 86vh; margin: 0; border-radius: 22px; transform: translate(-50%, -50%); animation: none; box-shadow: 0 30px 80px -20px rgba(33, 31, 56, .6); }
   .toast { bottom: 24px; }
 }
+
+/* Enveloppes de composition : invisibles sous 1024 px. */
+.calCols, .calCote, .princTete { display: contents; }
+.depot:focus-within { outline: 3px solid var(--menthe); outline-offset: 2px; }
+
+/* ---------- Ordinateur : les courses ---------- */
+@media (min-width: 1024px) {
+  /* Le calendrier : la ligne de saison à gauche, la course principale et l'ajout à droite. */
+  .calTitre { padding: 18px 16px 0; }
+  .calTitre h1 { font-size: 34px; }
+  .calTitre .plus, .princTete { display: none; }
+  .saison { padding-bottom: 28px; }
+  .calCols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; max-width: 1200px; margin: 0 auto; padding: 8px 32px 48px; }
+  .calCols .fil { padding: 14px 0 0; }
+  .calCols .fil::before { left: 57px; }
+  .calCote { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; position: sticky; top: 68px; }
+  .calCote .seulOrdi { display: flex; flex-direction: column; gap: 12px; }
+  .calCote .princS { width: 100%; margin: 0; padding: 18px; background: var(--indigo); }
+  .calCote .sousFil { padding: 0; }
+  .etape:hover .bloc { filter: brightness(.96); }
+  .etape:hover .nom { color: var(--vert); }
+  .etape.princ:hover .nom { color: var(--menthe); }
+
+  /* La page d'une course et sa fiche : l'en-tête sur la largeur, le contenu en deux colonnes. */
+  .ficheTitre { padding: 18px 16px 0; }
+  .ficheTitre h1 { font-size: 34px; }
+  .faitsN { max-width: 640px; }
+  .sil { max-width: 760px; padding-inline: 16px; }
+  .corps.ficheCourse > * { width: 100%; max-width: 640px; margin-inline: auto; }
+  .corps.ficheCourse > .volets, .corps.ficheCourse > .volet { max-width: none; }
+  .volets { top: 68px; margin: 0; padding: 8px 0; }
+  .seg3 { max-width: 560px; margin: 0 auto; }
+  .volet:not([hidden]) { display: block; columns: 2; column-gap: 20px; }
+  .volet > * { margin: 0 0 18px; break-inside: avoid; }
+  .volet > h2 { column-span: all; }
+}
+
+.grilleOutils, .rangeeLire, .biblioTete, .famGrille { display: contents; }
+
+/* ---------- Ordinateur : les accueils ---------- */
+@media (min-width: 1024px) {
+  /* Le visiteur : le titre à gauche, le dessin à droite ; les quatre piliers sur une ligne. */
+  .bandeau.heroVisiteur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+  .heroVisiteur .heroTop { grid-column: 1 / -1; }
+  .heroVisiteur .heroTxt { padding-bottom: 72px; }
+  .heroVisiteur .cime { max-width: 540px; justify-self: end; margin-top: 12px; }
+  .piliers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .pilier:hover { filter: brightness(1.06); }
+  .vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); overflow: visible; margin: 0; padding: 0; }
+  .fichette { width: auto; }
+  /* Les photos en entier : leur largeur est limitée, jamais leur hauteur coupée. */
+  .corps .photo { width: 100%; max-width: 760px; align-self: center; }
+
+  .offres:not(.plusLoin) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; padding: 32px; align-items: start; }
+  .offres:not(.plusLoin) > .eyebrow, .offres:not(.plusLoin) > h2 { grid-column: 1 / -1; }
+  .offres .offresPhoto { grid-column: 1; grid-row: span 3; }
+  .offres .coachs, .offres .offresPhoto ~ p { grid-column: 2; }
+  .porte { align-self: stretch; }
+  .porte.pourCoaching:last-child { grid-column: 1 / -1; }
+
+  /* Le compte : la prochaine course et la saison côte à côte ; les outils deux par deux ; à lire à côté d'une photo. */
+  .zonePro { padding: 18px 16px 0; }
+  .zoneCompte { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  .zoneCompte > :first-child { grid-row: span 2; }
+  .zoneCompte > :not(:first-child) { grid-column: 2; }
+  .zoneCompte .saisonMini { margin-top: 0; }
+  .grilleOutils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .rangeeLire { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 14px 20px; align-items: start; }
+  .rangeeLire > .photo { grid-column: 2; grid-row: 1 / span 2; margin-top: 14px; }
+  .rangeeLire > .titreS { grid-column: 1; grid-row: 1; }
+  .rangeeLire > .liste { grid-column: 1; grid-row: 2; }
+
+  /* Le coaché : le bonjour à gauche, la prochaine course à droite. */
+  .bandeau.heroCoache { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; padding-bottom: 28px; }
+  .heroCoache .heroTop { grid-column: 1 / -1; }
+  .bandeau.coache .heroTxt h1 { font-size: 40px; }
+  .corps.colonnes .nolio { min-height: 0; aspect-ratio: 3 / 2; }
+
+  /* ---------- La bibliothèque : la une et les calculateurs côte à côte, les familles en grille ---------- */
+  .rech { max-width: 560px; width: 100%; }
+  .biblioTete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 12px 20px; }
+  .biblioTete > .une { grid-row: 1 / span 2; grid-template-columns: 180px minmax(0, 1fr); }
+  .biblioTete > .une:only-child { grid-column: 1 / -1; max-width: 640px; }
+  .biblioTete .une img { width: 180px; }
+  .biblioTete > .titreS { margin-top: 0; }
+  .famNav { flex-wrap: wrap; margin: 0; padding: 0; }
+  .famGrille { display: block; columns: 3; column-gap: 18px; }
+  .famGrille > .fam { margin-bottom: 18px; break-inside: avoid; scroll-margin-top: 84px; }
+  .une:hover, .famNav a:hover { filter: brightness(.97); }
+
+  /* ---------- Le profil : la carte d'identité à gauche, le reste à droite ---------- */
+  .profilCote { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1200px; padding: 28px 32px 48px; }
+  .profilCote > header { padding: 0 0 16px; border-radius: var(--rayon); }
+  :global(html:has(nav[data-nav-ordi])) .profilCote > header > .heroTop { display: none; }
+  .profilCote > header .styleC { margin: 16px 16px 0; }
+  .profilCote > .corps { padding: 0; margin: 0; }
+  .profilCote > :not(header):not(.corps) { grid-column: 1 / -1; }
+  .profilCote .titreS:first-child { margin-top: 0; }
+  .zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* ---------- Compte, coaching ---------- */
+  .kId { padding: 20px 16px 2px; }
+  .coachImg { max-width: none; }
+}

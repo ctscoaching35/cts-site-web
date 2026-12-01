@@ -25,7 +25,7 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
     if (data?.claims?.sub) redirect(suite);
   }
   return (
-    <Page>
+    <Page className={s.etroite}>
       <Bandeau sousCarte>
         <Titre titre="Ton espace CTS">
           {achat && (

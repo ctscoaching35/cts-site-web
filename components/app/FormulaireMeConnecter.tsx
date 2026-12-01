@@ -101,7 +101,7 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
 
   if (etape === 'fait') {
     return (
-      <Page>
+      <Page className={s.etroite}>
         {entete('C’est gardé.', <p>Ton profil et tes courses te suivent, sur ton téléphone comme sur ton ordinateur. Le même e-mail te reconnecte, à chaque fois.</p>)}
         <Corps monte>
       <section className={s.carte}>
@@ -123,7 +123,7 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
 
   if (etape === 'code') {
     return (
-      <Page>
+      <Page className={s.etroite}>
         {entete('Le code reçu', <p>Un code à 6 chiffres vient de partir à l’adresse que tu as donnée. Il vaut quelques minutes.</p>, 'Étape 2 sur 2')}
         <Corps monte>
       <form onSubmit={valider} className={s.carte}>
@@ -172,7 +172,7 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
   }
 
   return (
-    <Page>
+    <Page className={s.etroite}>
       {entete('Ton compte, sans mot de passe',
         <p>Ton e-mail suffit : un code à 6 chiffres, et tu retrouves ton profil et tes courses sur ton téléphone comme sur ton ordinateur.</p>, 'Me connecter')}
       <Corps monte>

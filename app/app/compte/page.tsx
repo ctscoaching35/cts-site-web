@@ -65,7 +65,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             </span>
           </div>
         </Bandeau>
-        <Corps>
+        <Corps className={s.colonnes}>
           <ListeEmail inscrit={Boolean(profilG?.liste_email_le)} />
           {demandeG?.envoyee_le && <MaDemande envoyeeLe={dateLongue(String(demandeG.envoyee_le).slice(0, 10), true)} />}
           <Deconnexion />
@@ -114,7 +114,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         </div>
       </Bandeau>
       {ctx.demonstration && <Demonstration ctx={ctx} />}
-      <Corps>
+      <Corps className={s.colonnes}>
 
         {coach && (
           <CarteSombre className="space-y-2.5">

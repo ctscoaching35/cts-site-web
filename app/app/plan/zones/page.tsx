@@ -52,7 +52,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
   return (
     <>
       <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 pt-3 pb-6 space-y-4">
+      <main className="mx-auto max-w-2xl lg:max-w-3xl px-4 pt-3 lg:pt-8 pb-6 lg:pb-12 space-y-4">
         <Link href={lien('/app/profil', ctx)} className={LIEN}>‹ Ton profil</Link>
         <div className="-mt-1 space-y-2">
           <h1 className={TITRE}>Tes tests</h1>

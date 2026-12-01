@@ -27,6 +27,8 @@ export default function FormulaireZones({
   const message = demo ?? etat?.message ?? null;
   return (
     <form action={action} onSubmit={demonstration ? (e) => { e.preventDefault(); setDemo('Démonstration : rien ne s’enregistre.'); } : undefined}
+      // Après l'envoi, React viderait les champs : sur un refus, la saisie serait à refaire.
+      onReset={(e) => e.preventDefault()}
       className="space-y-3">
       {cle === 'vitesse_critique' ? (
         <div className="grid grid-cols-2 gap-3">

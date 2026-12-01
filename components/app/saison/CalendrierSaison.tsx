@@ -149,6 +149,20 @@ export default function CalendrierSaison(p: Props) {
   let dernierMois = '';
   const message = <div className={s.toast} role="status" aria-live="polite">{toast}</div>;
 
+  // La prochaine course principale : dans le bandeau sur téléphone, dans la colonne de droite sur ordinateur.
+  const carteDeLaPrincipale = princ ? (
+    <button type="button" className={clsx(s.princS, s.press)} onClick={() => ouvrir(princ.cle)}>
+      <span className={s.txt}>
+        <span className={s.eyebrow}>Ta prochaine course principale</span>
+        <b>{princ.nom}</b>
+        <span>{formate(princ.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      </span>
+      <span className={s.jm}>{joursAvant(princ.date, jour) ? `J-${joursAvant(princ.date, jour)}` : 'Jour J'}</span>
+    </button>
+  ) : (
+    <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
+  );
+
   if (ouverte) {
     return (
       <>
@@ -174,20 +188,10 @@ export default function CalendrierSaison(p: Props) {
             <button type="button" className={clsx(s.plus, s.press)} onClick={() => setAjoutVisible(true)}><Ic p="plus" />Ajouter</button>
           )}
         </div>
-        {princ ? (
-          <button type="button" className={clsx(s.princS, s.press)} onClick={() => ouvrir(princ.cle)}>
-            <span className={s.txt}>
-              <span className={s.eyebrow}>Ta prochaine course principale</span>
-              <b>{princ.nom}</b>
-              <span>{formate(princ.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            </span>
-            <span className={s.jm}>{joursAvant(princ.date, jour) ? `J-${joursAvant(princ.date, jour)}` : 'Jour J'}</span>
-          </button>
-        ) : (
-          <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
-        )}
+        <div className={s.princTete}>{carteDeLaPrincipale}</div>
       </div>
 
+      <div className={s.calCols}>
       <div className={s.fil}>
         {pa.length > 0 && (
           <>
@@ -214,6 +218,13 @@ export default function CalendrierSaison(p: Props) {
         )}
       </div>
 
+      <div className={s.calCote}>
+      <div className={s.seulOrdi}>
+        {carteDeLaPrincipale}
+        {disponible && (
+          <button type="button" className={clsx(s.btn, s.press)} onClick={() => setAjoutVisible(true)}><Ic p="plus" />Ajouter une course</button>
+        )}
+      </div>
       <div className={s.sousFil}>
         {p.sansDate?.map((d) => (
           <Link key={d.id} href={`/app/courses/${d.id}`} className={s.rang}>
@@ -228,6 +239,8 @@ export default function CalendrierSaison(p: Props) {
           </Link>
         )}
         {p.proposerObjectif && <Link href={p.proposerObjectif} className={s.lienDiscret}>Proposer un objectif à ton coach ›</Link>}
+      </div>
+      </div>
       </div>
 
       {ajoutVisible && <Panneau titre="Ajouter une course" fermer={() => setAjoutVisible(false)} sombre><Ajout coache={coache} jour={jour} ajouter={ajouter} /></Panneau>}
@@ -291,10 +304,19 @@ function Panneau({ titre, fermer, sombre = false, children }: { titre: string; f
   const fermeture = useRef(fermer);
   fermeture.current = fermer;
   useEffect(() => {
+    const avant = document.activeElement as HTMLElement | null;
     ref.current?.focus({ preventScroll: true });
-    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') fermeture.current(); };
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') fermeture.current();
+      if (e.key !== 'Tab' || !ref.current) return;
+      const cibles = ref.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, select, textarea, a[href]');
+      const premier = cibles[0];
+      const dernier = cibles[cibles.length - 1];
+      if (e.shiftKey && (document.activeElement === premier || document.activeElement === ref.current)) { e.preventDefault(); dernier?.focus(); }
+      else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier?.focus(); }
+    };
     document.addEventListener('keydown', touche);
-    return () => document.removeEventListener('keydown', touche);
+    return () => { document.removeEventListener('keydown', touche); avant?.focus?.({ preventScroll: true }); };
   }, []);
   return (
     <>
@@ -354,7 +376,7 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
         {c.profil && <div className={s.sil}><Silhouette hauteurs={c.profil} w={390} h={60} /></div>}
       </header>
 
-      <Corps>
+      <Corps className={s.colonnes}>
         {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching : elle se lit ici.</p>}
 
         {c.fiche && <SaFiche c={c} />}
@@ -456,7 +478,8 @@ function Champ({ libelle, valeur, type, inputMode, placeholder, enregistrer }: {
     <label className={s.champ}>
       {libelle}
       <input type={type} inputMode={inputMode} placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)}
-        onBlur={async () => { if (v !== valeur) setErreur(await enregistrer(v)); }} />
+        onBlur={async () => { if (v !== valeur) setErreur(await enregistrer(v)); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
       {erreur && <span className={s.err} role="alert">{erreur}</span>}
     </label>
   );

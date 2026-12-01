@@ -13,7 +13,7 @@ import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
   return (
     <main className={s.racine}>
-      <div className={clsx(s.bandeau, s.contours)}>
+      <div className={clsx(s.bandeau, s.heroVisiteur, s.contours)}>
         <div className={s.heroTop}>
           <LogoPuce href="/app" />
           <Link href="/app/me-connecter" data-compte className={clsx(s.lienClair, s.press)}>Me connecter</Link>

@@ -6,7 +6,7 @@ import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau'
 // La page introuvable de l'app (§8, point 1, audit du 03/11/2026) : en français, dans l'app.
 export default function Introuvable() {
   return (
-    <Page>
+    <Page className={s.etroite}>
       <Bandeau>
         <Titre titre="Cette page n’existe pas"><p>Le lien est peut-être ancien. Ton accueil, lui, est toujours là.</p></Titre>
       </Bandeau>

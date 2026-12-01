@@ -91,9 +91,18 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
       </details>
     </>
   );
+  // À la souris : le fichier peut aussi être déposé sur le bouton (sans cela, le navigateur l'ouvre et la saisie est perdue).
+  const deposer = (e: React.DragEvent) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files?.[0];
+    if (!f) return;
+    if (!/\.gpx$/i.test(f.name)) { setErreur('Ce fichier n’est pas une trace .gpx.'); return; }
+    setFichier(f);
+    setErreur('');
+  };
   const champTrace = (
     <>
-      <label className={clsx(s.btn, s.contour, 'cursor-pointer text-center')}>
+      <label className={clsx(s.btn, s.contour, s.depot, 'cursor-pointer text-center')} onDragOver={(e) => e.preventDefault()} onDrop={deposer}>
         <input type="file" accept=".gpx,application/gpx+xml" className="sr-only"
           onChange={(e) => { setFichier(e.target.files?.[0] ?? null); setErreur(''); }} />
         {fichier ? fichier.name : 'Choisir la trace GPX'}
@@ -166,7 +175,7 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
   }
 
   return (
-    <Page>
+    <Page className={s.etroite}>
       <Bandeau retour={{ href: '/app/courses', libelle: 'Tes courses' }}>
         <Titre surtitre="Comprendre ta course" titre="Une nouvelle course">
           <p>Sa trace GPX fait toute la fiche : profil, pentes, type de course. Sans trace, la fiche part du dénivelé total.</p>

@@ -54,7 +54,7 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
     <>
       {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
       <main className={s.racine}>
-        <div className={clsx(s.bandeau, s.coache, s.contours)}>
+        <div className={clsx(s.bandeau, s.coache, s.heroCoache, s.contours)}>
           <div className={s.heroTop}>
             <LogoPuce href={lien('/app', ctx)} />
             <Pastille href={compte} initiales={initiales(plan.athlete.nom)} />
@@ -66,7 +66,7 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
           {suite && <div className={s.zonePro}><ProchaineCourse c={suite} jour={jour} href={calendrier} /></div>}
         </div>
 
-        <div className={s.corps}>
+        <div className={clsx(s.corps, s.colonnes)}>
           {demarrage && (
             <PourBienDemarrer acheteur={false} nolio="coache" accord={d.accord} questionnaire={d.ecrit && !ctx.aLaMain} installer={`${compte}#installer`}
               profil={profil} lienProfil={lienProfil} demonstration={ctx.demonstration} adapte={!ctx.aLaMain}

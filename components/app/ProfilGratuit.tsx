@@ -81,7 +81,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const coin = <CoinGratuit cas={compte ? 'gratuit' : 'visiteur'} email={email} />;
   if (etape === 'test') {
     return (
-      <Page>
+      <Page className={s.etroite}>
         <header className={clsx(s.bandeau, s.court, s.contours)}>
           <div className={s.heroTop}>
             <button type="button" className={clsx(s.lienClair, s.retour, s.press)} onClick={() => { setErreur(''); setEtape('resultat'); }}>
@@ -176,7 +176,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
     </p>
   );
   return (
-    <Page>
+    <Page className={s.profilCote}>
       <Bandeau droite={coin}>
         <div className={s.styleC}>
           <span className={s.eyebrow}>Ta carte d’identité de coureur</span>

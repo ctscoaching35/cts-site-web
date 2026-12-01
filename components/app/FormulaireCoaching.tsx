@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import clsx from 'clsx';
+import s from './habillage/habillage.module.css';
 import { envoyerDemandeCoaching } from '@/lib/app/actionsDemandesCoaching';
 import { JOURS, PLAGES, QUESTIONS_COACHING as Q, type ReponsesCoaching } from '@/lib/app/coachingRegles';
 import { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '@/lib/app/profilGratuit';
@@ -183,7 +184,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
 
   if (envoye) {
     return (
-      <Page>
+      <Page className={s.etroite}>
         <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
           <Titre titre={Q.apres}><p>{Q.apresSuite}</p></Titre>
         </Bandeau>
@@ -198,7 +199,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
   }
 
   return (
-    <Page>
+    <Page className={s.etroite}>
       <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
         <Titre surtitre="Le coaching humain · 89 € par mois" titre={Q.titre}>
           <p>{Q.intro}</p>

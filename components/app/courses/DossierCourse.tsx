@@ -213,7 +213,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
         </dl>
         {dessin && <div className={s.sil}><Silhouette hauteurs={dessin} w={390} h={60} /></div>}
       </Bandeau>
-      <Corps>
+      <Corps className={s.ficheCourse}>
         {avant}
         <Volets volets={[
           { cle: 'parcours', titre: 'Parcours', picto: 'fiche', ancre: 'parcours', contenu: parcours },
