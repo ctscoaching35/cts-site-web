@@ -34,8 +34,9 @@ export const PHOTOS_FICHES: Record<string, PhotoFiche> = {
   'piliers-sante': { fichier: 'romain-portrait', alt: 'Un coureur debout, les bras croisés, sur un escalier de pierre', format: 'portrait', pos: '50% 8%' },
 };
 
-// retenir : le message clé, mis en tête comme une carte de couleur ; coaching : le bloc « En coaching individualisé », en bande indigo à la fin.
-export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string; retenir: string; coaching: string };
+// retenir : le message clé, mis en tête comme une carte de couleur ; coaching : le bloc « En coaching individualisé » (son titre
+// et sa liste), en bande indigo à la fin.
+export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string; retenir: string; coachingTitre: string; coaching: string };
 
 const texte = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
 const premier = (html: string, motif: RegExp) => motif.exec(html)?.[1] ?? '';
@@ -62,6 +63,7 @@ export function lireFiche(slug: string): FicheLue | null {
     lecture: texte(premier(html, /<p class="lecture">([\s\S]*?)<\/p>/)),
     corps,
     retenir,
-    coaching,
+    coachingTitre: texte(premier(coaching, /<h2[^>]*>([\s\S]*?)<\/h2>/)),
+    coaching: coaching.replace(/<h2[^>]*>[\s\S]*?<\/h2>/, ''),
   };
 }

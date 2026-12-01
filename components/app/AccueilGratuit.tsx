@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Ic, LogoPuce, Photo, type PICTOS } from './habillage/Pieces';
+import { Ic, LogoPuce, Photo } from './habillage/Pieces';
+import { CarteCouleur, CartesCouleur, TitreSection } from './habillage/Briques';
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
@@ -27,18 +28,18 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
       </div>
 
       <div className={clsx(s.corps, s.monte)}>
-        <div className={s.piliers}>
-          <Pilier ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Une vue d’ensemble de ta saison, et où en sont tes inscriptions." ou="Voir ma saison" />
-          <Pilier ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain définissent tes zones et ton style de coureur." ou="Faire un test" />
-          <Pilier ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
-          <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport." ou="Lire" />
-        </div>
+        <CartesCouleur>
+          <CarteCouleur ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Une vue d’ensemble de ta saison, et où en sont tes inscriptions." ou="Voir ma saison" />
+          <CarteCouleur ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain définissent tes zones et ton style de coureur." ou="Faire un test" />
+          <CarteCouleur ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
+          <CarteCouleur ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport." ou="Lire" />
+        </CartesCouleur>
 
         {/* Sur ordinateur, les photos se rangent à côté du texte (transparent sous 1024 px). */}
         <div className={s.accueilDuo}>
         <Photo fichier="sommet" legende="Le trail, même loin de la montagne." alt="Deux personnes sur un rocher, au-dessus d’une rivière et des bois" />
 
-        <div className={s.titreS}><h2>Dans la bibliothèque</h2></div>
+        <TitreSection titre="Dans la bibliothèque" />
         <p className={s.note}>Les fiches de Juliette et Romain, kinés du sport, fondées sur la littérature.</p>
         <Photo fichier="chaussures" alt="Deux paires de chaussures de trail sur des pavés" />
         <div className={s.vitrine}>
@@ -61,19 +62,6 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
         <PlaceFixe planOuvert={planOuvert} coachs />
       </div>
     </main>
-  );
-}
-
-function Pilier({ ton, picto, href, titre, texte, ou }: {
-  ton: 'n' | 'v' | 'm' | 'b'; picto: keyof typeof PICTOS; href: string; titre: string; texte: string; ou: string;
-}) {
-  return (
-    <Link href={href} className={clsx(s.pilier, s[ton], s.press)}>
-      <span className={s.rond}><Ic p={picto} taille="m" /></span>
-      <b>{titre}</b>
-      <span className={s.t}>{texte}</span>
-      <span className={s.ou}>{ou}</span>
-    </Link>
   );
 }
 

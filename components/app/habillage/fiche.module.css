@@ -1,11 +1,12 @@
-/* Une fiche de la bibliothèque, dans l'app : le corps de la page du site (h2, p, listes, .deux-colonnes, .schema, .tableau,
-   .attention, .essentiel, .retenir) habillé comme le reste de l'app. Les couleurs viennent de l'habillage (.racine). */
-.fiche { display: flex; flex-direction: column; gap: 14px; padding: 22px 18px 26px; border: 1px solid var(--bord, #DCE6D7); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief, 0 1px 2px rgba(33, 31, 56, .04)); color: var(--encre); font-size: 15px; line-height: 1.65; }
+/* La carte de lecture de la trame (docs/TRAME_VISUELLE.md) : un texte long, écrit en HTML (fiche de la bibliothèque,
+   explication d'un calculateur) : h2, h3, p, listes, .deux-colonnes, .schema, .tableau, .attention. Toutes les valeurs
+   viennent des jetons de l'habillage (.racine). Le message clé et la bande indigo sont des briques à part (Briques.tsx). */
+.fiche { display: flex; flex-direction: column; gap: 14px; padding: 22px var(--dans) 26px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); color: var(--encre); font-size: var(--t-fort); line-height: 1.65; }
 .fiche > * { margin: 0; }
-.fiche h2 { margin-top: 14px; font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--indigo); }
+.fiche h2 { margin-top: 14px; font-size: var(--t-section); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--indigo); }
 .fiche h2::before { content: ""; display: block; width: 28px; height: 4px; margin-bottom: 9px; border-radius: 2px; background: var(--menthe); }
 .fiche > h2:first-child { margin-top: 0; }
-.fiche h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--vert); }
+.fiche h3 { margin: 0 0 6px; font-size: var(--t-fort); font-weight: 800; color: var(--vert); }
 .fiche p { margin: 0; }
 .fiche strong { font-weight: 700; color: var(--indigo); }
 .fiche a { color: var(--vert); font-weight: 700; text-decoration: underline; text-decoration-color: var(--menthe); text-underline-offset: 3px; text-decoration-thickness: 2px; }
@@ -14,69 +15,39 @@
 .fiche li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--menthe); }
 
 .fiche :global(.deux-colonnes) { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.fiche :global(.deux-colonnes) > div { padding: 16px 18px; border: 1px solid var(--sauge); border-radius: 16px; background: #F7FAF4; }
+.fiche :global(.deux-colonnes) > div { padding: 14px; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
 
-.fiche :global(.schema) { margin: 0; padding: 16px; border: 1px solid var(--sauge); border-radius: 16px; background: #F7FAF4; }
+.fiche :global(.schema) { margin: 0; padding: 14px; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
 .fiche :global(.schema) svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
-.fiche :global(.schema) figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--gris); }
+.fiche :global(.schema) figcaption { margin-top: 10px; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
 
-.fiche :global(.tableau) { overflow-x: auto; border: 1px solid var(--sauge); border-radius: 16px; }
-.fiche :global(.tableau) table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.fiche :global(.tableau) th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vert-fonce); background: var(--sauge); }
-.fiche :global(.tableau) td { padding: 11px 16px; border-top: 1px solid var(--sauge); font-variant-numeric: tabular-nums; }
+.fiche :global(.tableau) { overflow-x: auto; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); }
+.fiche :global(.tableau) table { width: 100%; border-collapse: collapse; font-size: var(--t-texte); }
+.fiche :global(.tableau) th { padding: 12px 14px; text-align: left; font-size: var(--t-sur); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vert-fonce); background: var(--sauge); }
+.fiche :global(.tableau) td { padding: 11px 14px; border-top: 1px solid var(--sauge); font-variant-numeric: tabular-nums; }
 .fiche :global(.tableau) td:last-child { text-align: right; }
 
-.fiche :global(.attention) { padding: 16px 18px; border: 1px solid #EBDDB8; border-radius: 16px; background: #FBF4E3; color: #5C410B; }
-.fiche :global(.attention) strong { color: #6B4A0C; }
-
-.fiche :global(.essentiel) { padding: 20px 20px 22px; border-radius: 18px; background: var(--indigo); color: #F3F7F0; }
-.fiche :global(.essentiel) h2 { margin-top: 0; color: var(--blanc); font-size: 18px; }
-.fiche :global(.essentiel) strong { color: var(--blanc); }
-.fiche :global(.essentiel) li::before { background: var(--menthe); }
-
-.fiche :global(.retenir) { padding: 18px 20px; border-radius: 18px; background: var(--vert); color: var(--blanc); }
-.fiche :global(.retenir) strong { color: var(--blanc); }
-
-.retourBiblio { display: inline-flex; align-items: center; width: fit-content; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--vert); color: var(--blanc); font-size: 14px; font-weight: 700; }
+.fiche :global(.attention) { padding: 14px; border: 1px solid var(--ambre-bord); border-radius: var(--rayon-bloc); background: var(--ambre-fond); color: var(--ambre-texte); }
+.fiche :global(.attention) strong { color: var(--ambre-texte); }
 
 @media (min-width: 1024px) {
-  .fiche { gap: 18px; padding: 40px 48px 44px; font-size: 16.5px; }
-  .fiche h2 { font-size: 24px; margin-top: 22px; }
+  .fiche { gap: 18px; padding: 40px 48px 44px; font-size: var(--t-champ); }
+  .fiche h2 { margin-top: 22px; }
   .fiche :global(.deux-colonnes) { grid-template-columns: 1fr 1fr; gap: 16px; }
-  .fiche :global(.essentiel) { padding: 26px 30px 28px; }
-  .fiche :global(.retenir) { padding: 22px 28px; font-size: 17px; }
+  .fiche :global(.deux-colonnes) > div, .fiche :global(.schema), .fiche :global(.attention) { padding: 18px 20px; }
 }
 
 .lecture { align-self: flex-start; }
 
-/* La photo d'une fiche : sur téléphone, en haut, cadrée sur le sujet (--pos) ; à l'ordinateur, entière, à côté du texte. */
+/* La photo d'une fiche : sur téléphone, en haut, cadrée sur le sujet (--pos), en hauteur (4:5) pour une photo debout : le sujet
+   reste entier ; à l'ordinateur, entière, à côté du texte. */
 .avecPhoto { display: flex; flex-direction: column; gap: 14px; }
-.photo { margin: 0; overflow: hidden; border-radius: var(--rayon); border: 1px solid var(--sauge); background: var(--sauge); box-shadow: var(--relief, none); }
+.photo { margin: 0; overflow: hidden; border-radius: var(--rayon); border: 1px solid var(--sauge); background: var(--sauge); box-shadow: var(--relief); }
 .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
-.portrait { aspect-ratio: 4 / 3; }
+.portrait { aspect-ratio: 4 / 5; }
 .paysage { aspect-ratio: 3 / 2; }
 @media (min-width: 1024px) {
   .avecPhoto { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
   .photo { position: sticky; top: 92px; aspect-ratio: auto; }
   .photo img { height: auto; }
-}
-
-/* Le message clé, en tête de la fiche : une carte de couleur, comme les cartes de l'accueil. */
-.cle { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: 22px; background: var(--vert); color: var(--blanc); box-shadow: 0 24px 38px -26px rgba(12, 110, 95, .7); }
-.cleEtiquette { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #CFE8E1; }
-.cle p { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5; }
-.cle strong { color: var(--blanc); }
-/* Le bloc coaching, en bande indigo à courbes de niveau, comme « Envie qu'on te suive ». */
-.bande { margin-top: 10px; padding: 26px 24px 28px; border-radius: 24px; background-color: var(--indigo); color: #F3F7F0; }
-.bande h2 { margin: 0 0 12px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--blanc); }
-.bande ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.bande li { position: relative; padding-left: 20px; line-height: 1.55; }
-.bande li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--menthe); }
-.bande strong { color: var(--blanc); }
-@media (min-width: 1024px) {
-  .cle { padding: 26px 32px; } .cle p { font-size: 20px; }
-  .bande { padding: 36px 44px 40px; } .bande h2 { font-size: 26px; }
-  .bande ul { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .bande li { padding: 18px 18px 18px 36px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; background: rgba(255, 255, 255, .06); }
-  .bande li::before { left: 16px; top: 1.45em; }
 }

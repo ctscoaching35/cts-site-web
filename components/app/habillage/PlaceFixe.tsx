@@ -2,6 +2,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage.module.css';
 import { Ic } from './Pieces';
+import { BandeIndigo } from './Briques';
 
 // La place fixe d'accompagnement des accueils de l'app gratuite (lot 2, maquette v5 validée par le coach). Le plan
 // adaptatif n'y paraît que si les plans sont en vente (planOuvert, lib/planAcces.ts) ; sinon le coaching seul. « Choisir un
@@ -9,9 +10,7 @@ import { Ic } from './Pieces';
 // coachs : la photo et la présentation des deux coachs (l'accueil du visiteur seulement).
 export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean; coachs?: boolean }) {
   return (
-    <section className={clsx(s.offres, s.contours)} aria-labelledby="t-aller-plus-loin">
-      <span className={s.eyebrow}>Aller plus loin</span>
-      <h2 id="t-aller-plus-loin">Envie qu’on te suive jusqu’au départ ?</h2>
+    <BandeIndigo className={s.offres} surtitre="Aller plus loin" titre="Envie qu’on te suive jusqu’au départ ?" idTitre="t-aller-plus-loin">
       {coachs && (
         <>
           <figure className={s.offresPhoto}>
@@ -43,6 +42,6 @@ export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean;
           <Link href="/app/aller-plus-loin" className={clsx(s.btn, s.clair, s.press)}>Choisir un plan</Link>
         </div>
       )}
-    </section>
+    </BandeIndigo>
   );
 }

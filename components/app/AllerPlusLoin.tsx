@@ -24,7 +24,7 @@ export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : le pl
       <span className={clsx(s.btn, s.clair)}>{vue.lienTexte}<Ic p="fleche" /></span>
     </>
   );
-  const cadre = clsx(s.offres, s.plusLoin, s.contours, s.press);
+  const cadre = clsx(s.bande, s.offres, s.plusLoin, s.contours, s.press);
   return planOuvert
     ? <Link href="/app/aller-plus-loin" className={cadre}>{contenu}</Link>
     : <Link href="/app/coaching" className={cadre}>{contenu}</Link>;

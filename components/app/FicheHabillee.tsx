@@ -1,13 +1,12 @@
 /**
- * Une fiche de la bibliothèque dans l'app, avec le même habillage que les autres pages : bandeau, grande carte de lecture,
- * encadrés (attention, coaching, à retenir). Le texte vient de la page du site (lib/app/ficheNative.ts), jamais recopié.
+ * Une fiche de la bibliothèque dans l'app, composée avec les briques de la trame (docs/TRAME_VISUELLE.md) : bandeau, message
+ * clé, photo, carte de lecture, bande indigo. Le texte vient de la page du site (lib/app/ficheNative.ts), jamais recopié.
  */
-import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import f from './habillage/fiche.module.css';
-import { Bandeau, Corps, Page, Titre } from './habillage/Bandeau';
-import { CoinGratuit } from './habillage/Bandeau';
+import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
+import { BandeIndigo, Bouton, CarteLecture, MessageCle, Verres } from './habillage/Briques';
 import type { FicheLue, PhotoFiche } from '@/lib/app/ficheNative';
 
 export default function FicheHabillee({ fiche, photo, retour, coin }: {
@@ -22,12 +21,7 @@ export default function FicheHabillee({ fiche, photo, retour, coin }: {
         </Titre>
       </Bandeau>
       <Corps monte>
-        {fiche.retenir && (
-          <aside className={f.cle}>
-            <span className={f.cleEtiquette}>À retenir</span>
-            <p dangerouslySetInnerHTML={{ __html: fiche.retenir }} />
-          </aside>
-        )}
+        {fiche.retenir && <MessageCle html={fiche.retenir} />}
         <div className={clsx(photo && f.avecPhoto)}>
           {photo && (
             <figure className={clsx(f.photo, photo.format === 'portrait' ? f.portrait : f.paysage)} style={{ '--pos': photo.pos } as React.CSSProperties}>
@@ -35,11 +29,11 @@ export default function FicheHabillee({ fiche, photo, retour, coin }: {
               <img src={`/app/photos/${photo.fichier}.jpg`} alt={photo.alt} loading="eager" />
             </figure>
           )}
-          <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: fiche.corps }} />
+          <CarteLecture html={fiche.corps} />
         </div>
-        {fiche.coaching && <section className={clsx(f.bande, s.contours)} dangerouslySetInnerHTML={{ __html: fiche.coaching }} />}
+        {fiche.coaching && <BandeIndigo surtitre="Aller plus loin" titre={fiche.coachingTitre || 'En coaching individualisé'}><Verres html={fiche.coaching} /></BandeIndigo>}
         <p className={s.note}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
-        <Link href="/app/bibliotheque" className={clsx(f.retourBiblio, s.press)}>Toutes les fiches</Link>
+        <Bouton href="/app/bibliotheque" ton="contour" court>Toutes les fiches</Bouton>
       </Corps>
     </Page>
   );
