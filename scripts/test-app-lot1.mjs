@@ -189,7 +189,7 @@ test('la migration : chacun ses lignes, effacées avec le compte, lien http/http
 });
 
 test('les photos de l’app sont là, sans métadonnées', () => {
-  for (const f of ['coachs.jpg', 'gourde.jpg', 'detail-nolio.jpg', 'logo.png']) {
+  for (const f of ['coachs.jpg', 'gourde.jpg', 'detail-nolio.jpg', 'logo.png', 'sommet.jpg', 'vallee.jpg', 'chaussures.jpg']) {
     const chemin = `${RACINE}public/app/${f}`;
     assert.ok(existsSync(chemin), f);
     const octets = readFileSync(chemin);
