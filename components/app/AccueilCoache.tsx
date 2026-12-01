@@ -75,23 +75,23 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
           {/* Sans l'accord de lecture, il reste demandé même « Pour bien démarrer » masquée. */}
           {!d.accord && !demarrage && (
             <Carte className="space-y-1">
-              <p className="text-[0.9375rem] font-bold text-indigo">Donne ton accord à ton coach</p>
-              <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">Réponds « oui » à son message dans Nolio : tes séances faites, ton RPE et ton Hooper remontent alors dans l’app.</p>
+              <p className="text-t-fort font-bold text-indigo">Donne ton accord à ton coach</p>
+              <p className="text-t-texte text-gris leading-relaxed">Réponds « oui » à son message dans Nolio : tes séances faites, ton RPE et ton Hooper remontent alors dans l’app.</p>
               <Link href={`${compte}#accord`} className={LIEN}>Voir mon accord ›</Link>
             </Carte>
           )}
           {recup && (
             <ApresTaCourse nom={recup.course} recup={recup} ctx={ctx}>
               {suivantAffiche
-                ? <p className="text-[0.875rem] font-semibold text-indigo">Ton prochain objectif démarre le {dateLongue(lundiApres(recup.jusqua))}.</p>
+                ? <p className="text-t-texte font-semibold text-indigo">Ton prochain objectif démarre le {dateLongue(lundiApres(recup.jusqua))}.</p>
                 : <ProchainObjectif ctx={ctx} attente={attente} />}
             </ApresTaCourse>
           )}
           {(recup ? suivantAffiche && attente : attente || !aUnObjectif) && <CarteProchainObjectif ctx={ctx} attente={attente} />}
 
           {restants !== null && restants >= 0 && restants <= 7 && (
-            <Link href={`${lien('/app/plan/course', ctx)}#jour-j`} className="block bg-teal text-white rounded-[20px] p-[18px]">
-              <span className="block text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
+            <Link href={`${lien('/app/plan/course', ctx)}#jour-j`} className="block bg-vert text-white rounded-carte p-[var(--dans)]">
+              <span className="block text-t-sur font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
               <span className="font-bold text-lg">{plan.jour_j.titre} ›</span>
             </Link>
           )}

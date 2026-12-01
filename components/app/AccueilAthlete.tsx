@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { CarteNouveauBadge } from './Badges';
 import ConfirmationCharge from './ConfirmationCharge';
-import EnTeteApp from './EnTeteApp';
+import { Demonstration } from './EnTeteApp';
+import { Bandeau, Corps, Page, Titre } from './habillage/Bandeau';
+import { Pastille } from './habillage/Pieces';
+import s from './habillage/habillage.module.css';
 import PourBienDemarrer from './PourBienDemarrer';
 import {
   CarteNolio, CarteObjectif, CarteTestVitesseCritique, CetteSemaine, CoursesPreparation, FichesDeLaSemaine,
@@ -17,7 +20,8 @@ import { demandesDeLAthlete, estRetrait } from '@/lib/app/demandes';
 import { carteOuverte, chargeDe, confirmationDemandee, invitationAVenir } from '@/lib/app/invitation';
 import { mesBadges } from '@/lib/app/badgesNolio';
 import { monProfilDEntrainement } from '@/lib/app/profilEntrainement';
-import { lien, prenom, recuperationDuCoache, type Contexte } from '@/lib/app/contexte';
+import { initiales, lien, prenom, recuperationDuCoache, type Contexte } from '@/lib/app/contexte';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { prixLePlusBas } from '@/lib/app/prix';
 import { joursRecuperation, lireTemps } from '@/lib/plan';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
@@ -56,12 +60,6 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
   const lienProfil = `${lien('/app/profil', ctx)}#profil-entrainement`;
   const lundiCourant = ajouterJours(jour, -((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
   const nom = prenom(plan.athlete.nom);
-  const bonjour = (
-    <div>
-      <div className="text-xs font-semibold text-[#5E5C78] first-letter:uppercase">{dateLongue(jour)}</div>
-      <h1 className="mt-1 text-[1.625rem] font-extrabold text-indigo tracking-tight">{nom ? `Bonjour ${nom}` : 'Bonjour'}</h1>
-    </div>
-  );
   // Un coaché sans objectif (décision coach du 20/10/2026, « tableau de bord complet ») : sa semaine dans Nolio, un
   // badge tout neuf, de quoi proposer un objectif ; ses données, son profil et la bibliothèque ont leur onglet.
   if (ctx.sansObjectif) {
@@ -71,10 +69,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
     const recup = await recuperationDuCoache(ctx).catch(() => null);
     const attente = await demandeEnAttente(ctx, demande);
     return (
-      <>
-        <EnTeteApp ctx={ctx} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-          {bonjour}
+      <Cadre ctx={ctx} nom={nom}>
           {/* Q17 (décision coach du 05/11/2026 au soir, « A ») : une seule carte « Ton prochain objectif », toujours en
               tête ; sa demande partie, elle le dit, avec « Annuler ». */}
           {recup ? <ApresTaCourse nom={recup.course} recup={recup} ctx={ctx}>
@@ -87,8 +82,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             lundi={lundiCourant} jour={jour} />
           <CarteNouveauBadge badges={nouveaux} href={`${lien('/app/profil', ctx)}#badges`} />
           <LienDossiers dossiers={dossiers} />
-        </main>
-      </>
+      </Cadre>
     );
   }
   // En parallèle (§8, point 13, audit du 03/11/2026).
@@ -101,21 +95,17 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
   // serveur refuse aussi l'ajout, lib/app/actionsEcriture.ts).
   if (d.nolio === 'arrete') {
     return (
-      <>
-        <EnTeteApp ctx={ctx} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-          {bonjour}
+      <Cadre ctx={ctx} nom={nom}>
           <CarteNolio etat="arrete" />
-          <nav aria-label="Ce qui reste à toi" className="bg-white rounded-2xl border border-indigo/[0.08] px-[18px]">
+          <nav aria-label="Ce qui reste à toi" className="bg-blanc rounded-carte border border-bord shadow-relief px-[var(--dans)]">
             {[[fiche, `Ta fiche de course, ${plan.course.nom}`], [lien('/app/bibliotheque', ctx), 'La bibliothèque']].map(([href, titre]) => (
-              <Link key={href} href={href} className="flex items-center justify-between min-h-[52px] border-b last:border-b-0 border-indigo/[0.06] text-sm font-semibold text-indigo">
-                <span>{titre}</span><span aria-hidden className="text-[#5E5C78]">›</span>
+              <Link key={href} href={href} className="flex items-center justify-between min-h-[52px] border-b last:border-b-0 border-bord text-sm font-semibold text-indigo">
+                <span>{titre}</span><span aria-hidden className="text-gris">›</span>
               </Link>
             ))}
           </nav>
           <LienDossiers dossiers={dossiers} />
-        </main>
-      </>
+      </Cadre>
     );
   }
   const rang = d.trame.findIndex((l) => l.lundi && momentDe(l.lundi, jour) === 'encours');
@@ -175,10 +165,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
     const lectureEntreDeux = await lireSemaineNolio(ctx, lundiCourant);
     const attente = await demandeEnAttente(ctx, demande);
     return (
-      <>
-        <EnTeteApp ctx={ctx} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-          {bonjour}
+      <Cadre ctx={ctx} nom={nom}>
           {/* Q12 : la carte « Après ta course », pendant sa récupération ; Q17 : sinon « Ton prochain objectif », en tête. */}
           {recup ? <ApresTaCourse nom={recup.course} recup={recup} ctx={ctx}>
             <ProchainObjectif ctx={ctx} attente={attente} />
@@ -188,21 +175,17 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
           <CetteSemaine semaine={null} ligne={null} nolio={lectureEntreDeux.seances} raison={lectureEntreDeux.raison}
             coache lundi={lundiCourant} jour={jour} />
           {/* Q3 : « Voir ma préparation », un seul nom (avant : « Revoir ta préparation »). */}
-          <Link href={lien('/app/plan', ctx)} className="block bg-white rounded-2xl border border-indigo/[0.08] p-4 text-sm text-indigo">
+          <Link href={lien('/app/plan', ctx)} className="block bg-blanc rounded-carte border border-bord shadow-relief p-4 text-sm text-indigo">
             Ta dernière course : <strong>{plan.course.nom}</strong>, {dateLongue(plan.course.date, true)}
-            <span className="block text-xs font-bold text-teal mt-1">Voir ma préparation ›</span>
+            <span className="block text-xs font-bold text-vert mt-1">Voir ma préparation ›</span>
           </Link>
           <CarteNouveauBadge badges={nouveaux} href={`${lien('/app/profil', ctx)}#badges`} />
-        </main>
-      </>
+      </Cadre>
     );
   }
   const prix = recupAcheteur !== null || (!ctx.coache && etape === 'apres') ? await prixLePlusBas() : null;
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-        {bonjour}
+    <Cadre ctx={ctx} nom={nom}>
 
         {confirmation && (
           <ConfirmationCharge planId={confirmation.planId} achat={confirmation.achat} reponse={confirmation.reponse}
@@ -218,7 +201,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
         {recup && (
           <ApresTaCourse nom={recup.course} recup={recup} ctx={ctx}>
             {plan.course.date > recup.date && !plan.fond
-              ? <p className="text-[0.875rem] font-semibold text-indigo">Ton prochain objectif démarre le {dateLongue(lundiApres(recup.jusqua))}.</p>
+              ? <p className="text-t-texte font-semibold text-indigo">Ton prochain objectif démarre le {dateLongue(lundiApres(recup.jusqua))}.</p>
               : <ProchainObjectif ctx={ctx} attente={await demandeEnAttente(ctx, demande)} />}
           </ApresTaCourse>
         )}
@@ -243,14 +226,14 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             {d.nolio === 'sorti' && (
               <div className="space-y-0.5">
                 <p className="text-sm font-bold text-indigo">Ta préparation est terminée dans Nolio</p>
-                <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">Ton compte Nolio et tes séances restent à toi.</p>
+                <p className="text-t-texte text-gris leading-relaxed">Ton compte Nolio et tes séances restent à toi.</p>
               </div>
             )}
             <div className="space-y-1.5 pt-1">
-              <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">Ton prochain objectif majeur ? Une nouvelle préparation, construite pour lui.</p>
+              <p className="text-t-texte text-gris leading-relaxed">Ton prochain objectif majeur ? Une nouvelle préparation, construite pour lui.</p>
               {/* Q3 et Q12 : « Préparer une nouvelle course », son prix dessous. Validé par le coach le 05/11/2026 (1A). */}
               <Link href={lien('/app/objectif/nouveau', ctx)} className={`${BOUTON} w-full`}>Préparer une nouvelle course</Link>
-              {prix !== null && <p className="text-xs text-center text-[#5E5C78]">Dès {prix} €, selon la durée de ta préparation.</p>}
+              {prix !== null && <p className="text-xs text-center text-gris">Dès {prix} €, selon la durée de ta préparation.</p>}
             </div>
           </ApresTaCourse>
         )}
@@ -280,8 +263,8 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
         {/* Q10 (décision coach du 05/11/2026 au soir, « A ») : la carte ouvre la fiche de course à « Ton jour J » ; la page
             qui la redisait est retirée. */}
         {etape !== 'apres' && restants <= 7 && !plan.fond && (
-          <Link href={jourJ} className="block bg-teal text-white rounded-2xl p-[18px]">
-            <span className="block text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
+          <Link href={jourJ} className="block bg-vert text-white rounded-carte shadow-couleur p-[var(--dans)]">
+            <span className="block text-t-sur font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
             <span className="font-bold text-lg">{plan.jour_j.titre} ›</span>
           </Link>
         )}
@@ -291,8 +274,20 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
         {etape !== 'apres' && !plan.fond && <CoursesPreparation courses={d.courses.filter((c) => c.date >= jour)} ajout={ajout} />}
         <LienDossiers dossiers={dossiers} />
         {etape !== 'apres' && <FichesDeLaSemaine fiches={fiches} ctx={ctx} />}
-      </main>
-    </>
+    </Cadre>
+  );
+}
+
+// Le cadre de l'accueil (trame visuelle, lot 3) : le bandeau indigo (la date, « Bonjour », le compte), puis les cartes.
+function Cadre({ ctx, nom, children }: { ctx: Contexte; nom: string; children: React.ReactNode }) {
+  return (
+    <Page className={s.etroite}>
+      <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
+        <Titre surtitre={dateLongue(ctx.jour)} titre={nom ? `Bonjour ${nom}` : 'Bonjour'} />
+      </Bandeau>
+      {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
+      <Corps>{children}</Corps>
+    </Page>
   );
 }
 
@@ -301,8 +296,8 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
 function LienDossiers({ dossiers }: { dossiers: number }) {
   if (dossiers <= 0) return null;
   return (
-    <Link href="/app/courses" className="flex items-center justify-between min-h-[52px] bg-white rounded-2xl border border-indigo/[0.08] px-[18px] text-sm font-semibold text-indigo">
-      <span>Tes dossiers de course</span><span aria-hidden className="text-[#5E5C78]">›</span>
+    <Link href="/app/courses" className="flex items-center justify-between min-h-[52px] bg-blanc rounded-carte border border-bord shadow-relief px-[var(--dans)] text-sm font-semibold text-indigo">
+      <span>Tes dossiers de course</span><span aria-hidden className="text-gris">›</span>
     </Link>
   );
 }
@@ -311,8 +306,8 @@ function LienDossiers({ dossiers }: { dossiers: number }) {
 export function CarteUneSeuleChose({ pointDuDimanche, coache }: { pointDuDimanche: boolean; coache: boolean }) {
   return (
     <Carte className="space-y-1">
-      <p className="text-[0.9375rem] font-bold text-indigo">Une seule chose à faire chaque semaine.</p>
-      <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">
+      <p className="text-t-fort font-bold text-indigo">Une seule chose à faire chaque semaine.</p>
+      <p className="text-t-texte text-gris leading-relaxed">
         {motsDuQuestionnaire('uneSeuleChose', pointDuDimanche, coache)}
       </p>
     </Carte>
@@ -356,10 +351,10 @@ export function ApresTaCourse({ nom, recup, ctx, children }: {
     <Carte className="space-y-3">
       <Surtitre>Après ta course</Surtitre>
       {/* Validé par le coach le 05/11/2026 (1A). */}
-      <p className="text-[0.9375rem] font-bold text-indigo">{nom} est derrière toi : bravo pour le chemin.</p>
+      <p className="text-t-fort font-bold text-indigo">{nom} est derrière toi : bravo pour le chemin.</p>
       {recup && (
         <div className="space-y-1">
-          <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">
+          <p className="text-t-texte text-gris leading-relaxed">
             D’abord, récupère : {recup.jours} jours sans séance dure, jusqu’au {dateLongue(recup.jusqua)}, puis reprends en
             douceur. Tes séances de récupération sont dans ton appli Nolio.
           </p>
@@ -402,14 +397,14 @@ export function ProchainObjectif({ ctx, attente, sombre = false }: { ctx: Contex
     const sansDemande = lien('/app', ctx).replace(/([?&])objectif=demande(&|$)/, (_, a, b) => (b ? a : '')).replace(/[?&]$/, '');
     return (
       <div className="space-y-2.5">
-        <p className={sombre ? 'text-[0.9375rem] font-bold' : 'text-[0.875rem] font-semibold text-indigo'}>
+        <p className={sombre ? 'text-t-fort font-bold' : 'text-t-texte font-semibold text-indigo'}>
           Ta demande pour {attente.course} est chez ton coach.
         </p>
         {ctx.demonstration ? (
-          <Link href={sansDemande} className={sombre ? 'inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-white/40 text-white text-sm font-bold' : BOUTON_SECONDAIRE}>Annuler</Link>
+          <Link href={sansDemande} className={sombre ? 'inline-flex items-center justify-center min-h-11 px-4 rounded-bouton border border-white/40 text-white text-sm font-bold' : BOUTON_SECONDAIRE}>Annuler</Link>
         ) : (
           <form action={annulerDemande.bind(null, attente.id)}>
-            <button type="submit" className={sombre ? 'inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-white/40 text-white text-sm font-bold' : BOUTON_SECONDAIRE}>Annuler</button>
+            <button type="submit" className={sombre ? 'inline-flex items-center justify-center min-h-11 px-4 rounded-bouton border border-white/40 text-white text-sm font-bold' : BOUTON_SECONDAIRE}>Annuler</button>
           </form>
         )}
       </div>
@@ -417,7 +412,7 @@ export function ProchainObjectif({ ctx, attente, sombre = false }: { ctx: Contex
   }
   return (
     <div className="space-y-2.5">
-      <p className={sombre ? 'text-[0.9375rem] font-bold' : 'text-[0.875rem] font-semibold text-indigo'}>Un objectif en vue ? Propose-le à ton coach.</p>
+      <p className={sombre ? 'text-t-fort font-bold' : 'text-t-texte font-semibold text-indigo'}>Un objectif en vue ? Propose-le à ton coach.</p>
       <Link href={lien('/app/objectif/nouveau', ctx)} className={BOUTON}>Proposer un objectif</Link>
     </div>
   );

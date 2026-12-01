@@ -60,10 +60,10 @@ export function CarteNolio({ etat, inviteLe = null, confirmer = false, avantCour
   return (
     <Carte className="space-y-2">
       <div className="flex items-center gap-2">
-        <span className="w-2.5 h-2.5 rounded-full bg-[#C9A25A]" aria-hidden />
+        <span className="w-2.5 h-2.5 rounded-full bg-ambre" aria-hidden />
         <h2 className="font-bold text-indigo">{t.titre}</h2>
       </div>
-      <p className="text-sm text-[#4A4866] leading-relaxed">{t.texte}</p>
+      <p className="text-sm text-gris leading-relaxed">{t.texte}</p>
       {t.ecrire && <EcrisNous />}
     </Carte>
   );
@@ -80,7 +80,7 @@ export function CarteTestVitesseCritique({ saisie }: { saisie: string | null }) 
   return (
     <Carte className="space-y-2">
       <Surtitre>Ton test de vitesse critique</Surtitre>
-      <p className="text-[0.875rem] text-[#4A4866] leading-relaxed">
+      <p className="text-t-texte text-gris leading-relaxed">
         Il ne t’est plus proposé : les deux derniers sont restés sans résultat. Tes séances se règlent sur ton effort
         ressenti. Tu peux le faire quand tu veux : entre ensuite tes deux distances dans ton profil, à « La vitesse critique ».
       </p>
@@ -199,19 +199,19 @@ export function ChiffreDeLaMontee({ montee, coache = false, bloc = null, mots }:
   return (
     <div className="space-y-2.5">
       <p className="flex items-baseline gap-2.5">
-        <span className="shrink-0 text-[2.125rem] font-extrabold leading-none tabular-nums text-[#8FD1C3]">{pourcentDeLaMontee(montee)}</span>
-        <span className="text-[0.875rem] font-semibold leading-snug">{mots ? mots.suite(montee) : texteDeLaMontee(montee, coache)}</span>
+        <span className="shrink-0 text-t-accueil font-extrabold leading-none tabular-nums text-menthe">{pourcentDeLaMontee(montee)}</span>
+        <span className="text-t-texte font-semibold leading-snug">{mots ? mots.suite(montee) : texteDeLaMontee(montee, coache)}</span>
       </p>
       {/* Le bloc et la question sur la même ligne (la même case de la grille) ; ouverte, son texte passe dessous, sur toute
           la largeur. La place de la question est gardée à droite du bloc. */}
       <div className="grid border-t border-white/[0.12]">
-        {bloc && <span className="col-start-1 row-start-1 self-start flex items-center min-h-11 pr-44 text-[0.78rem] text-[#D6D5E6]">{bloc}</span>}
+        {bloc && <span className="col-start-1 row-start-1 self-start flex items-center min-h-11 pr-44 text-t-detail text-sur-indigo-discret">{bloc}</span>}
         <details className="col-start-1 row-start-1 pointer-events-none">
           <summary className={'pointer-events-auto ml-auto flex w-fit items-center min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden '
-            + 'rounded text-[0.75rem] text-[#D6D5E6] underline underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8FD1C3]'}>
+            + 'rounded text-t-note text-sur-indigo-discret underline underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-menthe'}>
             D’où vient ce chiffre&nbsp;?
           </summary>
-          <p className="pointer-events-auto pb-1 text-[0.75rem] leading-relaxed text-[#D6D5E6]">{mots ? mots.calcul(montee) : calculDeLaMontee(montee)}</p>
+          <p className="pointer-events-auto pb-1 text-t-note leading-relaxed text-sur-indigo-discret">{mots ? mots.calcul(montee) : calculDeLaMontee(montee)}</p>
         </details>
       </div>
     </div>
@@ -255,12 +255,12 @@ export function CarteObjectif({ plan, restants, jauge, etape, href, surtitre = '
       <div className="flex justify-between items-start gap-3">
         <div className="min-w-0">
           <Surtitre ton="clair" as="div">{surtitre}</Surtitre>
-          <h2 className="mt-1.5 text-[1.625rem] font-extrabold leading-tight">{plan.course.nom}</h2>
-          <p className="mt-1.5 text-[0.8125rem] text-[#D6D5E6]">{dateLongue(plan.course.date, annee)} · {plan.course.format_clair}</p>
+          <h2 className="mt-1.5 text-t-page font-extrabold leading-tight">{plan.course.nom}</h2>
+          <p className="mt-1.5 text-t-detail text-sur-indigo-discret">{dateLongue(plan.course.date, annee)} · {plan.course.format_clair}</p>
         </div>
         {(restants > 0 || cestLeJour) && (
-          <div className="shrink-0 text-center bg-white/10 rounded-xl px-3 py-2.5">
-            <div className="text-[1.375rem] font-extrabold leading-none whitespace-nowrap">{cestLeJour ? 'Jour J' : `J-${restants}`}</div>
+          <div className="shrink-0 text-center bg-white/10 rounded-bloc px-3 py-2.5">
+            <div className="text-t-bande font-extrabold leading-none whitespace-nowrap">{cestLeJour ? 'Jour J' : `J-${restants}`}</div>
           </div>
         )}
       </div>
@@ -271,7 +271,7 @@ export function CarteObjectif({ plan, restants, jauge, etape, href, surtitre = '
         <p className="text-base font-bold">C’est le jour J. Bonne course !</p>
       ) : !jauge || etape === 'apres' ? null
       : etape === 'avant' ? (
-        <p className="text-[0.9375rem] font-bold">{coache ? 'Tes séances arrivent chaque dimanche dans Nolio.' : plan.couverture.debut}</p>
+        <p className="text-t-fort font-bold">{coache ? 'Tes séances arrivent chaque dimanche dans Nolio.' : plan.couverture.debut}</p>
       ) : montee ? (
         // La montée sobre (décision coach du 13/11/2026, « tout A ») : le chiffre, sans prévu ni verdict.
         <ChiffreDeLaMontee montee={montee} coache={coache} bloc={bloc} />
@@ -280,7 +280,7 @@ export function CarteObjectif({ plan, restants, jauge, etape, href, surtitre = '
       )}
       <Link href={action.href} className={BOUTON}>{action.texte}</Link>
       {ajouter && (
-        <Link href={ajouter} className="-mt-2 flex w-fit items-center min-h-11 text-[0.8125rem] font-bold text-[#D6D5E6]">
+        <Link href={ajouter} className="-mt-2 flex w-fit items-center min-h-11 text-t-detail font-bold text-sur-indigo-discret">
           Ajouter une course ›
         </Link>
       )}
@@ -307,14 +307,14 @@ export function CarteMontagne({ plan, restants, jauge, etape, coache = false, jo
       <div className="flex items-center justify-between gap-3">
         <Surtitre ton="clair" as="div">{route ? 'Ta route' : 'Ta montagne'}</Surtitre>
         {(restants > 0 || cestLeJour) && (
-          <span className="text-xs font-extrabold text-indigo bg-[#8FD1C3] rounded-full px-2.5 py-1 whitespace-nowrap">{cestLeJour ? 'Jour J' : `J-${restants}`}</span>
+          <span className="text-xs font-extrabold text-indigo bg-menthe rounded-full px-2.5 py-1 whitespace-nowrap">{cestLeJour ? 'Jour J' : `J-${restants}`}</span>
         )}
       </div>
       <Montagne part={montee ? montee.fait : temps} neutre={!montee} route={route}
         libelle={montee ? libelleDeLaMontee(montee, coache) : undefined} />
       {cestLeJour ? <p className="text-base font-bold">C’est le jour J. Bonne course !</p>
         : etape === 'apres' ? null
-        : etape === 'avant' ? <p className="text-[0.9375rem] font-bold">{coache ? 'Tes séances arrivent chaque dimanche dans Nolio.' : plan.couverture.debut}</p>
+        : etape === 'avant' ? <p className="text-t-fort font-bold">{coache ? 'Tes séances arrivent chaque dimanche dans Nolio.' : plan.couverture.debut}</p>
         : montee ? <ChiffreDeLaMontee montee={montee} coache={coache} bloc={bloc} />
         : <p className="text-base font-bold">Ta préparation est lancée</p>}
     </CarteSombre>
@@ -330,11 +330,11 @@ export function Piliers({ jauge }: { jauge: Jauge }) {
       <Surtitre>Ta préparation, pilier par pilier</Surtitre>
       {jauge.piliers.map((p) => (
         <div key={p.cle} className="space-y-1.5">
-          <div className="text-[0.8125rem] font-semibold text-indigo">{p.titre}</div>
+          <div className="text-t-detail font-semibold text-indigo">{p.titre}</div>
           <div className="h-2 rounded bg-sand-dark" aria-hidden>
-            <div className="h-2 rounded bg-teal" style={{ width: `${Math.round(p.valeur * 100)}%` }} />
+            <div className="h-2 rounded bg-vert" style={{ width: `${Math.round(p.valeur * 100)}%` }} />
           </div>
-          <p className="text-xs text-[#5E5C78] leading-relaxed">{p.detail}</p>
+          <p className="text-xs text-gris leading-relaxed">{p.detail}</p>
         </div>
       ))}
     </Carte>
@@ -355,14 +355,14 @@ export function CoursesPreparation({ courses, ajout }: { courses: CourseSecondai
           <PastilleDate iso={c.date} />
           <span className="flex-1 min-w-0">
             <span className="block text-sm font-bold text-indigo">{c.nom}</span>
-            <span className="block text-xs text-[#5E5C78]">
+            <span className="block text-xs text-gris">
               {c.distance_km} km{c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}{c.chrono ? ` · objectif ${c.chrono}` : ''}
             </span>
           </span>
         </div>
       ))}
       {ajout && (
-        <Link href={ajout} className="flex items-center justify-center min-h-11 rounded-xl border-[1.5px] border-dashed border-teal/45 text-[0.8125rem] font-bold text-teal">
+        <Link href={ajout} className="flex items-center justify-center min-h-11 rounded-bouton border-[1.5px] border-dashed border-vert/45 text-t-detail font-bold text-vert">
           + Ajouter une course
         </Link>
       )}
@@ -450,16 +450,16 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
     const aujourdhui = Boolean(jour && date === jour);
     return (
       <li key={cle} className={clsx('grid grid-cols-[62px_6px_1fr_auto] gap-x-2.5 items-center min-h-11 py-1',
-        aujourdhui ? '-mx-2 px-2 rounded-lg bg-[#E1EFEA]' : 'border-b border-indigo/[0.06]')}>
-        <span className={clsx('text-xs font-semibold whitespace-nowrap leading-tight', aujourdhui ? 'text-teal-dark' : 'text-[#5E5C78]')}>
+        aujourdhui ? '-mx-2 px-2 rounded-lg bg-sauge' : 'border-b border-bord')}>
+        <span className={clsx('text-xs font-semibold whitespace-nowrap leading-tight', aujourdhui ? 'text-vert-fonce' : 'text-gris')}>
           {jourCourt(date, jourTexte)}
-          {aujourdhui && <span className="block text-[0.6875rem] font-bold">aujourd’hui</span>}
+          {aujourdhui && <span className="block text-t-sur font-bold">aujourd’hui</span>}
         </span>
         <span className={clsx('w-1.5 h-7 rounded-full', passe && 'opacity-40')} style={{ backgroundColor: couleur }} aria-hidden />
-        <span className={clsx('text-sm leading-snug', passe ? 'text-[#5E5C78] font-medium' : 'text-indigo font-semibold')}>
+        <span className={clsx('text-sm leading-snug', passe ? 'text-gris font-medium' : 'text-indigo font-semibold')}>
           {nom}{passe && <span className="sr-only"> (passée)</span>}
         </span>
-        <span className="text-xs tabular-nums text-right whitespace-nowrap text-[#5E5C78]">{duree ?? ''}</span>
+        <span className="text-xs tabular-nums text-right whitespace-nowrap text-gris">{duree ?? ''}</span>
       </li>
     );
   };
@@ -470,7 +470,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
   // Le renfo qui partage le jour d'une séance a sa propre ligne, à la même date, comme lu dans Nolio.
   const ligneRenfo = (j: JourLu) => (j.renfoDuJour ? ligneDeSemaine({ cle: `${j.id}:renfo`, date: j.date_iso, jourTexte: j.jour, couleur: couleurDuJour({ ...j, famille: 'ef', couleur: undefined }),
     nom: nomPourLAthlete(j.renfoDuJour.nom), duree: j.renfoDuJour.duree !== '—' ? j.renfoDuJour.duree : null }) : null);
-  const note = (texte: string) => <p className="mt-2.5 p-3 rounded-xl bg-sand text-xs text-[#4A4866] leading-relaxed">{texte}</p>;
+  const note = (texte: string) => <p className="mt-2.5 p-3 rounded-bloc bg-sand text-xs text-gris leading-relaxed">{texte}</p>;
   // Les noms des séances affichées, dans le même ordre que les branches ci-dessous (sans accord de lecture : aucune).
   const affichees = sansAccord ? [] : nolio ? nolio.map((x) => x.nom) : jours.length ? jours.flatMap((j) => [j.nom ?? j.seance, ...(j.renfoDuJour ? [j.renfoDuJour.nom] : [])])
     : ligne ? ligne.seances_cles.map((c) => c.nom ?? c.seance) : [];
@@ -486,7 +486,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
           dans la note de sa semaine, dans Nolio). */}
       {/* Q14 : la semaine d'un test a sa ligne. Validé par le coach le 05/11/2026 (1A). */}
       {test && (
-        <div className="mb-2 p-3 rounded-xl bg-[#FFF6E5] space-y-0.5">
+        <div className="mb-2 p-3 rounded-bloc bg-ambre-fond space-y-0.5">
           <p className="text-sm font-bold text-indigo">Cette semaine : {test.titre}</p>
           <div className="flex flex-wrap gap-x-5">
             <Link href={test.comment} className={LIEN}>Comment faire ›</Link>
@@ -497,7 +497,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
       {sansAccord ? (
         <div className="space-y-1.5">
           <p className="text-sm font-semibold text-indigo">Tes séances de la semaine sont dans Nolio.</p>
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+          <p className="text-t-detail text-gris leading-relaxed">
             {coache ? 'Pour les voir ici, réponds « oui » au message de ton coach dans Nolio.'
               // C18 : Validé par le coach le 05/11/2026 (1A).
               : 'Pour les voir ici, donne ton accord de lecture.'}
@@ -506,7 +506,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
         </div>
       ) : nolio ? (
         <ul>
-          {nolio.length === 0 && <li className="min-h-11 flex items-center text-sm text-[#5E5C78] border-b border-indigo/[0.06]">Rien de prévu dans Nolio cette semaine.</li>}
+          {nolio.length === 0 && <li className="min-h-11 flex items-center text-sm text-gris border-b border-bord">Rien de prévu dans Nolio cette semaine.</li>}
           {nolio.map(ligneNolio)}
         </ul>
       ) : jours.length > 0 ? (
@@ -516,7 +516,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
           <p className="text-sm text-indigo">{enHeures(Math.round(ligne.volume_h * 60))} de volume prévu{ligne.week_end_choc ? ' · week-end choc' : ''}</p>
           {ligne.seances_cles.length > 0 && (
             <ul className="text-sm text-indigo space-y-0.5">
-              {ligne.seances_cles.map((c) => <li key={`${c.jour}-${c.seance}`}><span className="text-[#5E5C78]">{c.jour} ·</span> {nomPourLAthlete(c.nom ?? c.seance)}</li>)}
+              {ligne.seances_cles.map((c) => <li key={`${c.jour}-${c.seance}`}><span className="text-gris">{c.jour} ·</span> {nomPourLAthlete(c.nom ?? c.seance)}</li>)}
             </ul>
           )}
         </div>
@@ -532,12 +532,12 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
           du coach du 12/11/2026) : ceux des séances affichées seulement, lib/app/motsDeLaSemaine.ts ; aucun, pas de bloc. */}
       {lexique.length > 0 && (
         <details className="group pt-1">
-          <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">
+          <summary className="cursor-pointer list-none inline-flex items-center min-h-11 text-t-detail font-bold text-vert">
             Les mots de ta semaine <span aria-hidden className="ml-1 inline-block transition-transform group-open:rotate-90">›</span>
           </summary>
           <dl className="pb-1 space-y-1.5">
             {lexique.map(({ mot, sens }) => (
-              <div key={mot} className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+              <div key={mot} className="text-t-detail text-gris leading-relaxed">
                 <dt className="inline font-bold text-indigo">{mot}</dt> : <dd className="inline">{sens}</dd>
               </div>
             ))}
@@ -558,11 +558,11 @@ export function FichesDeLaSemaine({ fiches, ctx }: { fiches: Fiche[]; ctx: Conte
       <Surtitre ton="ocre">{fiches.length > 1 ? 'Les fiches de la semaine' : 'La fiche de la semaine'}</Surtitre>
       <ul>
         {fiches.map((f) => (
-          <li key={f.cle} className="border-b border-indigo/[0.06] last:border-b-0">
+          <li key={f.cle} className="border-b border-bord last:border-b-0">
             <Link href={href(f)} className="block py-2.5 min-h-11">
-              <span className="block text-[0.9375rem] font-bold text-indigo leading-snug">{f.titre}</span>
-              <span className="block mt-0.5 text-[0.8125rem] text-[#4A4866] leading-relaxed">
-                {f.pourquoi} <span className="font-bold text-[#8A5E10]">›</span>
+              <span className="block text-t-fort font-bold text-indigo leading-snug">{f.titre}</span>
+              <span className="block mt-0.5 text-t-detail text-gris leading-relaxed">
+                {f.pourquoi} <span className="font-bold text-ambre-texte">›</span>
               </span>
             </Link>
           </li>
