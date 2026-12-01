@@ -48,3 +48,15 @@
 }
 
 .lecture { align-self: flex-start; }
+
+/* La photo d'une fiche : sur téléphone, en haut, cadrée sur le sujet (--pos) ; à l'ordinateur, entière, à côté du texte. */
+.avecPhoto { display: flex; flex-direction: column; gap: 14px; }
+.photo { margin: 0; overflow: hidden; border-radius: var(--rayon); border: 1px solid var(--sauge); background: var(--sauge); box-shadow: var(--relief, none); }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.portrait { aspect-ratio: 4 / 3; }
+.paysage { aspect-ratio: 3 / 2; }
+@media (min-width: 1024px) {
+  .avecPhoto { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .photo { position: sticky; top: 92px; aspect-ratio: auto; }
+  .photo img { height: auto; }
+}

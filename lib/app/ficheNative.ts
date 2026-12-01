@@ -8,7 +8,31 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Les fiches déjà habillées dans l'app ; les autres s'ouvrent encore dans le cadre du site, jusqu'à leur tour.
-export const FICHES_HABILLEES = ['hydratation'];
+export const FICHES_HABILLEES = [
+  'batons', 'cafeine', 'charge-entrainement', 'chaussures', 'descente', 'frequence-cardiaque', 'gut-training', 'hydratation',
+  'nutrition-avant-course', 'nutrition-quotidien', 'nutrition', 'pieds', 'piliers-sante', 'recuperation', 'renforcement', 'sodium',
+  'test-parole', 'ultra', 'vitesse-critique',
+];
+// Restent dans le cadre du site, en attendant leur habillage : checklist (coches), rpe (cartes) et zones (tableau des zones).
+
+// La photo d'une fiche (photos du coach, public/app/photos/) : entière à l'ordinateur, à côté du texte ; sur téléphone, un
+// cadrage choisi (pos = le point du cadre qu'on garde) et vérifié photo par photo.
+export type PhotoFiche = { fichier: string; alt: string; format: 'portrait' | 'paysage'; pos: string };
+export const PHOTOS_FICHES: Record<string, PhotoFiche> = {
+  'hydratation': { fichier: 'romain-boit', alt: 'Un coureur boit à sa gourde souple au coucher du soleil', format: 'portrait', pos: '50% 45%' },
+  'descente': { fichier: 'descente-escaliers', alt: 'Un coureur descend un escalier en pierre dans un jardin', format: 'portrait', pos: '50% 62%' },
+  'renforcement': { fichier: 'chaise-arbre', alt: 'Une coureuse fait la chaise contre un grand arbre', format: 'portrait', pos: '50% 50%' },
+  'nutrition': { fichier: 'gourdes-canal', alt: 'Deux coureurs au bord d’un canal, une gourde souple à la main', format: 'paysage', pos: '50% 50%' },
+  'chaussures': { fichier: 'chaussures-paves', alt: 'Deux paires de chaussures de trail sur des pavés', format: 'paysage', pos: '50% 60%' },
+  'frequence-cardiaque': { fichier: 'montre-trail', alt: 'Une montre de sport affichant « Course Trail »', format: 'portrait', pos: '50% 50%' },
+  'vitesse-critique': { fichier: 'juliette-montre', alt: 'Une coureuse regarde sa montre au coucher du soleil', format: 'portrait', pos: '50% 50%' },
+  'test-parole': { fichier: 'rires-gourde', alt: 'Deux coureurs rient au bord du canal', format: 'portrait', pos: '50% 35%' },
+  'nutrition-avant-course': { fichier: 'juliette-ville', alt: 'Une coureuse noue ses cheveux dans une rue de ville au coucher du soleil', format: 'portrait', pos: '50% 40%' },
+  'recuperation': { fichier: 'escaliers-assis', alt: 'Deux coureurs assis sur des marches', format: 'portrait', pos: '50% 62%' },
+  'charge-entrainement': { fichier: 'course-canal-dos', alt: 'Deux coureurs sur un chemin le long d’un canal', format: 'portrait', pos: '50% 55%' },
+  'ultra': { fichier: 'vallee-montrer', alt: 'Deux coureurs regardent une vallée, l’une montre le chemin', format: 'paysage', pos: '40% 55%' },
+  'piliers-sante': { fichier: 'romain-portrait', alt: 'Un coureur debout, les bras croisés, sur un escalier de pierre', format: 'portrait', pos: '50% 40%' },
+};
 
 export type FicheLue = { surtitre: string; titre: string; chapeau: string; lecture: string; corps: string };
 

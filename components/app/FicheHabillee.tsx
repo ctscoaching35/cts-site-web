@@ -8,10 +8,10 @@ import s from './habillage/habillage.module.css';
 import f from './habillage/fiche.module.css';
 import { Bandeau, Corps, Page, Titre } from './habillage/Bandeau';
 import { CoinGratuit } from './habillage/Bandeau';
-import type { FicheLue } from '@/lib/app/ficheNative';
+import type { FicheLue, PhotoFiche } from '@/lib/app/ficheNative';
 
-export default function FicheHabillee({ fiche, retour, coin }: {
-  fiche: FicheLue; retour: { href: string; libelle: string }; coin?: { cas: string; email?: string } | null;
+export default function FicheHabillee({ fiche, photo, retour, coin }: {
+  fiche: FicheLue; photo?: PhotoFiche; retour: { href: string; libelle: string }; coin?: { cas: string; email?: string } | null;
 }) {
   return (
     <Page>
@@ -22,7 +22,15 @@ export default function FicheHabillee({ fiche, retour, coin }: {
         </Titre>
       </Bandeau>
       <Corps monte>
-        <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: fiche.corps }} />
+        <div className={clsx(photo && f.avecPhoto)}>
+          {photo && (
+            <figure className={clsx(f.photo, photo.format === 'portrait' ? f.portrait : f.paysage)} style={{ '--pos': photo.pos } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/app/photos/${photo.fichier}.jpg`} alt={photo.alt} loading="eager" />
+            </figure>
+          )}
+          <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: fiche.corps }} />
+        </div>
         <p className={s.note}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
         <Link href="/app/bibliotheque" className={clsx(f.retourBiblio, s.press)}>Toutes les fiches</Link>
       </Corps>
