@@ -2,7 +2,8 @@ import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BOUTON, BOUTON_SECONDAIRE, LIEN, Surtitre, TITRE } from '@/components/app/Ui';
-import EnTeteSimple from '@/components/app/EnTeteSimple';
+import { Bandeau } from '@/components/app/habillage/Bandeau';
+import habillage from '@/components/app/habillage/habillage.module.css';
 import { notFound, redirect } from 'next/navigation';
 import ProfilAthlete from '@/components/app/ProfilAthlete';
 import Questionnaire from '@/components/plan/Questionnaire';
@@ -62,7 +63,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
   return (
     <div className="min-h-screen bg-sand">
       {/* §8, point 12 : la page dans l'app, avec son en-tête. */}
-      <EnTeteSimple />
+      <Entete />
       <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-12">
         {/* Q3 et Q4 (audits du 05/11/2026) : « ‹ Ta préparation », et les titres de l'app. */}
         <Link href="/app/plan" className={LIEN}>‹ Ta préparation</Link>
@@ -116,6 +117,15 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
   );
 }
 
+// Le bandeau de l'app, au-dessus du contenu.
+function Entete() {
+  return (
+    <div className={habillage.racine}>
+      <Bandeau />
+    </div>
+  );
+}
+
 // Objectif majeur ou course de préparation : une définition, puis deux chemins. Sans objectif majeur à venir, une course
 // de préparation n'a pas encore où s'ajouter. Un acheteur : ce que chaque chemin lui apporte (une nouvelle préparation,
 // ou une course ajoutée gratuitement) ; un coaché : son coach relit.
@@ -131,7 +141,7 @@ function Aiguillage({ enCours, coache, liens = {} }: {
   return (
     <div className="min-h-screen bg-sand">
       {/* §8, point 12 : la page dans l'app, avec son en-tête. */}
-      <EnTeteSimple />
+      <Entete />
       <main className="mx-auto max-w-xl px-4 sm:px-6 py-8 sm:py-12 space-y-5">
         <Link href={plan} className={LIEN}>‹ Ta préparation</Link>
         <div className="px-2">
@@ -178,7 +188,7 @@ async function demonstration(searchParams: Promise<Record<string, string | strin
   if (r.majeur === '1') {
     return (
       <div className="min-h-screen bg-sand">
-        <EnTeteSimple />
+        <Entete />
         <main className="mx-auto max-w-xl px-4 py-8 space-y-4">
           <Link href={lien('/app/objectif/nouveau', ctx)} className={LIEN}>‹ Nouvel objectif</Link>
           <p className="text-sm text-[#4A4866] leading-relaxed">

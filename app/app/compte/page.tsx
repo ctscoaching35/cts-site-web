@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import EnTeteApp from '@/components/app/EnTeteApp';
+import { Demonstration } from '@/components/app/EnTeteApp';
+import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
 import { Avertissement } from '@/components/app/Texte';
 import { Deconnexion, Suppression } from '@/components/app/BoutonsCompte';
 import { ListeEmail, MaDemande } from '@/components/app/ReglagesGratuit';
 import Installation from '@/components/app/Installation';
 import { DonnerAccord, RetirerAccord } from '@/components/app/GestesEcriture';
-import { Carte, CarteSombre, Surtitre, TITRE } from '@/components/app/Ui';
+import { Carte, CarteSombre, Surtitre } from '@/components/app/Ui';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
-import EnTeteGratuit from '@/components/app/EnTeteGratuit';
-import { contexte, initiales, type Recherche } from '@/lib/app/contexte';
+import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { ajouterJours, dateLongue } from '@/lib/app/plan';
 import { clientServeur, clientService } from '@/lib/app/supabase';
 import { coachConnecte } from '@/lib/app/nolio';
@@ -46,20 +47,25 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
     const { data: profilG } = await supabaseGratuit.from('profils_gratuits').select('liste_email_le').eq('compte_id', acces.compteId ?? '').maybeSingle();
     const { data: demandeG } = await supabaseGratuit.from('demandes_coaching').select('envoyee_le').eq('compte_id', acces.compteId ?? '').maybeSingle();
     return (
-      <>
-        <EnTeteGratuit acces={acces} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-          <h1 className={TITRE}>Ton compte</h1>
-          <Carte className="space-y-1">
-            <Surtitre>Connecté avec</Surtitre>
-            <p className="text-sm font-bold text-indigo break-all">{acces.email || 'un compte sans adresse'}</p>
-          </Carte>
+      <Page>
+        <Bandeau droite={<CoinGratuit cas="gratuit" email={acces.email} />}>
+          <Titre titre="Ton compte" />
+          <div className={s.kId}>
+            <span className={s.av} aria-hidden="true">{(acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'}</span>
+            <span className={s.txtId}>
+              <span className={s.eyebrow}>Connecté avec</span>
+              <b>{acces.email || 'un compte sans adresse'}</b>
+              <span className={s.etiq}>Compte gratuit</span>
+            </span>
+          </div>
+        </Bandeau>
+        <Corps>
           <ListeEmail inscrit={Boolean(profilG?.liste_email_le)} />
           {demandeG?.envoyee_le && <MaDemande envoyeeLe={dateLongue(String(demandeG.envoyee_le).slice(0, 10), true)} />}
           <Deconnexion />
           <Suppression />
-        </main>
-      </>
+        </Corps>
+      </Page>
     );
   }
   const ctx = await contexte(searchParams, { sansObjectif: true });
@@ -89,23 +95,20 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
   const cgv = !ctx.coache && (await plansVisibles());
   const nom = ctx.plan.athlete.nom;
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-        <h1 className={TITRE}>Compte</h1>
-
-        <Carte className="flex items-center gap-3.5">
-          <span className="w-[52px] h-[52px] rounded-full bg-[#E1EFEA] text-teal-dark flex items-center justify-center text-[1.0625rem] font-extrabold shrink-0">
-            {initiales(nom)}
+    <Page>
+      <Bandeau accueil={lien('/app', ctx)}>
+        <Titre titre="Compte" />
+        <div className={s.kId}>
+          <span className={s.av} aria-hidden="true">{initiales(nom)}</span>
+          <span className={s.txtId}>
+            <b>{nom}</b>
+            {claims?.email && <span className={s.mail}>{String(claims.email)}</span>}
+            <span className={s.etiq}>{ctx.coache ? 'COACHING INDIVIDUALISÉ' : 'PRÉPARATION CTS'}</span>
           </span>
-          <div className="min-w-0">
-            <p className="text-base font-bold text-indigo">{nom}</p>
-            {claims?.email && <p className="text-[0.8rem] text-[#5E5C78] truncate">{String(claims.email)}</p>}
-            <span className="mt-1.5 inline-block text-[0.656rem] font-bold tracking-[0.08em] text-teal-dark bg-[#E1EFEA] rounded-md px-2 py-0.5">
-              {ctx.coache ? 'COACHING INDIVIDUALISÉ' : 'PRÉPARATION CTS'}
-            </span>
-          </div>
-        </Carte>
+        </div>
+      </Bandeau>
+      {ctx.demonstration && <Demonstration ctx={ctx} />}
+      <Corps>
 
         {coach && (
           <CarteSombre className="space-y-2.5">
@@ -197,7 +200,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         <Suppression acheteur={!ctx.coache} />
         {/* C43 (audits du 05/11/2026) : l'avertissement santé dans une carte comme les autres, même titre, même texte. */}
         {!ctx.coache && <Avertissement avertissement={ctx.plan.avertissement} />}
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }

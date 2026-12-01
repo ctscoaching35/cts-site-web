@@ -7,6 +7,7 @@ import { envoyerDemandeCoaching } from '@/lib/app/actionsDemandesCoaching';
 import { JOURS, PLAGES, QUESTIONS_COACHING as Q, type ReponsesCoaching } from '@/lib/app/coachingRegles';
 import { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '@/lib/app/profilGratuit';
 import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Carte, Surtitre } from './Ui';
+import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
 
 // LE FORMULAIRE DE DEMANDE DE COACHING (app gratuite, lot A2 ; maquette « Demander le coaching » du 16/11/2026, questions du
 // coach du 16/11/2026). Tous les textes viennent de QUESTIONS_COACHING (lib/app/coachingRegles.ts). Ce que l'app sait déjà
@@ -145,8 +146,8 @@ function Plusieurs({ titre, choix, valeur, onChange, aideTexte }: {
   );
 }
 
-export default function FormulaireCoaching({ experienceConnue, courses, demande, envoyeeLe }: {
-  experienceConnue: Experience | null; courses: CourseDuCompte[];
+export default function FormulaireCoaching({ experienceConnue, courses, demande, envoyeeLe, email }: {
+  email?: string; experienceConnue: Experience | null; courses: CourseDuCompte[];
   demande: { reponses: Partial<ReponsesCoaching>; sante: string | null; consentementSante: boolean; telephone: string; moments: string[] } | null;
   envoyeeLe: string | null;
 }) {
@@ -182,29 +183,31 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
 
   if (envoye) {
     return (
-      <div className="space-y-5" role="status">
-        <span className="w-12 h-12 rounded-full bg-[#E1EFEA] text-teal flex items-center justify-center" aria-hidden>
-          <svg viewBox="0 0 24 24" className="w-6 h-6"><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
-        <h1 className="text-[1.625rem] font-extrabold text-indigo tracking-tight leading-tight">{Q.apres}</h1>
-        <p className="text-sm text-[#5E5C78] leading-relaxed">{Q.apresSuite}</p>
-        <div className="flex flex-col gap-2.5">
-          <Link href="/app/profil" className={BOUTON}>Retour à mon profil</Link>
-          <Link href="/app/compte" className={BOUTON_SECONDAIRE}>Ma demande, dans mon compte</Link>
-        </div>
-      </div>
+      <Page>
+        <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
+          <Titre titre={Q.apres}><p>{Q.apresSuite}</p></Titre>
+        </Bandeau>
+        <Corps>
+          <div className="flex flex-col gap-2.5" role="status">
+            <Link href="/app/profil" className={BOUTON}>Retour à mon profil</Link>
+            <Link href="/app/compte" className={BOUTON_SECONDAIRE}>Ma demande, dans mon compte</Link>
+          </div>
+        </Corps>
+      </Page>
     );
   }
 
   return (
+    <Page>
+      <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
+        <Titre surtitre="Le coaching humain · 89 € par mois" titre={Q.titre}>
+          <p>{Q.intro}</p>
+          <p>{Q.dejaConnu}</p>
+        </Titre>
+      </Bandeau>
+      <Corps>
     <form onSubmit={envoyer} className="space-y-4">
-      <div className="space-y-2.5">
-        <Surtitre as="div">Le coaching humain · 89&nbsp;€ par mois</Surtitre>
-        <h1 className="text-[1.625rem] font-extrabold text-indigo tracking-tight leading-tight">{Q.titre}</h1>
-        <p className="text-sm text-[#5E5C78] leading-relaxed">{Q.intro}</p>
-        <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">{Q.dejaConnu}</p>
-        {envoyeeLe && <p className="text-[0.8125rem] font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
-      </div>
+      {envoyeeLe && <p className="text-[0.8125rem] font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
 
       <Section n="01" titre={Q.toi.titre}>
         <Texte id="nom" titre={Q.toi.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
@@ -320,5 +323,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <p className="text-xs text-[#5E5C78] leading-relaxed">{Q.ensuite} {Q.effacement}</p>
       </div>
     </form>
+      </Corps>
+    </Page>
   );
 }

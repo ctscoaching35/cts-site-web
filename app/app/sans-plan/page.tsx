@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BOUTON } from '@/components/app/Ui';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { planOuvert } from '@/lib/planAcces';
 import { Deconnexion } from '@/components/app/BoutonsCompte';
 import { redirect } from 'next/navigation';
 import { ficheDuCompte } from '@/lib/app/demandes';
@@ -25,16 +27,21 @@ export default async function SansPlan() {
   // App gratuite ouverte pour lui : un compte sans plan a son accueil (lib/app/acces.ts) ; sinon, cette page, comme avant.
   if ((await lireAcces()).cas === 'gratuit') redirect('/app');
   const email = String(data.claims.email ?? '');
+  const ouvert = await planOuvert();
   // Un coaché sans objectif : son tableau de bord (décision coach du 20/10/2026, « tableau de bord complet ») ; en mode
   // plan, il est ici comme un acheteur (décision coach du 23/10/2026).
   if (await ficheDuCompte(String(data.claims.sub))) redirect('/app');
   return (
-    <main className="mx-auto max-w-sm px-4 py-12 space-y-6 text-center">
-      {/* Q4 (audits du 05/11/2026) : au style de l'app. */}
-      <h1 className="text-[1.625rem] font-extrabold text-indigo tracking-tight">Tu n’as pas encore de plan</h1>
-      <Link href="/plan" className={BOUTON}>Construire ma préparation</Link>
-      <Compte email={email} />
-    </main>
+    <Page>
+      {/* Q4 (audits du 05/11/2026) : au style de l'app. Sans plans en vente, aucune mention d'un plan (01/12/2026). */}
+      <Bandeau>
+        <Titre titre={ouvert ? 'Tu n’as pas encore de plan' : 'Rien à afficher pour l’instant'} />
+      </Bandeau>
+      <Corps>
+        {ouvert && <Link href="/plan" className={BOUTON}>Construire ma préparation</Link>}
+        <Compte email={email} />
+      </Corps>
+    </Page>
   );
 }
 

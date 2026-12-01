@@ -24,10 +24,10 @@ export function ListeEmail({ inscrit: depart }: { inscrit: boolean }) {
   }
   return (
     <Carte className="space-y-2">
-      <Surtitre>Les e-mails de City to Summit</Surtitre>
+      <Surtitre>Les e-mails de CTS</Surtitre>
       <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
         <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={inscrit} disabled={enCours} onChange={(e) => changer(e.target.checked)} />
-        <span><strong className="text-indigo">Je veux les e-mails de City to Summit</strong> : la méthode, les nouvelles fiches, les ouvertures de places.</span>
+        <span><strong className="text-indigo">Je veux les e-mails de CTS</strong> : la méthode, les nouvelles fiches, les ouvertures de places.</span>
       </label>
       <p className="text-xs text-[#5E5C78] leading-relaxed">Facultatif. Tu te désinscris ici, ou en un clic au bas de chaque e-mail.</p>
       {message && <p role="status" className="text-sm font-semibold text-teal-dark">{message}</p>}

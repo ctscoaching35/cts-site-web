@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import EnTeteGratuit from '@/components/app/EnTeteGratuit';
-import { Carte, Surtitre, TITRE } from '@/components/app/Ui';
+import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { Carte, Surtitre } from '@/components/app/Ui';
 import { pageGratuite } from '@/lib/app/accesGratuit';
 import { prixDesFormules } from '@/lib/app/prix';
 import { planOuvert } from '@/lib/planAcces';
@@ -14,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = 'force-dynamic';
 
+// Retour du coach du 01/12/2026 : tant que les plans ne sont pas en vente (planOuvert faux), cette page ne parle d'aucun
+// plan, le coaching seul.
 // « ALLER PLUS LOIN » (app gratuite, lot A2 ; maquette « Aller plus loin » validée par le coach le 16/11/2026, qui a demandé de
 // mieux valoriser le plan face au coaching : le plan, en tête, sur la carte sombre et grande ; le coaching, plus discret, en
 // dessous). Les prix du plan viennent de l'API du moteur (jamais écrits ici) ; sans réponse, la carte s'affiche sans prix. Le
-// plan reste fermé jusqu'au lancement (lib/planAcces.ts) : « Les plans ouvrent bientôt » à la place du bouton. AUCUN texte du
+// plan reste fermé jusqu'au lancement (lib/planAcces.ts) : sa carte n'est pas montrée. AUCUN texte du
 // plan n'invite à échanger avec le coach. Textes en brouillon, à valider par le coach.
 const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
@@ -37,17 +39,18 @@ export default async function AllerPlusLoin() {
   const [prix, ouvert] = await Promise.all([prixDesFormules(), planOuvert()]);
   const formules = prix ? ['3', '4', '6'].filter((m) => typeof prix[m] === 'number') : [];
   return (
-    <>
-      <EnTeteGratuit acces={acces} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-4">
-        <div className="space-y-2.5 pt-2">
-          <Surtitre as="div">Aller plus loin</Surtitre>
-          <h1 className={TITRE}>Tu sais ce que ta course demande. Maintenant, t’y préparer.</h1>
-          <p className="text-sm text-[#5E5C78] leading-relaxed">Deux façons de t’entraîner avec la méthode City to Summit : celle de deux kinés, adaptée chaque semaine à ce que tu cours.</p>
-        </div>
+    <Page>
+      <Bandeau droite={<CoinGratuit cas={acces.cas} email={acces.email} />}>
+        <Titre surtitre="Aller plus loin" titre="Tu sais ce que ta course demande. Maintenant, t’y préparer.">
+          <p>{ouvert ? 'Deux façons de t’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'
+            : 'T’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'}</p>
+        </Titre>
+      </Bandeau>
+      <Corps>
 
         {/* Le plan, en tête et en grand. */}
-        <section className="bg-indigo text-white rounded-[18px] p-5 space-y-4 ring-2 ring-teal">
+        {ouvert && (
+        <section className="bg-indigo text-white rounded-[20px] p-5 space-y-4 ring-2 ring-[#8FD1C3]">
           <div className="flex items-center justify-between gap-2">
             <Surtitre ton="clair">Le plan adaptatif</Surtitre>
             <span className="text-[0.6875rem] font-bold text-indigo bg-white rounded-full px-2.5 py-1">30 places fondatrices</span>
@@ -79,18 +82,15 @@ export default async function AllerPlusLoin() {
             </>
           )}
           {formules.length === 0 && <p className="text-xs leading-relaxed text-[#D6D5E6]">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
-          {ouvert ? (
-            <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-xl bg-white text-indigo text-[0.9375rem] font-bold">Construire mon plan</Link>
-          ) : (
-            <div className="rounded-xl bg-white/10 px-4 py-3.5 space-y-0.5">
-              <p className="text-[0.9375rem] font-bold">Les plans ouvrent bientôt.</p>
-              <p className="text-xs leading-relaxed text-[#D6D5E6]">Ton profil et tes courses restent à toi : ils t’attendront.</p>
-            </div>
-          )}
+          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-xl bg-white text-indigo text-[0.9375rem] font-bold">Construire mon plan</Link>
         </section>
+        )}
 
         {/* Le coaching, plus discret. */}
         <Carte className="space-y-3">
+          {/* La photo des coachs, en entier, à ses proportions : jamais recadrée. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/app/coachs.jpg" alt="Romain et Juliette rient au bord de l’eau après une sortie" width={1200} height={801} className="block w-full h-auto rounded-xl" />
           <Surtitre>Le coaching humain</Surtitre>
           <h2 className="text-[1.0625rem] leading-snug font-extrabold text-indigo">Un coach qui te suit : la relation, l’échange et son jugement, semaine après semaine.</h2>
           <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
@@ -99,22 +99,24 @@ export default async function AllerPlusLoin() {
           <p className="text-xs leading-relaxed text-[#5E5C78]">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
         </Carte>
 
-        <Carte className="space-y-2">
-          <Surtitre>Lequel choisir ?</Surtitre>
-          <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">
-            Tu cours régulièrement, sans douleur, et tu veux une préparation qui suit ta vraie vie : le plan. Tu veux un suivi humain, ou tu as une douleur, une maladie, une situation particulière : vois d’abord un professionnel de santé si besoin, puis le coaching.
-          </p>
-        </Carte>
+        {ouvert && (
+          <Carte className="space-y-2">
+            <Surtitre>Lequel choisir ?</Surtitre>
+            <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">
+              Tu cours régulièrement, sans douleur, et tu veux une préparation qui suit ta vraie vie : le plan. Tu veux un suivi humain, ou tu as une douleur, une maladie, une situation particulière : vois d’abord un professionnel de santé si besoin, puis le coaching.
+            </p>
+          </Carte>
+        )}
 
         {acces.cas === 'visiteur' ? (
           <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed text-center">
-            Ton profil et tes courses restent à toi, plan ou pas.{' '}
+            Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.{' '}
             <Link href="/app/me-connecter" className="font-bold text-teal whitespace-nowrap">Créer mon compte ›</Link>
           </p>
         ) : (
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed text-center">Ton profil et tes courses restent à toi, plan ou pas.</p>
+          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed text-center">Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</p>
         )}
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
 import { redirect } from 'next/navigation';
 import FormulaireConnexion from '@/components/app/FormulaireConnexion';
 import { clientServeur, supabaseConfigure } from '@/lib/app/supabase';
@@ -19,19 +20,17 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
   const { data } = await (await clientServeur()).auth.getClaims();
   if (data?.claims?.sub) redirect(suite);
   return (
-    <main className="mx-auto max-w-sm px-4 py-12 space-y-8">
-      <div className="text-center space-y-3">
-        {/* Q4 et C11 (audits du 05/11/2026) : au style de l'app, le logo sans son disque gris. */}
-        <Image src="/logo/cts-logo-rond-blanc.png" alt="CTS Coaching" width={64} height={64} className="mx-auto w-16 h-16 object-contain" />
-        <h1 className="text-[1.625rem] font-extrabold text-indigo tracking-tight">Ton espace CTS</h1>
-        {achat && (
-          <p className="text-sm text-[#4A4866] leading-relaxed">
-            Ton nouveau plan est rangé dans ton compte. Entre l’e-mail donné au questionnaire : tu reçois un code
-            pour l’ouvrir.
-          </p>
-        )}
-      </div>
-      <FormulaireConnexion suite={suite} />
-    </main>
+    <Page>
+      <Bandeau sousCarte>
+        <Titre titre="Ton espace CTS">
+          {achat && (
+            <p>Ton nouveau plan est rangé dans ton compte. Entre l’e-mail donné au questionnaire : tu reçois un code pour l’ouvrir.</p>
+          )}
+        </Titre>
+      </Bandeau>
+      <Corps monte>
+        <section className={s.carte}><FormulaireConnexion suite={suite} /></section>
+      </Corps>
+    </Page>
   );
 }

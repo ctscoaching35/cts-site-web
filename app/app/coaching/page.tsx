@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import EnTeteGratuit from '@/components/app/EnTeteGratuit';
 import FormulaireCoaching, { type CourseDuCompte } from '@/components/app/FormulaireCoaching';
 import { pageGratuite } from '@/lib/app/accesGratuit';
 import { reponsesSures } from '@/lib/app/coachingRegles';
@@ -34,10 +33,8 @@ export default async function Coaching() {
   const { data: d } = await supabase.from('demandes_coaching').select('reponses, sante, consentement_sante_le, telephone, moments, envoyee_le, statut')
     .eq('compte_id', acces.compteId).maybeSingle();
   return (
-    <>
-      <EnTeteGratuit acces={acces} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6">
         <FormulaireCoaching
+          email={acces.email}
           experienceConnue={null}
           courses={courses}
           envoyeeLe={d ? String(d.envoyee_le) : null}
@@ -45,7 +42,5 @@ export default async function Coaching() {
             reponses: reponsesSures(d.reponses), sante: d.sante ?? null, consentementSante: Boolean(d.consentement_sante_le),
             telephone: String(d.telephone ?? ''), moments: Array.isArray(d.moments) ? d.moments.filter((m: unknown): m is string => typeof m === 'string') : [],
           } : null} />
-      </main>
-    </>
   );
 }

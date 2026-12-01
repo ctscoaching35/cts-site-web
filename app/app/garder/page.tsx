@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import EnTeteSimple from '@/components/app/EnTeteSimple';
-import { BOUTON, Carte, LIEN, TITRE } from '@/components/app/Ui';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { BOUTON, Carte, LIEN } from '@/components/app/Ui';
 import { nomPourLAthlete } from '@/lib/app/nomsSeances';
 import type { Plan, Semaine } from '@/lib/app/plan';
 import { clientService } from '@/lib/app/supabase';
@@ -63,11 +63,10 @@ export default async function Garder({ searchParams }: { searchParams: Recherche
   const nom = valide ? await seanceDOrigine(plan, seance, demonstration) : null;
   const jour = seance?.split('-')[1] ?? '';
   return (
-    <>
-      <EnTeteSimple />
+    <Page>
       {/* Q4 (audits du 05/11/2026) : au style de l'app ; C1 : « ‹ Retour à l'app » à 44 px. */}
-      <main className="mx-auto max-w-2xl px-4 py-6 space-y-4">
-        <h1 className={TITRE}>Ta séance d’origine</h1>
+      <Bandeau><Titre titre="Ta séance d’origine" /></Bandeau>
+      <Corps>
         <Carte className="space-y-3">
           {!valide && <p className="text-sm text-[#4A4866]">Ce lien ne correspond à aucune séance.</p>}
           {valide && fait === '1' && <p className="text-sm text-teal font-semibold">C’est fait : ta séance d’origine est de retour dans Nolio.</p>}
@@ -89,7 +88,7 @@ export default async function Garder({ searchParams }: { searchParams: Recherche
           )}
         </Carte>
         <Link href="/app" className={LIEN}>‹ Retour à l’app</Link>
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }

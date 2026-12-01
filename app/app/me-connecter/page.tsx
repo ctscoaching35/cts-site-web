@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import EnTeteGratuit from '@/components/app/EnTeteGratuit';
 import FormulaireMeConnecter from '@/components/app/FormulaireMeConnecter';
 import { pageGratuite } from '@/lib/app/accesGratuit';
+import { planOuvert } from '@/lib/planAcces';
 import { gratuitOuvert } from '@/lib/app/gratuit';
 
 // Le titre seulement quand l'app gratuite est ouverte pour cette visite : en mode « coupe », la page est introuvable et
@@ -17,14 +17,9 @@ export const dynamic = 'force-dynamic';
 // Lot A2 : ?suite=/app/coaching, la demande de coaching, qui passe par un compte : après le code, la personne revient au formulaire.
 const SUITES = ['/app/coaching'];
 export default async function MeConnecter({ searchParams }: { searchParams: Promise<{ suite?: string }> }) {
-  const acces = await pageGratuite({ visiteurSeulement: true });
+  await pageGratuite({ visiteurSeulement: true });
   const { suite } = await searchParams;
   return (
-    <>
-      <EnTeteGratuit acces={acces} fermer />
-      <main className="mx-auto max-w-sm px-4 pt-6 pb-6">
-        <FormulaireMeConnecter suite={SUITES.includes(String(suite)) ? String(suite) : null} />
-      </main>
-    </>
+    <FormulaireMeConnecter suite={SUITES.includes(String(suite)) ? String(suite) : null} planOuvert={await planOuvert()} />
   );
 }
