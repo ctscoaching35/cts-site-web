@@ -214,7 +214,7 @@ test('l’enregistrement : l’objectif d’abord par la route de « Modifier »
   assert.match(geste, /if \(testSaisi\(efforts\)\)/);
   assert.match(c, /fetch\('\/app\/coach\/athletes', \{ method: 'POST', body: donnees \}\)/);
   for (const cle of ['intake', 'plan_id', 'athlete_id', 'gpx']) assert.ok(c.includes(`donnees.append('${cle}'`), cle);
-  assert.match(c, /disabled=\{objectif\.enRoute\} className=\{CHAMP\}/, 'la date, en route');
+  assert.match(c, /desactive=\{objectif\.enRoute\}/, 'la date, en route');
   assert.match(c, /nombre\('distance_km', t\.km, objectif\.enRoute\)/);
   // Rien de ce qui ne se demande plus.
   assert.ok(!/niveau_coach|volume_hebdo|sortie_longue_actuelle|anciennete|entrainement/.test(c));
@@ -278,7 +278,7 @@ test('une préparation qui commence plus tard dit son premier lundi sous le cham
 test('la date du test reste vide tant qu’aucun effort n’est entré', () => {
   const c = source('components/app/CarteSavoir.tsx');
   assert.ok(c.includes("useState<EffortsDuTest>(sansEfforts(''))") && c.includes("setEfforts(sansEfforts(''))") && !c.includes('sansEfforts(aujourdhui)'));
-  assert.ok(c.includes("value={efforts.le || (testSaisi(efforts) ? aujourdhui : '')}"));
+  assert.ok(c.includes("valeur={efforts.le || (testSaisi(efforts) ? aujourdhui : '')}"));
   assert.equal(C.testSaisi({ le: '', duree1: '', distance1: '', duree2: '', distance2: '' }), false);
   assert.equal(C.testSaisi({ le: '', duree1: '3', distance1: '', duree2: '', distance2: '' }), true);
   // Sans date envoyée, l'enregistrement prend aujourd'hui : ce que le champ montre alors.

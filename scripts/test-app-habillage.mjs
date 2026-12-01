@@ -86,11 +86,11 @@ test('la fiche d’une course passe à la page de la course ; le résumé ne vie
   for (const texte of ['Ouvrir sa fiche', 'Retirer de mon calendrier', 'Sa place dans ta saison', 'Ton inscription', '<Resultat']) assert.ok(page.includes(texte), texte);
 });
 
-test('les calculateurs s’ouvrent sans plan pour l’app gratuite ; la bibliothèque les propose', () => {
+test('les calculateurs s’ouvrent sans plan pour l’app gratuite ; la bibliothèque ne les montre plus (décision du coach, 01/12)', () => {
   const page = lire('app/app/calculateurs/[slug]/page.tsx');
   assert.match(page, /const ctx = gratuit \? null : await contexte/);
   const biblio = lire('app/app/bibliotheque/page.tsx');
-  for (const href of ['/app/calculateurs/calculateur', '/app/calculateurs/calculateur-nutrition']) assert.ok(biblio.includes(`href="${href}"`), href);
+  for (const href of ['/app/calculateurs/calculateur', '/app/calculateurs/calculateur-nutrition']) assert.ok(!biblio.includes(`href="${href}"`), href);
 });
 
 test('la démonstration : données inventées, chargées en développement seulement', () => {
