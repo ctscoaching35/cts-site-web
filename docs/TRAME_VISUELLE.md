@@ -1,0 +1,194 @@
+# La trame visuelle de l'app CTS
+
+Proposition du 01/12/2026, à valider par le coach. Une fois validée : tout ce qui s'ajoute ou se modifie dans l'app
+s'appuie sur cette trame. Elle part de l'accueil du visiteur, la page jugée la plus aboutie.
+
+- À voir en vrai : `/app/trame` (en développement seulement), montée avec les vrais composants.
+- Les preuves : les fiches Hydratation et Descente (`/app/bibliotheque/hydratation`, `/app/bibliotheque/descente`).
+
+## 1. Les cinq principes
+
+1. **Chaque page s'ouvre sur le bandeau indigo.** Courbes de niveau, surtitre menthe, grand titre blanc. La première
+   carte du contenu monte sur le bandeau. On reconnaît l'app dès le haut de l'écran.
+2. **La couleur a un sens, toujours le même.** Indigo : le cadre. Vert : l'action et le message clé. Menthe : l'accent.
+   Blanc : la lecture et la saisie. Ambre : l'attention, et rien d'autre.
+3. **Rien n'est posé sur le vide.** Tout contenu vit dans une carte arrondie, avec une ombre douce. Seuls un titre de
+   section et sa phrase d'introduction se posent sur le fond crème.
+4. **Une page, une idée forte.** Un message clé en tête, au plus. Une bande indigo en fin de page, au plus. Un seul
+   bouton vert par écran.
+5. **Des photos vraies, des sujets entiers.** Les photos de Romain et Juliette, jamais de banque d'images. La tête
+   dégagée, rien de coupé. Chaque cadrage se vérifie à l'œil, sur téléphone et sur ordinateur.
+
+## 2. Les jetons : une seule feuille
+
+Toutes les valeurs sont des variables nommées, en tête de `components/app/habillage/habillage.module.css` (bloc
+`.racine`). On n'écrit plus une couleur, un rayon, une ombre ou une taille de texte « en dur » dans une page.
+
+### Couleurs
+
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `--indigo` | #2F2D4E | Bandeau, bande de fin, blocs de date, titres sur fond clair |
+| `--indigo-nuit` | #211F38 | Message bref en bas d'écran, voile des fenêtres |
+| `--vert` | #0C6E5F | Bouton principal, message clé, liens, surtitres sur fond clair |
+| `--vert-fonce` | #085044 | Survol du vert, texte des étiquettes sauge |
+| `--menthe` | #8FD1C3 | Tiret des titres, surtitres et chiffres sur indigo, puces |
+| `--creme` | #F3F7F0 | Fond de l'app |
+| `--sauge`, `--sauge-clair` | #E8EFE3, #F7FAF4 | Fond d'icône, étiquettes, blocs dans une carte de lecture |
+| `--blanc` | #FFFFFF | Cartes de lecture et de saisie |
+| `--encre`, `--gris` | #1A1A1A, #5E5C78 | Texte courant, texte secondaire |
+| `--bord`, `--bord-champ`, `--bord-survol` | #DCE6D7, #D5DED0, #A9D3C6 | Bord d'une carte, d'un champ, au survol |
+| `--sur-indigo`, `--sur-indigo-discret` | #E8EFE3, #C9C7DC | Texte courant et texte discret sur l'indigo |
+| `--verre`, `--verre-bord` | blanc à 8 % et 14 % | Cartes translucides sur l'indigo |
+| `--ambre`, `--ambre-fond`, `--ambre-bord`, `--ambre-texte` | #E0A12E… | Encadré d'attention, « à compléter » |
+| `--violet` | #8C86D9 | Réservé au curseur du style de coureur |
+| `--danger` | #9A3B2C | Erreur de saisie, geste qui efface |
+
+Règles : jamais de rouge vif. Jamais de vert et d'ambre dans la même carte. Le texte sur menthe est indigo.
+
+### Typographie (Montserrat)
+
+| Jeton | Téléphone | Ordinateur | Usage |
+|---|---|---|---|
+| `--t-accueil` | 31 | 40 | Titre d'un accueil |
+| `--t-page` | 27 | 34 | Titre d'une page, dans le bandeau |
+| `--t-bande` | 22 | 22 | Titre d'une bande indigo, d'une fenêtre |
+| `--t-section` | 19 | 22 | Titre de section (tiret menthe), message clé sur ordinateur |
+| `--t-carte` | 18 | 18 | Titre d'une carte |
+| `--t-chiffre` | 17 | 17 | Chiffre d'un repère, message clé sur téléphone |
+| `--t-champ` | 16 | 16 | Texte d'un champ (jamais moins : sinon l'iPhone zoome), petit titre |
+| `--t-fort` | 15 | 15 | Titre d'une rangée, texte de lecture sur téléphone |
+| `--t-texte` | 14 | 14 | Texte courant d'une carte |
+| `--t-detail` | 13 | 13 | Détail, texte d'un bouton secondaire |
+| `--t-note` | 12 | 12 | Note, libellé d'un champ, pastille |
+| `--t-sur` | 11 | 11 | Surtitre en capitales espacées |
+| `--t-micro` | 10 | 10 | Étiquette d'un repère, mois d'un bloc de date |
+
+Graisses : 800 pour les titres et les chiffres, 700 pour les libellés et boutons, 600 pour un message clé, 400 à 500
+pour le texte. Les très grands chiffres (compte à rebours, jour d'un bloc de date) se règlent au cas par cas.
+
+### Rayons, ombres, espacement
+
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `--rayon-champ` | 12 px | Champs |
+| `--rayon-bouton` | 14 px | Boutons, fonds d'icône |
+| `--rayon-bloc` | 16 px | Bloc à l'intérieur d'une carte, carte translucide |
+| `--rayon` | 20 px | Toute carte, la bande indigo |
+| `--rayon-bandeau` | 28 px | Bas du bandeau, haut d'une fenêtre |
+| `--relief` | ombre douce | Toute carte blanche, à toutes les largeurs |
+| `--relief-haut` | ombre plus haute | Carte cliquable survolée (ordinateur) |
+| `--ombre-couleur` | ombre indigo | Carte de couleur, message clé |
+| `--ombre-fenetre` | ombre large | Fenêtre, calendrier ouvert |
+| `--halo` | anneau vert | Champ actif |
+| `--pas` | 14 px (18 sur ordinateur) | Entre deux cartes |
+| `--marge` | 16 px (32 sur ordinateur) | Bord de page |
+| `--dans` | 16 px | Marge intérieure d'une carte |
+
+Pastilles et étiquettes : rayon complet (999 px). Largeur de contenu sur ordinateur : 1 136 px, centrée.
+
+## 3. Le catalogue des briques
+
+Fichiers : `components/app/habillage/Bandeau.tsx` (bandeau), `Briques.tsx` (briques), `Pieces.tsx` (pictos, pastilles,
+photo), `SelecteurDate.tsx` (calendrier). Feuilles : `habillage.module.css`, et `fiche.module.css` pour la carte de lecture.
+
+### Bandeau — `Page`, `Bandeau`, `Titre`, `Corps`
+- **Sert à** : ouvrir la page. Retour à gauche, logo, surtitre, titre, une phrase.
+- **Variantes** : *accueil* (grand titre, dessin du relief, classe `heroVisiteur`) ; *page* (`<Bandeau>` + `<Titre>`) ;
+  *sous carte* (`sousCarte` + `<Corps monte>` : la première carte monte dessus) ; *avec repères* (`<Reperes nuit>` dedans).
+- **Quand** : toujours, une fois, en haut.
+- **Pas** : deux bandeaux ; un bandeau sans titre ; un paragraphe de plus de trois lignes dedans.
+
+### Titre de section — `TitreSection`
+- **Sert à** : nommer un groupe de cartes. Tiret menthe au-dessus, à toutes les largeurs.
+- **Pas** : dans une carte (là, c'est le titre de carte) ; plus de cinq ou six par page.
+
+### Carte de couleur — `CartesCouleur`, `CarteCouleur` (tons `n`, `v`, `m`, `b`)
+- **Sert à** : une entrée vers un outil ou une page. Icône, titre, une phrase, un appel en capitales.
+- **Quand** : par deux ou par quatre, en haut de page, montant sur le bandeau.
+- **Pas** : seule ; pour afficher un contenu (c'est une porte, pas une vitrine) ; avec un aperçu inventé.
+
+### Message clé — `MessageCle`
+- **Sert à** : l'idée à retenir d'une page. Carte verte, étiquette « À retenir », deux ou trois phrases.
+- **Quand** : en tête d'une fiche ou d'un résultat, juste sous le bandeau.
+- **Pas** : deux par page ; pour une alerte (c'est l'encadré d'attention) ; pour un bouton.
+
+### Carte de lecture — `CarteLecture` (`fiche.module.css`)
+- **Sert à** : lire un texte long. Titres à tiret menthe, mots forts en indigo, liens soulignés de menthe.
+- **Dedans** : *deux colonnes* (`.deux-colonnes`, blocs sauge) ; *schéma* (`.schema`) ; *tableau* (`.tableau`) ;
+  *encadré d'attention* (`.attention`).
+- **Quand** : fiches, explication d'un calculateur, document.
+- **Pas** : pour un formulaire ; pour trois lignes (une carte simple suffit).
+
+### Tableau — `.tableau` dans une carte de lecture
+- **Sert à** : comparer des valeurs. En-tête sauge en capitales, chiffres alignés à droite.
+- **Pas** : plus de trois colonnes sur téléphone ; pour une liste simple (des puces suffisent).
+
+### Encadré d'attention — `<Carte attention>`, `.attention` dans une carte de lecture
+- **Sert à** : ce qu'il ne faut pas rater : santé, donnée manquante, date à confirmer. Fond ambre clair.
+- **Pas** : plus d'un par section ; pour vendre ; jamais en rouge.
+
+### Carte simple — `Carte` (`.carte`, `.cT`, `.cH`, `.cP`)
+- **Sert à** : un bloc de contenu court ou un formulaire. Surtitre vert, titre, contenu.
+- **Pas** : une carte dans une carte (dedans, on prend un bloc sauge ou une rangée sans ombre).
+
+### Rangée d'état — `Rangee`, `BlocDate`, `PastilleEtat`, `RepereFiche`
+- **Sert à** : une ligne d'une liste : une course, un outil, une chose à faire. Date ou icône, titre, détail, état.
+- **Quand** : calendrier, listes, « à faire ». Cliquable : chevron à droite, la carte se soulève au survol.
+- **Pas** : plus de deux pastilles par rangée ; un paragraphe dans le détail.
+
+### Cartes de repères — `Reperes` (clair, ou `nuit` sur l'indigo), `.zones` pour les zones
+- **Sert à** : les chiffres à retenir. Étiquette en petites capitales, valeur en gras, unité en petit.
+- **Quand** : par trois. Distance, dénivelé, temps ; FC et allures.
+- **Pas** : une phrase dans un repère ; plus de six.
+
+### Formulaire et champs — `Champ`, `SelecteurDate`, `.seg`, `.chip`, `.deux`
+- **Sert à** : saisir. Libellé au-dessus, champ de 48 px de haut, halo vert quand il est actif.
+- **Dates** : toujours `SelecteurDate`, jamais le calendrier du navigateur.
+- **Choix** : deux options, `.seg` ; plusieurs, des pastilles `.chip`.
+- **Pas** : un champ hors d'une carte ; un texte d'aide de plus d'une ligne ; une erreur ailleurs que sous son champ.
+
+### Boutons — `Bouton` (tons `vert`, `contour`, `clair`, `indigo` ; `court`)
+- **Vert** : l'action principale, une par écran, en pleine largeur dans un formulaire.
+- **Contour** : l'action secondaire. **Clair** : sur l'indigo. **Court** : hors formulaire, à la largeur du texte.
+- **Pas** : deux boutons verts côte à côte ; un texte de plus de quatre mots ; des capitales.
+
+### Pastilles — `PastilleEtat`, `RepereFiche`, `.mq`, `.jm`, `.tag`
+- **Sert à** : un état ou une mesure courte : « Inscriptions ouvertes », « Fiche prête », « 4 minutes de lecture », « J-42 ».
+- **Pas** : cliquable (une pastille informe) ; plus de trois mots.
+
+### Photo et texte — `PhotoTexte`, `Photo`, `Texte`
+- **Sert à** : donner de l'air et du vrai. Photo entière ; sur ordinateur à côté du texte, sur téléphone au-dessus.
+- **Photo d'une fiche** : à gauche de la carte de lecture sur ordinateur, entière ; sur téléphone, au-dessus, cadrée
+  (4:5 pour une photo debout, 3:2 pour une photo couchée), le point gardé réglé photo par photo.
+- **Pas** : une photo coupant une tête ou des pieds ; deux photos qui se suivent sans texte ; du texte sur la photo.
+
+### Bande indigo — `BandeIndigo`, `Verres`
+- **Sert à** : le message de fin : le coaching, la suite. Même indigo et mêmes courbes que le bandeau, cartes translucides.
+- **Quand** : en bas de page, une seule fois. `PlaceFixe` (« Envie qu'on te suive ») en est une.
+- **Pas** : au milieu d'une page ; deux par page ; plus de trois cartes translucides ; rien des plans avant le lancement.
+
+## 4. Comment ajouter ou modifier une page
+
+Liste de contrôle, dans l'ordre.
+
+1. **Partir de `/app/trame`.** Chercher la brique qui fait déjà le travail. Si aucune ne convient, on en parle avant de
+   coder : une nouvelle brique entre d'abord dans ce document.
+2. **Composer** : `<Page>`, `<Bandeau>` avec `<Titre>`, puis `<Corps>`. La première carte monte sur le bandeau si elle
+   est forte (cartes de couleur, message clé).
+3. **Hiérarchie** : un message clé au plus, un bouton vert au plus, une bande indigo au plus, tout en bas.
+4. **Aucune valeur en dur** : couleurs, rayons, ombres, tailles viennent des jetons. Pas de nouvelle classe si une
+   brique existe.
+5. **Textes** : « tu », phrases courtes, ton naturel. On écrit « CTS ». Aucun genre déduit d'un prénom. Aucun texte qui
+   invite l'acheteur d'un plan à échanger avec le coach. Rien des plans visible avant le lancement.
+6. **Photos** : une photo du coach, sujet entier, tête dégagée. Vérifier le cadrage à l'œil aux deux largeurs.
+7. **Vérifier au rendu**, pas seulement dans le code : 390 px (téléphone) et 1 440 px (ordinateur). Rien ne déborde,
+   rien n'est posé sur le vide, les cibles font 44 px de haut au moins.
+8. **Tests** : `node --test scripts/test-*.mjs` et `npx tsc --noEmit -p .`. Code et tests dans des commits séparés.
+9. **Mettre à jour ce document** si une brique change, et la page `/app/trame` avec elle.
+
+## 5. Ce qui n'est pas encore dans la trame
+
+- L'espace du coach et l'app du coaché (cartes de `components/app/Ui.tsx`) : seuls leurs rayons, bords et ombres sont
+  alignés. Leurs pages restent à reprendre, une par une.
+- Les fiches « checklist », « rpe » et « zones », et les calculateurs : encore dans le cadre du site.
