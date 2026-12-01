@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Frise, Ic, LogoPuce, Pastille, Photo, PastilleEtat, type PICTOS } from './habillage/Pieces';
+import { Frise, Ic, LogoPuce, Pastille, Photo, PastilleEtat, RepereFiche, type PICTOS } from './habillage/Pieces';
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
@@ -22,6 +22,8 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
 }) {
   const pro = prochaine(courses, jour);
   const calendrier = `/app/courses${suite ? `?${suite}` : ''}`;
+  // La page de la prochaine course : sa fiche, ou ce qu'il faut remplir pour l'obtenir.
+  const saPage = pro ? `/app/courses?c=${encodeURIComponent(pro.cle)}${suite ? `&${suite}` : ''}` : calendrier;
   const ajout = `/app/courses?ajout=1${suite ? `&${suite}` : ''}`;
   const jm = pro ? joursAvant(pro.date, jour) : 0;
   return (
@@ -34,12 +36,12 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
         <h1 className="sr-only">Accueil</h1>
         <div className={s.zonePro}>
           {pro ? (
-            <Link href={calendrier} className={clsx(s.prochaine, s.press)}>
+            <Link href={saPage} className={clsx(s.prochaine, s.press)}>
               <span className={s.eyebrow}>Ta prochaine course</span>
               <span>
                 <span className={s.h2}>{pro.nom}</span>
                 <span className={s.meta}>{formate(pro.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {mesure(pro)}</span>
-                {pro.etat && <PastilleEtat etat={pro.etat} />}
+                <span className={s.reps}>{pro.etat && <PastilleEtat etat={pro.etat} />}{disponible && <RepereFiche prete={Boolean(pro.fiche)} />}</span>
               </span>
               <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>
             </Link>
@@ -69,6 +71,17 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
       </div>
 
       <div className={s.corps}>
+        {pro && !pro.fiche && disponible && (
+          <Link href={saPage} className={clsx(s.rang, s.act, s.press)}>
+            <span className={s.rond}><Ic p="fiche" taille="m" /></span>
+            <span className={s.txt}>
+              <span className={s.eyebrow}>À faire</span>
+              <b>Crée la fiche de ta prochaine course</b>
+              <span>{pro.km && pro.dplus != null ? 'Il manque ton temps visé. Une minute suffit.' : 'Quelques informations suffisent.'}</span>
+            </span>
+            <Ic p="chevron" />
+          </Link>
+        )}
         <div className={s.titreS}><h2>Tes quatre outils</h2></div>
         <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
         <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />

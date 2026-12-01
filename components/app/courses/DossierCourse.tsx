@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import EnTeteCourse from '../EnTeteCourse';
+import clsx from 'clsx';
+import s from '../habillage/habillage.module.css';
+import { Ic, Silhouette } from '../habillage/Pieces';
+import { Bandeau, Corps, Page } from '../habillage/Bandeau';
+import Volets from './Volets';
+import { joursAvant, silhouette } from '@/lib/app/saison';
 import ProfilCourse from '../ProfilCourse';
 import RepartitionPentes from '../RepartitionPentes';
 import { Partie, Puces, Tableau } from '../Texte';
@@ -19,13 +24,13 @@ import { lignesDeZones, lignesDesEtapes, nomDeZone, ORDRE_ZONES, texteAllure, te
 // et `effacerStrategie`, déjà bâtis par la page.
 export type FicheDeCourse = { slug: string; titre: string; texte: string };
 
-const titreDeSection = 'pt-3 text-[1.25rem] font-extrabold text-indigo tracking-tight scroll-mt-20';
+const titreDeSection = 'pt-1 text-[1.1875rem] font-extrabold text-indigo tracking-tight';
 
-export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, profilHref, partager, effacerStrategie = null, avant = null, pied = null }: {
+export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, profilHref, partager, effacerStrategie = null, avant = null, pied = null, retour = { href: '/app/courses', libelle: 'Tes courses' } }: {
   dossier: Dossier; fiches: FicheDeCourse[]; fiche: (slug: string) => string; nutritionHref: string | null;
   // Où faire un test (le profil de l'app gratuite) ; null pour qui n'a plus l'app gratuite (un acheteur).
   profilHref: string | null;
-  partager: ReactNode; effacerStrategie?: ReactNode; avant?: ReactNode; pied?: ReactNode;
+  partager: ReactNode; effacerStrategie?: ReactNode; avant?: ReactNode; pied?: ReactNode; retour?: { href: string; libelle: string };
 }) {
   const { reponse: r, strategie } = dossier;
   const c = r.course;
@@ -34,20 +39,15 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
   const barres = pentesPourBarres(r);
   const t = r.profil.troncons;
   const nom = (z: string) => zones.find((l) => l.zone === z)?.libelle ?? nomDeZone(z);
-  const lignesEntete: [string, string][] = [
-    ['Date', dateLongue(c.date, true)],
-    ['Distance', `${String(c.distance_km).replace('.', ',')} km`],
-    ['Dénivelé', `${Math.round(c.dplus_m)} m D+`],
-    ['Densité', `${Math.round(c.densite_mkm)} m D+/km`],
-    ['Temps cible', c.temps_cible],
-  ];
-  return (
-    <div className="space-y-5">
-      <EnTeteCourse surtitre="Ton dossier de course" nom={nomDeLaCourse(r)} lignes={lignesEntete} />
-      {avant}
+  const aujourdhui = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  const jm = joursAvant(c.date, aujourdhui);
+  const dessin = c.trace_ignoree ? null : silhouette(r.profil.points);
 
+  const parcours = (
+    <>
       {/* Le type de la course : sa phrase est celle du moteur (AF.2), l'échelle les trois seuils. */}
       <Partie titre="Le type de ta course">
+        <p><span className={s.mq}>{Math.round(c.densite_mkm)} m D+/km</span></p>
         <TypeDeLaCourse classe={c.classe} libelle={c.classe_libelle} />
       </Partie>
 
@@ -71,6 +71,10 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
         </Partie>
       )}
 
+    </>
+  );
+  const effortDuJour = (
+    <>
       <h2 className={titreDeSection}>{r.determinants.titre}</h2>
       <Partie titre={r.determinants.physio.titre}>
         <Puces puces={r.determinants.physio.puces} />
@@ -84,7 +88,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       )}
 
       {/* L'effort du jour J : la grille du moteur, et, avec des repères, leurs FC et allures. */}
-      <h2 id="jour-j" className={titreDeSection}>Ton effort le jour J</h2>
+      <h2 className={titreDeSection}>Ton effort le jour J</h2>
       <Partie titre="Selon le terrain">
         <EffortDuJourJ effort={e} nom={nom} profilHref={profilHref} />
       </Partie>
@@ -141,58 +145,84 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
         </Partie>
       )}
 
+    </>
+  );
+  const nutrition = (
+    <>
       {/* La nutrition du jour J : le calculateur (niveau de l'expérience rendu par le moteur). */}
-      <h2 className={titreDeSection}>Ta nutrition en course</h2>
-      <Partie titre="Avec le calculateur City to Summit">
+      <section className={s.carte}>
+        <h2 className={s.cT}>Ta nutrition en course</h2>
+        <p className={s.cP}>avec le calculateur CTS</p>
         {strategie ? (
-          <div className="bg-sand rounded-xl px-4 py-3">
-            {strategie.le && <p className="text-xs text-[#5E5C78]">Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>}
-            <dl className="mt-1">
+          <>
+            <dl className={s.doses}>
               {strategie.cartes.map((k) => (
-                <div key={k.nom} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 border-b last:border-b-0 border-indigo/[0.08]">
-                  <dt className="text-sm font-bold text-indigo">{k.nom}</dt>
-                  <dd className="text-sm text-indigo">{k.valeur}{k.sous ? <span className="text-[#4A4866]"> {k.sous}</span> : null}</dd>
+                <div key={k.nom} className={s.dose}>
+                  <dt>{k.nom}</dt>
+                  <dd>{k.valeur}</dd>
+                  {k.sous ? <small>{k.sous}</small> : null}
                 </div>
               ))}
             </dl>
-          </div>
+            {strategie.le && <p className={s.aide}>Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>}
+          </>
         ) : (
-          <p>
+          <p className={s.cP}>
             Ta stratégie de course se construit avec le calculateur : il part de ta durée et de ton niveau, et tient compte de ton
             intestin, de la chaleur et de ta sueur. Glucides, boisson, sodium et caféine, heure par heure.
             {nutritionHref && ' Garde-la : elle s’inscrit ici, sans avoir à la refaire.'}
           </p>
         )}
         {nutritionHref && (
-          <Link href={nutritionHref} className="inline-flex items-center justify-center min-h-12 px-5 rounded-xl bg-teal text-white text-sm font-bold text-center">
+          <Link href={nutritionHref} className={clsx(s.btn, s.press)}>
             {strategie ? 'Modifier ma stratégie' : 'Construis ta stratégie de course'}
           </Link>
         )}
         {strategie && effacerStrategie}
-      </Partie>
+      </section>
 
       {fiches.length > 0 && (
-        <div>
-          <h3 className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-[#5E5C78]">À lire avant ta course</h3>
-          <ul className="mt-1 bg-white rounded-2xl border border-indigo/[0.08] px-[18px]">
+        <section className={s.carte}>
+          <h2 className={s.cT}>À lire avant ta course</h2>
+          <div className={s.liste} style={{ padding: 0, border: 0, margin: '-8px 0' }}>
             {fiches.map((f) => (
-              <li key={f.slug} className="border-b last:border-b-0 border-indigo/[0.06]">
-                <Link href={fiche(f.slug)} className="flex items-center justify-between gap-3 min-h-[52px] py-2">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-indigo">{f.titre}</span>
-                    <span className="block text-[0.75rem] text-[#5E5C78] mt-0.5 leading-snug">{f.texte}</span>
-                  </span>
-                  <span aria-hidden className="text-[#5E5C78]">›</span>
-                </Link>
-              </li>
+              <Link key={f.slug} href={fiche(f.slug)}>
+                <span><b>{f.titre}</b><span>{f.texte}</span></span><Ic p="chevron" />
+              </Link>
             ))}
-          </ul>
-        </div>
+          </div>
+        </section>
       )}
-
-      {partager}
-      {pied}
-    </div>
+    </>
+  );
+  return (
+    <Page>
+      <Bandeau retour={retour}>
+        <div className={s.ficheTitre}>
+          <div>
+            <span className={s.eyebrow}>Ta fiche de course</span>
+            <h1>{nomDeLaCourse(r)}</h1>
+            <p>{dateLongue(c.date, true)}</p>
+          </div>
+          {jm >= 0 && <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>}
+        </div>
+        <dl className={s.faitsN}>
+          <div><dt>Distance</dt><dd>{String(c.distance_km).replace('.', ',')} km</dd></div>
+          <div><dt>Dénivelé</dt><dd>{Math.round(c.dplus_m)} m D+</dd></div>
+          <div><dt>Temps visé</dt><dd>{c.temps_cible}</dd></div>
+        </dl>
+        {dessin && <div className={s.sil}><Silhouette hauteurs={dessin} w={390} h={60} /></div>}
+      </Bandeau>
+      <Corps>
+        {avant}
+        <Volets volets={[
+          { cle: 'parcours', titre: 'Parcours', picto: 'fiche', ancre: 'parcours', contenu: parcours },
+          { cle: 'effort', titre: 'Effort', picto: 'pouls', ancre: 'jour-j', contenu: effortDuJour },
+          { cle: 'nutrition', titre: 'Nutrition', picto: 'nutrition', ancre: 'nutrition', contenu: nutrition },
+        ]} />
+        {partager}
+        {pied}
+      </Corps>
+    </Page>
   );
 }
-

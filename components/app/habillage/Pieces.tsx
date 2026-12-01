@@ -22,6 +22,16 @@ export const PICTOS = {
   nutrition: <><path d="M8 3h8l-1 5a5 5 0 0 1 2 4v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7a5 5 0 0 1 2-4z" /><path d="M7 14h10" /></>,
   test: <path d="M4 14h3l2-6 3 10 2-6 2 3h4" />,
   livre: <><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z" /><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z" /></>,
+  pouls: <path d="M4 14h3l2-6 3 10 2-6 2 3h4" />,
+  descente: <><path d="M3 6l17 12M3 19h18" /><path d="M20 13v5h-5" /></>,
+  cotes: <path d="M2 18C6 18 7 9 11 9s4 6 7 5 2-6 4-6" />,
+  plat: <path d="M3 15h18M3 19h18" />,
+  zones: <path d="M4 19V11M9 19V7M14 19V13M19 19V5" />,
+  haltere: <path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12" />,
+  lune: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+  sac: <><path d="M7 9a5 5 0 0 1 10 0v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" /><path d="M10 5V4a2 2 0 0 1 4 0v1M9 14h6" /></>,
+  loupe: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+  eclair: <path d="M13 3 5 14h6l-1 7 8-11h-6z" />,
   objectif: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>,
 } as const;
 
@@ -41,6 +51,11 @@ export function LogoPuce({ href }: { href: string }) {
 
 export function Pastille({ initiales, href }: { initiales: string; href: string }) {
   return <Link href={href} className={s.avatar} aria-label="Ton compte">{initiales}</Link>;
+}
+
+// Où en est la fiche d'une course (maquette v5).
+export function RepereFiche({ prete }: { prete: boolean }) {
+  return <span className={clsx(s.rep, prete ? s.ok : s.af)}><Ic p={prete ? 'coche' : 'fiche'} taille="xs" />{prete ? 'Fiche prête' : 'Fiche à compléter'}</span>;
 }
 
 export function PastilleEtat({ etat }: { etat: Etat }) {

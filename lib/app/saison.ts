@@ -27,6 +27,14 @@ export type Course = {
   fiche: string | null; nutrition: string | null;
   // La silhouette du profil (0 à 1), seulement quand une trace réelle la donne ; jamais inventée.
   profil: number[] | null;
+  // Ce que dit sa fiche, quand elle existe (le moteur l'a écrit, le site le range) : la page de la course la résume.
+  resume?: ResumeFiche | null;
+};
+
+export type ResumeFiche = {
+  classe: string | null; densite: number | null; temps: string | null; trace: boolean;
+  duree: string | null; plat: string | null; cote: string | null; descente: string | null;
+  nutrition: { nom: string; valeur: string; sous: string }[] | null;
 };
 
 export const COURSE_VIDE: Omit<Course, 'cle' | 'source' | 'nom' | 'date'> = {
@@ -215,7 +223,7 @@ export type LigneSaison = {
   inscription: string | null; ouverture_le: string | null; lien: string | null; temps_s: number | null; rang: number | null;
   partants: number | null; dossier_id: string | null;
 };
-type DossierLu = { id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null };
+type DossierLu = { id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null; resume?: ResumeFiche | null };
 
 const pages = (id: string) => ({ fiche: `/app/courses/${id}`, nutrition: `/app/courses/${id}/nutrition` });
 
@@ -225,6 +233,7 @@ const pages = (id: string) => ({ fiche: `/app/courses/${id}`, nutrition: `/app/c
 export function fusionner<D extends DossierLu>(lignes: LigneSaison[], dossiers: D[]) {
   const connus = new Set(dossiers.map((d) => d.id));
   const pris = new Set<string>();
+  const resumeDe = (id: string | null) => (id ? dossiers.find((d) => d.id === id)?.resume ?? null : null);
   const courses: Course[] = lignes.map((l) => {
     const dossier = l.dossier_id && connus.has(l.dossier_id) ? l.dossier_id : null;
     if (dossier) pris.add(dossier);
@@ -235,6 +244,7 @@ export function fusionner<D extends DossierLu>(lignes: LigneSaison[], dossiers: 
       etat: estEtat(l.inscription) ? l.inscription : null, ouverture: l.ouverture_le ? l.ouverture_le.slice(0, 16) : null,
       lien: lien || null, tempsS: l.temps_s, rang: l.rang, partants: l.partants,
       ...(dossier ? pages(dossier) : { fiche: null, nutrition: null }), profil: null,
+      ...(resumeDe(dossier) ? { resume: resumeDe(dossier) } : {}),
     };
   });
   const seul = <T,>(liste: T[]) => (liste.length === 1 ? liste[0] : null);
@@ -242,13 +252,14 @@ export function fusionner<D extends DossierLu>(lignes: LigneSaison[], dossiers: 
     if (pris.has(d.id) || !d.date) continue;
     const course = seul(courses.filter((c) => c.date === d.date && !c.fiche));
     if (course && seul(dossiers.filter((x) => x.date === d.date && !pris.has(x.id)))) {
-      Object.assign(course, pages(d.id));
+      Object.assign(course, pages(d.id), d.resume ? { resume: d.resume } : {});
       pris.add(d.id);
     }
   }
   const restants = dossiers.filter((d) => !pris.has(d.id));
   for (const d of restants) {
-    if (d.date) courses.push({ ...COURSE_VIDE, ...pages(d.id), cle: `d:${d.id}`, source: 'dossier', nom: d.nom, date: d.date, km: d.distance_km, dplus: d.dplus_m });
+    if (d.date) courses.push({ ...COURSE_VIDE, ...pages(d.id), cle: `d:${d.id}`, source: 'dossier', nom: d.nom, date: d.date, km: d.distance_km, dplus: d.dplus_m,
+      ...(d.resume ? { resume: d.resume } : {}) });
   }
   return { courses: trier(courses), sansDate: restants.filter((d) => !d.date) };
 }

@@ -5,9 +5,11 @@
  */
 import { clientServeur } from './supabase';
 import { dossierSur, lireClasse, type Classe, type Dossier } from './courseLibre';
+import type { ResumeFiche } from './saison';
 import { lireStrategie, type Strategie } from './strategiePure';
 
-export type LigneDossier = { id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null; classe: Classe | null; cree_le: string };
+export type LigneDossier = { id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null; classe: Classe | null; cree_le: string;
+  resume?: ResumeFiche | null };
 
 const COLONNES = 'id, nom, course_date, distance_km, dplus_m, resultat, strategie, cree_le';
 type Brute = { id: string; nom: string; course_date: string | null; distance_km: number | string | null; dplus_m: number | null;
@@ -24,7 +26,9 @@ export function ordreDesDossiers(lignes: LigneDossier[], jour: string): LigneDos
 export async function dossiersDuCompte(compteId: string): Promise<LigneDossier[]> {
   // Seulement de quoi dresser la liste : la réponse du moteur (lourde) ne se lit qu'à l'ouverture d'un dossier.
   const { data, error } = await (await clientServeur()).from('courses_gratuites')
-    .select('id, nom, course_date, distance_km, dplus_m, cree_le, classe:resultat->reponse->course->>classe').eq('compte_id', compteId);
+    .select('id, nom, course_date, distance_km, dplus_m, cree_le, classe:resultat->reponse->course->>classe, '
+      + 'densite:resultat->reponse->course->>densite_mkm, temps:resultat->reponse->course->>temps_cible, trace:resultat->reponse->course->>trace, '
+      + 'effort:resultat->reponse->effort_jour_j, strategie').eq('compte_id', compteId);
   if (error) {
     console.error('Dossiers de course illisibles :', error.message);
     return [];
@@ -33,7 +37,22 @@ export async function dossiersDuCompte(compteId: string): Promise<LigneDossier[]
   return ordreDesDossiers(((data ?? []) as unknown as (Omit<Brute, 'resultat' | 'strategie'> & { classe: unknown })[]).map((l) => ({
     id: l.id, nom: l.nom, date: l.course_date, distance_km: l.distance_km == null ? null : Number(l.distance_km), dplus_m: l.dplus_m,
     classe: lireClasse(l.classe), cree_le: l.cree_le,
+    ...resumeDuDossier(l),
   })), jour);
+}
+
+// De quoi résumer la fiche sur la page de la course ; rien quand la ligne ne le dit pas.
+function resumeDuDossier(l: unknown): { resume?: ResumeFiche } {
+  const x = l as { classe?: unknown; densite?: unknown; temps?: unknown; trace?: unknown; effort?: unknown; strategie?: unknown };
+  const e = x.effort as { duree?: unknown; plat?: { libelle?: unknown }; cote?: { libelle?: unknown }; descente?: unknown } | null | undefined;
+  if (!e || typeof e !== 'object') return {};
+  const texte = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  const densite = Number(x.densite);
+  return { resume: {
+    classe: lireClasse(x.classe), densite: Number.isFinite(densite) && x.densite != null ? densite : null, temps: texte(x.temps),
+    trace: x.trace === true || x.trace === 'true', duree: texte(e.duree), plat: texte(e.plat?.libelle), cote: texte(e.cote?.libelle),
+    descente: texte(e.descente), nutrition: lireStrategie(x.strategie)?.cartes ?? null,
+  } };
 }
 
 // Combien de dossiers a le compte (l'accueil de l'app payante : le lien « Tes dossiers de course › »). 0 sans la table.

@@ -4,12 +4,14 @@ import CoursesPayant from '@/components/app/courses/CoursesPayant';
 import CalendrierSaison from '@/components/app/saison/CalendrierSaison';
 import FormulaireMeConnecter from '@/components/app/FormulaireMeConnecter';
 import EnTeteApp, { Demonstration } from '@/components/app/EnTeteApp';
-import EnTeteDesCourses from '@/components/app/courses/EnTeteDesCourses';
+import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { ListeVisiteur } from '@/components/app/courses/Visiteur';
 import { comptePayant, genreCourses, titreCourses } from '@/lib/app/accesCourses';
 import { lireAcces } from '@/lib/app/acces';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { coursesDeDemonstration } from '@/lib/app/demonstrationSaison';
+import { ID_DEMONSTRATION } from '@/lib/app/demonstrationFiche';
+import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { saisonDuCoache, saisonDuCompte } from '@/lib/app/saisonDonnees';
 import { supabaseConfigure } from '@/lib/app/supabase';
@@ -40,11 +42,13 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
     const d = await donneesTableau(ctx);
     // Le coaché : sa saison, même app gratuite coupée.
     if (ctx.coache) {
+      const coche = (await searchParams).c;
       const saison = await saisonDuCoache(ctx, d, acces.mode);
       return (
         <>
           {ctx.demonstration && <Demonstration ctx={ctx} />}
           <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={ctx.jour} coache
+            courseOuverte={typeof coche === 'string' ? coche : null}
             demonstration={ctx.demonstration} accueil={lien('/app', ctx)} compte={{ href: lien('/app/compte', ctx), initiales: initiales(ctx.plan.athlete.nom) }}
             creerDossier={null} proposerObjectif={lien('/app/objectif/nouveau', ctx)} />
         </>
@@ -65,22 +69,32 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
   // La démonstration (développement seulement) : ?compte=1 montre le calendrier d'un compte gratuit, rempli ; ?compte=vide,
   // celui d'un compte neuf. ?ajout=1 (depuis l'accueil) ouvre le panneau « Ajouter une course ».
   const demonstration = !supabaseConfigure() && demonstrationOuverte();
-  const { compte, ajout } = await searchParams;
+  const { compte, ajout, c } = await searchParams;
+  const courseOuverte = typeof c === 'string' ? c : null;
   if (genre === 'visiteur' && !(demonstration && (compte === '1' || compte === 'vide'))) {
     return (
-      <>
-        <EnTeteDesCourses acces={acces} genre={genre} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-6">
+      <Page>
+        <Bandeau sousCarte droite={<CoinGratuit cas="visiteur" />}>
+          <Titre surtitre="Tes courses" titre="Mon calendrier de courses" >
+            <p>Ta saison sur une ligne, et où en sont tes inscriptions.</p>
+          </Titre>
+        </Bandeau>
+        <Corps monte>
           <FormulaireMeConnecter calendrier suite="/app/courses" />
           <ListeVisiteur />
-        </main>
-      </>
+        </Corps>
+      </Page>
     );
   }
   const saison = demonstration ? { courses: compte === 'vide' ? [] : await coursesDeDemonstration(jour), sansDate: [], disponible: true }
     : await saisonDuCompte(acces.compteId ?? '', true);
+  // Pour créer la fiche sur la page d'une course : les repères que le compte a gardés (la FC seulement avec son accord).
+  const garde = !demonstration && acces.compteId ? await profilDuCompteGratuit(acces.compteId) : null;
+  const creationDeFiche = { profil: garde ? { tests: garde.tests, avecFc: garde.consentementFc } : null,
+    demonstration: demonstration ? `/app/courses/${ID_DEMONSTRATION}` : null };
   return (
     <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={jour} coache={false}
+      courseOuverte={courseOuverte} creationDeFiche={creationDeFiche}
       demonstration={demonstration} accueil={demonstration ? `/app?compte=${compte}` : '/app'} ajoutOuvert={ajout === '1'}
       compte={{ href: '/app/compte', initiales: (acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS' }}
       creerDossier="/app/courses/nouvelle" proposerObjectif={null} />

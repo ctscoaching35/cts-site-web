@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from '@/components/app/courses/ActionsDossier';
 import DossierCourse from '@/components/app/courses/DossierCourse';
-import EnTeteDesCourses from '@/components/app/courses/EnTeteDesCourses';
 import { DossierVisiteur } from '@/components/app/courses/Visiteur';
 import { Carte } from '@/components/app/Ui';
 import { pageCourses, titreCourses } from '@/lib/app/accesCourses';
@@ -12,6 +10,9 @@ import { effacerStrategieDossier, supprimerDossier } from '@/lib/app/actionsCour
 import { ID_VISITEUR, modeleCarte, parametresNutrition } from '@/lib/app/courseLibre';
 import { dossierDuCompte } from '@/lib/app/dossiersGratuit';
 import { fichesDeCourse } from '@/lib/app/fichesDeCourse';
+import { ID_DEMONSTRATION, ficheDeDemonstration } from '@/lib/app/demonstrationFiche';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
+import { supabaseConfigure } from '@/lib/app/supabase';
 
 export async function generateMetadata(): Promise<Metadata> {
   return titreCourses('Ton dossier de course');
@@ -22,16 +23,23 @@ export const dynamic = 'force-dynamic';
 // compte, lisible (et supprimable) aussi pour qui est passé à l'app payante ; modifiable (sa stratégie) pour le compte gratuit seulement.
 export default async function DossierDeCourse({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { acces, genre } = await pageCourses();
   const fiches = fichesDeCourse();
+  // La démonstration (développement seulement) : une fiche inventée, sans moteur ni base.
+  if (id === ID_DEMONSTRATION && !supabaseConfigure() && demonstrationOuverte()) {
+    const demo = await ficheDeDemonstration();
+    if (demo) {
+      return (
+        <DossierCourse dossier={demo} fiches={fiches.filter((f) => f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
+          nutritionHref={`/app/courses/${ID_DEMONSTRATION}/nutrition`} profilHref="/app/profil?compte=1"
+          partager={<BoutonPartager modele={modeleCarte(demo.reponse)} />} retour={{ href: '/app/courses?compte=1', libelle: 'Tes courses' }}
+          pied={<AllerPlusLoin />} />
+      );
+    }
+  }
+  const { acces, genre } = await pageCourses();
   if (id === ID_VISITEUR) {
     if (genre !== 'visiteur') redirect('/app/courses');
-    return (
-      <>
-        <EnTeteDesCourses acces={acces} genre={genre} />
-        <main className="mx-auto max-w-2xl px-4 pt-5 pb-6"><DossierVisiteur fiches={fiches} /></main>
-      </>
-    );
+    return <DossierVisiteur fiches={fiches} />;
   }
   if (genre === 'visiteur') redirect('/app/courses');
   const dossier = await dossierDuCompte(acces.compteId ?? '', id);
@@ -39,10 +47,6 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
   const modifiable = genre === 'gratuit';
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;
   return (
-    <>
-      <EnTeteDesCourses acces={acces} genre={genre} />
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-6 space-y-3">
-        <Link href="/app/courses" className="inline-flex items-center min-h-11 text-sm font-bold text-teal">‹ Tes courses</Link>
         <DossierCourse dossier={dossier} fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
           nutritionHref={modifiable ? `/app/courses/${id}/nutrition`
             : `/app/calculateurs/calculateur-nutrition?${new URLSearchParams(parametresNutrition(dossier.reponse, dossier.strategie, false)).toString()}`} profilHref={modifiable ? '/app/profil?test=1' : null}
@@ -59,7 +63,5 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
               <SupprimerDossier apres="/app/courses" action={supprimerDossier.bind(null, id)} />
             </>
           )} />
-      </main>
-    </>
   );
 }

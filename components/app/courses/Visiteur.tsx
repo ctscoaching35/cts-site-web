@@ -7,7 +7,11 @@ import { ID_VISITEUR, dossierSur, modeleCarte, nomDeLaCourse, parametresNutritio
 import { lireStrategie } from '@/lib/app/strategiePure';
 import { AllerPlusLoin } from '../AllerPlusLoin';
 import CadreSite from '../CadreSite';
-import { BOUTON, BOUTON_SECONDAIRE, Carte, Surtitre } from '../Ui';
+import { Carte } from '../Ui';
+import clsx from 'clsx';
+import s from '../habillage/habillage.module.css';
+import { Ic } from '../habillage/Pieces';
+import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from './ActionsDossier';
 import DossierCourse, { type FicheDeCourse } from './DossierCourse';
 import { dateLongue } from '@/lib/app/plan';
@@ -40,51 +44,54 @@ function useDossier() {
   return [dossier, setDossier] as const;
 }
 
-// Sous l'invitation à créer son compte (lot 1) : le dossier de course de la visite, et le chemin pour en créer un.
+// Sous l'invitation à créer son compte (lot 1) : la fiche de course de la visite, et le chemin pour en créer une.
 export function ListeVisiteur() {
   const [dossier] = useDossier();
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-extrabold text-indigo">Le dossier de ta course</h2>
+    <>
+      <div className={s.titreS}><h2>Comprendre ta course</h2></div>
       {dossier ? (
-        <Carte className="space-y-3">
-          <Link href={`/app/courses/${ID_VISITEUR}`} className="flex items-center gap-3 min-h-11">
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-bold text-indigo">{nomDeLaCourse(dossier.reponse)}</span>
-              <span className="block text-xs text-[#5E5C78]">
-                {dateLongue(dossier.reponse.course.date, true)} · {String(dossier.reponse.course.distance_km).replace('.', ',')} km · {Math.round(dossier.reponse.course.dplus_m)} m D+
-              </span>
+        <>
+          <Link href={`/app/courses/${ID_VISITEUR}`} className={clsx(s.rang, s.press)}>
+            <span className={clsx(s.rond, s.m)}><Ic p="fiche" taille="m" /></span>
+            <span className={s.txt}>
+              <span className={s.eyebrow}>La fiche de ta visite</span>
+              <b>{nomDeLaCourse(dossier.reponse)}</b>
+              <span>{dateLongue(dossier.reponse.course.date, true)} · {String(dossier.reponse.course.distance_km).replace('.', ',')} km · {Math.round(dossier.reponse.course.dplus_m)} m D+</span>
             </span>
-            <span aria-hidden className="text-[#5E5C78]">›</span>
+            <Ic p="chevron" />
           </Link>
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
-            Sans compte, une seule course à la fois, le temps de cette visite : un nouveau dossier remplace celui-ci.
-          </p>
-        </Carte>
+          <p className={s.note}>Sans compte, une seule course à la fois, le temps de cette visite : une nouvelle fiche remplace celle-ci.</p>
+        </>
       ) : dossier === null ? (
-        <Carte className="space-y-1.5">
-          <p className="text-sm font-bold text-indigo">Comprends ta course.</p>
-          <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
-            Sa trace GPX fait tout le dossier : profil, pentes, type de course, effort du jour J, zones, nutrition, carte à partager.
-          </p>
-        </Carte>
+        <section className={s.carte}>
+          <h3 className={s.cT}>Sa fiche</h3>
+          <p className={s.cP}>Sa trace GPX fait toute la fiche : profil, pentes, type de course, effort du jour J, zones, nutrition, carte à partager.</p>
+        </section>
       ) : null}
-      <Link href="/app/courses/nouvelle" className={`${dossier ? BOUTON_SECONDAIRE : BOUTON} w-full`}>{dossier ? 'Une nouvelle course' : 'Créer un dossier de course'}</Link>
+      <Link href="/app/courses/nouvelle" className={clsx(s.btn, dossier ? s.contour : null, s.press)}>{dossier ? 'Une nouvelle course' : 'Créer une fiche de course'}</Link>
       <AllerPlusLoin />
-    </div>
+    </>
   );
 }
 
 export function DossierVisiteur({ fiches }: { fiches: FicheDeCourse[] }) {
   const [dossier, setDossier] = useDossier();
-  if (dossier === undefined) return <p className="text-sm text-[#5E5C78]">Le dossier se charge…</p>;
   if (!dossier) {
     return (
-      <Carte className="space-y-2.5">
-        <Surtitre>Ton dossier de course</Surtitre>
-        <p className="text-sm text-[#4A4866] leading-relaxed">Ce dossier n’est plus là : sans compte, il ne dure que le temps de la visite.</p>
-        <Link href="/app/courses/nouvelle" className={`${BOUTON} w-full`}>Ajouter une course</Link>
-      </Carte>
+      <Page>
+        <Bandeau retour={{ href: '/app/courses', libelle: 'Tes courses' }}>
+          <Titre surtitre="Ta fiche de course" titre={dossier === undefined ? 'Ta fiche se charge…' : 'Cette fiche n’est plus là'} />
+        </Bandeau>
+        {dossier === null && (
+          <Corps>
+            <section className={s.carte}>
+              <p className={s.cP}>Sans compte, elle ne dure que le temps de la visite.</p>
+              <Link href="/app/courses/nouvelle" className={clsx(s.btn, s.press)}>Ajouter une course</Link>
+            </section>
+          </Corps>
+        )}
+      </Page>
     );
   }
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;

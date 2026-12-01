@@ -139,9 +139,9 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
 
   if (calendrier) {
     return (
-      <form onSubmit={demander} className="space-y-3 bg-white rounded-[20px] border border-sand-dark p-[18px]">
+      <form onSubmit={demander} className="relative space-y-3 bg-white rounded-[20px] border border-sand-dark p-[18px] shadow-[0_14px_30px_-20px_rgba(33,31,56,0.6)]">
         <Surtitre as="div">Compte gratuit</Surtitre>
-        <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight leading-tight">Ton calendrier se garde avec un compte</h1>
+        <h2 className="text-[1.375rem] font-extrabold text-indigo tracking-tight leading-tight">Ton calendrier se garde avec un compte</h2>
         <p className="text-sm text-indigo leading-relaxed">Ton e-mail suffit, sans mot de passe.</p>
         <label className="block">
           <span className={etiquette}>Ton e-mail</span>
