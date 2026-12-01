@@ -172,7 +172,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const visiteur = !compte && aDesTests(tests) && (
     <p className={s.cP}>
       Sans compte, tu vois tes résultats. Pour les garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
-      <Link href="/app/me-connecter" className={s.lienT}>Créer mon compte ›</Link>
+      <Link href="/app/me-connecter" className={s.enLigne}>Créer mon compte ›</Link>
     </p>
   );
   return (

@@ -187,13 +187,13 @@ export default function CalendrierSaison(p: Props) {
           <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
         )}
         {courses.length > 0 && (
-          <>
+          <div className={s.calFrise}>
             <div className={s.saisonMini}><Frise mois={frise(courses, jour)} /></div>
-            <p className={s.legende}>
+            <div className={s.legende}>
               <span><i className={s.p} />principale</span><span><i />secondaire</span>
               {p.creerDossier && <><RepereFiche prete /><RepereFiche prete={false} /></>}
-            </p>
-          </>
+            </div>
+          </div>
         )}
       </div>
 

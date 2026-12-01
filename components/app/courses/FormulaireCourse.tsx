@@ -123,7 +123,7 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
   ) : (
     <>
       Sans test, la fiche n’a pas de zones : elle se lit sans tes FC ni tes allures.{' '}
-      <Link href="/app/profil?test=1" className={s.lienT}>Faire un test ›</Link>
+      <Link href="/app/profil?test=1" className={s.enLigne}>Faire un test ›</Link>
     </>
   );
   const fin = (
