@@ -13,6 +13,7 @@ import { calculer, type TestsGratuits } from '@/lib/app/profilGratuit';
 import clsx from 'clsx';
 import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
+import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 
 // La nouvelle course (maquette « Course » validée le 16/11/2026) : sa trace GPX, ou sa distance et son D+ ; sa date ; le temps visé.
@@ -185,7 +186,7 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
         <form onSubmit={valider} className="flex flex-col gap-3.5">
           <section className={s.carte}>
             <label className={s.champ}>Nom de la course<input maxLength={120} value={saisie.nom} onChange={champ('nom')} placeholder="Trail de la Côte sauvage" autoComplete="off" /></label>
-            <label className={s.champ}>Date<input type="date" required min={aujourdhui} value={saisie.date} onChange={champ('date')} /></label>
+            <label className={s.champ}>Date<SelecteurDate requis min={aujourdhui} valeur={saisie.date} onValeur={(v) => setSaisie((x) => ({ ...x, date: v }))} /></label>
             {champTemps}
           </section>
           <section className={s.carte}>

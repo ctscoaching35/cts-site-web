@@ -13,6 +13,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import s from '../habillage/habillage.module.css';
 import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
+import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
 import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
@@ -477,9 +478,11 @@ function Champ({ libelle, valeur, type, inputMode, placeholder, enregistrer }: {
   return (
     <label className={s.champ}>
       {libelle}
-      <input type={type} inputMode={inputMode} placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)}
-        onBlur={async () => { if (v !== valeur) setErreur(await enregistrer(v)); }}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+      {type === 'date' || type === 'datetime-local'
+        ? <SelecteurDate type={type} valeur={v} onValeur={async (d) => { setV(d); if (d !== valeur) setErreur(await enregistrer(d)); }} />
+        : <input type={type} inputMode={inputMode} placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)}
+            onBlur={async () => { if (v !== valeur) setErreur(await enregistrer(v)); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />}
       {erreur && <span className={s.err} role="alert">{erreur}</span>}
     </label>
   );
@@ -560,7 +563,7 @@ function Ajout({ coache, jour, ajouter }: {
         setEnCours(false);
       }}>
         <label className={s.champ}>Nom de la course<input type="text" autoComplete="off" maxLength={80} placeholder="Trail des…" value={v.nom} onChange={saisir('nom')} />{err('nom')}</label>
-        <label className={s.champ}>Date<input type="date" min={demain} value={v.date} onChange={saisir('date')} />{err('date')}</label>
+        <label className={s.champ}>Date<SelecteurDate min={demain} valeur={v.date} onValeur={(d) => setV((x) => ({ ...x, date: d }))} />{err('date')}</label>
         <div className={s.deux}>
           <label className={s.champ}>Distance (km)<input type="number" inputMode="decimal" min={1} placeholder="25" value={v.km} onChange={saisir('km')} />{err('distance')}</label>
           <label className={s.champ}>Dénivelé (m D+)<input type="number" inputMode="numeric" min={0} placeholder="800" value={v.dplus} onChange={saisir('dplus')} />{err('dplus')}</label>
@@ -570,12 +573,13 @@ function Ajout({ coache, jour, ajouter }: {
           <Segment principale={principale} choisir={setPrincipale} />
           <p className={s.aide}>{principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
         </div>
-        <label className={s.champ}>Ton inscription
+        <div className={s.blocT}><h4>Son inscription</h4></div>
+        <label className={s.champ}>Où en es-tu ?
           <select value={v.etat} onChange={saisir('etat')}>{ETATS.map(([cle, libelle]) => <option key={cle} value={cle}>{libelle}</option>)}</select>
         </label>
         {(v.etat === 'avenir' || v.etat === 'tirage') && (
           <label className={s.champ}>{v.etat === 'tirage' ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'}
-            <input type="datetime-local" value={v.ouverture} onChange={saisir('ouverture')} />{err('ouverture')}
+            <SelecteurDate type="datetime-local" valeur={v.ouverture} onValeur={(d) => setV((x) => ({ ...x, ouverture: d }))} />{err('ouverture')}
           </label>
         )}
         <label className={s.champ}>Lien d’inscription<input type="url" inputMode="url" placeholder="https://" value={v.lien} onChange={saisir('lien')} />{err('lien')}</label>

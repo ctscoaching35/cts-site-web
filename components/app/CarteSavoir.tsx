@@ -1,5 +1,6 @@
 'use client';
 
+import SelecteurDate from './habillage/SelecteurDate';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { startTransition, useState } from 'react';
@@ -282,7 +283,7 @@ export default function CarteSavoir({
                 <p className={AIDE}>{aideDuTest}</p>
                 <label className={LIBELLE}>{t.dateDuTest}
                   {/* Vide tant qu'aucun effort n'est entré ; dès qu'il y en a un, aujourd'hui, que l'enregistrement prendrait (enregistrerTestVc), à changer au besoin. */}
-                  <input type="date" value={efforts.le || (testSaisi(efforts) ? aujourdhui : '')} max={aujourdhui} onChange={(e) => setEfforts((x) => ({ ...x, le: e.target.value }))} className={CHAMP} />
+                  <SelecteurDate valeur={efforts.le || (testSaisi(efforts) ? aujourdhui : '')} max={aujourdhui} onValeur={(d) => setEfforts((x) => ({ ...x, le: d }))} />
                 </label>
                 {effort(1, t.effortCourt, ['3 ou 3:00', '1000 m ou 1'])}
                 {effort(2, t.effortLong, ['12 ou 12:00', '3150 m ou 3,15'])}
@@ -324,7 +325,7 @@ export default function CarteSavoir({
                   {objectif.programme && <p className="text-[0.8125rem] text-[#7A520D]">{t.programme}</p>}
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className={LIBELLE}>{t.dateDeLaCourse}
-                      <input type="date" value={v.date_course} onChange={(e) => maj('date_course', e.target.value)} disabled={objectif.enRoute} className={CHAMP} />
+                      <SelecteurDate valeur={v.date_course} onValeur={(d) => maj('date_course', d)} desactive={objectif.enRoute} />
                     </label>
                     <label className={LIBELLE}>{t.chrono}
                       <input value={v.temps_cible} onChange={(e) => maj('temps_cible', e.target.value)} placeholder={objectif.route ? '0h46' : '5h30'} className={CHAMP} />
