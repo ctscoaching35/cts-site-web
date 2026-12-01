@@ -46,7 +46,7 @@ export default function BarreDemonstration({
   };
   return (
     <div className="bg-amber-50 border-b border-amber-200 text-xs">
-      <div className="mx-auto max-w-2xl px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div className="mx-auto max-w-2xl lg:max-w-[1200px] px-4 lg:px-8 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="font-bold uppercase tracking-cts-tight text-amber-800">Démonstration</span>
         {!sansObjectif && (
           <select aria-label="Plan d’exemple" value={cle} onChange={(e) => versLePlan(e.target.value)}

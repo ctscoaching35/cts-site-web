@@ -48,13 +48,14 @@ export function Titre({ surtitre, titre, children }: { surtitre?: string; titre:
   );
 }
 
-export function Corps({ children, monte = false }: { children: React.ReactNode; monte?: boolean }) {
-  return <div className={clsx(s.corps, monte && s.monteFort)}>{children}</div>;
+// className : la composition sur ordinateur (habillage.module.css, « Ordinateur »).
+export function Corps({ children, monte = false, className }: { children: React.ReactNode; monte?: boolean; className?: string }) {
+  return <div className={clsx(s.corps, monte && s.monteFort, className)}>{children}</div>;
 }
 
 // Le coin droit du bandeau dans l'app gratuite : « Me connecter » pour un visiteur, son initiale pour un compte.
 export function CoinGratuit({ cas, email }: { cas: string; email?: string }) {
   return cas === 'gratuit'
     ? <Pastille href="/app/compte" initiales={(email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} />
-    : <Link href="/app/me-connecter" className={clsx(s.lienClair, s.press)}>Me connecter</Link>;
+    : <Link href="/app/me-connecter" data-compte className={clsx(s.lienClair, s.press)}>Me connecter</Link>;
 }

@@ -10,7 +10,8 @@ import { CHEMIN_ONGLET, ordreDesOnglets, ongletAllume, TITRE_ONGLET, type CleOng
 // Une seule app, deux jeux d'onglets (refonte de l'app payante, décisions du coach du 16/11/2026 ; lib/app/ongletsApp.ts) :
 // visiteur et compte gratuit, Accueil, Courses, Profil, Bibliothèque ; acheteur et coaché, Accueil, Plan, Courses, Profil,
 // Bibliothèque. « Données » (dans Plan) et « Compte » (les initiales de l'en-tête) ne sont plus des onglets. En bas sur
-// téléphone, comme une app. Lot 1 : le coaché a les quatre mêmes onglets.
+// téléphone, comme une app. Lot 1 : le coaché a les quatre mêmes onglets. À partir de 1024 px (retour du coach du
+// 01/12/2026), une barre de site en haut à la place : le logo, les onglets, le compte ou « Me connecter ».
 const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const ICONES: Record<CleOnglet, React.ReactNode> = {
   accueil: <><path d="M3 11l9-8 9 8" {...trait} /><path d="M5 10v10h14V10" {...trait} /></>,
@@ -23,7 +24,11 @@ const ICONES: Record<CleOnglet, React.ReactNode> = {
 // Pas d'onglets avant d'avoir un plan à lire, ni dans l'espace coach.
 const SANS_ONGLETS = ['/app/connexion', '/app/sans-plan', '/app/bienvenue'];
 
-export default function BarreOnglets({ gratuit = false, coache = false }: { gratuit?: boolean; coache?: boolean }) {
+export default function BarreOnglets({ gratuit = false, coache = false, visiteur = false, initiale = '' }: {
+  gratuit?: boolean; coache?: boolean;
+  // Sans compte : « Me connecter » en haut à droite sur ordinateur. initiale : celle de l'adresse du compte, si on l'a.
+  visiteur?: boolean; initiale?: string;
+}) {
   const chemin = usePathname();
   const params = useSearchParams();
   // Les pages vues dans l'app pendant la session : le bouton retour (Retour) revient d'où l'on vient s'il y en a une.
@@ -52,11 +57,58 @@ export default function BarreOnglets({ gratuit = false, coache = false }: { grat
   // La barre « flottante indigo » (lot 2, maquette v5, variante 1) : l'onglet ouvert en pastille menthe. Sa hauteur totale
   // est --barre-app (app/globals.css) : la page garde cette place en bas, la fiche ouverte s'arrête au-dessus.
   const quatre = liste.length === 4;
+  // La démonstration : ?compte=1 ou vide montre un compte gratuit.
+  const sansCompte = visiteur && !['1', 'vide'].includes(params.get('compte') ?? '');
   return (
+    <>
+    <nav
+      data-nav-ordi
+      aria-label="Navigation de l’app"
+      className="hidden lg:block fixed top-0 inset-x-0 z-30 h-[68px] bg-indigo border-b border-white/10"
+    >
+      <div className="mx-auto max-w-[1200px] h-full px-8 flex items-center gap-8">
+        <Link href={`/app${suite}`} aria-label="CTS, accueil" className="flex items-center justify-center w-11 h-11 rounded-full bg-sand shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/app/logo.png" alt="" width={36} height={35} />
+        </Link>
+        <ul className="flex items-center gap-1">
+          {liste.map((cle) => {
+            const ouvert = ongletAllume(cle, chemin, gratuit, depuisUneFiche);
+            return (
+              <li key={cle}>
+                <Link
+                  href={`${CHEMIN_ONGLET[cle]}${suite}`}
+                  aria-current={ouvert ? 'page' : undefined}
+                  className={clsx('flex items-center min-h-11 px-4 rounded-full text-[0.875rem] transition-colors',
+                    ouvert ? 'bg-[#8FD1C3] text-indigo font-extrabold' : 'text-[#E8E7F2] font-semibold hover:bg-white/10')}
+                >
+                  {TITRE_ONGLET[cle]}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {sansCompte ? (
+          <Link href="/app/me-connecter" aria-current={chemin === '/app/me-connecter' ? 'page' : undefined}
+            className="ml-auto flex items-center min-h-11 px-4 rounded-full border border-white/60 text-white text-[0.8125rem] font-bold hover:bg-white/10">
+            Me connecter
+          </Link>
+        ) : (
+          <Link href={`/app/compte${suite}`} aria-current={chemin === '/app/compte' ? 'page' : undefined}
+            className={clsx('ml-auto flex items-center gap-2.5 min-h-11 pl-1.5 pr-4 rounded-full border text-white text-[0.8125rem] font-bold',
+              chemin === '/app/compte' ? 'border-[#8FD1C3] bg-white/10' : 'border-white/40 hover:bg-white/10')}>
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-sand text-teal text-[0.75rem] font-extrabold" aria-hidden>
+              {initiale || <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]">{ICONES.profil}</svg>}
+            </span>
+            Mon compte
+          </Link>
+        )}
+      </div>
+    </nav>
     <nav
       data-barre-app
       aria-label="Navigation de l’app"
-      className="pointer-events-none fixed bottom-0 inset-x-0 z-20 pt-3 pb-[calc(10px+env(safe-area-inset-bottom,0px))] bg-gradient-to-b from-sand/0 to-sand to-60%"
+      className="lg:hidden pointer-events-none fixed bottom-0 inset-x-0 z-20 pt-3 pb-[calc(10px+env(safe-area-inset-bottom,0px))] bg-gradient-to-b from-sand/0 to-sand to-60%"
       // Une marge sur les côtés : les coins arrondis de l'iPhone coupaient le « A » d'« Aujourd'hui »
       // (retour du coach du 07/10/2026).
       style={{ paddingLeft: 'max(12px, env(safe-area-inset-left))', paddingRight: 'max(12px, env(safe-area-inset-right))' }}
@@ -87,5 +139,6 @@ export default function BarreOnglets({ gratuit = false, coache = false }: { grat
         })}
       </ul>
     </nav>
+    </>
   );
 }

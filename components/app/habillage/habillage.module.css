@@ -474,3 +474,46 @@
 .offres.plusLoin { gap: 10px; margin-top: 0; padding: 18px 16px; }
 .plusLoin .h2 { font-size: 18px; line-height: 1.25; text-wrap: balance; }
 .offres.plusLoin > p:not(.h2) { font-size: 13px; line-height: 1.5; color: #E8EFE3; }
+
+/* ---------- Ordinateur, à partir de 1024 px (retour du coach du 01/12/2026) ----------
+   Sous 1024 px, rien ne change : les enveloppes de composition sont transparentes. Sur ordinateur, les bandeaux prennent
+   toute la largeur avec leur contenu centré (1136 px), et le corps se compose en colonnes. */
+.seulOrdi { display: none; }
+@media (min-width: 1024px) {
+  .racine { max-width: none; font-size: 14.5px; }
+  .bandeau, .saison { border-radius: 0; padding-inline: max(16px, calc((100% - 1168px) / 2)); }
+  .heroTop, .calTop { padding-inline: 16px; }
+  /* La barre du haut porte déjà le logo et le compte. */
+  :global(html:has(nav[data-nav-ordi])) .heroTop .logoPuce,
+  :global(html:has(nav[data-nav-ordi])) .heroTop .avatar,
+  :global(html:has(nav[data-nav-ordi])) .heroTop [data-compte],
+  :global(html:has(nav[data-nav-ordi])) .calTop .logoPuce,
+  :global(html:has(nav[data-nav-ordi])) .calTop .avatar { display: none; }
+  .heroTxt, .bandeau .heroTxt.court { padding: 18px 16px 0; }
+  .heroTxt h1 { font-size: 40px; }
+  .heroTxt p { max-width: 56ch; font-size: 15px; }
+  .bandeau .heroTxt.court h1 { font-size: 34px; }
+  .bandeau .heroTxt.court p { max-width: 70ch; font-size: 14px; }
+  .bandeau.court { padding-bottom: 28px; }
+  .bandeau.sousCarte { padding-bottom: 58px; }
+  .corps { width: 100%; max-width: 1200px; margin-inline: auto; padding: 24px 32px 48px; gap: 18px; }
+  .corps.monte, .corps.monteFort { padding-top: 0; }
+  .titreS { margin-top: 14px; }
+
+  /* Une colonne lisible : formulaires, connexion, pages vides. */
+  .etroite .bandeau { padding-inline: max(16px, calc((100% - 672px) / 2)); }
+  .etroite .corps { max-width: 704px; }
+  /* Des cartes en deux colonnes, qui se rangent sans trou. */
+  .corps.colonnes { display: block; columns: 2; column-gap: 20px; }
+  .corps.colonnes > * { width: 100%; margin: 0 0 18px; break-inside: avoid; }
+  .corps.colonnes.monte, .corps.colonnes.monteFort { padding-top: 0; }
+
+  /* À la souris : les gestes répondent au survol. */
+  .btn:not(:disabled):hover, .plus:hover, .chip:hover, .lienClair:hover { filter: brightness(1.07); }
+  .rang:hover, .fichette:hover, .liste a:hover b, .test:hover { filter: brightness(.97); }
+  .btn, .chip, .seg button, .seg3 button, .test, .etape, .lienDiscret, .lienT, .repere:is(button), .plus, .ajoutCarte, .princS:is(button), .passeesBtn, .fermer { cursor: pointer; }
+
+  /* Les panneaux du bas deviennent des fenêtres centrées. */
+  .panneau { top: 50%; bottom: auto; left: 50%; right: auto; width: min(560px, 92vw); max-height: 86vh; margin: 0; border-radius: 22px; transform: translate(-50%, -50%); animation: none; box-shadow: 0 30px 80px -20px rgba(33, 31, 56, .6); }
+  .toast { bottom: 24px; }
+}

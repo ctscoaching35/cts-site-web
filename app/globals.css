@@ -15,6 +15,19 @@ html:has(nav[data-barre-app]) {
   scroll-padding-bottom: calc(var(--barre-app) + 12px);
 }
 
+/* Sur ordinateur, la barre de l'app est en haut (BarreOnglets) : plus rien à réserver en bas, et les en-têtes qui
+   redisent le logo et le compte disparaissent. */
+@media (min-width: 1024px) {
+  html:has(nav[data-nav-ordi]) {
+    --barre-app: 0px;
+    --barre-haut: 68px;
+    scroll-padding-top: 84px;
+  }
+  html:has(nav[data-nav-ordi]) [data-entete] {
+    display: none;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;

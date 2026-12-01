@@ -78,15 +78,15 @@ export default function CadreSite({ src, titre, retour, garder, masquer = '' }: 
   });
   // Le cadre occupe l'écran jusqu'à la barre d'onglets (--barre-app, BarreOnglets).
   return (
-    <div className="fixed inset-x-0 top-0 bottom-[var(--barre-app)] z-10 flex flex-col bg-sand">
+    <div className="fixed inset-x-0 top-0 lg:top-[var(--barre-haut,0px)] bottom-[var(--barre-app)] z-10 flex flex-col bg-sand">
       {/* Le même bandeau que les autres pages, resserré. */}
       <div className={clsx(s.cadreTete, s.contours)}>
-        <div className="mx-auto max-w-2xl h-16 px-3 flex items-center gap-3">
+        <div className="mx-auto max-w-2xl lg:max-w-[1200px] h-16 px-3 lg:px-8 flex items-center gap-3">
           <Retour href={retour.href} libelle={retour.libelle}
             className="inline-flex items-center min-h-11 px-3.5 rounded-full border border-white/60 bg-[#211F38]/35 text-[0.78rem] font-bold text-white whitespace-nowrap" />
           <span className="text-sm font-extrabold text-white truncate">{titre}</span>
         </div>
-        {message && <p role="status" className="mx-auto max-w-2xl px-4 pb-2 text-sm font-semibold text-white">{message}</p>}
+        {message && <p role="status" className="mx-auto max-w-2xl lg:max-w-[1200px] px-4 lg:px-8 pb-2 text-sm font-semibold text-white">{message}</p>}
       </div>
       <iframe ref={cadre} src={src} title={titre} onLoad={brancher} className="flex-1 w-full border-0 bg-white" />
     </div>
