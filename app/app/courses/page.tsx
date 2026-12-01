@@ -78,7 +78,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
       <Page className={s.etroite}>
         <Bandeau sousCarte droite={<CoinGratuit cas="visiteur" />}>
           <Titre surtitre="Tes courses" titre="Mon calendrier de courses" >
-            <p>Ta saison sur une ligne, et où en sont tes inscriptions.</p>
+            <p>Une vue d’ensemble de ta saison, et où en sont tes inscriptions.</p>
           </Titre>
         </Bandeau>
         <Corps monte>
