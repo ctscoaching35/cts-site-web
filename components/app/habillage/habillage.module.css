@@ -693,38 +693,6 @@
   .fam:hover { box-shadow: var(--relief-haut); }
 }
 
-/* ---------- L'accueil du visiteur : les vitrines (photo + ce que la page donne, sur des exemples) ---------- */
-.vitrines { display: flex; flex-direction: column; gap: 34px; margin-top: 14px; }
-.vit { display: flex; flex-direction: column; gap: 14px; }
-.vitTxt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.vitApercu { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.vitEx { align-self: flex-end; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
-.vitDate { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.vitDate b { font-size: 22px; font-weight: 800; }
-.vitDate small { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 3px; }
-.vitFiche { padding: 14px 16px; border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); display: flex; flex-direction: column; gap: 12px; }
-.vitChiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.vitChiffres b { display: block; font-size: 16px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; }
-.vitChiffres span { font-size: 11px; color: var(--gris); }
-.vitBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--vert); color: var(--blanc); font-size: 14px; font-weight: 700; }
-.vit .photo { max-width: 100%; }
-.vit .photo img[src$="gourde.jpg"] { max-height: 640px; width: auto; margin: 0 auto; }
-@media (min-width: 1024px) {
-  .vitrines { gap: 64px; margin-top: 40px; }
-  .vit { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 28px; align-items: center; }
-  .vit > .photo { grid-column: 1 / span 6; max-width: none; }
-  .vit > .vitTxt { grid-column: 7 / -1; }
-  .vitInv > .photo { grid-column: 7 / -1; grid-row: 1; }
-  .vitInv > .vitTxt { grid-column: 1 / span 6; grid-row: 1; }
-  .vitTxt .titreS h2 { font-size: 26px; }
-  .vitTxt .note { font-size: 15px; max-width: 52ch; }
-  .vit .photo img[src$="gourde.jpg"] { max-height: 520px; }
-}
-.vitCompte { margin-top: 14px; }
-@media (min-width: 1024px) {
-  .vitCompte { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 56px; padding: 32px 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); font-size: 17px; line-height: 1.5; font-weight: 600; color: var(--indigo); text-wrap: balance; }
-  .vitCompte a { display: flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--vert); color: var(--blanc); font-size: 14px; }
-}
 
 /* ---------- Le sélecteur de date (calendrier de l'app, à la place de celui du navigateur) ---------- */
 .selDate { position: relative; display: block; width: 100%; min-width: 0; }
