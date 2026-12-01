@@ -1,35 +1,41 @@
 'use client';
 /**
- * La trame de l'app : les briques de l'habillage, montrées avec les vrais composants et les vraies feuilles de style, sur des
- * exemples inventés. Toute page de l'app (fiche, calculateur, calendrier, profil, formulaire) se compose avec ces briques.
+ * La trame de l'app, montrée avec les vraies briques (Briques.tsx, Bandeau.tsx, Pieces.tsx, SelecteurDate.tsx) et les vraies
+ * feuilles de style, sur des exemples inventés. Le mode d'emploi est dans docs/TRAME_VISUELLE.md. Page de travail :
+ * développement seulement (app/app/trame/page.tsx).
  */
 import { useState } from 'react';
 import clsx from 'clsx';
 import s from './habillage.module.css';
 import f from './fiche.module.css';
 import { Bandeau, Corps, Page, Titre } from './Bandeau';
-import { Ic, PastilleEtat, Photo } from './Pieces';
+import { PastilleEtat, Photo, RepereFiche } from './Pieces';
+import { BandeIndigo, BlocDate, Bouton, Carte, CarteCouleur, CarteLecture, CartesCouleur, Champ, MessageCle, PhotoTexte, Rangee, Reperes, Texte, TitreSection, Verres } from './Briques';
 import SelecteurDate from './SelecteurDate';
 
-const CORPS_FICHE = `
-<h2>1. Un titre de section</h2>
+const LECTURE = `
+<h2>1. Ce que la descente fait à tes cuisses</h2>
+<p>Un texte long se lit dans une grande carte blanche : une largeur confortable, un interligne généreux, les mots importants en <strong>gras indigo</strong>, les liens <a href="/app/trame">soulignés de menthe</a>.</p>
 <div class="deux-colonnes">
-  <div><h3>Une idée</h3><p>Deux colonnes pour comparer ou séparer deux idées. Chaque colonne est une sous-carte sauge, avec son petit titre vert.</p></div>
-  <div><h3>L’autre idée</h3><p>Le texte reste sur une largeur confortable à lire, avec un interligne généreux et des mots-clés en <strong>gras indigo</strong>.</p></div>
+  <div><h3>Ce qu’elle fait</h3><p>Deux blocs sauge pour comparer deux idées. Chacun a son petit titre vert.</p></div>
+  <div><h3>Ce qu’elle ne fait pas</h3><p>Sur téléphone, ils passent l’un sous l’autre, sans rien perdre.</p></div>
 </div>
-<h2>2. Un tableau</h2>
+<h2>2. Un exemple chiffré</h2>
 <div class="tableau"><table>
-  <thead><tr><th>Exemple : sortie de 1 h 30</th><th></th></tr></thead>
-  <tbody><tr><td>Poids avant</td><td>70,0 kg</td></tr><tr><td>Poids après</td><td>68,6 kg</td></tr><tr><td><strong>Pertes</strong></td><td><strong>environ 1,3 L par heure</strong></td></tr></tbody>
+  <thead><tr><th>Sortie de 1 h 30 au chaud</th><th>Mesure</th></tr></thead>
+  <tbody><tr><td>Poids avant</td><td>70,0 kg</td></tr><tr><td>Poids après</td><td>68,6 kg</td></tr><tr><td><strong>Pertes</strong></td><td><strong>1,3 L par heure</strong></td></tr></tbody>
 </table></div>
-<div class="attention"><p><strong>Un point d’attention</strong> : l’encadré ambré signale ce qu’il ne faut pas rater, sans alarmer.</p></div>
+<div class="attention"><p><strong>Un point d’attention</strong> : l’encadré ambré signale ce qu’il ne faut pas rater. Un seul par section, sinon plus rien ne ressort.</p></div>
 `;
 
-function Section({ numero, titre, texte, children }: { numero: string; titre: string; texte: string; children: React.ReactNode }) {
+const COURSES = [['15', 'mars', 'Trail du Mont-Dol', '28 km · 1 200 m D+', 'ouvertes'], ['24', 'mai', 'Les Crêtes de l’Arrée', '42 km · 2 100 m D+', 'tirage'], ['12', 'sept.', 'Ultra des Contreforts', '65 km · 3 800 m D+', 'dossard']] as const;
+const ZONES = [['Endurance fondamentale', '#8FD1C3', '3', 'sous 143', '6:39 à 5:48'], ['Seuil 1', '#17A089', '4-5', '143 à 153', '5:48 à 5:27'], ['Tempo', '#0C6E5F', '6', '153 à 164', '5:27 à 4:54'], ['Seuil 2', '#2F2D4E', '7', '164 à 172', '4:54 à 4:36']];
+
+function Section({ id, titre, texte, children }: { id: string; titre: string; texte: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3.5">
-      <div className={s.titreS}><h2>{numero} · {titre}</h2></div>
-      <p className={s.note}>{texte}</p>
+    <section id={id} className="flex flex-col gap-3.5 scroll-mt-24">
+      <TitreSection titre={titre} />
+      <Texte>{texte}</Texte>
       {children}
     </section>
   );
@@ -38,84 +44,112 @@ function Section({ numero, titre, texte, children }: { numero: string; titre: st
 export default function Trame() {
   const [date, setDate] = useState('2027-03-27');
   const [principale, setPrincipale] = useState(true);
+  const [terrain, setTerrain] = useState('Sentier');
   return (
     <Page>
       <Bandeau sousCarte retour={{ href: '/app', libelle: 'Accueil' }}>
         <Titre surtitre="La trame de l’app" titre="Un seul visuel, sur chaque page">
-          <p>Le bandeau indigo avec ses courbes de niveau, la carte blanche qui monte dessus, le vert et la menthe : les mêmes briques partout.</p>
+          <p>Chaque page s’ouvre sur ce bandeau indigo, avec ses courbes de niveau. La première carte monte dessus. Ensuite, toujours les mêmes briques.</p>
           <span className={clsx(s.mq, f.lecture)}>Exemples inventés</span>
         </Titre>
       </Bandeau>
       <Corps monte>
-        <div className="flex flex-col gap-10">
-          <Section numero="1" titre="Le bandeau et la carte qui monte"
-            texte="Chaque page s’ouvre sur le bandeau indigo (retour à gauche, surtitre, titre, une phrase). La première carte de contenu remonte sur lui. C’est ce que tu vois en haut de cette page.">
-            <div className={s.rang}>
-              <span className={clsx(s.rond, s.v)}><Ic p="livre" taille="m" /></span>
-              <span className={s.txt}><b>Le même bandeau pour les fiches, le calendrier, le profil, les formulaires</b><span>Seul le titre change.</span></span>
-            </div>
-          </Section>
+        <CartesCouleur>
+          <CarteCouleur ton="n" picto="objectif" href="/app/trame" titre="L’indigo, le cadre" texte="Le bandeau, la bande de fin, les dates. Il tient la page." ou="Les dates, les bandes" />
+          <CarteCouleur ton="v" picto="coche" href="/app/trame" titre="Le vert, l’action" texte="Le bouton principal et le message clé. Un seul par écran." ou="Les boutons" />
+          <CarteCouleur ton="m" picto="eclair" href="/app/trame" titre="La menthe, l’accent" texte="Les chiffres, les tirets de titre, ce que l’œil doit trouver." ou="Les chiffres" />
+          <CarteCouleur ton="b" picto="livre" href="/app/trame" titre="Le blanc, la lecture" texte="Les cartes où on lit et où on saisit, sur le fond crème." ou="Les cartes" />
+        </CartesCouleur>
 
-          <Section numero="2" titre="La carte de lecture (fiches, calculateurs)"
-            texte="Le message clé en carte de couleur, une grande carte blanche pour lire (titres à tiret menthe, encadré ambré pour les points d’attention), puis une bande indigo à courbes de niveau en fin de page.">
-            <aside className={f.cle}><span className={f.cleEtiquette}>À retenir</span><p>Le message clé d’une page passe en tête, dans une carte de couleur, comme les cartes de l’accueil.</p></aside>
-            <article className={clsx(f.fiche, s.press)} dangerouslySetInnerHTML={{ __html: CORPS_FICHE }} />
-            <section className={clsx(f.bande, s.contours)}>
-              <h2>Une bande indigo pour le coaching</h2>
-              <ul><li><strong>Des courbes de niveau</strong> en fond, comme le bandeau.</li><li><strong>Des cartes translucides</strong>, comme « Envie qu’on te suive ».</li><li><strong>Un seul message fort</strong>, en fin de page.</li></ul>
-            </section>
-          </Section>
+        <Section id="cle" titre="Le message clé" texte="L’idée à retenir passe en tête, dans une carte verte. Une seule par page.">
+          <MessageCle>La descente use tes cuisses sans que ton souffle le voie, mais elles s’adaptent vite. Descends régulièrement, en commençant petit.</MessageCle>
+        </Section>
 
-          <Section numero="3" titre="Les rangées et les états (calendrier, listes)"
-            texte="Une rangée = un bloc de date ou une icône, un titre, une ligne de détail, et l’état en pastille de couleur.">
-            <div className="flex flex-col gap-2.5">
-              {([['15', 'mars', 'Trail du Mont-Dol', '28 km · 1 200 m D+', 'ouvertes'], ['24', 'mai', 'Les Crêtes de l’Arrée', '42 km · 2 100 m D+', 'tirage'], ['12', 'sept.', 'Ultra des Contreforts', '65 km · 3 800 m D+', 'dossard']] as const).map(([j, m, nom, mes, etat]) => (
-                <div key={nom} className={s.rang}>
-                  <span className={clsx(s.rond, s.n)}><span className="flex flex-col items-center leading-none"><b className="text-[22px] font-extrabold">{j}</b><small className="mt-[3px] text-[10px] font-bold uppercase tracking-wider">{m}</small></span></span>
-                  <span className={s.txt}><b>{nom}</b><span>{mes}</span><span className={s.reps}><PastilleEtat etat={etat} /></span></span>
-                </div>
-              ))}
-            </div>
-          </Section>
+        <Section id="lecture" titre="La carte de lecture" texte="Pour les fiches et les explications. Sa photo reste entière sur ordinateur, à côté du texte ; sur téléphone elle passe au-dessus, cadrée sur le sujet.">
+          <div className={f.avecPhoto}>
+            <figure className={clsx(f.photo, f.portrait)} style={{ '--pos': '50% 62%' } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/app/photos/descente-escaliers.jpg" alt="Un coureur descend un escalier en pierre dans un jardin" loading="lazy" />
+            </figure>
+            <CarteLecture html={LECTURE} />
+          </div>
+        </Section>
 
-          <Section numero="4" titre="Les cartes de repères (zones, chiffres)"
-            texte="Les chiffres à retenir vont en petites cartes alignées : une couleur, un titre, deux valeurs.">
-            <ul className={s.zones}>
-              {[['Endurance fondamentale', '#8FD1C3', '3', 'sous 143', '6:39 à 5:48'], ['Seuil 1', '#17A089', '4-5', '143 à 153', '5:48 à 5:27'], ['Tempo', '#0C6E5F', '6', '153 à 164', '5:27 à 4:54']].map(([nom, couleur, rpe, fc, al]) => (
-                <li key={nom} className={s.zone}>
-                  <div className={s.n}><i style={{ background: couleur }} /><b>{nom}</b><span className={s.rpe}>RPE {rpe}</span></div>
-                  <div className={s.v}><span>FC</span><b>{fc}</b></div>
-                  <div className={s.v}><span>Allure /km</span><b>{al}</b></div>
-                </li>
-              ))}
-            </ul>
-          </Section>
+        <Section id="rangees" titre="Les rangées et les états" texte="Une ligne par chose : une date ou une icône, un titre, un détail, et l’état en pastille.">
+          <div className="grid gap-3.5 lg:grid-cols-2">
+            {COURSES.map(([j, m, nom, mes, etat]) => (
+              <Rangee key={nom} tete={<BlocDate jour={j} mois={m} />} titre={nom} detail={mes} bas={<span className={s.reps}><PastilleEtat etat={etat} /><RepereFiche prete={etat === 'dossard'} /></span>} />
+            ))}
+            <Rangee href="/app/trame" picto="fiche" ton="v" surtitre="À faire" titre="Importer la trace de ta course" detail="Sa fiche se remplit à partir du fichier GPX." />
+          </div>
+        </Section>
 
-          <Section numero="5" titre="Les formulaires"
-            texte="Des champs hauts et arrondis, un menu déroulant au même niveau, un calendrier aux couleurs de l’app, un choix à deux options et un bouton vert pleine largeur.">
-            <div className={s.carte}>
-              <label className={s.champ}>Nom de la course<input placeholder="Trail des…" defaultValue="TKB" /></label>
-              <label className={s.champ}>Date<SelecteurDate valeur={date} onValeur={setDate} /></label>
+        <Section id="reperes" titre="Les cartes de repères" texte="Les chiffres à retenir vont par trois, en petites cartes. Les zones ont chacune leur couleur.">
+          <Reperes items={[{ nom: 'Distance', valeur: '28', unite: 'km' }, { nom: 'Dénivelé', valeur: '1 200', unite: 'm D+' }, { nom: 'Temps visé', valeur: '3 h 40' }]} />
+          <ul className={s.zones}>
+            {ZONES.map(([nom, couleur, rpe, fc, al]) => (
+              <li key={nom} className={s.zone}>
+                <div className={s.n}><i style={{ background: couleur }} /><b>{nom}</b><span className={s.rpe}>RPE {rpe}</span></div>
+                <div className={s.v}><span>FC</span><b>{fc}</b></div>
+                <div className={s.v}><span>Allure /km</span><b>{al}</b></div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="formulaire" titre="Le formulaire" texte="Des champs hauts et arrondis, le calendrier de l’app, des choix en pastilles, un seul bouton vert.">
+          <div className="grid items-start gap-3.5 lg:grid-cols-2">
+            <Carte surtitre="Nouvelle course" titre="Ajoute une course à ta saison">
+              <Champ libelle="Nom de la course"><input placeholder="Trail des…" defaultValue="Trail du Mont-Dol" /></Champ>
+              <Champ libelle="Date"><SelecteurDate valeur={date} onValeur={setDate} /></Champ>
               <div className={s.deux}>
-                <label className={s.champ}>Distance (km)<input type="number" defaultValue={28} /></label>
-                <label className={s.champ}>Dénivelé (m D+)<input type="number" defaultValue={1000} /></label>
+                <Champ libelle="Distance (km)"><input type="number" defaultValue={28} /></Champ>
+                <Champ libelle="Dénivelé (m D+)"><input type="number" defaultValue={1200} /></Champ>
               </div>
-              <label className={s.champ}>Ton inscription
-                <select defaultValue="avenir"><option value="avenir">Inscriptions à venir</option><option value="ouvertes">Inscriptions ouvertes</option></select>
-              </label>
+              <Champ libelle="Ton inscription">
+                <select defaultValue="ouvertes"><option value="avenir">Inscriptions à venir</option><option value="ouvertes">Inscriptions ouvertes</option></select>
+              </Champ>
               <div className={s.seg} role="group" aria-label="Sa place dans ta saison">
                 <button type="button" aria-pressed={principale} onClick={() => setPrincipale(true)}>Principale</button>
                 <button type="button" aria-pressed={!principale} onClick={() => setPrincipale(false)}>Secondaire</button>
               </div>
-              <button type="button" className={clsx(s.btn, s.press)}>Ajouter à mon calendrier</button>
+              <div className={s.chips} role="radiogroup" aria-label="Terrain">
+                {['Sentier', 'Montagne', 'Côte'].map((t) => (
+                  <button key={t} type="button" role="radio" aria-checked={terrain === t} className={clsx(s.chip, s.press)} onClick={() => setTerrain(t)}>{t}</button>
+                ))}
+              </div>
+              <Bouton>Ajouter à mon calendrier</Bouton>
+              <Bouton ton="contour">Plus tard</Bouton>
+            </Carte>
+            <div className="flex flex-col gap-3.5">
+              <Carte attention surtitre="À vérifier" titre="L’encadré d’attention">
+                <p className={s.cP}>Ambré, jamais rouge. Pour la santé, une donnée qui manque, une date à confirmer. Il informe, il n’alarme pas.</p>
+              </Carte>
+              <Carte surtitre="Boutons et pastilles" titre="Trois boutons, pas plus">
+                <p className={s.cP}>Le vert pour l’action principale. Le contour pour la seconde. Le clair sur l’indigo.</p>
+                <div className={s.reps}>
+                  <PastilleEtat etat="ouvertes" /><PastilleEtat etat="dossard" /><RepereFiche prete /><RepereFiche prete={false} />
+                  <span className={s.mq}>4 minutes de lecture</span><span className={s.jm}>J-42</span>
+                </div>
+              </Carte>
             </div>
-          </Section>
+          </div>
+        </Section>
 
-          <Section numero="6" titre="Les photos"
-            texte="Une photo ouvre ou accompagne une page : entière à l’ordinateur, à côté du texte ; cadrée sur le sujet (et vérifiée) sur téléphone.">
-            <Photo fichier="vallee" alt="Deux personnes au bord d’une falaise boisée, au-dessus d’un canal" legende="Le trail, même loin de la montagne." />
-          </Section>
-        </div>
+        <PhotoTexte titre="Une photo, et son texte" photo={<Photo fichier="vallee" alt="Deux personnes au bord d’une falaise boisée, au-dessus d’un canal" />}>
+          <Texte>Les photos sont les vôtres, jamais des images de banque. Le sujet reste entier : la tête dégagée, les pieds dans le cadre.</Texte>
+          <Texte>Sur ordinateur, la photo se range à côté du texte. Sur téléphone, elle passe au-dessus.</Texte>
+        </PhotoTexte>
+
+        <BandeIndigo surtitre="La bande indigo" titre="Un seul message fort, en fin de page">
+          <p>Elle reprend le bandeau : même indigo, mêmes courbes de niveau. Ses cartes sont translucides.</p>
+          <Verres points={[
+            <><strong>Une par page</strong>, toujours en bas. Deux bandes, et plus aucune ne compte.</>,
+            <><strong>Trois cartes au plus</strong>, une idée courte dans chacune.</>,
+            <><strong>Un bouton clair</strong> si la bande mène quelque part.</>,
+          ]} />
+          <Bouton ton="clair" href="/app" picto="fleche" court>Revenir à l’accueil</Bouton>
+        </BandeIndigo>
       </Corps>
     </Page>
   );
