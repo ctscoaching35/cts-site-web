@@ -66,3 +66,12 @@ test('la trame : une seule feuille de jetons, des briques communes, un mode d’
   assert.match(lire('components/app/AccueilGratuit.tsx'), /<CarteCouleur /);
   assert.match(lire('components/app/habillage/PlaceFixe.tsx'), /<BandeIndigo /);
 });
+
+test('le bloc coaching d’une fiche garde son tableau (blocs <div> imbriqués), le reste du texte ne se perd pas', () => {
+  const src = lire('lib/app/ficheNative.ts');
+  assert.ok(src.includes('profondeur') && !/essentiel">\(\[\\s\\S\]\*\?\)<\\\/div>/.test(src));
+  const html = lire('public/bibliotheque/vitesse-critique.html');
+  const debut = html.indexOf('<div class="essentiel">');
+  const tab = html.indexOf('<div class="tableau">', debut);
+  assert.ok(debut > 0 && tab > debut, 'cette fiche a bien un tableau dans son bloc coaching');
+});
