@@ -16,15 +16,17 @@ export type FichePrep = {
   jour_j: Plan['jour_j'];
 };
 
-export default function CorpsFichePreparation({ fiche, calculateur, cheminFiche, externe = false, strategie = null, effacer }: {
+export default function CorpsFichePreparation({ fiche, calculateur, cheminFiche, externe = false, strategie = null, effacer, sansTitre = false }: {
   fiche: FichePrep; calculateur: string; cheminFiche: (slug: string) => string; externe?: boolean;
+  // Dans l'app, le nom et la date sont dans le bandeau de la page (trame visuelle, lot 3).
+  sansTitre?: boolean;
   strategie?: Strategie | null; effacer?: () => Promise<void>;
 }) {
   const { profil, determinants: d, jour_j: j } = fiche;
   const t = profil.troncons;
   return (
     <>
-      <EnTeteCourse surtitre="Course de préparation" nom={fiche.course.nom} lignes={fiche.ta_course.lignes} />
+      <EnTeteCourse surtitre="Course de préparation" nom={fiche.course.nom} lignes={fiche.ta_course.lignes} sansTitre={sansTitre} />
       <Partie titre={profil.titre}>
         {profil.sans_trace ? (
           // C29 (audits du 05/11/2026) : une phrase de coureur ; « Modifier » sa course reprend la trace. Validé par le coach

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
-import EnTeteApp from '@/components/app/EnTeteApp';
+import { Demonstration } from '@/components/app/EnTeteApp';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
+import { sousTitreDeCourse } from '@/components/app/EnTeteCourse';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import CorpsFichePreparation, { type FichePrep } from '@/components/app/FichePreparation';
 import DossierObjectif from '@/components/app/courses/DossierObjectif';
 import { effacerStrategie } from '@/lib/app/actionsStrategie';
@@ -47,15 +50,17 @@ export default async function TaCourse({ searchParams }: { searchParams: Recherc
       const calculateurPrep = lien('/app/calculateurs/calculateur-nutrition', ctx,
         parametresCalculateur(fiche.course.temps_cible, niveau, strategiePrep, course));
       return (
-        <>
-          <EnTeteApp ctx={ctx} />
-          <main className="mx-auto max-w-2xl px-4 py-5 space-y-5">
-            <Link href={lien('/app/courses', ctx)} className="inline-flex items-center min-h-11 text-sm font-bold text-teal">‹ Tes courses</Link>
-            <CorpsFichePreparation fiche={fiche} calculateur={calculateurPrep}
+        <Page className={s.etroite}>
+          <Bandeau accueil={lien('/app', ctx)} retour={{ href: lien('/app/courses', ctx), libelle: 'Tes courses' }}>
+            <Titre surtitre="Course de préparation" titre={fiche.course.nom}><p>{sousTitreDeCourse(fiche.ta_course.lignes)}</p></Titre>
+          </Bandeau>
+          {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
+          <Corps>
+            <CorpsFichePreparation fiche={fiche} calculateur={calculateurPrep} sansTitre
               cheminFiche={(slug) => lien(`/app/bibliotheque/${slug}`, ctx)}
               strategie={strategiePrep} effacer={effacerStrategie.bind(null, ctx.cle, course)} />
-          </main>
-        </>
+          </Corps>
+        </Page>
       );
     }
   }
@@ -68,12 +73,7 @@ export default async function TaCourse({ searchParams }: { searchParams: Recherc
     ...semaine, bloc: blocsDuPlan(d.trame, plan, ctx.jour, depuisMontagne).find((b) => b.moment === 'encours')?.nom ?? null,
   } : null;
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl px-4 py-5">
-        <DossierObjectif ctx={ctx} demande={demandeDuPlan(plan, niveau, ctx.jour)} strategie={strategie} calculateur={calculateur}
-          effacer={effacerStrategie.bind(null, ctx.cle, COURSE_OBJECTIF)} place={place} />
-      </main>
-    </>
+    <DossierObjectif ctx={ctx} demande={demandeDuPlan(plan, niveau, ctx.jour)} strategie={strategie} calculateur={calculateur}
+      effacer={effacerStrategie.bind(null, ctx.cle, COURSE_OBJECTIF)} place={place} />
   );
 }

@@ -8,7 +8,11 @@ import RepartitionPentes from '../RepartitionPentes';
 import StrategieCourse from '../StrategieCourse';
 import { Partie, Puces, Tableau } from '../Texte';
 import { Carte, LIEN, Surtitre } from '../Ui';
-import EnTeteCourse from '../EnTeteCourse';
+import EnTeteCourse, { sousTitreDeCourse } from '../EnTeteCourse';
+import { Demonstration } from '../EnTeteApp';
+import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
+import s from '../habillage/habillage.module.css';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { lien, type Contexte } from '@/lib/app/contexte';
 import type { DemandeCourseLibre, ReponseCourseLibre } from '@/lib/app/courseLibre';
 import { lireCourseLibre, modeleCarteDuPlan } from '@/lib/app/coursePlan';
@@ -68,9 +72,9 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
     <section id="jour-j" className="space-y-5 scroll-mt-20">
       {semaineDeCourse ? (
         // La carte de l'accueil (« Semaine de course » et le titre du jour J), mise en avant ici.
-        <div className="bg-teal text-white rounded-bloc p-4">
+        <div className="bg-vert text-white rounded-carte shadow-couleur p-[var(--dans)]">
           <span className="block text-t-sur font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
-          <h2 className="font-bold text-lg">{j.titre}</h2>
+          <h2 className="font-bold text-t-carte">{j.titre}</h2>
         </div>
       ) : <h2 className={titreDeSection}>{j.titre}</h2>}
       <Suspense fallback={null}><BlocEffort moteur={moteur} /></Suspense>
@@ -82,9 +86,15 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
   );
 
   return (
-    <div className="space-y-5">
-      <Link href={lien('/app/courses', ctx)} className="inline-flex items-center min-h-11 text-sm font-bold text-teal">‹ Tes courses</Link>
-      <EnTeteCourse surtitre={aVenir ? 'Ton dossier de course · objectif majeur' : 'Ton dossier de course'} nom={plan.course.nom} lignes={plan.ta_course.lignes} />
+    <Page className={s.etroite}>
+      <Bandeau accueil={lien('/app', ctx)} retour={{ href: lien('/app/courses', ctx), libelle: 'Tes courses' }}>
+        <Titre surtitre={aVenir ? 'Ton dossier de course · objectif majeur' : 'Ton dossier de course'} titre={plan.course.nom}>
+          <p>{sousTitreDeCourse(plan.ta_course.lignes)}</p>
+        </Titre>
+      </Bandeau>
+      {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
+      <Corps>
+      <EnTeteCourse surtitre="" nom={plan.course.nom} lignes={plan.ta_course.lignes} sansTitre />
 
       {/* Ce que le plan ajoute : sa place dans la préparation, et le chemin vers le jour J. */}
       {aVenir && (
@@ -154,7 +164,8 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
       {!semaineDeCourse && jourJ}
 
       <Suspense fallback={null}><BlocPartager moteur={moteur} plan={plan} /></Suspense>
-    </div>
+      </Corps>
+    </Page>
   );
 }
 

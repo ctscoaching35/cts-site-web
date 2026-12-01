@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import EnTeteApp from '@/components/app/EnTeteApp';
+import { Demonstration } from '@/components/app/EnTeteApp';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import s from '@/components/app/habillage/habillage.module.css';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import FormulaireZones from '@/components/app/FormulaireZones';
 import { EffacerReperes } from '@/components/app/FormulaireZones';
-import { Carte, LIEN, TITRE } from '@/components/app/Ui';
+import { Carte } from '@/components/app/Ui';
 import { maFiche } from '@/lib/app/coaching';
 import { contexte, lien, type Recherche } from '@/lib/app/contexte';
 import { dateLongue, type CleTest } from '@/lib/app/plan';
@@ -50,17 +53,18 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
   // Son accord tient lieu de la case à cocher ; en démonstration, la saisie se montre.
   const accord = !ctx.coache || (ctx.demo ? ctx.demo.accord : Boolean((await maFiche())?.accord));
   return (
-    <>
-      <EnTeteApp ctx={ctx} />
-      <main className="mx-auto max-w-2xl lg:max-w-3xl px-4 pt-3 lg:pt-8 pb-6 lg:pb-12 space-y-4">
-        <Link href={lien('/app/profil', ctx)} className={LIEN}>‹ Ton profil</Link>
-        <div className="-mt-1 space-y-2">
-          <h1 className={TITRE}>Tes tests</h1>
+    <Page className={s.etroite}>
+      <Bandeau accueil={lien('/app', ctx)} retour={{ href: lien('/app/profil', ctx), libelle: 'Ton profil' }}>
+        <Titre titre="Tes tests" />
+      </Bandeau>
+      {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
+      <Corps>
+        <Carte className="space-y-2">
           {zones.intro.map((p) => (
-            <p key={p} className="text-[0.8125rem] text-[#4A4866] leading-relaxed">{p}</p>
+            <p key={p} className="text-t-detail text-gris leading-relaxed">{p}</p>
           ))}
-        </div>
-        <p className="bg-white rounded-2xl border border-indigo/[0.08] border-l-4 border-l-teal p-4 text-sm text-indigo leading-relaxed font-semibold">{zones.rpe_decide}</p>
+        </Carte>
+        <p className="bg-blanc rounded-carte border border-bord shadow-relief border-l-4 border-l-vert p-[var(--dans)] text-t-texte text-indigo leading-relaxed font-semibold">{zones.rpe_decide}</p>
 
         {tests.map((t) => {
           const fait = valeurAffichee(t.cle, profil);
@@ -68,28 +72,28 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
           const change = t.change.map((m) => remplir(m, valeurs));
           return (
             <Carte key={t.cle} id={t.cle} className="space-y-3 scroll-mt-20">
-              <h2 className="text-lg font-extrabold text-indigo leading-snug">{t.titre}</h2>
+              <h2 className="text-t-carte font-extrabold text-indigo leading-snug">{t.titre}</h2>
               {fait ? (
-                <p className="text-sm font-semibold text-teal-dark">
+                <p className="text-sm font-semibold text-vert-fonce">
                   Ta valeur : {fait.valeur}{fait.le ? ` · le ${dateLongue(fait.le, true)}` : ''}
                 </p>
-              ) : <p className="text-sm text-[#5E5C78]">Pas encore de valeur.</p>}
+              ) : <p className="text-sm text-gris">Pas encore de valeur.</p>}
               {/* C12 (moteur 8.462, revue des plans du 12/11/2026) : sur la route, un objectif à plus de 5 % de ce que sa
                   vitesse critique prédit, dit à l'athlète avec une cible proposée ; il garde son choix (BROUILLON). */}
               {t.cle === 'vitesse_critique' && (() => {
                 const e = ecartObjectifVc(plan.course.format, plan.course.temps_cible, profil.vc_ms);
-                return e ? <p className="text-sm text-indigo leading-relaxed bg-sand rounded-xl p-3">{texteEcartObjectifVc(e)}</p> : null;
+                return e ? <p className="text-sm text-indigo leading-relaxed bg-sand rounded-bloc p-3">{texteEcartObjectifVc(e)}</p> : null;
               })()}
               {/* Le seuil 1 recoupé (moteur 8.320), comme le calculateur : sans l'allure du palier, une invitation ;
                   avec la vitesse critique, la situation du test et la phrase de transparence. */}
               {t.cle === 'parole' && zones.recoupement && profil.fc_seuil1 !== null && profil.v_seuil1_ms === null && profil.vc_ms === null && (
-                <p className="text-sm text-[#4A4866] leading-relaxed">{zones.recoupement.textes.sans_allure}</p>
+                <p className="text-sm text-gris leading-relaxed">{zones.recoupement.textes.sans_allure}</p>
               )}
               {t.cle === 'parole' && texteRecoupement(profil, zones) && (
-                <p className="text-sm text-indigo leading-relaxed bg-sand rounded-xl p-3">{texteRecoupement(profil, zones)}</p>
+                <p className="text-sm text-indigo leading-relaxed bg-sand rounded-bloc p-3">{texteRecoupement(profil, zones)}</p>
               )}
               {!accord ? (
-                <p className="text-sm text-[#4A4866]">Ton coach attend encore ton accord pour garder tes repères : réponds oui à son message, puis reviens ici.</p>
+                <p className="text-sm text-gris">Ton coach attend encore ton accord pour garder tes repères : réponds oui à son message, puis reviens ici.</p>
               ) : disponible ? (
                 <FormulaireZones
                   cle={t.cle}
@@ -103,14 +107,14 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                   demonstration={ctx.demonstration}
                 />
               ) : (
-                <p className="text-sm text-[#4A4866]">Ce test s’ouvre une fois ta vitesse critique enregistrée.</p>
+                <p className="text-sm text-gris">Ce test s’ouvre une fois ta vitesse critique enregistrée.</p>
               )}
-              <details open={ouvert === t.cle} className="group border-t border-indigo/[0.06]">
+              <details open={ouvert === t.cle} className="group border-t border-bord">
                 {/* Validé par le coach le 05/11/2026 (1A ; « Comment faire le test › », le texte de la synthèse). */}
-                <summary className="cursor-pointer list-none flex items-center justify-between min-h-11 text-[0.8125rem] font-bold text-teal">
+                <summary className="cursor-pointer list-none flex items-center justify-between min-h-11 text-t-detail font-bold text-vert">
                   <span>Comment faire le test</span><span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>
                 </summary>
-                <div className="pb-1 text-sm text-[#4A4866] leading-relaxed space-y-2">
+                <div className="pb-1 text-sm text-gris leading-relaxed space-y-2">
                   <p><strong className="text-indigo">Ce qu’il mesure.</strong> {t.mesure}</p>
                   <p><strong className="text-indigo">Pour qui.</strong> {t.pour_qui}</p>
                   <p><strong className="text-indigo">Quand.</strong> {t.cle === 'fc_seuil2' && fcSeuil2HorsPlan(zones) ? (ctx.coache ? QUAND_FC_SEUIL2_HORS_PLAN_COACHE : QUAND_FC_SEUIL2_HORS_PLAN) : t.quand}</p>
@@ -139,7 +143,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
         })}
 
         {consentementDonne && !ctx.demonstration && !ctx.coache && <EffacerReperes planId={ctx.cle} libelle={zones.effacer} />}
-      </main>
-    </>
+      </Corps>
+    </Page>
   );
 }
