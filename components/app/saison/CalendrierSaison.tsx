@@ -1,0 +1,456 @@
+'use client';
+/**
+ * « Ta saison », la ligne de saison (lot 1 de l'app, maquette validée par le coach le 30/11/2026, écran C) : la saison sur
+ * un fil, du passé vers les objectifs ; ajout et aperçu d'une course. Principale ou secondaire, l'athlète choisit. Les
+ * courses connues du coaching se lisent seulement. Ce qu'il ajoute reste dans l'app : rien vers Nolio ni vers l'espace
+ * coach. Pas d'alerte e-mail ni d'agenda dans ce lot : aucun texte ne les annonce.
+ */
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import clsx from 'clsx';
+import { useEffect, useRef, useState } from 'react';
+import s from '../habillage/habillage.module.css';
+import { Ic, LogoPuce, Pastille, Silhouette } from '../habillage/Pieces';
+import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
+import {
+  aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
+  passees, prochainePrincipale, resumeAVenir, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
+} from '@/lib/app/saison';
+
+type Props = {
+  courses: Course[]; jour: string;
+  // Faux quand la table manque : l'ajout et les changements sont masqués.
+  disponible: boolean;
+  coache: boolean; demonstration: boolean;
+  accueil: string; compte: { href: string; initiales: string };
+  // Les dossiers de course (trace GPX) : un compte gratuit les crée ; null pour les autres.
+  creerDossier: string | null;
+  // Un coaché : le chemin pour proposer un objectif à son coach.
+  proposerObjectif: string | null;
+  sansDate?: { id: string; nom: string }[];
+};
+
+const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
+const AIDE_SECONDAIRE = 'Une course de préparation, sur le chemin de ton objectif.';
+const RESTE_ICI = 'Elle reste dans ton app : ton coach ne la reçoit pas.';
+
+// Les colonnes de la base, vues comme les champs d'une course (la démonstration change la liste sans rien enregistrer).
+const appliquer = (c: Course, k: Colonnes): Course => ({
+  ...c,
+  ...(k.principale !== undefined && { principale: k.principale }),
+  ...(k.inscription !== undefined && { etat: k.inscription }),
+  ...(k.ouverture_le !== undefined && { ouverture: k.ouverture_le }),
+  ...(k.lien !== undefined && { lien: k.lien }),
+  ...(k.temps_s !== undefined && { tempsS: k.temps_s }),
+  ...(k.rang !== undefined && { rang: k.rang }),
+  ...(k.partants !== undefined && { partants: k.partants }),
+});
+
+export default function CalendrierSaison(p: Props) {
+  const { jour, coache, demonstration, disponible } = p;
+  const router = useRouter();
+  const [courses, setCourses] = useState(p.courses);
+  useEffect(() => { setCourses(p.courses); }, [p.courses]);
+  const [passeesOuvertes, setPasseesOuvertes] = useState(false);
+  // null : fermé ; '+' : l'ajout ; sinon la clé de la course regardée.
+  const [panneau, setPanneau] = useState<string | null>(null);
+  const [toast, setToast] = useState('');
+  const minuterie = useRef<ReturnType<typeof setTimeout>>();
+  const dire = (message: string) => {
+    setToast(message);
+    clearTimeout(minuterie.current);
+    minuterie.current = setTimeout(() => setToast(''), 4000);
+  };
+  useEffect(() => () => clearTimeout(minuterie.current), []);
+
+  const av = aVenir(courses, jour);
+  const pa = passees(courses, jour);
+  const nbCourues = courues(courses, jour).length;
+  const princ = prochainePrincipale(courses, jour);
+  const ouverte = panneau && panneau !== '+' ? courses.find((c) => c.cle === panneau) ?? null : null;
+
+  async function envoyer(geste: () => Promise<EtatSaison>): Promise<boolean> {
+    if (demonstration) return true;
+    const r = await geste().catch(() => ({ ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' }));
+    if (!r.ok) dire(r.message);
+    router.refresh();
+    return r.ok;
+  }
+
+  // Un changement : relu ici avec la même règle que le serveur, montré tout de suite, puis enregistré.
+  async function changer(c: Course, champs: Record<string, unknown>, message?: string): Promise<string | null> {
+    const lu = lireModification(champs);
+    if (!lu.ok) return lu.message;
+    setCourses((liste) => liste.map((x) => (x.cle === c.cle ? appliquer(x, lu.colonnes) : x)));
+    // Un dossier qui entre au calendrier change de clé : le panneau se referme.
+    if (c.source === 'dossier' && !demonstration) setPanneau(null);
+    if (await envoyer(() => modifierCourse(c.cle, champs)) && message) dire(message);
+    return null;
+  }
+
+  async function retirer(c: Course) {
+    setPanneau(null);
+    setCourses((liste) => liste.filter((x) => x.cle !== c.cle));
+    if (await envoyer(() => retirerCourse(c.cle))) dire('Course retirée.');
+  }
+
+  async function ajouter(saisie: Record<string, unknown>): Promise<{ champ: string; message: string } | null> {
+    const lu = lireNouvelle(saisie, jour);
+    if (!lu.ok) return { champ: lu.champ, message: lu.message };
+    if (demonstration) {
+      const k = lu.colonnes;
+      setCourses((liste) => trier([...liste, appliquer({ ...COURSE_VIDE, cle: `s:demo-${liste.length}`, source: 'saisie', nom: k.nom!, date: k.course_date!,
+        km: k.distance_km ?? null, dplus: k.dplus_m ?? null }, k)]));
+    }
+    setPanneau(null);
+    if (await envoyer(() => ajouterCourse(saisie))) dire(coache ? `Course ajoutée. ${RESTE_ICI}` : 'Course ajoutée.');
+    return null;
+  }
+
+  const ligne = (c: Course) => <Ligne key={c.cle} c={c} jour={jour} ouvrir={() => setPanneau(c.cle)} />;
+  let dernierMois = '';
+
+  return (
+    <div className={s.racine}>
+      <div className={clsx(s.saison, s.contours)}>
+        <div className={s.calTop}>
+          <LogoPuce href={p.accueil} />
+          <Pastille href={p.compte.href} initiales={p.compte.initiales} />
+        </div>
+        <div className={s.calTitre}>
+          <div><h1>Ta saison</h1><p>{resumeAVenir(courses, jour)}</p></div>
+          {disponible && (
+            <button type="button" className={clsx(s.plus, s.press)} onClick={() => setPanneau('+')}><Ic p="plus" />Ajouter</button>
+          )}
+        </div>
+        {princ ? (
+          <button type="button" className={clsx(s.princS, s.press)} onClick={() => setPanneau(princ.cle)}>
+            <span className={s.txt}>
+              <span className={s.eyebrow}>Ta prochaine course principale</span>
+              <b>{princ.nom}</b>
+              <span>{formate(princ.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </span>
+            <span className={s.jm}>{joursAvant(princ.date, jour) ? `J-${joursAvant(princ.date, jour)}` : 'Jour J'}</span>
+          </button>
+        ) : (
+          <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
+        )}
+      </div>
+
+      <div className={s.fil}>
+        {pa.length > 0 && (
+          <>
+            <button type="button" className={clsx(s.passeesBtn, s.press)} aria-expanded={passeesOuvertes} onClick={() => setPasseesOuvertes((v) => !v)}>
+              {nbCourues} {nbCourues > 1 ? 'courses courues' : 'course courue'} · résultats<Ic p="bas" />
+            </button>
+            {passeesOuvertes && pa.map((c) => (
+              <div key={c.cle}>
+                <p className={s.moisT}>{formate(c.date, { month: 'long', year: 'numeric' })}</p>
+                {ligne(c)}
+              </div>
+            ))}
+          </>
+        )}
+        <p className={s.auj}><i /><span>Aujourd’hui · {formate(jour, { day: 'numeric', month: 'long' })}</span></p>
+        {av.map((c) => {
+          const mois = formate(c.date, { month: 'long', year: 'numeric' });
+          const titre = mois !== dernierMois;
+          dernierMois = mois;
+          return <div key={c.cle}>{titre && <p className={s.moisT}>{mois}</p>}{ligne(c)}</div>;
+        })}
+        {disponible && (
+          <button type="button" className={clsx(s.ajoutCarte, s.press)} onClick={() => setPanneau('+')}><Ic p="plus" />Ajouter une course</button>
+        )}
+      </div>
+
+      <div className={s.sousFil}>
+        {p.sansDate?.map((d) => (
+          <Link key={d.id} href={`/app/courses/${d.id}`} className={s.rang}>
+            <span className={s.txt}><b>{d.nom}</b><span>Dossier de course, sans date</span></span><Ic p="chevron" />
+          </Link>
+        ))}
+        {p.creerDossier && (
+          <Link href={p.creerDossier} className={clsx(s.rang, s.press)}>
+            <span className={s.rond}><Ic p="fiche" taille="m" /></span>
+            <span className={s.txt}><b>Créer un dossier de course</b><span>Importe sa trace GPX : pentes, effort, nutrition.</span></span>
+            <Ic p="chevron" />
+          </Link>
+        )}
+        {p.proposerObjectif && <Link href={p.proposerObjectif} className={s.lienDiscret}>Proposer un objectif à ton coach ›</Link>}
+      </div>
+
+      {panneau === '+' && <Panneau titre="Ajouter une course" fermer={() => setPanneau(null)} sombre><Ajout coache={coache} jour={jour} ajouter={ajouter} /></Panneau>}
+      {ouverte && (
+        <Panneau titre="Aperçu de la course" fermer={() => setPanneau(null)}>
+          <Apercu key={ouverte.cle} c={ouverte} jour={jour} modifiable={disponible && ouverte.source !== 'coach'} creerDossier={p.creerDossier}
+            changer={(champs, message) => changer(ouverte, champs, message)} retirer={() => retirer(ouverte)} />
+        </Panneau>
+      )}
+      <div className={s.toast} role="status" aria-live="polite">{toast}</div>
+    </div>
+  );
+}
+
+// ─── Une course sur le fil ───────────────────────────────────────────────
+function Ligne({ c, jour, ouvrir }: { c: Course; jour: string; ouvrir: () => void }) {
+  const passee = estPassee(c, jour);
+  const ouverture = texteOuverture(c);
+  const jm = joursAvant(c.date, jour);
+  const compte = jm ? `J-${jm}` : 'Jour J';
+  const resultat = passee ? (
+    c.tempsS || c.rang ? (
+      <span className={s.etat}>
+        {c.tempsS ? <span className={s.temps}>{texteTemps(c.tempsS)}</span> : null}
+        {c.rang ? <small>{c.tempsS ? '· ' : ''}{texteRang(c.rang, c.partants)}</small> : null}
+      </span>
+    ) : c.etat === 'paspris' ? <span className={s.etat}><small>Pas pris</small></span> : null
+  ) : c.etat ? (
+    <span className={s.etat}>
+      {c.etat === 'dossard' ? <span style={{ display: 'flex', color: c.principale ? '#8FD1C3' : couleurEtat(c.etat) }}><Ic p="coche" taille="xs" /></span>
+        : <i className={s.dot} style={{ background: couleurEtat(c.etat) }} />}
+      {libelleEtat(c.etat)}
+      {ouverture && <small className={s.ligne}>{ouverture}</small>}
+    </span>
+  ) : null;
+  return (
+    <button type="button" onClick={ouvrir}
+      className={clsx(s.etape, s.press, c.principale && s.princ, passee && s.passe, c.etat === 'paspris' && s.terne)}>
+      <span className={s.jour}><b>{formate(c.date, { day: '2-digit' })}</b><span>{formate(c.date, { weekday: 'short' }).replace('.', '')}</span></span>
+      <span className={s.noeud}>{c.principale && <Ic p="drapeau" taille="xs" />}</span>
+      {c.principale && !passee ? (
+        <span className={clsx(s.bloc, s.contours)}>
+          <span className={s.sur}>Objectif principal</span>
+          <span className={s.nom}>{c.nom}</span>
+          <span className={s.meta}>{mesure(c)}</span>
+          {resultat}
+          <span className={s.mini}>{c.profil && <Silhouette hauteurs={c.profil} w={54} h={34} />}<span className={s.jm}>{compte}</span></span>
+        </span>
+      ) : (
+        <span className={s.bloc}>
+          <span className={s.nom}>{c.nom}</span>
+          <span className={s.meta}>{mesure(c)}{passee && c.principale ? ' · principale' : ''}</span>
+          {resultat}
+          {!passee && <span className={s.j}>{compte}</span>}
+        </span>
+      )}
+    </button>
+  );
+}
+
+// ─── Le panneau du bas ───────────────────────────────────────────────────
+function Panneau({ titre, fermer, sombre = false, children }: { titre: string; fermer: () => void; sombre?: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fermeture = useRef(fermer);
+  fermeture.current = fermer;
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') fermeture.current(); };
+    document.addEventListener('keydown', touche);
+    return () => document.removeEventListener('keydown', touche);
+  }, []);
+  return (
+    <>
+      <div className={s.voile} onClick={fermer} aria-hidden="true" />
+      <div ref={ref} className={s.panneau} role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1}>
+        <button type="button" className={clsx(s.fermer, sombre && s.sombre)} onClick={fermer} aria-label="Fermer"><Ic p="croix" /></button>
+        <div className={s.panneauIn}>{children}</div>
+      </div>
+    </>
+  );
+}
+
+function Segment({ principale, choisir }: { principale: boolean; choisir: (v: boolean) => void }) {
+  return (
+    <div className={s.seg}>
+      <button type="button" aria-pressed={principale} onClick={() => choisir(true)}>Principale</button>
+      <button type="button" aria-pressed={!principale} onClick={() => choisir(false)}>Secondaire</button>
+    </div>
+  );
+}
+
+// ─── L'aperçu d'une course ───────────────────────────────────────────────
+function Apercu({ c, jour, modifiable, creerDossier, changer, retirer }: {
+  c: Course; jour: string; modifiable: boolean; creerDossier: string | null;
+  changer: (champs: Record<string, unknown>, message?: string) => Promise<string | null>; retirer: () => void;
+}) {
+  const passee = estPassee(c, jour);
+  const [confirmer, setConfirmer] = useState(false);
+  return (
+    <>
+      <div className={clsx(s.tete, s.contours)}>
+        <div className={s.gd}><b>{formate(c.date, { day: '2-digit' })}</b><span>{formate(c.date, { month: 'short', year: 'numeric' })}</span></div>
+        <div className={s.tt}>
+          <span className={clsx(s.tag, c.principale ? s.princ : s.sec)}>{c.principale && <Ic p="drapeau" taille="xs" />}{c.principale ? 'Principale' : 'Secondaire'}</span>
+          <h3>{c.nom}</h3>
+          <p>{formate(c.date, { weekday: 'long' })}</p>
+        </div>
+        {c.profil && <span className={s.teteProfil}><Silhouette hauteurs={c.profil} w={390} h={50} /></span>}
+      </div>
+      <div className={s.shCorps}>
+        <div className={s.faits}>
+          <div className={s.fait}><span>Distance</span><b>{c.km ? <>{c.km.toLocaleString('fr-FR')} <small>km</small></> : '—'}</b></div>
+          <div className={s.fait}><span>Dénivelé</span><b>{c.dplus != null ? <>{c.dplus.toLocaleString('fr-FR')} <small>m D+</small></> : '—'}</b></div>
+          {passee ? <div className={s.fait}><span>Temps</span><b>{c.tempsS ? texteTemps(c.tempsS) : '—'}</b></div>
+            : <div className={s.fait}><span>Départ dans</span><b>{joursAvant(c.date, jour)} <small>{joursAvant(c.date, jour) > 1 ? 'jours' : 'jour'}</small></b></div>}
+        </div>
+
+        {c.source === 'coach' && <p className={s.aide}>Cette course vient de ton coaching : elle se lit ici.</p>}
+
+        {passee && c.rang ? (
+          <div className={s.etatCorps}><p><b>{texteRang(c.rang, c.partants)}</b> à l’arrivée{c.tempsS ? `, en ${texteTemps(c.tempsS)}` : ''}.</p></div>
+        ) : null}
+        {passee && modifiable && <Resultat c={c} changer={changer} />}
+
+        {!passee && modifiable && (
+          <>
+            <div className={s.blocT}>
+              <h4>Sa place dans ta saison</h4>
+              <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />
+              <p className={s.aide}>{c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
+            </div>
+            <div className={s.blocT}>
+              <h4>Ton inscription</h4>
+              <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
+                {ETATS.map(([cle, libelle, couleur]) => (
+                  <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
+                    <i className={s.dot} style={{ background: couleur }} />{libelle}
+                  </button>
+                ))}
+              </div>
+              {c.etat && <CorpsEtat c={c} etat={c.etat} changer={changer} />}
+            </div>
+          </>
+        )}
+
+        <div className={s.suite}>
+          {c.fiche && <Link className={clsx(s.btn, s.indigo, s.press)} href={c.fiche}><Ic p="fiche" />Sa fiche</Link>}
+          {c.nutrition && <Link className={clsx(s.btn, s.indigo, s.press)} href={c.nutrition}><Ic p="nutrition" />Sa nutrition</Link>}
+          {!c.fiche && !passee && creerDossier && <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier}><Ic p="fiche" />Créer son dossier (trace GPX)</Link>}
+        </div>
+        {modifiable && c.cle.startsWith('s:') && (
+          <button type="button" className={clsx(s.lienDiscret, s.danger)} onClick={() => (confirmer ? retirer() : setConfirmer(true))}>
+            {confirmer ? 'Confirmer le retrait' : 'Retirer de mon calendrier'}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+// Un champ qui s'enregistre quand on le quitte.
+function Champ({ libelle, valeur, type, inputMode, placeholder, enregistrer }: {
+  libelle: string; valeur: string; type: string; inputMode?: 'url' | 'numeric'; placeholder?: string; enregistrer: (v: string) => Promise<string | null>;
+}) {
+  const [v, setV] = useState(valeur);
+  const [erreur, setErreur] = useState<string | null>(null);
+  useEffect(() => { setV(valeur); }, [valeur]);
+  return (
+    <label className={s.champ}>
+      {libelle}
+      <input type={type} inputMode={inputMode} placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)}
+        onBlur={async () => { if (v !== valeur) setErreur(await enregistrer(v)); }} />
+      {erreur && <span className={s.err} role="alert">{erreur}</span>}
+    </label>
+  );
+}
+
+function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (champs: Record<string, unknown>) => Promise<string | null> }) {
+  const lien = (libelle: string) => (
+    <Champ libelle={libelle} type="url" inputMode="url" placeholder="https://" valeur={c.lien ?? ''} enregistrer={(v) => changer({ lien: v })} />
+  );
+  if (etat === 'avenir' || etat === 'tirage') {
+    const tirage = etat === 'tirage';
+    return (
+      <div className={s.etatCorps}>
+        <Champ libelle={tirage ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'} type="datetime-local" valeur={c.ouverture ?? ''}
+          enregistrer={(v) => changer({ ouverture: v })} />
+        {lien(tirage ? 'Lien du tirage au sort' : 'Lien d’inscription')}
+      </div>
+    );
+  }
+  if (etat === 'ouvertes') {
+    return (
+      <div className={s.etatCorps}>
+        <p>Les inscriptions sont ouvertes. Une fois ton dossard pris, passe la course en « Dossard obtenu ».</p>
+        {lien('Lien d’inscription')}
+        {c.lien && <a className={clsx(s.btn, s.press)} href={c.lien} target="_blank" rel="noopener noreferrer"><Ic p="lien" />Aller m’inscrire</a>}
+      </div>
+    );
+  }
+  return (
+    <div className={s.etatCorps}>
+      <p>
+        {etat === 'attente' ? 'Tu es sur liste d’attente. Dès que ta place se libère, passe la course en « Dossard obtenu ».'
+          : etat === 'dossard' ? `Ton dossard est pris. Rendez-vous le ${formate(c.date, { day: 'numeric', month: 'long' })}.`
+            : 'Pas de dossard cette fois. La course reste dans ton calendrier, tu peux changer son état à tout moment.'}
+      </p>
+    </div>
+  );
+}
+
+// Le résultat d'une course passée : la maquette le montre, il faut bien pouvoir le saisir.
+function Resultat({ c, changer }: { c: Course; changer: (champs: Record<string, unknown>, message?: string) => Promise<string | null> }) {
+  const [temps, setTemps] = useState(c.tempsS ? texteTemps(c.tempsS) : '');
+  const [rang, setRang] = useState(c.rang ? String(c.rang) : '');
+  const [partants, setPartants] = useState(c.partants ? String(c.partants) : '');
+  const [erreur, setErreur] = useState<string | null>(null);
+  return (
+    <form className={s.blocT} noValidate onSubmit={async (e) => { e.preventDefault(); setErreur(await changer({ temps, rang, partants }, 'Résultat enregistré.')); }}>
+      <h4>Ton résultat</h4>
+      <label className={s.champ}>Ton temps<input type="text" placeholder="4 h 02" value={temps} onChange={(e) => setTemps(e.target.value)} /></label>
+      <div className={s.deux}>
+        <label className={s.champ}>Ton classement<input type="number" inputMode="numeric" min={1} value={rang} onChange={(e) => setRang(e.target.value)} /></label>
+        <label className={s.champ}>Sur combien<input type="number" inputMode="numeric" min={1} value={partants} onChange={(e) => setPartants(e.target.value)} /></label>
+      </div>
+      {erreur && <p className={s.err} role="alert">{erreur}</p>}
+      <button type="submit" className={clsx(s.btn, s.contour, s.press)}>Enregistrer mon résultat</button>
+    </form>
+  );
+}
+
+// ─── L'ajout d'une course ────────────────────────────────────────────────
+function Ajout({ coache, jour, ajouter }: {
+  coache: boolean; jour: string; ajouter: (saisie: Record<string, unknown>) => Promise<{ champ: string; message: string } | null>;
+}) {
+  const [v, setV] = useState({ nom: '', date: '', km: '', dplus: '', etat: 'avenir', ouverture: '', lien: '' });
+  const [principale, setPrincipale] = useState(false);
+  const [erreur, setErreur] = useState<{ champ: string; message: string } | null>(null);
+  const [enCours, setEnCours] = useState(false);
+  const saisir = (cle: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((x) => ({ ...x, [cle]: e.target.value }));
+  const err = (champ: string) => erreur?.champ === champ && <span className={s.err} role="alert">{erreur.message}</span>;
+  const demain = new Date(Date.parse(`${jour}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  return (
+    <>
+      <div className={s.titrePanneau}><span className={s.eyebrow}>Nouvelle course</span><h3>Ajoute une course à ta saison</h3></div>
+      <form className={s.shCorps} noValidate onSubmit={async (e) => {
+        e.preventDefault();
+        setEnCours(true);
+        setErreur(await ajouter({ ...v, principale }));
+        setEnCours(false);
+      }}>
+        <label className={s.champ}>Nom de la course<input type="text" autoComplete="off" maxLength={80} placeholder="Trail des…" value={v.nom} onChange={saisir('nom')} />{err('nom')}</label>
+        <label className={s.champ}>Date<input type="date" min={demain} value={v.date} onChange={saisir('date')} />{err('date')}</label>
+        <div className={s.deux}>
+          <label className={s.champ}>Distance (km)<input type="number" inputMode="decimal" min={1} placeholder="25" value={v.km} onChange={saisir('km')} />{err('distance')}</label>
+          <label className={s.champ}>Dénivelé (m D+)<input type="number" inputMode="numeric" min={0} placeholder="800" value={v.dplus} onChange={saisir('dplus')} />{err('dplus')}</label>
+        </div>
+        <div className={s.blocT}>
+          <h4>Sa place dans ta saison</h4>
+          <Segment principale={principale} choisir={setPrincipale} />
+          <p className={s.aide}>{principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
+        </div>
+        <label className={s.champ}>Ton inscription
+          <select value={v.etat} onChange={saisir('etat')}>{ETATS.map(([cle, libelle]) => <option key={cle} value={cle}>{libelle}</option>)}</select>
+        </label>
+        {(v.etat === 'avenir' || v.etat === 'tirage') && (
+          <label className={s.champ}>{v.etat === 'tirage' ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'}
+            <input type="datetime-local" value={v.ouverture} onChange={saisir('ouverture')} />{err('ouverture')}
+          </label>
+        )}
+        <label className={s.champ}>Lien d’inscription<input type="url" inputMode="url" placeholder="https://" value={v.lien} onChange={saisir('lien')} />{err('lien')}</label>
+        {coache && <p className={s.aide}>{RESTE_ICI}</p>}
+        <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>Ajouter à mon calendrier</button>
+      </form>
+    </>
+  );
+}

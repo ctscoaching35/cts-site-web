@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import AccueilAthlete from '@/components/app/AccueilAthlete';
+import AccueilCoache from '@/components/app/AccueilCoache';
 import { COOKIE_BIENVENUE, COOKIE_DEMARRAGE, COOKIE_MONTRE, demarrageMasque, montreCochee } from '@/lib/app/bienvenue';
 import type { Metadata } from 'next';
 import AccueilGratuit from '@/components/app/AccueilGratuit';
@@ -27,10 +28,13 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
   // (C12 ; un coaché sans objectif : « sans-objectif »).
   const demarrage = ctx.demo ? ctx.demo.demarrage
     : !demarrageMasque((await cookies()).get(COOKIE_DEMARRAGE)?.value, ctx.sansObjectif ? 'sans-objectif' : ctx.cle);
+  const demande = (await searchParams).demande === 'envoyee';
+  // Le coaché a son accueil (lot 1 de l'app) ; celui de l'acheteur d'un plan ne change pas.
+  if (ctx.coache) return <AccueilCoache ctx={ctx} demarrage={demarrage} demande={demande} mode={acces.mode} aVenirSurSonCompte={objectifAVenir} />;
   // L'appli Nolio et la montre cochées d'un appui, pour ce plan (décision coach du 07/11/2026) ; en démonstration, jamais
   // retenues.
   const montre = !ctx.demo && !ctx.sansObjectif && montreCochee((await cookies()).get(COOKIE_MONTRE)?.value, ctx.cle);
   // Ses dossiers de course de l'app gratuite (lot B), lisibles ici : hors du mode « coupe », pour un compte qui en a.
   const dossiers = acces.mode !== 'coupe' && acces.compteId && !ctx.demonstration ? await nombreDeDossiers(acces.compteId) : 0;
-  return <AccueilAthlete ctx={ctx} demarrage={demarrage} montre={montre} demande={(await searchParams).demande === 'envoyee'} aVenir={objectifAVenir} dossiers={dossiers} />;
+  return <AccueilAthlete ctx={ctx} demarrage={demarrage} montre={montre} demande={demande} aVenir={objectifAVenir} dossiers={dossiers} />;
 }

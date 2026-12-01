@@ -17,7 +17,7 @@ export default function EnTeteApp({ ctx }: { ctx: Contexte }) {
 // Le bandeau de la démonstration (développement seulement) : les plans, le jour simulé, les états à parcourir, et ce
 // que le moteur a écrit pour la semaine montrée.
 // Son composant n'est chargé qu'en développement : `next build` retire l'import (et le bandeau) du paquet servi.
-async function Demonstration({ ctx }: { ctx: Contexte }) {
+export async function Demonstration({ ctx }: { ctx: Contexte }) {
   if (process.env.NODE_ENV === 'production') return null;
   const { default: BarreDemonstration } = await import('./BarreDemonstration');
   const [plans, groupes, notes] = await Promise.all([plansDeDemonstration(), etatsDuBandeau(), notesDeLaSemaine(ctx)]);

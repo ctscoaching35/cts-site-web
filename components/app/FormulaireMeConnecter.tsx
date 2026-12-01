@@ -15,8 +15,10 @@ import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Carte, Surtitre, TITRE } from './Ui';
 const etiquette = 'block text-xs font-semibold text-indigo mb-1.5';
 const coche = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-// suite : où la personne revient une fois connectée (la demande de coaching, qui passe par un compte).
-export default function FormulaireMeConnecter({ suite = null }: { suite?: string | null }) {
+// suite : où la personne revient une fois connectée (la demande de coaching, qui passe par un compte ; le calendrier).
+// calendrier : le visiteur arrivé sur « Courses » (lot 1, maquette du 30/11/2026) ; la phrase de la maquette qui annonçait
+// une alerte d'inscription est retirée, les alertes ne sont pas codées.
+export default function FormulaireMeConnecter({ suite = null, calendrier = false }: { suite?: string | null; calendrier?: boolean }) {
   const router = useRouter();
   const [etape, setEtape] = useState<'email' | 'code' | 'fait'>('email');
   const [email, setEmail] = useState('');
@@ -131,6 +133,30 @@ export default function FormulaireMeConnecter({ suite = null }: { suite?: string
             className="w-full min-h-11 text-sm text-teal font-semibold">Changer d’e-mail</button>
           <p className="text-xs text-[#5E5C78] leading-relaxed">Pas de code ? Pense à tes indésirables.</p>
         </div>
+      </form>
+    );
+  }
+
+  if (calendrier) {
+    return (
+      <form onSubmit={demander} className="space-y-3 bg-white rounded-[20px] border border-sand-dark p-[18px]">
+        <Surtitre as="div">Compte gratuit</Surtitre>
+        <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight leading-tight">Ton calendrier se garde avec un compte</h1>
+        <p className="text-sm text-indigo leading-relaxed">Ton e-mail suffit, sans mot de passe.</p>
+        <label className="block">
+          <span className={etiquette}>Ton e-mail</span>
+          <input type="email" required autoComplete="email" placeholder="prenom@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)}
+            className={`${CHAMP} !min-h-12 !text-base`} />
+        </label>
+        {avecFc && (
+          <label className="flex gap-2.5 items-start text-sm text-[#4A4866] cursor-pointer">
+            <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
+            <span>{CONSENTEMENT_FC} <span className="block text-xs text-[#5E5C78]">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</span></span>
+          </label>
+        )}
+        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Créer mon compte gratuit</button>
+        <p className="text-xs text-[#5E5C78] leading-relaxed">Aucun e-mail commercial sans ton accord.</p>
       </form>
     );
   }

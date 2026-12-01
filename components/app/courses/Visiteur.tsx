@@ -7,7 +7,7 @@ import { ID_VISITEUR, dossierSur, modeleCarte, nomDeLaCourse, parametresNutritio
 import { lireStrategie } from '@/lib/app/strategiePure';
 import { AllerPlusLoin } from '../AllerPlusLoin';
 import CadreSite from '../CadreSite';
-import { BOUTON, BOUTON_SECONDAIRE, Carte, Surtitre, TITRE } from '../Ui';
+import { BOUTON, BOUTON_SECONDAIRE, Carte, Surtitre } from '../Ui';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from './ActionsDossier';
 import DossierCourse, { type FicheDeCourse } from './DossierCourse';
 import { dateLongue } from '@/lib/app/plan';
@@ -40,12 +40,12 @@ function useDossier() {
   return [dossier, setDossier] as const;
 }
 
-// « Tes courses » d'un visiteur : son dossier, s'il en a un.
+// Sous l'invitation à créer son compte (lot 1) : le dossier de course de la visite, et le chemin pour en créer un.
 export function ListeVisiteur() {
   const [dossier] = useDossier();
   return (
     <div className="space-y-4">
-      <h1 className={TITRE}>Tes courses</h1>
+      <h2 className="text-lg font-extrabold text-indigo">Le dossier de ta course</h2>
       {dossier ? (
         <Carte className="space-y-3">
           <Link href={`/app/courses/${ID_VISITEUR}`} className="flex items-center gap-3 min-h-11">
@@ -69,11 +69,7 @@ export function ListeVisiteur() {
           </p>
         </Carte>
       ) : null}
-      <Link href="/app/courses/nouvelle" className={`${dossier ? BOUTON_SECONDAIRE : BOUTON} w-full`}>{dossier ? 'Une nouvelle course' : 'Ajouter une course'}</Link>
-      <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
-        Pour garder tes courses sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
-        <Link href="/app/me-connecter" className="font-bold text-teal whitespace-nowrap">Créer mon compte ›</Link>
-      </p>
+      <Link href="/app/courses/nouvelle" className={`${dossier ? BOUTON_SECONDAIRE : BOUTON} w-full`}>{dossier ? 'Une nouvelle course' : 'Créer un dossier de course'}</Link>
       <AllerPlusLoin />
     </div>
   );

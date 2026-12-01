@@ -114,6 +114,38 @@ function verifierSchema(plan: Plan) {
 
 // options.sansObjectif : la page accepte un coaché sans objectif (son accueil, ses données, son profil, ses tests, la
 // bibliothèque, son compte) ; les autres le renvoient à l'accueil.
+// Le plan montré. Un coaché, son coaching d'abord (décision coach du 23/10/2026) : ses objectifs de coaching ; ses plans à
+// lui (un achat, un ancien test de la bêta) restent dans « Tes plans ».
+function planAffiche(plans: PlanDuCompte[], voulu: string | undefined, choisiLe: string | undefined, aujourdhui: string) {
+  const coaching = plans.some((p) => p.coache);
+  const parDefaut = coaching ? plans.filter((p) => p.coache) : plans;
+  const prochain = parDefaut.find((p) => p.course_date >= aujourdhui);
+  // Un coaché (décision coach du 20/10/2026, « toujours le prochain ») : un objectif choisi reste affiché jusqu'à sa
+  // course ; passé, seulement le jour où il l'a choisi pour le regarder ; ensuite, l'app revient d'elle-même au prochain.
+  // Un plan à lui, choisi dans « Tes plans », seulement le jour où il l'a choisi.
+  const epingle = plans.find((p) => p.id === voulu);
+  const tenu = epingle && (!coaching || !prochain || choisiLe === aujourdhui || (epingle.coache && epingle.course_date >= aujourdhui))
+    ? epingle : undefined;
+  return tenu ?? prochain ?? parDefaut[parDefaut.length - 1];
+}
+
+// La barre d'onglets (lot 1 de l'app) : ce compte voit-il la version coachée ? Le même choix de plan que contexte(), sans
+// rediriger ; sans plan, sa fiche. Au moindre doute (pas de session, lecture en échec), non : les cinq onglets.
+export async function versionCoachee(): Promise<boolean> {
+  if (!supabaseConfigure()) return false;
+  try {
+    const { data } = await (await clientServeur()).auth.getClaims();
+    const id = data?.claims?.sub ? String(data.claims.sub) : null;
+    if (!id) return false;
+    const [voulu, choisiLe] = ((await cookies()).get(COOKIE_PLAN)?.value ?? '').split('@');
+    const choisi = planAffiche(await plansDuCompte(id), voulu, choisiLe, aujourdhuiIso());
+    return choisi ? choisi.coache : Boolean(await ficheDuCompte(id));
+  } catch (e) {
+    console.error('Version de l’app illisible :', e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
 export async function contexte(recherche: Recherche, options: { sansObjectif?: boolean } = {}): Promise<Contexte> {
   const r = await recherche;
   const jourDemande = typeof r.jour === 'string' && JOUR.test(r.jour) ? r.jour : null;
@@ -149,18 +181,7 @@ export async function contexte(recherche: Recherche, options: { sansObjectif?: b
   const aujourdhui = aujourdhuiIso();
   const plans = await plansDuCompte(session.claims.sub as string);
   const [voulu, choisiLe] = ((await cookies()).get(COOKIE_PLAN)?.value ?? '').split('@');
-  // Un coaché, son coaching d'abord (décision coach du 23/10/2026) : ses objectifs de coaching ; ses plans à lui (un
-  // achat, un ancien test de la bêta) restent dans « Tes plans ».
-  const coaching = plans.some((p) => p.coache);
-  const parDefaut = coaching ? plans.filter((p) => p.coache) : plans;
-  const prochain = parDefaut.find((p) => p.course_date >= aujourdhui);
-  // Un coaché (décision coach du 20/10/2026, « toujours le prochain ») : un objectif choisi reste affiché jusqu'à sa
-  // course ; passé, seulement le jour où il l'a choisi pour le regarder ; ensuite, l'app revient d'elle-même au prochain.
-  // Un plan à lui, choisi dans « Tes plans », seulement le jour où il l'a choisi.
-  const epingle = plans.find((p) => p.id === voulu);
-  const tenu = epingle && (!coaching || !prochain || choisiLe === aujourdhui || (epingle.coache && epingle.course_date >= aujourdhui))
-    ? epingle : undefined;
-  const choisi = tenu ?? prochain ?? parDefaut[parDefaut.length - 1];
+  const choisi = planAffiche(plans, voulu, choisiLe, aujourdhui);
   if (!choisi) return sansObjectif(String(session.claims.sub), options, process.env.NODE_ENV !== 'production' && jourDemande ? jourDemande : aujourdhui);
   // Un objectif coaché est rangé dans le compte du coach : lu avec la clé de service, une fois vérifié qu'il est à lui.
   const lecteur = choisi.coache ? clientService() : supabase;

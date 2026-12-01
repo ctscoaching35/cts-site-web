@@ -2,7 +2,9 @@
  * Les onglets de l'app (refonte de l'app payante, étape (a), décisions du coach du 16/11/2026) : une seule app, deux jeux
  * d'onglets. Visiteur et compte gratuit : Accueil, Courses, Profil, Bibliothèque. Acheteur et coaché : Accueil, Plan, Courses,
  * Profil, Bibliothèque. « Données » et « Compte » ne sont plus des onglets : « Tes données » est dans Plan, le compte s'ouvre par
- * les initiales de l'en-tête. Pur : ni Next ni lecture ; la barre (components/app/BarreOnglets.tsx) l'habille.
+ * les initiales de l'en-tête. Lot 1 de l'app (maquette du 30/11/2026) : le coaché a les quatre onglets (la montagne, la
+ * semaine dans l'app et les graphiques, dans Plan, sont masqués, pas supprimés) ; Plan reste à l'acheteur d'un plan. Pur : ni
+ * Next ni lecture ; la barre (components/app/BarreOnglets.tsx) l'habille.
  */
 export type CleOnglet = 'accueil' | 'plan' | 'courses' | 'profil' | 'bibliotheque';
 
@@ -16,7 +18,7 @@ export const TITRE_ONGLET: Record<CleOnglet, string> = {
   accueil: 'Accueil', plan: 'Plan', courses: 'Courses', profil: 'Profil', bibliotheque: 'Bibliothèque',
 };
 
-export const ordreDesOnglets = (gratuit: boolean) => (gratuit ? ORDRE_GRATUIT : ORDRE_PAYANT);
+export const ordreDesOnglets = (gratuit: boolean, coache = false) => (gratuit || coache ? ORDRE_GRATUIT : ORDRE_PAYANT);
 
 // Les deux écrans de l'onglet Plan : « Ta préparation » (/app/plan) et « Tes données » (/app/donnees).
 export const estDansPlan = (chemin: string) => chemin === '/app/donnees' || chemin.startsWith('/app/donnees/')

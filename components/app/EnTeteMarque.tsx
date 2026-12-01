@@ -1,18 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-// L'en-tête unique de toute l'app (refonte de l'app payante, étape (a), décisions du coach du 16/11/2026) : le logo et
-// « CITY TO SUMMIT », qui ramènent à l'accueil, et à droite ce que la page y met (les initiales qui ouvrent le compte, « Me
-// connecter », « Fermer »). Les trois en-têtes d'avant (gratuit, athlète, simple) l'habillent ; « CTS COACHING » n'est plus
-// dans l'app de l'athlète.
+// L'en-tête unique de toute l'app (refonte de l'app payante, étape (a), décisions du coach du 16/11/2026), au logo SEUL
+// (décision du coach du 30/11/2026 : plus de nom écrit à côté) : il ramène à l'accueil ; à droite, ce que la page y met (les
+// initiales qui ouvrent le compte, « Me connecter », « Fermer »). Les trois en-têtes (gratuit, athlète, simple) l'habillent.
 export default function EnTeteMarque({ accueil = '/app', droite = null }: { accueil?: string; droite?: React.ReactNode }) {
   return (
     <header className="bg-white border-b border-indigo/[0.08]">
       <div className="mx-auto max-w-2xl h-16 px-4 flex items-center justify-between gap-3">
-        {/* C6 (audits du 05/11/2026) : le logo n'est plus lu deux fois (le texte le dit). */}
-        <Link href={accueil} className="flex items-center gap-2.5 min-w-0">
-          <Image src="/logo/cts-logo-rond-blanc.png" alt="" width={36} height={36} className="w-9 h-9 object-contain" />
-          <span className="text-[0.8125rem] font-bold tracking-[0.12em] text-indigo">CITY TO SUMMIT</span>
+        <Link href={accueil} aria-label="CTS, accueil" className="flex items-center min-h-11 shrink-0">
+          <Image src="/app/logo.png" alt="" width={48} height={47} className="w-12 h-auto" />
         </Link>
         {droite}
       </div>

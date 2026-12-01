@@ -36,6 +36,8 @@ import {
 // l'acheteur y a coché l'appli Nolio et sa montre, d'un appui (décision coach du 07/11/2026) ;
 // demande : sa demande d'objectif vient de partir ; aVenir : un objectif à venir sur son compte, demandé seulement après
 // sa dernière course.
+// Lot 1 de l'app : le coaché a son propre accueil (AccueilCoache.tsx, choisi par app/app/page.tsx) ; ses branches d'ici
+// restent, masquées (montagne, badges, semaine dans l'app).
 // Par exception (audits du 05/11/2026, Q6 et suivantes) : ce qui sort de l'ordinaire a sa ligne (la semaine ajustée, la
 // semaine d'un test, le jour J), ce qui est vide ne s'affiche pas.
 export default async function AccueilAthlete({ ctx, demarrage, montre = false, demande = false, aVenir, dossiers = 0 }: {
@@ -306,7 +308,7 @@ function LienDossiers({ dossiers }: { dossiers: number }) {
 }
 
 // La seule rigueur demandée (texte validé par le coach le 16/11/2026) ; aucune invitation à échanger avec le coach.
-function CarteUneSeuleChose({ pointDuDimanche, coache }: { pointDuDimanche: boolean; coache: boolean }) {
+export function CarteUneSeuleChose({ pointDuDimanche, coache }: { pointDuDimanche: boolean; coache: boolean }) {
   return (
     <Carte className="space-y-1">
       <p className="text-[0.9375rem] font-bold text-indigo">Une seule chose à faire chaque semaine.</p>
@@ -334,7 +336,7 @@ function confirmationDeDemonstration(ctx: Contexte): CarteConfirmation | null {
 }
 
 // Le lundi qui suit une date : celui où démarre l'objectif suivant, après la récupération.
-const lundiApres = (jour: string) => ajouterJours(jour, 7 - ((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
+export const lundiApres = (jour: string) => ajouterJours(jour, 7 - ((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
 
 // La récupération d'un acheteur après sa course (décision coach du 20/10/2026, les nuances des plans, point 4 ;
 // lib/plan.ts, joursRecuperation : deux jours par heure de course, 3 à 21, 14 après un marathon sur route), seulement
@@ -347,7 +349,7 @@ function recuperationApres(ctx: Contexte): { jours: number; jusqua: string } | n
 // APRÈS TA COURSE (Q12, décision coach du 05/11/2026 au soir, « A ») : une seule carte pour les deux versions (avant :
 // « Et maintenant ? » chez l'acheteur, sans date de fin ; « Après OCC » chez le coaché, sans bravo) : le bravo, la
 // récupération jusqu'à sa date de fin et sa fiche, puis l'objectif suivant (children).
-function ApresTaCourse({ nom, recup, ctx, children }: {
+export function ApresTaCourse({ nom, recup, ctx, children }: {
   nom: string; recup: { jours: number; jusqua: string } | null; ctx: Contexte; children: React.ReactNode;
 }) {
   return (
@@ -373,7 +375,7 @@ function ApresTaCourse({ nom, recup, ctx, children }: {
 // tête (sans objectif comme entre deux objectifs ; avant, « Il se prépare avec ton coach » ici, « Propose-le » là, en tête
 // ou en bas). Sa demande partie, la carte le dit, avec « Annuler », et ne propose plus d'en envoyer une autre.
 type Attente = { id: string; course: string } | null;
-async function demandeEnAttente(ctx: Contexte, vientDePartir: boolean): Promise<Attente> {
+export async function demandeEnAttente(ctx: Contexte, vientDePartir: boolean): Promise<Attente> {
   if (ctx.demonstration) {
     return ctx.demo?.objectifDemande || vientDePartir ? { id: 'demo-demande', course: 'Trail Alsace 47k' } : null;
   }
@@ -384,7 +386,7 @@ async function demandeEnAttente(ctx: Contexte, vientDePartir: boolean): Promise<
   return d ? { id: d.id, course: String(d.champs.course_nom ?? '') || 'ton prochain objectif' } : null;
 }
 
-function CarteProchainObjectif({ ctx, attente }: { ctx: Contexte; attente: Attente }) {
+export function CarteProchainObjectif({ ctx, attente }: { ctx: Contexte; attente: Attente }) {
   return (
     <CarteSombre className="space-y-3">
       <Surtitre ton="clair" as="div">Ton prochain objectif</Surtitre>
@@ -394,7 +396,7 @@ function CarteProchainObjectif({ ctx, attente }: { ctx: Contexte; attente: Atten
 }
 
 // Validé par le coach le 05/11/2026 (1A ; « Ta demande pour … est chez ton coach. »).
-function ProchainObjectif({ ctx, attente, sombre = false }: { ctx: Contexte; attente: Attente; sombre?: boolean }) {
+export function ProchainObjectif({ ctx, attente, sombre = false }: { ctx: Contexte; attente: Attente; sombre?: boolean }) {
   if (attente) {
     // En démonstration, « Annuler » revient à l'état sans demande ; rien ne s'enregistre.
     const sansDemande = lien('/app', ctx).replace(/([?&])objectif=demande(&|$)/, (_, a, b) => (b ? a : '')).replace(/[?&]$/, '');
