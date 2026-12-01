@@ -22,7 +22,9 @@ s'appuie sur cette trame. Elle part de l'accueil du visiteur, la page jugée la 
 ## 2. Les jetons : une seule feuille
 
 Toutes les valeurs sont des variables nommées, en tête de `components/app/habillage/habillage.module.css` (bloc
-`.racine`). On n'écrit plus une couleur, un rayon, une ombre ou une taille de texte « en dur » dans une page.
+`.racine`, aussi posé sur la page entière de l'app par `.jetons`). On n'écrit plus une couleur, un rayon, une ombre ou une
+taille de texte « en dur » dans une page. En Tailwind, les jetons ont leur nom (`tailwind.config.ts`) : `text-gris`, `bg-sauge`,
+`border-bord`, `text-t-detail`, `rounded-carte`, `rounded-bouton`, `shadow-relief`. Un test vérifie que chaque nom existe dans la feuille.
 
 ### Couleurs
 
@@ -189,11 +191,28 @@ Liste de contrôle, dans l'ordre.
 
 ## 5. Ce qui n'est pas encore dans la trame
 
-- L'espace du coach et l'app du coaché (cartes de `components/app/Ui.tsx`) : seuls leurs rayons, bords et ombres sont
-  alignés. Leurs pages restent à reprendre, une par une.
 - Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones » (carte de lecture : coches, « Pour comprendre »,
   tableau des sept zones), les documents légaux (briques de la trame, texte de la page du site) et les deux calculateurs.
 - Les calculateurs gardent leur page du site (HTML et calcul inchangés) : `CadreSite` (option `peau`) y injecte
   `public/app/peau-calculateur.css`, qui ne contient que des jetons de la trame, copiés de la feuille de l'habillage. Un
   jeton de plus utilisé par la peau s'ajoute à la liste `JETONS_PEAU` de `CadreSite` (un test le vérifie).
-- Les pages de l'espace du coach et de l'app du coaché restent à reprendre (lot 2).
+- Fait au lot 2 (02/12/2026) : les jetons deviennent des noms Tailwind pour toute la page de l'app ; `Ui.tsx` (cartes, boutons,
+  champs, pastille de date) et les pages et composants de l'app du visiteur, du compte gratuit et du coaché n'ont plus de
+  couleur, de taille, de rayon ni d'ombre en dur ; « Tes données », « Bienvenue » et « Nouvel objectif » s'ouvrent sur le bandeau ;
+  un seul bouton vert par écran (« Aller m'inscrire », « Installer l'app » et « Une course sur route » passent en secondaire) ;
+  la carte d'installation vide de « Bienvenue » se masque. Vérifié au rendu à 1 440 et 390 : sélecteur de date, fenêtres d'ajout
+  d'une course, page d'une course, « Mon calendrier de courses », profil et ses tests, dossier d'une course de démonstration,
+  connexion, « Me connecter », bibliothèque.
+- Reste (écarts connus) :
+  - **Hors des pages alignées** : l'accueil de l'athlète et les pages du plan (`AccueilAthlete`, `app/app/plan/*`, `EnTeteApp`,
+    `EnTeteMarque`), toujours sous l'ancien en-tête blanc ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
+    `TableauAthletes`, `Graphiques`, `SemaineQuiArrive`). Ils prennent déjà les noms de `Ui.tsx` et les jetons, pas encore le bandeau.
+  - **Palettes de données** : les six couleurs des familles de la bibliothèque (`ToutesLesFiches`), les six couleurs d'état des
+    inscriptions (`lib/app/saison.ts`, dont un orange et un vert clair sans jeton) et les couleurs du profil de la course
+    (`ProfilCourse`, un dessin) sont des valeurs de données, pas des jetons. L'ambre y sert de couleur de famille et d'état, en plus
+    de l'attention.
+  - **Tailles Tailwind de base** (`text-sm`, `text-xs`) : égales à `--t-texte` et `--t-note`, laissées telles quelles.
+  - **Fenêtre du bas** : la croix de fermeture reste fixe pendant le défilement et passe sur le bord droit du champ du haut.
+  - **Tableau « tronçon par tronçon »** d'un dossier de course : cinq colonnes sur téléphone (la trame en tolère trois).
+  - **Carte « Installer l'app »** du compte : sans contenu sur un navigateur qui ne propose pas l'installation, il reste le titre.
+- Pages du plan, rien n'est rendu visible avant le lancement : seuls leurs noms de jetons changent.
