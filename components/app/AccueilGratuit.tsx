@@ -1,25 +1,26 @@
 import Link from 'next/link';
 import clsx from 'clsx';
-import type { Acces } from '@/lib/app/acces';
 import s from './habillage/habillage.module.css';
-import { Ic, LogoPuce, Pastille } from './habillage/Pieces';
+import { Ic, LogoPuce, type PICTOS } from './habillage/Pieces';
+import { Filo, PlaceFixe } from './habillage/PlaceFixe';
+import type { Famille } from '@/lib/app/bibliotheque';
+import { fichesEnAvant, nombreDeFiches, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 
-// L'accueil de l'app gratuite (lot 1 : maquette validée par le coach le 30/11/2026, écran A, textes mot pour mot, bios
-// comprises) : le titre, les trois entrées, le calendrier, puis le coaching présenté par ses deux coachs — la seule photo
-// de personnes de l'app. Les phrases de la maquette qui annoncent une alerte d'inscription sont retirées : les alertes ne
-// sont pas codées. « Choisir un plan » mène à /app/aller-plus-loin, qui dit si les plans sont ouverts (comme avant).
-export default function AccueilGratuit({ acces }: { acces: Pick<Acces, 'cas' | 'email'> }) {
+// L'accueil du visiteur (lot 2, maquette v5 validée par le coach, écran 1) : le surtitre « City to Summit », les quatre
+// piliers, le fil, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, la seule
+// photo de personnes de l'app. Chaque phrase d'un pilier dit ce qui existe : ni agenda ni e-mail d'ouverture des
+// inscriptions, qui ne sont pas codés.
+export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
+  const n = nombreDeFiches(familles);
   return (
     <main className={s.racine}>
       <div className={clsx(s.bandeau, s.contours)}>
         <div className={s.heroTop}>
           <LogoPuce href="/app" />
-          {acces.cas === 'gratuit'
-            ? <Pastille href="/app/compte" initiales={(acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} />
-            : <Link href="/app/me-connecter" className={clsx(s.lienClair, s.press)}>Me connecter</Link>}
+          <Link href="/app/me-connecter" className={clsx(s.lienClair, s.press)}>Me connecter</Link>
         </div>
         <div className={s.heroTxt}>
-          <span className={s.eyebrow}>L’app gratuite</span>
+          <span className={s.eyebrow}>City to Summit</span>
           <h1>Connais ton profil. Comprends ta course.</h1>
           <p>Tes tests, tes zones, ce que ta course demande à ton corps : les repères de deux kinés, en accès libre.</p>
         </div>
@@ -27,78 +28,49 @@ export default function AccueilGratuit({ acces }: { acces: Pick<Acces, 'cas' | '
       </div>
 
       <div className={clsx(s.corps, s.monte)}>
-        <div className={s.duo}>
-          <Link href="/app/profil?test=1" className={clsx(s.tuile, s.v, s.press)}>
-            <svg className={s.deco} viewBox="0 0 24 24" aria-hidden="true"><path d="M1 14h5l2-7 3.5 12 2.5-8 2 3h7" /></svg>
-            <span className={s.rond}><Ic p="test" taille="m" /></span>
-            <b>Faire un test</b>
-            <span className={s.t}>Tes zones et ton style de coureur.</span>
-          </Link>
-          <Link href="/app/courses/nouvelle" className={clsx(s.tuile, s.m, s.press)}>
-            <svg className={s.deco} viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21 8 8l4.5 7 3.5-5 7 11" /><path d="M4 23l4.5-8M12 23l4-6" /></svg>
-            <span className={s.rond}><Ic p="fiche" taille="m" /></span>
-            <b>Comprendre ma course</b>
-            <span className={s.t}>Importe ta trace GPX : pentes, effort, nutrition.</span>
-          </Link>
+        <div className={s.piliers}>
+          <Pilier ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Ta saison sur une ligne, et où en sont tes inscriptions." ou="Avec un compte gratuit" />
+          <Pilier ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain donnent ton seuil 1, ta vitesse critique et ton style de coureur." ou="Faire un test" />
+          <Pilier ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
+          <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte={`${n} fiches courtes de deux kinés du sport.`} ou="Lire" />
         </div>
 
-        <Link href="/app/courses" className={clsx(s.affiche, s.press)}>
-          {/* La photo en entier, à ses proportions (retour du coach, 01/12) : jamais recadrée. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/gourde.jpg" alt="" width={901} height={1350} />
-          <span className={s.rang}>
-            <span className={s.txt}><span className={s.eyebrow}>Avec un compte gratuit</span><b>Ton calendrier de courses</b><span>Ta saison d’un coup d’œil.</span></span>
-            <Ic p="chevron" />
-          </span>
-        </Link>
+        <Filo />
 
-        <Link href="/app/bibliotheque" className={clsx(s.rang, s.press)}>
-          <span className={clsx(s.rond, s.m)}><Ic p="livre" taille="m" /></span>
-          <span className={s.txt}><b>Lire la bibliothèque</b><span>Les fiches de Juliette et Romain, kinés du sport, fondées sur la littérature.</span></span>
-          <Ic p="chevron" />
-        </Link>
+        <div className={s.titreS}><h2>Dans la bibliothèque</h2><span className={s.mq}>{n} fiches</span></div>
+        <p className={s.note}>Les fiches de Juliette et Romain, kinés du sport, fondées sur la littérature.</p>
+        <div className={s.vitrine}>
+          {fichesEnAvant(familles, VITRINE_VISITEUR).map((f) => (
+            <Link key={f.slug} href={`/app/bibliotheque/${f.slug}`} className={clsx(s.fichette, s.press)}>
+              <span className={s.fa}><i style={{ background: f.couleur }} />{f.famille}</span>
+              <b>{f.titre}</b>
+              <span className={s.d}>{f.texte}</span>
+            </Link>
+          ))}
+          <Link href="/app/bibliotheque" className={clsx(s.fichette, s.tout, s.press)}><Ic p="livre" /><b>Les {n} fiches</b></Link>
+        </div>
 
-        {acces.cas === 'visiteur' && (
-          <p className={s.note}>
-            Sans compte, tu vois tes résultats. Pour les garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
-            <Link href="/app/me-connecter">Créer mon compte ›</Link>
-          </p>
-        )}
+        <p className={s.note}>
+          Sans compte, tu vois tes résultats. Pour les garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
+          <Link href="/app/me-connecter">Créer mon compte ›</Link>
+        </p>
 
-        <section className={s.coaching} aria-labelledby="t-coaching">
-          <figure className={s.coachingPhoto}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/app/coachs.jpg" alt="Romain et Juliette rient au bord de l’eau après une sortie" width={1200} height={801} />
-            <figcaption>Romain et Juliette</figcaption>
-          </figure>
-          <div className={clsx(s.coachingIn, s.contours)}>
-            <span className={s.eyebrow}>Aller plus loin</span>
-            <h2 id="t-coaching">Envie qu’on te suive jusqu’au départ ?</h2>
-            <p>On est Romain et Juliette, kinés du sport depuis plus de 10 ans et coachs trail. On part de ta vie de tous les jours, de ton terrain de jeu et de ce que ta course demande, puis on adapte tes séances chaque semaine.</p>
-            <p className={s.coachsTitre}>Tous les deux kinés sur l’UTMB Mont-Blanc.</p>
-            <div className={s.coachs}>
-              <div className={s.coach}><b>Romain</b><span>Kiné du sport à Rennes</span><span>Spécialiste des formats courts au trail long</span><span>UTMB Index 737</span><span>Court sur les sentiers bretons</span></div>
-              <div className={s.coach}><b>Juliette</b><span>Kiné du sport à Annecy</span><span>Spécialiste des formats longs</span><span>Finisher de l’UTMB</span><span>Court au pied des Aravis, près d’Annecy</span></div>
-            </div>
-            <div className={s.portes}>
-              <div className={clsx(s.porte, s.pourCoaching)}>
-                <h3>Le coaching</h3>
-                <div className={s.prix}><b>89&nbsp;€ <small>/ mois</small></b><span>Nombre d’athlètes limité</span></div>
-                <p>Un coach te suit et adapte ta semaine à ta forme et à ta vie.</p>
-                <div className={s.etapes}>Le questionnaire <Ic p="fleche" taille="xs" /> on te contacte</div>
-                <Link href="/app/coaching" className={clsx(s.btn, s.press)}>Demander un coaching</Link>
-              </div>
-              <div className={clsx(s.porte, s.pourPlan)}>
-                <h3>Le plan adaptatif</h3>
-                <p>Un plan de 3, 4 ou 6 mois qui s’adapte chaque semaine à ce que tu cours.</p>
-                <div className={s.etapes}>Le questionnaire <Ic p="fleche" taille="xs" /> le paiement <Ic p="fleche" taille="xs" /> ton plan démarre</div>
-                <Link href="/app/aller-plus-loin" className={clsx(s.btn, s.clair, s.press)}>Choisir un plan</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PlaceFixe planOuvert={planOuvert} coachs />
       </div>
     </main>
+  );
+}
+
+function Pilier({ ton, picto, href, titre, texte, ou }: {
+  ton: 'n' | 'v' | 'm' | 'b'; picto: keyof typeof PICTOS; href: string; titre: string; texte: string; ou: string;
+}) {
+  return (
+    <Link href={href} className={clsx(s.pilier, s[ton], s.press)}>
+      <span className={s.rond}><Ic p={picto} taille="m" /></span>
+      <b>{titre}</b>
+      <span className={s.t}>{texte}</span>
+      <span className={s.ou}>{ou}</span>
+    </Link>
   );
 }
 

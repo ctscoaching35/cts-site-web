@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { lireAcces } from './acces';
 import { lireDemande, objectifEnClair, QUESTIONS_COACHING } from './coachingRegles';
+import { coursesPourCoaching } from './coursesPourCoaching';
 import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande } from './demandesCoaching';
 import { ficheDuCompte } from './demandes';
 import { prevenirCoach } from './ecriture';
@@ -25,12 +26,12 @@ export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDeman
   const acces = await lireAcces();
   if (acces.cas !== 'gratuit' || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
   const supabase = await clientServeur();
-  const { data: courses } = await supabase.from('courses_gratuites').select('id, nom, course_date, distance_km, dplus_m').eq('compte_id', acces.compteId);
+  // La même liste que le formulaire : les dossiers de course et les courses à venir du calendrier.
+  const courses = await coursesPourCoaching(acces.compteId);
   const lue = lireDemande(entree, {
     experienceConnue: null, // l'expérience du profil n'existe plus dans l'app gratuite : la demande la redemande
     anneeCourante: anneeParis(),
-    coursesDuCompte: (courses ?? []).map((c) => ({ id: String(c.id), nom: String(c.nom), date: c.course_date ?? null,
-      distance_km: c.distance_km == null ? null : Number(c.distance_km), dplus_m: c.dplus_m ?? null })),
+    coursesDuCompte: courses,
   });
   if (!lue.ok) return { ok: false, message: lue.message };
   const { data: avant } = await supabase.from('demandes_coaching').select('id').eq('compte_id', acces.compteId).maybeSingle();

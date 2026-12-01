@@ -74,9 +74,9 @@ export default function CadreSite({ src, titre, retour, garder, masquer = '' }: 
   useEffect(() => {
     if (cadre.current?.contentDocument?.readyState === 'complete') brancher();
   });
-  // Le cadre occupe l'écran jusqu'à la barre d'onglets (h-16 et la zone sûre, BarreOnglets).
+  // Le cadre occupe l'écran jusqu'à la barre d'onglets (--barre-app, BarreOnglets).
   return (
-    <div className="fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col bg-sand">
+    <div className="fixed inset-x-0 top-0 bottom-[var(--barre-app)] z-10 flex flex-col bg-sand">
       <div className="bg-white border-b border-indigo/[0.08]">
         <div className="mx-auto max-w-2xl h-14 px-2 flex items-center gap-2">
           <Retour href={retour.href} libelle={retour.libelle} />

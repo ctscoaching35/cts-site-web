@@ -35,7 +35,7 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
   const gratuit = estGratuit(acces);
   const coache = !gratuit && await versionCoachee();
   return (
-    <div className="min-h-screen bg-sand pb-24">
+    <div className="min-h-screen bg-sand pb-[calc(var(--barre-app)+10px)]">
       {/* L'annonce d'installation de Chrome et Edge arrive tôt, parfois avant que l'app l'écoute : gardée dès le chargement,
           pour le bouton « Installer l'app » (components/app/Installation.tsx ; retour du coach du 20/10/2026). */}
       <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALLATION }} />

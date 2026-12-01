@@ -1,0 +1,105 @@
+import Link from 'next/link';
+import clsx from 'clsx';
+import s from './habillage/habillage.module.css';
+import { Frise, Ic, LogoPuce, Pastille, PastilleEtat, type PICTOS } from './habillage/Pieces';
+import { Filo, PlaceFixe } from './habillage/PlaceFixe';
+import type { Famille } from '@/lib/app/bibliotheque';
+import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
+import { aDesTests, type TestsGratuits } from '@/lib/app/profilGratuit';
+import { formate, frise, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
+import { A_LIRE, fichesEnAvant, nombreDeFiches } from '@/lib/app/vitrine';
+
+// L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
+// saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
+// ni fiche « prête » ou « à compléter » : rien de cela n'est codé.
+export default function AccueilCompte({ initiales, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '' }: {
+  initiales: string; courses: Course[];
+  // Faux quand la table du calendrier manque : l'ajout est masqué.
+  disponible: boolean;
+  dossiers: number; tests: TestsGratuits; jour: string; familles: Famille[]; planOuvert: boolean;
+  // La démonstration locale : le paramètre gardé sur les liens vers le calendrier.
+  suite?: string;
+}) {
+  const pro = prochaine(courses, jour);
+  const calendrier = `/app/courses${suite ? `?${suite}` : ''}`;
+  const ajout = `/app/courses?ajout=1${suite ? `&${suite}` : ''}`;
+  const n = nombreDeFiches(familles);
+  const jm = pro ? joursAvant(pro.date, jour) : 0;
+  return (
+    <main className={s.racine}>
+      <div className={clsx(s.bandeau, s.coache, s.contours)}>
+        <div className={s.heroTop}>
+          <LogoPuce href="/app" />
+          <Pastille href="/app/compte" initiales={initiales} />
+        </div>
+        <h1 className="sr-only">Accueil</h1>
+        <div className={s.zonePro}>
+          {pro ? (
+            <Link href={calendrier} className={clsx(s.prochaine, s.press)}>
+              <span className={s.eyebrow}>Ta prochaine course</span>
+              <span>
+                <span className={s.h2}>{pro.nom}</span>
+                <span className={s.meta}>{formate(pro.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {mesure(pro)}</span>
+                {pro.etat && <PastilleEtat etat={pro.etat} />}
+              </span>
+              <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>
+            </Link>
+          ) : (
+            <div className={s.prochaine}>
+              <span className={s.eyebrow}>Ta saison</span>
+              <span>
+                <span className={s.h2}>{courses.length ? 'Aucune course à venir' : disponible ? 'Ajoute ta première course' : 'Aucune course pour l’instant'}</span>
+                <span className={s.meta}>{!disponible ? 'Le dossier d’une course, avec sa date, la place dans ta saison.'
+                  : courses.length ? 'Ajoute la prochaine à ta saison.' : 'Un nom et une date suffisent pour commencer ta saison.'}</span>
+              </span>
+            </div>
+          )}
+          {courses.length > 0 && (
+            <Link href={calendrier} className={clsx(s.saisonMini, s.press)}>
+              <span className={s.teteSaison}><b>Ta saison</b><span>{resumeAVenir(courses, jour)}</span></span>
+              <Frise mois={frise(courses, jour)} />
+            </Link>
+          )}
+          <div className={s.gestes}>
+            {courses.length > 0 && <Link href={calendrier} className={clsx(s.btn, s.clair, s.press)}>Voir ma saison</Link>}
+            {disponible ? (
+              <Link href={ajout} className={clsx(s.btn, courses.length ? s.fant : s.clair, s.press)}><Ic p="plus" />Ajouter une course</Link>
+            ) : !courses.length && <Link href="/app/courses/nouvelle" className={clsx(s.btn, s.clair, s.press)}>Créer un dossier de course</Link>}
+          </div>
+        </div>
+      </div>
+
+      <div className={s.corps}>
+        <div className={s.titreS}><h2>Tes quatre outils</h2></div>
+        <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
+        <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
+        <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
+        <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat={`${n} fiches`} />
+
+        <Filo />
+
+        <div className={s.titreS}><h2>{pro ? 'À lire avant ta prochaine course' : 'À lire'}</h2></div>
+        <div className={s.liste}>
+          {fichesEnAvant(familles, A_LIRE).map((f) => (
+            <Link key={f.slug} href={`/app/bibliotheque/${f.slug}`}>
+              <span><b>{f.titre}</b><span>{f.texte}</span></span><Ic p="chevron" />
+            </Link>
+          ))}
+          <Link href="/app/bibliotheque" className={s.toute}>Toute la bibliothèque ›</Link>
+        </div>
+
+        <PlaceFixe planOuvert={planOuvert} />
+      </div>
+    </main>
+  );
+}
+
+function Outil({ href, ton, picto, titre, etat }: { href: string; ton?: 'n' | 'v' | 'm'; picto: keyof typeof PICTOS; titre: string; etat: string }) {
+  return (
+    <Link href={href} className={clsx(s.rang, s.outil, s.press)}>
+      <span className={clsx(s.rond, ton && s[ton])}><Ic p={picto} taille="m" /></span>
+      <span className={s.txt}><b>{titre}</b><span>{etat}</span></span>
+      <Ic p="chevron" />
+    </Link>
+  );
+}

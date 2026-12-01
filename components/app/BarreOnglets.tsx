@@ -10,9 +10,7 @@ import { CHEMIN_ONGLET, ordreDesOnglets, ongletAllume, TITRE_ONGLET, type CleOng
 // Une seule app, deux jeux d'onglets (refonte de l'app payante, décisions du coach du 16/11/2026 ; lib/app/ongletsApp.ts) :
 // visiteur et compte gratuit, Accueil, Courses, Profil, Bibliothèque ; acheteur et coaché, Accueil, Plan, Courses, Profil,
 // Bibliothèque. « Données » (dans Plan) et « Compte » (les initiales de l'en-tête) ne sont plus des onglets. En bas sur
-// téléphone, comme une app. Lot 1 : le coaché a les quatre mêmes onglets. Hauteur fixe (h-16, plus la zone sûre de
-// l'iPhone) : la fiche ouverte dans l'app s'accroche juste
-// au-dessus.
+// téléphone, comme une app. Lot 1 : le coaché a les quatre mêmes onglets.
 const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const ICONES: Record<CleOnglet, React.ReactNode> = {
   accueil: <><path d="M3 11l9-8 9 8" {...trait} /><path d="M5 10v10h14V10" {...trait} /></>,
@@ -51,34 +49,42 @@ export default function BarreOnglets({ gratuit = false, coache = false }: { grat
   const depuisUneFiche = Boolean(params.get('garder'));
   // En démonstration, la version coachée se dit par l'adresse (?coache=1, main, sansobjectif).
   const liste = ordreDesOnglets(gratuit, coache || ['coache', 'main', 'sansobjectif'].some((cle) => params.get(cle) === '1'));
+  // La barre « flottante indigo » (lot 2, maquette v5, variante 1) : l'onglet ouvert en pastille menthe. Sa hauteur totale
+  // est --barre-app (app/globals.css) : la page garde cette place en bas, la fiche ouverte s'arrête au-dessus.
+  const quatre = liste.length === 4;
   return (
     <nav
+      data-barre-app
       aria-label="Navigation de l’app"
-      className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-indigo/10 pb-[env(safe-area-inset-bottom)]"
+      className="pointer-events-none fixed bottom-0 inset-x-0 z-20 pt-3 pb-[calc(10px+env(safe-area-inset-bottom,0px))] bg-gradient-to-b from-sand/0 to-sand to-60%"
       // Une marge sur les côtés : les coins arrondis de l'iPhone coupaient le « A » d'« Aujourd'hui »
       // (retour du coach du 07/10/2026).
-      style={{ paddingLeft: 'max(4px, env(safe-area-inset-left))', paddingRight: 'max(4px, env(safe-area-inset-right))' }}
+      style={{ paddingLeft: 'max(12px, env(safe-area-inset-left))', paddingRight: 'max(12px, env(safe-area-inset-right))' }}
     >
-      <ul className={clsx('mx-auto max-w-2xl grid', liste.length === 4 ? 'grid-cols-4' : 'grid-cols-5')}>
-        {liste.map((cle) => (
-          <li key={cle}>
-            <Link
-              href={`${CHEMIN_ONGLET[cle]}${suite}`}
-              aria-current={ongletAllume(cle, chemin, gratuit, depuisUneFiche) ? 'page' : undefined}
-              className={clsx(
-                'relative flex flex-col items-center justify-center gap-[3px] h-16 text-[0.656rem] tracking-tight whitespace-nowrap',
-                ongletAllume(cle, chemin, gratuit, depuisUneFiche) ? 'text-teal font-bold' : 'text-[#5E5C78] font-semibold hover:text-indigo'
-              )}
-            >
-              {/* Le trait vert au-dessus de l'onglet ouvert (maquette du 30/11/2026). */}
-              {ongletAllume(cle, chemin, gratuit, depuisUneFiche) && <span aria-hidden className="absolute top-0 left-1/2 -ml-3.5 w-7 h-[3px] rounded-b-[3px] bg-teal" />}
-              <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden>
-                {ICONES[cle]}
-              </svg>
-              {TITRE_ONGLET[cle]}
-            </Link>
-          </li>
-        ))}
+      {/* Cinq onglets (l'acheteur) : chacun la largeur de son nom, pour que « Bibliothèque » tienne sur un petit écran. */}
+      <ul className={clsx('pointer-events-auto mx-auto max-w-md gap-0.5 p-[5px] rounded-[26px] bg-indigo shadow-[0_16px_30px_-14px_rgba(33,31,56,0.8)]',
+        quatre ? 'grid grid-cols-4' : 'flex')}>
+        {liste.map((cle) => {
+          const ouvert = ongletAllume(cle, chemin, gratuit, depuisUneFiche);
+          return (
+            <li key={cle} className={clsx('min-w-0', !quatre && 'flex-auto')}>
+              <Link
+                href={`${CHEMIN_ONGLET[cle]}${suite}`}
+                aria-current={ouvert ? 'page' : undefined}
+                className={clsx(
+                  'flex flex-col items-center justify-center gap-[3px] h-[54px] px-0.5 rounded-[21px] tracking-tight whitespace-nowrap transition-colors',
+                  quatre ? 'text-[0.656rem]' : 'text-[0.625rem]',
+                  ouvert ? 'bg-[#8FD1C3] text-indigo font-extrabold' : 'text-[#C2C0D8] font-semibold hover:text-white'
+                )}
+              >
+                <svg viewBox="0 0 24 24" className="w-[23px] h-[23px]" aria-hidden>
+                  {ICONES[cle]}
+                </svg>
+                {TITRE_ONGLET[cle]}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

@@ -51,21 +51,7 @@
 .profil.clair { color: var(--vert); }
 .corps { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 28px; }
 .corps.monte { padding-top: 0; margin-top: -30px; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tuile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 16px; border-radius: var(--rayon); text-align: left; color: var(--blanc); box-shadow: 0 14px 30px -18px rgba(33, 31, 56, .6); }
-.tuile.v { background: var(--vert); }
-.tuile.m { background: var(--menthe); color: var(--indigo); }
-.deco { position: absolute; right: -22px; top: -16px; width: 128px; height: 128px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .17; pointer-events: none; }
-.tuile > *:not(.deco) { position: relative; }
-.tuile .rond { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 255, 255, .16); }
-.tuile.m .rond { background: rgba(47, 45, 78, .12); }
-.tuile b { font-size: 16.5px; line-height: 1.2; font-weight: 800; margin-top: auto; }
-.tuile .t { font-size: 12px; line-height: 1.4; color: #E8EFE3; }
-.tuile.m .t { color: var(--indigo); }
 .rang { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 12px; border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); text-align: left; }
-.affiche { display: block; width: 100%; border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); overflow: hidden; }
-.affiche img { display: block; width: 100%; height: auto; }
-.affiche > span { border: 0; border-radius: 0; }
 .rang .rond, .carteSaison .rond { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px; background: var(--sauge); color: var(--vert); flex: none; }
 .rang .rond.v { background: var(--vert); color: var(--blanc); }
 .rang .rond.m { background: var(--menthe); color: var(--indigo); }
@@ -77,28 +63,59 @@
 .note { padding: 0 4px; font-size: 12px; line-height: 1.5; color: var(--gris); }
 .note a { display: inline-block; padding: 13px 0; font-weight: 700; color: var(--vert); }
 
-.coaching { margin: 10px -16px -28px; background: var(--indigo); color: var(--blanc); padding-bottom: 28px; }
-.coachingPhoto { position: relative; aspect-ratio: 3/2; overflow: hidden; }
-.coachingPhoto img { width: 100%; height: 100%; object-fit: cover; }
-.coachingPhoto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(47, 45, 78, 0) 50%, rgba(47, 45, 78, .85) 86%, var(--indigo) 100%); }
-.coachingPhoto figcaption { position: absolute; left: 20px; bottom: 14px; z-index: 1; font-size: 12px; font-weight: 700; color: var(--blanc); letter-spacing: .02em; }
-.coachingIn { display: flex; flex-direction: column; gap: 14px; padding: 6px 20px 0; }
-.coachingIn .eyebrow { color: var(--menthe); }
-.coachingIn h2 { font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
-.coachingIn p { font-size: 13.5px; line-height: 1.55; color: #E8EFE3; }
-.coachingIn p.coachsTitre { font-weight: 700; color: var(--blanc); }
-.coachs { display: grid; grid-template-columns: 1fr; gap: 10px; }
-.coach { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); }
+/* Les accueils du visiteur et du compte gratuit (lot 2, maquette v5). */
+.piliers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pilier { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 158px; padding: 12px 13px; border-radius: var(--rayon); text-align: left; color: var(--blanc); box-shadow: 0 14px 30px -20px rgba(33, 31, 56, .6); min-width: 0; }
+.pilier.n { background: var(--indigo); }
+.pilier.v { background: var(--vert); }
+.pilier.m { background: var(--menthe); color: var(--indigo); }
+.pilier.b { background: var(--blanc); color: var(--indigo); border: 1px solid var(--sauge); }
+.pilier .rond { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 13px; background: rgba(255, 255, 255, .16); margin-bottom: 2px; }
+.pilier.m .rond { background: rgba(47, 45, 78, .12); }
+.pilier.b .rond { background: var(--sauge); color: var(--vert); }
+.pilier b { font-size: 15px; line-height: 1.2; font-weight: 800; }
+.pilier .t { font-size: 11.5px; line-height: 1.4; }
+.pilier .ou { margin-top: auto; padding-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.filo { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--rayon); background: var(--sauge); }
+.filo .eyebrow { font-size: 10px; color: var(--vert); }
+.filo ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.filo li { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; border-radius: 14px; background: var(--blanc); }
+.filo li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: var(--vert); font-weight: 800; }
+.filo li b { font-size: 12px; line-height: 1.2; font-weight: 800; color: var(--indigo); }
+.filo li span { font-size: 10.5px; line-height: 1.3; color: var(--gris); }
+.filo li i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--vert); }
+.titreS { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 0 4px; }
+.titreS h2 { font-size: 19px; font-weight: 800; color: var(--indigo); letter-spacing: -.01em; line-height: 1.2; }
+.mq { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.vitrine { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
+.vitrine::-webkit-scrollbar { display: none; }
+.fichette { flex: none; width: 176px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--sauge); border-radius: 16px; background: var(--blanc); text-align: left; }
+.fichette .fa { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.fichette .fa i { display: block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.fichette b { font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--indigo); }
+.fichette .d { font-size: 11.5px; line-height: 1.4; color: var(--gris); }
+.fichette.tout { justify-content: center; align-items: center; gap: 8px; background: var(--indigo); border: 0; color: var(--blanc); text-align: center; }
+.fichette.tout b { color: var(--blanc); }
+
+/* La place fixe : le coaching, et le plan quand les plans sont en vente. */
+.offres { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; padding: 20px 16px; border-radius: var(--rayon); background-color: var(--indigo); color: var(--blanc); }
+.offres > .eyebrow { color: var(--menthe); }
+.offres h2 { font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+.offres > p { font-size: 13.5px; line-height: 1.55; color: #E8EFE3; }
+.offresPhoto img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.offresPhoto figcaption { padding: 8px 2px 0; font-size: 12px; font-weight: 700; color: #E8EFE3; }
+.coachs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.coach { padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); }
 .coach b { display: block; font-size: 14.5px; font-weight: 800; }
-.coach span { display: block; font-size: 12px; line-height: 1.45; color: #D9DEE9; margin-top: 3px; }
-.coach b + span { margin-top: 6px; }
-.portes { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.coach span { display: block; font-size: 12px; line-height: 1.4; color: #D9DEE9; margin-top: 4px; }
+.coach span.sp { color: var(--menthe); font-weight: 700; }
 .porte { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 16px; border-radius: var(--rayon); }
 .porte.pourCoaching { background: var(--creme); color: var(--encre); }
 .porte.pourPlan { border: 1px solid rgba(255, 255, 255, .28); }
 .porte h3 { font-size: 18px; font-weight: 800; line-height: 1.2; color: var(--indigo); }
 .porte.pourPlan h3 { color: var(--blanc); }
 .porte.pourCoaching p { color: var(--gris); }
+.porte.pourPlan p { color: #E8EFE3; }
 .porte p { font-size: 13px; line-height: 1.5; }
 .prix { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .prix b { font-size: 28px; font-weight: 800; color: var(--indigo); letter-spacing: -.02em; line-height: 1; }
@@ -107,6 +124,33 @@
 .etapes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--indigo); }
 .porte.pourPlan .etapes { color: var(--menthe); }
 .etapes .ic { opacity: .6; }
+
+/* L'accueil du compte : la saison dans le bandeau, les outils, les fiches à lire. */
+.saisonMini { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px 12px 10px; border-radius: 16px; background: rgba(255, 255, 255, .07); color: var(--blanc); }
+.teteSaison { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.teteSaison b { font-size: 14.5px; font-weight: 800; }
+.teteSaison span { font-size: 12px; color: #C9C7DC; }
+.saisonMini .frise { margin: 0; padding: 8px 2px 6px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.saisonMini .frise i { border-color: var(--menthe); }
+.saisonMini .frise i.p { background: var(--menthe); }
+.saisonMini .frise i.x { border-color: #8583A3; }
+.saisonMini .frise i.p.x { background: #8583A3; }
+.saisonMini .l { color: #B9B7CF; }
+.saisonMini .mois.ici .l { color: var(--indigo); background: var(--menthe); }
+.gestes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.gestes .btn { min-height: 46px; padding: 0 10px; font-size: 13px; }
+.btn.fant { background: transparent; border: 1.5px solid rgba(255, 255, 255, .6); }
+.rang.outil { min-height: 72px; gap: 12px; }
+.rang.outil .rond { width: 48px; height: 48px; }
+.rang .rond.n { background: var(--indigo); color: var(--menthe); }
+.liste { display: flex; flex-direction: column; padding: 4px 16px; border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); }
+.liste a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 10px 0; border-top: 1px solid var(--sauge); }
+.liste a:first-child { border-top: 0; }
+.liste a > span { min-width: 0; }
+.liste a b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--indigo); }
+.liste a span span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--gris); }
+.liste .ic { color: var(--gris); }
+.liste a.toute { justify-content: flex-start; min-height: 44px; font-size: 12.5px; font-weight: 700; color: var(--vert); }
 
 .bandeau.coache { padding-bottom: 18px; }
 .bandeau.coache .heroTxt { padding: 14px 20px 0; gap: 4px; }
@@ -249,7 +293,7 @@
 .suite { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .lienDiscret { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 0; background: none; color: var(--vert); font-size: 13.5px; font-weight: 700; text-align: center; }
 .lienDiscret.danger { color: #9A3B2C; }
-.toast { position: fixed; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 50; max-width: 40rem; margin: 0 auto; padding: 13px 16px; border-radius: 14px; background: var(--indigo-nuit); color: var(--blanc); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--barre-app) + 4px); z-index: 50; max-width: 40rem; margin: 0 auto; padding: 13px 16px; border-radius: 14px; background: var(--indigo-nuit); color: var(--blanc); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 .toast:empty { display: none; }
 
 /* La carte « compte gratuit » : le visiteur qui crée son compte pour son calendrier. */

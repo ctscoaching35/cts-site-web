@@ -2,6 +2,7 @@
  * Des courses INVENTÉES (celles de la maquette du lot 1), placées autour du jour affiché, pour relire le calendrier à
  * l'écran. Démonstration seulement : jamais importé en production.
  */
+import { calculer, SAISIE_VIDE, type TestsGratuits } from './profilGratuit';
 import { COURSE_VIDE, type Course } from './saison';
 
 const apres = (jour: string, n: number) => new Date(Date.parse(`${jour}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -20,4 +21,10 @@ export function coursesInventees(jour: string): Course[] {
     c('marais', 'La Boucle des Marais', 202, 12, 110, false, { etat: 'attente' }),
     c('combes', 'Grande Traversée des Sept Combes', 271, 80, 4600, true, { etat: 'tirage', ouverture: `${apres(jour, 51)}T10:00`, lien: 'https://sept-combes.example/tirage' }),
   ];
+}
+
+// Un test de vitesse critique inventé (3 et 12 minutes), calculé comme celui d'un compte.
+export function testsInventes(): TestsGratuits {
+  const c = calculer({ ...SAISIE_VIDE, e1t: '3', e1d: '780', e2t: '12', e2d: '2760' }, '2026-01-01');
+  return c.ok ? c.tests : {};
 }

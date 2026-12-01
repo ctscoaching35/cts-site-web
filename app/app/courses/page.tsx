@@ -62,9 +62,11 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
     );
   }
   const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
-  // La démonstration (développement seulement) : ?compte=1 montre le calendrier d'un compte gratuit, rempli.
+  // La démonstration (développement seulement) : ?compte=1 montre le calendrier d'un compte gratuit, rempli ; ?compte=vide,
+  // celui d'un compte neuf. ?ajout=1 (depuis l'accueil) ouvre le panneau « Ajouter une course ».
   const demonstration = !supabaseConfigure() && demonstrationOuverte();
-  if (genre === 'visiteur' && !(demonstration && (await searchParams).compte === '1')) {
+  const { compte, ajout } = await searchParams;
+  if (genre === 'visiteur' && !(demonstration && (compte === '1' || compte === 'vide'))) {
     return (
       <>
         <EnTeteDesCourses acces={acces} genre={genre} />
@@ -75,11 +77,11 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
       </>
     );
   }
-  const saison = demonstration ? { courses: await coursesDeDemonstration(jour), sansDate: [], disponible: true }
+  const saison = demonstration ? { courses: compte === 'vide' ? [] : await coursesDeDemonstration(jour), sansDate: [], disponible: true }
     : await saisonDuCompte(acces.compteId ?? '', true);
   return (
     <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={jour} coache={false}
-      demonstration={demonstration} accueil="/app"
+      demonstration={demonstration} accueil={demonstration ? `/app?compte=${compte}` : '/app'} ajoutOuvert={ajout === '1'}
       compte={{ href: '/app/compte', initiales: (acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS' }}
       creerDossier="/app/courses/nouvelle" proposerObjectif={null} />
   );

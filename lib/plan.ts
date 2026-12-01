@@ -19,7 +19,7 @@ export type ConfigPlan = {
   formats_par_niveau?: Record<string, string[]>;
   // La course de référence de l'ultra et du Trail Long de plus de 10 h (P2, 30/10/2026) : sa part minimale du km-effort.
   porte_ultra?: { part_min: number; temps_tl_h: number };
-  formats: { code: string; nom: string; bornes: string }[];
+  formats: { code: string; nom: string; bornes?: string }[];
   formats_par_distance?: [string, number | null, boolean][];
   durees_par_format: Record<string, number[]>;
   freq_min_par_format?: Record<string, number>;
@@ -473,7 +473,8 @@ export function noteFormat(c: Champs, config: ConfigPlan, coach = false): string
   if (!c.format) return null;
   const nom = (code: string) => {
     const f = config.formats.find((x) => x.code === code);
-    return f ? `${f.nom} (${f.bornes})` : code;
+    // Le moteur v1 ne donne plus que le code et le nom d'un format : les bornes, quand elles viennent.
+    return f ? (f.bornes ? `${f.nom} (${f.bornes})` : f.nom) : code;
   };
   if (formatOuvert(c, config, coach)) return `Ta course est un ${nom(c.format)}.`;
   const ouverts = config.formats_par_niveau?.[c.niveau] ?? [];

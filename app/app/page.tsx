@@ -2,10 +2,18 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import AccueilAthlete from '@/components/app/AccueilAthlete';
 import AccueilCoache from '@/components/app/AccueilCoache';
+import AccueilCompte from '@/components/app/AccueilCompte';
 import { COOKIE_BIENVENUE, COOKIE_DEMARRAGE, COOKIE_MONTRE, demarrageMasque, montreCochee } from '@/lib/app/bienvenue';
 import type { Metadata } from 'next';
 import AccueilGratuit from '@/components/app/AccueilGratuit';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
+import { lireBibliotheque } from '@/lib/app/bibliotheque';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
+import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
+import { coursesDeDemonstration, testsDeDemonstration } from '@/lib/app/demonstrationSaison';
+import { saisonDuCompte } from '@/lib/app/saisonDonnees';
+import { supabaseConfigure } from '@/lib/app/supabase';
+import { planOuvert } from '@/lib/planAcces';
 import { contexte, lien, objectifAVenir, type Recherche } from '@/lib/app/contexte';
 import { nombreDeDossiers } from '@/lib/app/dossiersGratuit';
 
@@ -17,7 +25,25 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
   // L'app gratuite (lot A1), seulement quand l'interrupteur l'ouvre pour lui : un visiteur ou un compte sans plan. Sinon, rien
   // ne change.
   const acces = await lireAcces();
-  if (estGratuit(acces)) return <AccueilGratuit acces={acces} />;
+  if (estGratuit(acces)) {
+    const [familles, plans] = [lireBibliotheque(), await planOuvert()];
+    const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    // La démonstration (développement seulement) : ?compte=1 montre l'accueil d'un compte gratuit rempli, ?compte=vide un
+    // compte neuf.
+    const demo = !supabaseConfigure() && demonstrationOuverte() ? (await searchParams).compte : undefined;
+    if (demo === '1' || demo === 'vide') {
+      const rempli = demo === '1';
+      return <AccueilCompte initiales="C" courses={rempli ? await coursesDeDemonstration(jour) : []} disponible
+        dossiers={rempli ? 1 : 0} tests={rempli ? await testsDeDemonstration() : {}} jour={jour} familles={familles} planOuvert={plans} suite={`compte=${demo}`} />;
+    }
+    if (acces.cas === 'gratuit' && acces.compteId) {
+      const [saison, profil, dossiers] = await Promise.all([
+        saisonDuCompte(acces.compteId, true), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
+      return <AccueilCompte initiales={(acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} courses={saison.courses}
+        disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} />;
+    }
+    return <AccueilGratuit familles={familles} planOuvert={plans} />;
+  }
   const ctx = await contexte(searchParams, { sansObjectif: true });
   // La première fois sur cet appareil : l'écran de bienvenue d'un acheteur (cadrage, 2.6), son avertissement santé lu
   // avant d'entrer ; un coaché entre directement (décision coach du 20/10/2026).

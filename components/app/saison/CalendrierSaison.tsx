@@ -28,6 +28,8 @@ type Props = {
   // Un coaché : le chemin pour proposer un objectif à son coach.
   proposerObjectif: string | null;
   sansDate?: { id: string; nom: string }[];
+  // Venu de « Ajouter une course » sur l'accueil : le panneau d'ajout est déjà ouvert.
+  ajoutOuvert?: boolean;
 };
 
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
@@ -53,7 +55,7 @@ export default function CalendrierSaison(p: Props) {
   useEffect(() => { setCourses(p.courses); }, [p.courses]);
   const [passeesOuvertes, setPasseesOuvertes] = useState(false);
   // null : fermé ; '+' : l'ajout ; sinon la clé de la course regardée.
-  const [panneau, setPanneau] = useState<string | null>(null);
+  const [panneau, setPanneau] = useState<string | null>(p.ajoutOuvert && disponible ? '+' : null);
   const [toast, setToast] = useState('');
   const minuterie = useRef<ReturnType<typeof setTimeout>>();
   const dire = (message: string) => {

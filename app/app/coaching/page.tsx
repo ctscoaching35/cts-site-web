@@ -4,6 +4,7 @@ import EnTeteGratuit from '@/components/app/EnTeteGratuit';
 import FormulaireCoaching, { type CourseDuCompte } from '@/components/app/FormulaireCoaching';
 import { pageGratuite } from '@/lib/app/accesGratuit';
 import { reponsesSures } from '@/lib/app/coachingRegles';
+import { coursesPourCoaching } from '@/lib/app/coursesPourCoaching';
 import { clientServeur } from '@/lib/app/supabase';
 import { gratuitOuvert } from '@/lib/app/gratuit';
 
@@ -25,12 +26,10 @@ export default async function Coaching() {
   const acces = await pageGratuite();
   if (acces.cas === 'visiteur' || !acces.compteId) redirect('/app/me-connecter?suite=/app/coaching');
   const supabase = await clientServeur();
-  const { data: lignes } = await supabase.from('courses_gratuites').select('id, nom, course_date, distance_km, dplus_m')
-    .eq('compte_id', acces.compteId).order('course_date', { ascending: true, nullsFirst: false });
-  const courses: CourseDuCompte[] = (lignes ?? []).map((c) => ({
-    id: String(c.id), nom: String(c.nom),
-    resume: [c.course_date ? jourCourt(c.course_date) : null, c.distance_km != null ? `${Number(c.distance_km).toLocaleString('fr-FR')} km` : null,
-      c.dplus_m != null ? `${Number(c.dplus_m).toLocaleString('fr-FR')} m D+` : null].filter(Boolean).join(' · '),
+  const courses: CourseDuCompte[] = (await coursesPourCoaching(acces.compteId)).map((c) => ({
+    id: c.id, nom: c.nom,
+    resume: [c.date ? jourCourt(c.date) : null, c.distance_km != null ? `${c.distance_km.toLocaleString('fr-FR')} km` : null,
+      c.dplus_m != null ? `${c.dplus_m.toLocaleString('fr-FR')} m D+` : null].filter(Boolean).join(' · '),
   }));
   const { data: d } = await supabase.from('demandes_coaching').select('reponses, sante, consentement_sante_le, telephone, moments, envoyee_le, statut')
     .eq('compte_id', acces.compteId).maybeSingle();

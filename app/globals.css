@@ -6,6 +6,13 @@
   --color-teal: #0c6e5f;
   --color-indigo: #2f2d4e;
   --color-sand: #f3f7f0;
+  /* La place de la barre d'onglets de l'app (components/app/BarreOnglets.tsx), zone sûre de l'iPhone comprise. */
+  --barre-app: calc(86px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Un champ de formulaire mis au point ne s'arrête jamais sous la barre d'onglets. */
+html:has(nav[data-barre-app]) {
+  scroll-padding-bottom: calc(var(--barre-app) + 12px);
 }
 
 html {
