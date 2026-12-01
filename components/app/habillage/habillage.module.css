@@ -61,7 +61,7 @@
 .txt .eyebrow { font-size: 10px; color: var(--vert); }
 .rang > .ic, .pied > .ic { color: var(--gris); }
 .note { padding: 0 4px; font-size: 12px; line-height: 1.5; color: var(--gris); }
-.note a { display: inline-block; padding: 13px 0; font-weight: 700; color: var(--vert); }
+.note a { display: block; width: fit-content; padding: 13px 0; font-weight: 700; color: var(--vert); }
 
 /* Les accueils du visiteur et du compte gratuit (lot 2, maquette v5). */
 .piliers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -138,7 +138,7 @@
 .saisonMini .l { color: #B9B7CF; }
 .saisonMini .mois.ici .l { color: var(--indigo); background: var(--menthe); }
 .gestes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
-.gestes .btn { min-height: 46px; padding: 0 10px; font-size: 13px; }
+.gestes .btn { min-height: 46px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
 .btn.fant { background: transparent; border: 1.5px solid rgba(255, 255, 255, .6); }
 .rang.outil { min-height: 72px; gap: 12px; }
 .rang.outil .rond { width: 48px; height: 48px; }
