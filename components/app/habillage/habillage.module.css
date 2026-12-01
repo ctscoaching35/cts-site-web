@@ -590,8 +590,8 @@
   .bande, .photoTexte { margin-top: 22px; }
   .offres:not(.plusLoin) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; padding: 32px; align-items: start; }
   .offres:not(.plusLoin) > .eyebrow, .offres:not(.plusLoin) > h2 { grid-column: 1 / -1; }
-  .offres .offresPhoto { grid-column: 1; grid-row: span 3; }
-  .offres .coachs, .offres .offresPhoto ~ p { grid-column: 2; }
+  .offres .offresPhoto { grid-column: 1; }
+  .offres .offresTexte { grid-column: 2; align-self: center; }
   .porte { align-self: stretch; }
   .porte.pourCoaching:last-child { grid-column: 1 / -1; }
 
@@ -761,6 +761,17 @@
 .cle.m { background-color: var(--menthe); color: var(--indigo); }
 .cle .eyebrow { opacity: .8; }
 .cle p { font-size: var(--t-chiffre); font-weight: 600; line-height: 1.5; }
+/* Le texte de présentation à côté de la photo : une seule cellule, pour que les espaces restent réguliers. */
+.offresTexte { display: flex; flex-direction: column; gap: 14px; }
+.offresTexte > p { font-size: var(--t-texte); line-height: 1.6; color: var(--sur-indigo); }
+/* Le contenu libre d'une bande (texte d'une fiche) : introduction, cartes translucides, tableau sur fond indigo. */
+div.verres { display: flex; flex-direction: column; gap: 14px; }
+.verres > p { font-size: var(--t-texte); line-height: 1.55; color: var(--sur-indigo); }
+.verres :global(.tableau) { overflow-x: auto; border: 1px solid var(--verre-bord); border-radius: var(--rayon-bloc); background: var(--verre); }
+.verres table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: var(--t-detail); color: var(--sur-indigo); }
+.verres th { padding: 12px 16px; text-align: left; font-size: var(--t-sur); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--menthe); }
+.verres td { padding: 12px 16px; border-top: 1px solid var(--verre-bord); vertical-align: top; line-height: 1.5; }
+.verres td:first-child { width: 22%; font-weight: 700; color: var(--blanc); }
 /* Les cartes translucides d'une bande indigo. */
 .verres ul, ul.verres { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .verres li { font-size: var(--t-detail); line-height: 1.55; color: var(--sur-indigo); }

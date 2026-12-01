@@ -51,11 +51,28 @@ export function lireFiche(slug: string): FicheLue | null {
   const corpsBrut = premier(html, /<main[^>]*>([\s\S]*?)<\/main>/);
   if (!titre || !corpsBrut) return null;
   const sansNote = corpsBrut.replace(/<!--[\s\S]*?-->/g, '');
-  const retenir = premier(sansNote, /<div class="retenir">\s*<p>([\s\S]*?)<\/p>\s*<\/div>/).replace(/^\s*<strong>À retenir\.?<\/strong>\.?\s*/, '');
-  const coaching = premier(sansNote, /<div class="essentiel">([\s\S]*?)<\/div>/);
-  const corps = sansNote
-    .replace(/<div class="retenir">[\s\S]*?<\/div>/, '')
-    .replace(/<div class="essentiel">[\s\S]*?<\/div>/, '')
+  // Un bloc <div class="…"> sorti du corps, en comptant les <div> imbriqués (un tableau peut s'y trouver).
+  const bloc = (classe: string) => {
+    const debut = sansNote.indexOf(`<div class="${classe}">`);
+    if (debut < 0) return null;
+    const ouverture = sansNote.indexOf('>', debut) + 1;
+    let profondeur = 1;
+    const re = /<(\/?)div\b[^>]*>/g;
+    re.lastIndex = ouverture;
+    for (let m = re.exec(sansNote); m; m = re.exec(sansNote)) {
+      profondeur += m[1] ? -1 : 1;
+      if (profondeur === 0) return { interieur: sansNote.slice(ouverture, m.index), debut, fin: m.index + m[0].length };
+    }
+    return null;
+  };
+  const blocRetenir = bloc('retenir');
+  const blocCoaching = bloc('essentiel');
+  const retenir = (blocRetenir ? premier(blocRetenir.interieur, /<p>([\s\S]*?)<\/p>/) : '').replace(/^\s*<strong>À retenir\.?<\/strong>\.?\s*/, '');
+  const coaching = blocCoaching?.interieur ?? '';
+  const retires = [blocRetenir, blocCoaching].filter((b): b is NonNullable<typeof b> => Boolean(b)).sort((a, b) => b.debut - a.debut);
+  let corps = sansNote;
+  for (const b of retires) corps = corps.slice(0, b.debut) + corps.slice(b.fin);
+  corps = corps
     .replace(/href="\/bibliotheque\/([a-z0-9-]+)"/g, 'href="/app/bibliotheque/$1"')
     .replace(/href="\/(calculateur[a-z-]*)"/g, 'href="/app/calculateurs/$1"');
   return {
