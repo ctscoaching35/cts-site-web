@@ -13,7 +13,8 @@ import { Carte, CarteSombre, Surtitre } from '@/components/app/Ui';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { ajouterJours, dateLongue } from '@/lib/app/plan';
-import { clientServeur, clientService } from '@/lib/app/supabase';
+import { clientServeur, clientService, supabaseConfigure } from '@/lib/app/supabase';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { coachConnecte } from '@/lib/app/nolio';
 import { donneesTableau } from '@/lib/app/tableauDuPlan';
 import { plansVisibles } from '@/lib/legal';
@@ -40,21 +41,26 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
   const v9 = await moteurEstV9().catch(() => false);
   // Un compte gratuit (lot A1) : son adresse, se déconnecter, tout effacer. Un visiteur n'a pas de compte : l'accueil.
   const acces = await lireAcces();
-  if (acces.cas === 'visiteur') redirect('/app');
-  if (acces.cas === 'gratuit') {
+  // La démonstration (développement seulement) : ?compte=1 montre le compte gratuit, inventé.
+  const demoGratuite = !supabaseConfigure() && demonstrationOuverte() && acces.cas === 'visiteur' && (await searchParams).compte === '1';
+  if (acces.cas === 'visiteur' && !demoGratuite) redirect('/app');
+  if (acces.cas === 'gratuit' || demoGratuite) {
     // Lot A2 : l'accord à la liste e-mail (sa date) et sa demande de coaching, lues avec SA session.
-    const supabaseGratuit = await clientServeur();
-    const { data: profilG } = await supabaseGratuit.from('profils_gratuits').select('liste_email_le').eq('compte_id', acces.compteId ?? '').maybeSingle();
-    const { data: demandeG } = await supabaseGratuit.from('demandes_coaching').select('envoyee_le').eq('compte_id', acces.compteId ?? '').maybeSingle();
+    const supabaseGratuit = demoGratuite ? null : await clientServeur();
+    const { data: profilG } = supabaseGratuit ? await supabaseGratuit.from('profils_gratuits').select('liste_email_le').eq('compte_id', acces.compteId ?? '').maybeSingle()
+      : { data: { liste_email_le: null } };
+    const { data: demandeG } = supabaseGratuit ? await supabaseGratuit.from('demandes_coaching').select('envoyee_le').eq('compte_id', acces.compteId ?? '').maybeSingle()
+      : { data: { envoyee_le: '2026-11-24' } };
+    const email = demoGratuite ? 'alex@demonstration.test' : acces.email;
     return (
       <Page>
-        <Bandeau droite={<CoinGratuit cas="gratuit" email={acces.email} />}>
+        <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
           <Titre titre="Ton compte" />
           <div className={s.kId}>
-            <span className={s.av} aria-hidden="true">{(acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'}</span>
+            <span className={s.av} aria-hidden="true">{(email ?? '').trim().charAt(0).toUpperCase() || 'CTS'}</span>
             <span className={s.txtId}>
               <span className={s.eyebrow}>Connecté avec</span>
-              <b>{acces.email || 'un compte sans adresse'}</b>
+              <b>{email || 'un compte sans adresse'}</b>
               <span className={s.etiq}>Compte gratuit</span>
             </span>
           </div>

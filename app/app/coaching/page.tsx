@@ -4,7 +4,9 @@ import FormulaireCoaching, { type CourseDuCompte } from '@/components/app/Formul
 import { pageGratuite } from '@/lib/app/accesGratuit';
 import { reponsesSures } from '@/lib/app/coachingRegles';
 import { coursesPourCoaching } from '@/lib/app/coursesPourCoaching';
-import { clientServeur } from '@/lib/app/supabase';
+import { clientServeur, supabaseConfigure } from '@/lib/app/supabase';
+import { coursesDeDemonstration } from '@/lib/app/demonstrationSaison';
+import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { gratuitOuvert } from '@/lib/app/gratuit';
 
 // Le titre seulement quand l'app gratuite est ouverte pour cette visite : en mode « coupe », la page est introuvable et
@@ -21,8 +23,17 @@ export const dynamic = 'force-dynamic';
 const jourCourt = (iso: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })
   .format(new Date(`${iso}T12:00:00Z`)).replace(/^1 /, '1er ');
 
-export default async function Coaching() {
+export default async function Coaching({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
   const acces = await pageGratuite();
+  // La démonstration (développement seulement) : ?compte=1 montre le formulaire, avec des courses inventées ; l'envoi n'y fait rien.
+  if (!supabaseConfigure() && demonstrationOuverte() && (await searchParams).compte === '1') {
+    const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    return (
+      <FormulaireCoaching email="alex@demonstration.test" experienceConnue={null} envoyeeLe={null} demande={null}
+        courses={(await coursesDeDemonstration(jour)).filter((c) => c.date >= jour && c.etat !== 'paspris')
+          .map((c) => ({ id: c.cle, nom: c.nom, resume: jourCourt(c.date) }))} />
+    );
+  }
   if (acces.cas === 'visiteur' || !acces.compteId) redirect('/app/me-connecter?suite=/app/coaching');
   const supabase = await clientServeur();
   const courses: CourseDuCompte[] = (await coursesPourCoaching(acces.compteId)).map((c) => ({
