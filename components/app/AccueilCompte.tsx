@@ -86,7 +86,7 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
         <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
         <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
         <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
-        <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches et les calculateurs" />
+        <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches" />
         </div>
 
         <div className={s.rangeeLire}>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from '@/components/app/habillage/habillage.module.css';
-import { Ic, Pastille } from '@/components/app/habillage/Pieces';
+import { Pastille } from '@/components/app/habillage/Pieces';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import ToutesLesFiches from '@/components/app/ToutesLesFiches';
 import { Demonstration } from '@/components/app/EnTeteApp';
@@ -49,19 +49,6 @@ export default async function Bibliotheque({ searchParams }: { searchParams: Rec
         <Corps monte>
           <ToutesLesFiches familles={familles} suite="">
             <ALaUne familles={familles} suite="" />
-            <div className={s.titreS}><h2>Les calculateurs</h2><span className={s.mq}>avec tes chiffres</span></div>
-            <div className={s.duo}>
-              <Link href="/app/calculateurs/calculateur" className={clsx(s.pilier, s.v, s.press)}>
-                <span className={s.rond}><Ic p="pouls" taille="m" /></span>
-                <b>Ton profil de traileur</b>
-                <span className={s.t}>Tes tests de terrain donnent ta vitesse critique, ton style et tes zones.</span>
-              </Link>
-              <Link href="/app/calculateurs/calculateur-nutrition" className={clsx(s.pilier, s.m, s.press)}>
-                <span className={s.rond}><Ic p="nutrition" taille="m" /></span>
-                <b>Ta nutrition en course</b>
-                <span className={s.t}>Tes doses par heure : glucides, sodium, boisson, caféine.</span>
-              </Link>
-            </div>
           </ToutesLesFiches>
           <p className={s.note}>Chaque fiche s’ouvre dans l’app. Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
         </Corps>
