@@ -354,7 +354,7 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
         </div>
         <dl className={s.faitsN}>
           <div><dt>Distance</dt><dd>{c.km ? `${c.km.toLocaleString('fr-FR')} km` : '—'}</dd></div>
-          <div><dt>Dénivelé</dt><dd>{c.dplus != null ? `${c.dplus.toLocaleString('fr-FR')} m D+` : '—'}</dd></div>
+          <div><dt>Dénivelé +</dt><dd>{c.dplus != null ? `${c.dplus.toLocaleString('fr-FR')} m` : '—'}</dd></div>
           {passee ? <div><dt>Temps</dt><dd>{c.tempsS ? texteTemps(c.tempsS) : '—'}</dd></div>
             : c.resume?.temps ? <div><dt>Temps visé</dt><dd>{c.resume.temps}</dd></div>
               : aCreer ? <div><dt>Temps visé</dt><dd className={s.vide}>à remplir</dd></div>

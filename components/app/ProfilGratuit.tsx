@@ -226,8 +226,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             {coureur && (
               <section className={s.carte}>
                 <ul className={s.points}>
-                  <Apport picto="eclair" titre="Loin de ta course · ton point faible" texte={conseils.loin} />
-                  <Apport picto="fiche" titre="Près de ta course · ton point fort" texte={conseils.pres} />
+                  <Apport picto="eclair" titre="Loin de ta course" texte={conseils.loin} />
+                  <Apport picto="fiche" titre="Près de ta course" texte={conseils.pres} />
                 </ul>
                 <p className={s.aide}>{CONSEILS_GRATUITS.note}</p>
               </section>

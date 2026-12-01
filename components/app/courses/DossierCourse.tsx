@@ -208,7 +208,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
         </div>
         <dl className={s.faitsN}>
           <div><dt>Distance</dt><dd>{String(c.distance_km).replace('.', ',')} km</dd></div>
-          <div><dt>Dénivelé</dt><dd>{Math.round(c.dplus_m)} m D+</dd></div>
+          <div><dt>Dénivelé +</dt><dd>{Math.round(c.dplus_m)} m</dd></div>
           <div><dt>Temps visé</dt><dd>{c.temps_cible}</dd></div>
         </dl>
         {dessin && <div className={s.sil}><Silhouette hauteurs={dessin} w={390} h={60} /></div>}

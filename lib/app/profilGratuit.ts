@@ -128,14 +128,16 @@ export function testsSurs(brut: unknown): TestsGratuits {
 
 // Les conseils de la maquette (« Profil »), sous le style de coureur. « Plutôt endurant » : les mots de la maquette ;
 // « plutôt rapide » : la même phrase, retournée (validée par le coach le 16/11/2026, comme tous les textes du lot A1 ; retouches à l'usage).
+// Décision du coach du 30/11/2026 : près de la course, le style ne compte plus (« ton point fort » était un ancien texte).
+const PRES_DE_LA_COURSE = 'C’est ce que ta course demande qui décide : sa durée, son dénivelé, son allure.';
 export const CONSEILS_GRATUITS = {
   endurant: {
     loin: 'Plus de vitesse : des intervalles courts, des côtes courtes, des accélérations, sans lâcher ton volume d’endurance.',
-    pres: 'Appuie-toi sur ton endurance, et sur ce que demande ta course : sa durée, son dénivelé, son allure.',
+    pres: PRES_DE_LA_COURSE,
   },
   rapide: {
     loin: 'Plus d’endurance : des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1, du volume, avec quelques rappels de vitesse.',
-    pres: 'Appuie-toi sur ta vitesse, et sur ce que demande ta course : sa durée, son dénivelé, son allure.',
+    pres: PRES_DE_LA_COURSE,
   },
   note: 'Ce style oriente ton entraînement ; tes sensations et ton objectif décident.',
 };
