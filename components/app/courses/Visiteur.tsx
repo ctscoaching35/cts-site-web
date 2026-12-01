@@ -132,6 +132,6 @@ export function NutritionVisiteur({ titre }: { titre: string }) {
   return (
     <CadreSite src={`/calculateur-nutrition${params ? `?${params}` : ''}`} titre={titre}
       retour={{ href: `/app/courses/${ID_VISITEUR}`, libelle: 'Retour' }}
-      garder={async (donnees) => garderStrategieDeLOnglet(donnees)} masquer=".titre .surtitre" />
+      garder={async (donnees) => garderStrategieDeLOnglet(donnees)} masquer=".titre .surtitre" peau />
   );
 }

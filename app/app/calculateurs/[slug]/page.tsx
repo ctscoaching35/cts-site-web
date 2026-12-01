@@ -37,5 +37,5 @@ export default async function CalculateurApp({
   const fiche = !ctx ? null : garder === COURSE_OBJECTIF ? `${lien('/app/plan/course', ctx)}#jour-j` : garder ? lien('/app/plan/course', ctx, { course: garder }) : null;
   return <CadreSite src={`/${calculateur.slug}${prerempli ? `?${prerempli}` : ''}`} titre={calculateur.titre}
     retour={{ href: fiche ?? (ctx ? lien('/app/bibliotheque', ctx) : '/app/bibliotheque'), libelle: 'Retour' }}
-    garder={ctx && garder ? garderStrategie.bind(null, ctx.cle, garder) : undefined} masquer=".titre .surtitre" />;
+    garder={ctx && garder ? garderStrategie.bind(null, ctx.cle, garder) : undefined} masquer=".titre .surtitre" peau />;
 }

@@ -1,0 +1,135 @@
+/* La « peau de l'app » des calculateurs (docs/TRAME_VISUELLE.md). CadreSite l'injecte dans la page du site ouverte dans
+   l'app, avec les jetons de la trame (copiés de la feuille de l'habillage : --indigo, --vert, --relief, --t-texte…) et
+   --courbes (le motif des courbes de niveau). Elle ne change ni le HTML ni le JavaScript de la page du site : seulement
+   son aspect, et seulement dans l'app. Aucune valeur écrite ici : tout vient des jetons. */
+
+body { margin: 0; background: var(--creme); color: var(--encre); font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-size: var(--t-texte); line-height: 1.45; -webkit-text-size-adjust: 100%; }
+body a { color: var(--vert); font-weight: 700; text-decoration: underline; text-decoration-color: var(--menthe); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+body :focus-visible { outline: 3px solid var(--menthe); outline-offset: 2px; }
+
+/* Le bandeau : le même indigo à courbes que la tête de l'app, la première carte monte dessus. */
+body .titre { margin: 0; padding: 14px var(--marge) 58px; border: 0; background-color: var(--indigo); background-image: var(--courbes); background-size: 520px 390px; color: var(--blanc); border-radius: 0 0 var(--rayon-bandeau) var(--rayon-bandeau); }
+body .titre-inner { max-width: 704px; margin: 0 auto; padding: 0; }
+body .titre h1 { margin: 0; font-size: var(--t-page); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--blanc); text-wrap: balance; }
+body .titre .chapeau { max-width: 70ch; margin: 10px 0 0; font-size: var(--t-detail); line-height: 1.5; color: var(--creme); }
+
+body main { display: flex; flex-direction: column; gap: var(--pas); max-width: 704px; margin: -34px auto 0; padding: 0 var(--marge) 48px; }
+body main > section:not(.test), body main > section > section { display: flex; flex-direction: column; gap: var(--pas); margin: 0; }
+body main > section:not(.test) { margin: 0; }
+body main h2, body main h3, body main h4, body main p, body main ul, body main figure { margin: 0; }
+
+/* Une carte : le test, le formulaire. */
+body .test { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: var(--dans); border: 1px solid var(--bord); border-top: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); }
+body .test h2 { font-size: var(--t-carte); font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: var(--indigo); }
+body .test p { font-size: var(--t-texte); line-height: 1.55; color: var(--gris); }
+body .test .effort { margin: 4px 0 0; font-size: var(--t-sur); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+body .test .aide { font-size: var(--t-note); color: var(--gris); }
+
+/* Les champs : libellé au-dessus, 48 px de haut, halo vert actif. */
+body .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 0; align-items: end; }
+body .champ { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+body .champ label { margin: 0; font-size: var(--t-note); font-weight: 700; color: var(--indigo); }
+body .champ input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--bord-champ); border-radius: var(--rayon-champ); background: var(--blanc); color: var(--encre); font: inherit; font-size: var(--t-champ); font-weight: 500; }
+body .champ input:focus { outline: 0; border-color: var(--vert); box-shadow: var(--halo); }
+body .chrono, body .duree { display: flex; align-items: center; gap: 8px; font-size: var(--t-fort); font-weight: 700; color: var(--indigo); }
+body .chrono span { font-weight: 700; color: var(--indigo); }
+body .chrono input { flex: 1; text-align: center; }
+body .duree input { width: 5.5rem; text-align: center; }
+
+/* Un choix : une rangée de 48 px, sauge quand elle est cochée. */
+body .option { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--bord-champ); border-radius: var(--rayon-champ); background: var(--blanc); font-size: var(--t-texte); line-height: 1.4; color: var(--encre); cursor: pointer; }
+body .option:has(input:checked) { border-color: var(--vert); background: var(--sauge-clair); }
+body .option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--vert); }
+
+body .message { padding: 10px 12px; border: 1px solid var(--ambre-bord); border-left: 1px solid var(--ambre-bord); border-radius: var(--rayon-bloc); background: var(--ambre-fond); color: var(--ambre-texte); font-size: var(--t-detail); font-weight: 600; line-height: 1.5; }
+body .ok { margin: 0; font-size: var(--t-detail); font-weight: 700; color: var(--vert); }
+body .message:empty, body .ok:empty { display: none; }
+
+/* Le résultat : la bande indigo, ses cartes translucides. */
+body .profil-tete { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 20px var(--dans); border-radius: var(--rayon); background-color: var(--indigo); background-image: var(--courbes); background-size: 520px 390px; color: var(--blanc); box-shadow: var(--ombre-couleur); }
+body .profil-tete h2 { font-size: var(--t-bande); font-weight: 800; line-height: 1.15; letter-spacing: -.015em; color: var(--blanc); }
+body .profil-tete p { font-size: var(--t-detail); line-height: 1.5; color: var(--sur-indigo); }
+body .profil-tete p.recoupe { margin-top: 4px; }
+body .cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 0; }
+body .carte-chiffre { padding: 12px; border: 1px solid var(--verre-bord); border-radius: var(--rayon-bloc); background: var(--verre); }
+body .carte-chiffre .valeur { display: block; font-size: var(--t-chiffre); font-weight: 800; line-height: 1.2; color: var(--blanc); }
+body .carte-chiffre .sous { display: block; margin-top: 2px; font-size: var(--t-note); font-weight: 700; color: var(--menthe); }
+body .carte-chiffre .nom { display: block; margin-top: 6px; font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sur-indigo-discret); }
+body .carte-chiffre.vide .valeur { color: var(--sur-indigo-discret); }
+
+/* Le profil : une carte, la jauge, deux conseils. */
+body .profil-bloc { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: var(--dans); border: 1px solid var(--bord); border-left: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); }
+body .profil-bloc[hidden] { display: none; }
+body .profil-bloc h3 { font-size: var(--t-carte); font-weight: 800; color: var(--indigo); }
+body .profil-bloc p { font-size: var(--t-texte); line-height: 1.55; }
+body .profil-bloc .petit { font-size: var(--t-note); color: var(--gris); }
+body .jauge { margin: 4px 0 0; }
+body .jauge-barre { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--indigo), var(--vert) 50%, var(--menthe)); }
+body .jauge-seuil { background: var(--indigo); }
+body .jauge-repere { border: 3px solid var(--indigo); background: var(--blanc); }
+body .jauge-legende { font-size: var(--t-note); color: var(--gris); }
+body .conseils { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+body .conseil { padding: 14px; border: 1px solid var(--sauge); border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
+body .conseil h4 { margin-bottom: 6px; font-size: var(--t-fort); font-weight: 800; color: var(--vert); }
+body .conseil p { font-size: var(--t-texte); }
+
+/* Les tableaux de zones : la table elle-même devient la carte. */
+body table.zones { width: 100%; margin: 0; padding: 8px 12px 12px; border-collapse: separate; border-spacing: 0 6px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); }
+body table.zones th { padding: 4px 12px; font-size: var(--t-sur); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+body table.zones td { padding: 11px 12px; border-block: 1px solid var(--sauge); background: var(--blanc); font-size: var(--t-texte); }
+body table.zones td:last-child { border-right: 1px solid var(--sauge); border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0; }
+body table.zones td.nomzone { border: 0; border-radius: var(--rayon-champ) 0 0 var(--rayon-champ); }
+body table.zones td.nomzone strong { font-size: var(--t-texte); }
+body table.zones td.nomzone span { font-size: var(--t-note); opacity: .9; }
+body table.zones td.chiffre { font-weight: 700; color: var(--indigo); font-variant-numeric: tabular-nums; }
+body table.zones td.chiffre small { font-size: var(--t-note); font-weight: 500; color: var(--gris); }
+body table.zones td.vide { font-weight: 500; color: var(--gris); }
+
+/* Un titre de section se pose sur le fond crème, son tiret menthe au-dessus ; sa phrase d'introduction aussi. */
+body #bloc-blocs { display: flex; flex-direction: column; gap: 10px; }
+body #bloc-blocs[hidden] { display: none; }
+body #bloc-blocs h3, body .resultat > h3 { font-size: var(--t-section); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--indigo); }
+body #bloc-blocs h3::before, body .resultat > h3::before { content: ""; display: block; width: 28px; height: 4px; margin-bottom: 9px; border-radius: 2px; background: var(--menthe); }
+body .sous-titre { font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
+body .apres { padding: var(--dans); border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); font-size: var(--t-detail); line-height: 1.55; color: var(--gris); }
+
+/* Les consignes de la stratégie : une carte par point. */
+body .resultat { display: flex; flex-direction: column; gap: var(--pas); }
+body .resultat[hidden] { display: none; }
+body #consignes { display: flex; flex-direction: column; gap: var(--pas); }
+body .point { margin: 0; padding: var(--dans); border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); }
+body .point h4 { margin: 0 0 8px; font-size: var(--t-carte); font-weight: 800; line-height: 1.2; color: var(--indigo); }
+body .point p, body .point li { font-size: var(--t-texte); line-height: 1.55; }
+body .point ul { display: grid; gap: 8px; padding-left: 20px; }
+body .point strong { color: var(--indigo); }
+
+/* Les boutons : le vert pour l'action principale, le contour pour l'autre. */
+body .imprimer { display: flex; align-items: center; justify-content: center; align-self: flex-start; width: fit-content; min-height: 46px; margin: 0; padding: 0 22px; border: 0; border-radius: var(--rayon-bouton); background: var(--vert); color: var(--blanc); font: inherit; font-size: var(--t-fort); font-weight: 700; cursor: pointer; }
+body .imprimer:hover { background: var(--vert-fonce); }
+body .resultat > .imprimer { border: 1.5px solid var(--indigo); background: transparent; color: var(--indigo); }
+body .resultat > .imprimer:hover { background: var(--sauge); }
+body .garder { display: flex; flex-direction: column; gap: 10px; }
+body .garder p { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
+
+/* Le message clé de fin : la carte verte. */
+body .retenir { margin: 0; padding: 20px; border: 0; border-radius: var(--rayon); background-color: var(--vert); background-image: var(--courbes); background-size: 420px 315px; color: var(--blanc); box-shadow: var(--ombre-couleur); }
+body .retenir p { font-size: var(--t-chiffre); font-weight: 600; line-height: 1.5; color: var(--blanc); }
+body .retenir strong, body .retenir a, body .profil-tete a { color: var(--blanc); }
+
+@media (max-width: 480px) {
+  body .champs { grid-template-columns: 1fr; }
+  body .cartes { grid-template-columns: 1fr 1fr; }
+  body .conseils { grid-template-columns: 1fr; }
+  body table.zones { padding: 6px 8px 10px; }
+  body table.zones td { padding: 9px 8px; font-size: var(--t-detail); }
+  body table.zones td.nomzone { width: 40%; }
+}
+@media (min-width: 1024px) {
+  body .titre { padding: 18px var(--marge) 64px; }
+  body .titre .chapeau { font-size: var(--t-texte); }
+  body main { padding-bottom: 64px; }
+  body .test, body .profil-bloc, body .point { padding: 24px 28px; }
+  body .profil-tete { padding: 24px 28px; }
+  body .retenir { padding: 26px 32px; }
+  body .retenir p { font-size: var(--t-section); }
+}
