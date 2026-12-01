@@ -28,3 +28,18 @@ test('les liens d’une fiche vers les autres restent dans l’app', () => {
   const src = lire('lib/app/ficheNative.ts');
   assert.ok(src.includes('href="/app/bibliotheque/$1"') && src.includes('href="/app/calculateurs/$1"'));
 });
+
+test('chaque photo de fiche existe, et ne sert qu’à une fiche habillée', () => {
+  const src = lire('lib/app/ficheNative.ts');
+  const photos = [...src.matchAll(/'([a-z0-9-]+)': \{ fichier: '([a-z0-9-]+)'/g)];
+  assert.ok(photos.length >= 10);
+  const liste = /FICHES_HABILLEES = \[([^\]]*)\]/.exec(src)[1];
+  for (const [, slug, fichier] of photos) {
+    assert.ok(existsSync(new URL(`../public/app/photos/${fichier}.jpg`, import.meta.url)), fichier);
+    assert.ok(liste.includes(`'${slug}'`), `${slug} n'est pas habillée`);
+  }
+});
+
+test('la page de la trame n’existe pas en production', () => {
+  assert.match(lire('app/app/trame/page.tsx'), /NODE_ENV === 'production'\) notFound\(\)/);
+});
