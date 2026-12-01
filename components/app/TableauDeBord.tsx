@@ -331,7 +331,7 @@ export function Piliers({ jauge }: { jauge: Jauge }) {
       {jauge.piliers.map((p) => (
         <div key={p.cle} className="space-y-1.5">
           <div className="text-t-detail font-semibold text-indigo">{p.titre}</div>
-          <div className="h-2 rounded bg-sand-dark" aria-hidden>
+          <div className="h-2 rounded bg-sauge" aria-hidden>
             <div className="h-2 rounded bg-vert" style={{ width: `${Math.round(p.valeur * 100)}%` }} />
           </div>
           <p className="text-xs text-gris leading-relaxed">{p.detail}</p>
@@ -470,7 +470,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
   // Le renfo qui partage le jour d'une séance a sa propre ligne, à la même date, comme lu dans Nolio.
   const ligneRenfo = (j: JourLu) => (j.renfoDuJour ? ligneDeSemaine({ cle: `${j.id}:renfo`, date: j.date_iso, jourTexte: j.jour, couleur: couleurDuJour({ ...j, famille: 'ef', couleur: undefined }),
     nom: nomPourLAthlete(j.renfoDuJour.nom), duree: j.renfoDuJour.duree !== '—' ? j.renfoDuJour.duree : null }) : null);
-  const note = (texte: string) => <p className="mt-2.5 p-3 rounded-bloc bg-sand text-xs text-gris leading-relaxed">{texte}</p>;
+  const note = (texte: string) => <p className="mt-2.5 p-3 rounded-bloc bg-sauge-clair text-xs text-gris leading-relaxed">{texte}</p>;
   // Les noms des séances affichées, dans le même ordre que les branches ci-dessous (sans accord de lecture : aucune).
   const affichees = sansAccord ? [] : nolio ? nolio.map((x) => x.nom) : jours.length ? jours.flatMap((j) => [j.nom ?? j.seance, ...(j.renfoDuJour ? [j.renfoDuJour.nom] : [])])
     : ligne ? ligne.seances_cles.map((c) => c.nom ?? c.seance) : [];

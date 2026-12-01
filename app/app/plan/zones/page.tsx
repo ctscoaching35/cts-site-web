@@ -82,7 +82,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                   vitesse critique prédit, dit à l'athlète avec une cible proposée ; il garde son choix (BROUILLON). */}
               {t.cle === 'vitesse_critique' && (() => {
                 const e = ecartObjectifVc(plan.course.format, plan.course.temps_cible, profil.vc_ms);
-                return e ? <p className="text-sm text-indigo leading-relaxed bg-sand rounded-bloc p-3">{texteEcartObjectifVc(e)}</p> : null;
+                return e ? <p className="text-sm text-indigo leading-relaxed bg-sauge-clair rounded-bloc p-3">{texteEcartObjectifVc(e)}</p> : null;
               })()}
               {/* Le seuil 1 recoupé (moteur 8.320), comme le calculateur : sans l'allure du palier, une invitation ;
                   avec la vitesse critique, la situation du test et la phrase de transparence. */}
@@ -90,7 +90,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                 <p className="text-sm text-gris leading-relaxed">{zones.recoupement.textes.sans_allure}</p>
               )}
               {t.cle === 'parole' && texteRecoupement(profil, zones) && (
-                <p className="text-sm text-indigo leading-relaxed bg-sand rounded-bloc p-3">{texteRecoupement(profil, zones)}</p>
+                <p className="text-sm text-indigo leading-relaxed bg-sauge-clair rounded-bloc p-3">{texteRecoupement(profil, zones)}</p>
               )}
               {!accord ? (
                 <p className="text-sm text-gris">Ton coach attend encore ton accord pour garder tes repères : réponds oui à son message, puis reviens ici.</p>
