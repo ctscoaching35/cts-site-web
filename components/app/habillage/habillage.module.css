@@ -14,7 +14,9 @@
 .ic.xs { width: 14px; height: 14px; stroke-width: 2.2; }
 .press { transition: transform .18s var(--doux); cursor: pointer; }
 .press:active { transform: scale(.975); }
-.contours { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M-20 250C60 200 110 260 190 215s130-70 240-40'/%3E%3Cpath d='M-20 205C70 150 120 215 200 170s125-85 230-55'/%3E%3Cpath d='M-20 160C80 100 130 170 210 122S330 28 430 55'/%3E%3Cpath d='M-20 112C90 55 140 122 220 76S320-12 430 4'/%3E%3Cellipse cx='300' cy='235' rx='62' ry='30'/%3E%3Cellipse cx='300' cy='235' rx='34' ry='15'/%3E%3C/svg%3E"); background-size: 520px auto; }
+/* Courbes de niveau : un motif continu à toute largeur (chaque courbe repart à la hauteur et avec la pente où elle arrive)
+   et en hauteur (six courbes par tuile, trois formes). */
+.contours { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' width='400' height='300' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M0 -25C40 -47 120 -39 200 -15S360 -3 400 -25'/%3E%3Cpath d='M0 25C40 7 120 1 200 27S360 43 400 25'/%3E%3Cpath d='M0 75C40 65 120 47 200 69S360 85 400 75'/%3E%3Cpath d='M0 125C40 103 120 111 200 135S360 147 400 125'/%3E%3Cpath d='M0 175C40 157 120 151 200 177S360 193 400 175'/%3E%3Cpath d='M0 225C40 215 120 197 200 219S360 235 400 225'/%3E%3Cpath d='M0 275C40 253 120 261 200 285S360 297 400 275'/%3E%3Cpath d='M0 325C40 307 120 301 200 327S360 343 400 325'/%3E%3Cpath d='M0 375C40 365 120 347 200 369S360 385 400 375'/%3E%3Cellipse cx='300' cy='225' rx='46' ry='16'/%3E%3Cellipse cx='300' cy='225' rx='24' ry='7'/%3E%3C/svg%3E"); background-size: 520px 390px; background-repeat: repeat; }
 
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--vert); color: var(--blanc); font-size: 14.5px; font-weight: 700; text-align: center; }
 .btn.clair { background: var(--blanc); color: var(--indigo); }
@@ -76,14 +78,6 @@
 .pilier b { font-size: 15px; line-height: 1.2; font-weight: 800; }
 .pilier .t { font-size: 11.5px; line-height: 1.4; }
 .pilier .ou { margin-top: auto; padding-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.filo { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--rayon); background: var(--sauge); }
-.filo .eyebrow { font-size: 10px; color: var(--vert); }
-.filo ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.filo li { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; border-radius: 14px; background: var(--blanc); }
-.filo li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: var(--vert); font-weight: 800; }
-.filo li b { font-size: 12px; line-height: 1.2; font-weight: 800; color: var(--indigo); }
-.filo li span { font-size: 10.5px; line-height: 1.3; color: var(--gris); }
-.filo li i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--vert); }
 .titreS { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 0 4px; }
 .titreS h2 { font-size: 19px; font-weight: 800; color: var(--indigo); letter-spacing: -.01em; line-height: 1.2; }
 .mq { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: 10.5px; font-weight: 700; white-space: nowrap; }

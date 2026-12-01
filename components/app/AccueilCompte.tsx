@@ -2,12 +2,12 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import { Frise, Ic, LogoPuce, Pastille, Photo, PastilleEtat, type PICTOS } from './habillage/Pieces';
-import { Filo, PlaceFixe } from './habillage/PlaceFixe';
+import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
 import { aDesTests, type TestsGratuits } from '@/lib/app/profilGratuit';
 import { formate, frise, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
-import { A_LIRE, fichesEnAvant, nombreDeFiches } from '@/lib/app/vitrine';
+import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
 // saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
@@ -23,7 +23,6 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
   const pro = prochaine(courses, jour);
   const calendrier = `/app/courses${suite ? `?${suite}` : ''}`;
   const ajout = `/app/courses?ajout=1${suite ? `&${suite}` : ''}`;
-  const n = nombreDeFiches(familles);
   const jm = pro ? joursAvant(pro.date, jour) : 0;
   return (
     <main className={s.racine}>
@@ -74,11 +73,9 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
         <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
         <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
         <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
-        <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat={`${n} fiches`} />
+        <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches et les calculateurs" />
 
         <Photo fichier="vallee" alt="Une vallée boisée et sa rivière, deux petites silhouettes sur un rocher" />
-
-        <Filo />
 
         <div className={s.titreS}><h2>{pro ? 'À lire avant ta prochaine course' : 'À lire'}</h2></div>
         <div className={s.liste}>

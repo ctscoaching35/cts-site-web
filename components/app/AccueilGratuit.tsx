@@ -2,16 +2,15 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import { Ic, LogoPuce, Photo, type PICTOS } from './habillage/Pieces';
-import { Filo, PlaceFixe } from './habillage/PlaceFixe';
+import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
-import { fichesEnAvant, nombreDeFiches, VITRINE_VISITEUR } from '@/lib/app/vitrine';
+import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 
 // L'accueil du visiteur (lot 2, maquette v5 validée par le coach, écran 1) : le surtitre « City to Summit », les quatre
-// piliers, le fil, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, et les photos
+// piliers, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, et les photos
 // des coachs, toujours en entier. Chaque phrase d'un pilier dit ce qui existe : ni agenda ni e-mail d'ouverture des
 // inscriptions, qui ne sont pas codés.
 export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
-  const n = nombreDeFiches(familles);
   return (
     <main className={s.racine}>
       <div className={clsx(s.bandeau, s.contours)}>
@@ -29,17 +28,15 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
 
       <div className={clsx(s.corps, s.monte)}>
         <div className={s.piliers}>
-          <Pilier ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Ta saison sur une ligne, et où en sont tes inscriptions." ou="Avec un compte gratuit" />
-          <Pilier ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain donnent ton seuil 1, ta vitesse critique et ton style de coureur." ou="Faire un test" />
+          <Pilier ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Ta saison sur une ligne, et où en sont tes inscriptions." ou="Voir ma saison" />
+          <Pilier ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain définissent tes zones et ton style de coureur." ou="Faire un test" />
           <Pilier ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
-          <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte={`${n} fiches courtes de deux kinés du sport.`} ou="Lire" />
+          <Pilier ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport, et deux calculateurs." ou="Lire" />
         </div>
 
         <Photo fichier="sommet" legende="Le trail, même loin de la montagne." alt="Deux personnes sur un rocher, au-dessus d’une rivière et des bois" />
 
-        <Filo />
-
-        <div className={s.titreS}><h2>Dans la bibliothèque</h2><span className={s.mq}>{n} fiches</span></div>
+        <div className={s.titreS}><h2>Dans la bibliothèque</h2></div>
         <p className={s.note}>Les fiches de Juliette et Romain, kinés du sport, fondées sur la littérature.</p>
         <Photo fichier="chaussures" alt="Deux paires de chaussures de trail sur des pavés" />
         <div className={s.vitrine}>
@@ -50,7 +47,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
               <span className={s.d}>{f.texte}</span>
             </Link>
           ))}
-          <Link href="/app/bibliotheque" className={clsx(s.fichette, s.tout, s.press)}><Ic p="livre" /><b>Les {n} fiches</b></Link>
+          <Link href="/app/bibliotheque" className={clsx(s.fichette, s.tout, s.press)}><Ic p="livre" /><b>Toutes les fiches</b></Link>
         </div>
 
         <p className={s.note}>

@@ -17,4 +17,3 @@ export function fichesEnAvant(familles: Famille[], slugs: string[]): FicheEnAvan
   return slugs.flatMap((slug) => toutes.filter((x) => x.slug === slug));
 }
 
-export const nombreDeFiches = (familles: Famille[]) => familles.reduce((n, f) => n + f.fiches.length, 0);

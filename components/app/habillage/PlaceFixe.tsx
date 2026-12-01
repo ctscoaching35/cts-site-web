@@ -3,28 +3,9 @@ import clsx from 'clsx';
 import s from './habillage.module.css';
 import { Ic } from './Pieces';
 
-// Les deux blocs communs aux accueils de l'app gratuite (lot 2, maquette v5 validée par le coach) : le fil de l'app, et la
-// place fixe d'accompagnement. Le plan adaptatif n'y paraît que si les plans sont en vente (planOuvert, lib/planAcces.ts) ;
-// sinon le coaching seul. « Choisir un plan » mène à /app/aller-plus-loin.
-const ETAPES = [
-  ['Je me connais', 'mes tests, mes zones'],
-  ['Je comprends ma course', 'sa fiche, à partir de sa trace'],
-  ['Je vois quoi travailler', 'les fiches de la bibliothèque'],
-] as const;
-
-export function Filo() {
-  return (
-    <section className={s.filo} aria-label="Le fil de l’app">
-      <span className={s.eyebrow}>Le fil de l’app</span>
-      <ol>
-        {ETAPES.map(([titre, texte], i) => (
-          <li key={titre}><i>{i + 1}</i><b>{titre}</b><span>{texte}</span></li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
+// La place fixe d'accompagnement des accueils de l'app gratuite (lot 2, maquette v5 validée par le coach). Le plan
+// adaptatif n'y paraît que si les plans sont en vente (planOuvert, lib/planAcces.ts) ; sinon le coaching seul. « Choisir un
+// plan » mène à /app/aller-plus-loin. (« Le fil de l'app » est retiré, retour du coach du 01/12/2026.)
 // coachs : la photo et la présentation des deux coachs (l'accueil du visiteur seulement).
 export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean; coachs?: boolean }) {
   return (
