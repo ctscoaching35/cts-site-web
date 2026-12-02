@@ -105,6 +105,6 @@ test('l’acceptation : le profil part avec les repères, « par sa demande » ;
 test('la page du coach : le formulaire d’objectif s’ouvre rempli, sans rien créer', () => {
   const s = lire('app/app/coach/nouveau/page.tsx');
   assert.match(s, /courseDeLaDemande\(demandeAcceptee\?\.reponses\.objectif\)/);
-  assert.match(s, /\.\.\.\(deLaDemande \?\? \{\}\)/);
+  assert.match(s, /deLaDemande \? \{ \.\.\.suite\?\.initial, \.\.\.semaineDeLObjectifEnCours, \.\.\.deLaDemande \}/);
   assert.ok(!/insert\(/.test(s));
 });
