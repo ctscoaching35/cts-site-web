@@ -10,6 +10,8 @@
  * heure (`glucides_cible`) et, dans UNE clé, « Avant l'appel » (`avant_appel` : depuis, experience_trail, courses_marquantes, objectif_moyen, objectif_long,
  * attentes, naissance, ville). Les trois durées et les glucides sont GARDÉS dans le dossier, mais pas encore envoyés au moteur (absents de CLES,
  * lib/app/profilEntrainement.ts : l'étape 5) ; `avant_appel` n'est jamais envoyé. Aucune clé existante du profil n'est perdue.
+ * Depuis le 02/12/2026 la demande ne pose plus la côte, le tapis, les critères, les points trail ni les glucides (l'athlète les renseigne dans sa carte d'identité) : une
+ * NOUVELLE demande ne les contient pas et n'en écrit donc rien au dossier ; une ancienne demande qui les contient continue à les reprendre.
  * Jamais repris : la santé, le téléphone, les moments d'appel, la montre, Nolio, le niveau.
  */
 import { lireCote, terrainDeLaCote } from '../cote';

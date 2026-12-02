@@ -126,6 +126,8 @@ export function champsManquants(d: DossierLu, profil?: Record<string, string | s
     ...vide('cote_min', 'Plus longue côte', coteEnClair(p.cote_min) === null),
     ...vide('tapis', 'Tapis qui monte', p.tapis === undefined && coteEnClair(p.cote_min) === null),
     ...CRITERES.flatMap((q) => vide(q.champ, `Critère ${q.fiche.toLowerCase()}`, !estReponseCritere(p[q.champ]))),
+    // Les quatre points forts et faibles en trail : une seule ligne « à compléter » tant qu'aucun n'est donné (ils ne sont plus posés à la demande, 02/12/2026).
+    ...vide('trail_forts', 'Points forts et faibles en trail', !POINTS_TRAIL.some((q) => pointsTrail(p)[q.champ])),
     ...vide('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volumeManque, texteDe(p.volume_hebdo_actuel) === null),
     ...vide('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongueManque, texteDe(p.sortie_longue_actuelle) === null),
     ...vide('dimanche', 'Dernière réponse du dimanche', texteDuDimanche(f.semaine_reponse) === null),

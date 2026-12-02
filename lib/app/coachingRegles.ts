@@ -3,10 +3,10 @@
  * et leur contrôle. Pur : le même contrôle tourne sur le serveur (jamais cru sur parole) et sert les tests, sans réseau ni
  * base. Tout ce que lit la personne est dans QUESTIONS_COACHING (UN SEUL BLOC, à faire valider par le coach).
  */
-import { coteEnClair, lireCote, TEXTES_COTE } from '../cote';
-import { CRITERES, estReponseCritere, type ReponseCritere } from '../criteres';
+import { coteEnClair, TEXTES_COTE } from '../cote';
+import { CRITERES, type ReponseCritere } from '../criteres';
 import { lireTemps, textes as textesPlan } from '../plan';
-import { pointsSaisis, TEXTES_TRAIL, type ValeursTrail } from './pointsTrail';
+import { TEXTES_TRAIL, type ValeursTrail } from './pointsTrail';
 import { estExperience, EXPERIENCES, type Experience } from './profilGratuit';
 
 // ─── Les textes à valider, en un bloc ─────────────────────────────────────────────────────────────────────────────────
@@ -19,7 +19,7 @@ export const QUESTIONS_COACHING = {
   dejaConnu: 'Repris de ton compte : tes tests, ton expérience et tes courses sont joints à ta demande, tu ne les redonnes pas.',
   // Ta semaine : le nombre de séances, puis le volume et la plus longue sortie EN DURÉE, comme au questionnaire du plan (lib/plan.ts : même saisie, même lecture).
   semaine: {
-    titre: 'Ta semaine aujourd’hui',
+    titre: 'Ta semaine',
     seances: 'Séances par semaine',
     seancesChoix: [
       { cle: '1', titre: '1' }, { cle: '2', titre: '2' }, { cle: '3', titre: '3' }, { cle: '4', titre: '4' }, { cle: '5_plus', titre: '5 ou plus' },
@@ -39,6 +39,8 @@ export const QUESTIONS_COACHING = {
     ] as Choix[],
     jourSlIndifferent: 'Peu importe',
   },
+  // Retirés de la demande le 02/12/2026 (le coach : elle ne sert qu'à préparer l'appel, l'athlète les renseigne ensuite dans sa carte d'identité) : le terrain (côte, tapis),
+  // les deux critères et les points forts et faibles en trail, le D−, le chrono visé et les glucides. Leurs textes restent : la carte d'identité, l'affichage d'une ancienne demande.
   terrain: {
     titre: 'Ton terrain',
     pres: 'Ce que tu as à portée',
@@ -48,7 +50,7 @@ export const QUESTIONS_COACHING = {
     cote: TEXTES_COTE,
   },
   objectif: {
-    titre: 'Ton objectif',
+    titre: 'Ta course et tes objectifs',
     quelle: 'Ton objectif à court terme : ta course',
     deLApp: 'Une de mes courses de l’app',
     autre: 'Une autre course',
@@ -62,12 +64,15 @@ export const QUESTIONS_COACHING = {
     glucidesAide: 'En grammes par heure, par exemple 60. Si tu le sais.',
     glucidesIllisible: 'Écris tes glucides par heure en grammes, avec des chiffres, par exemple 60.',
   },
-  // Ton entraînement : les deux critères et les quatre points forts et faibles reprennent mot pour mot ceux du plan (lib/criteres.ts) et de l'app (lib/app/pointsTrail.ts).
+  // Ton entraînement (retiré de la demande le 02/12/2026, gardé pour la carte d'identité) : les deux critères et les quatre points forts et faibles reprennent mot pour mot ceux du plan (lib/criteres.ts) et de l'app (lib/app/pointsTrail.ts).
   entrainement: {
     titre: 'Ton entraînement',
     criteres: CRITERES.map((q) => ({ champ: q.champ, question: q.question })),
     trail: TEXTES_TRAIL.ton,
   },
+  // Les sections de la demande, dans l'ordre (02/12/2026) : 01 Qui tu es, 02 Ton expérience, 03 Ta semaine, 04 Ta course et tes objectifs, 05 Ce que tu attends du coaching,
+  // 06 Ta montre, 07 Ta santé, 08 Pour l'appel.
+  sections: { qui: 'Qui tu es', experience: 'Ton expérience', attentes: 'Ce que tu attends du coaching' },
   // Avant l'appel : pour que je prépare notre appel ; rien de tout cela ne part au moteur.
   avantAppel: {
     titre: 'Avant l’appel',
@@ -120,7 +125,7 @@ export const QUESTIONS_COACHING = {
     sansCase: 'Sans cette case, rien sur ta santé n’est envoyé ni gardé : tu peux en parler au téléphone.',
   },
   appel: {
-    titre: 'Pour t’appeler',
+    titre: 'Pour l’appel',
     nom: 'Prénom et nom',
     telephone: 'Ton téléphone',
     moments: 'Les moments où tu peux répondre',
@@ -171,7 +176,7 @@ export function momentEnClair(cle: string): string {
 export const momentsEnClair = (moments: string[]) => CLES_MOMENTS.filter((m) => moments.includes(m)).map(momentEnClair).join(', ');
 
 // ─── Ce que garde la demande ──────────────────────────────────────────────────────────────────────────────────────────
-// Le chrono visé (`temps_cible`, tel que saisi : « 6 h 30 ») et le D− (`dmoins_m`) sont facultatifs, sur une course de l'app comme sur une autre course ;
+// Le chrono visé (`temps_cible`, tel que saisi : « 6 h 30 ») et le D− (`dmoins_m`) : D'AVANT le 02/12/2026 (plus posés), lus d'une ancienne demande ;
 // absents, ils n'ont pas de clé.
 type Facultatifs = { temps_cible?: string; dmoins_m?: number };
 export type ObjectifDemande =
@@ -189,12 +194,13 @@ export type ReponsesCoaching = {
   // Le volume par semaine et la plus longue sortie, EN DURÉE, tels que saisis (« 4h30 ») : les mêmes clés et la même lecture que le questionnaire du plan.
   volume_hebdo_actuel: string; sortie_longue_actuelle: string;
   // Les deux critères (même texte et mêmes valeurs qu'au plan) et les quatre points forts et faibles en trail (ceux qui sont donnés).
-  critere_intensite: ReponseCritere; critere_denivele: ReponseCritere;
-  // Le tapis seul ; une demande d'avant garde aussi route, chemins, escaliers.
-  terrain: string[];
-  // La plus longue côte, en minutes (un nombre d'au moins 1) ; vide si elle n'est pas donnée (une demande d'avant le 23/11/2026).
-  cote_min: string;
-  // Les glucides par heure, en grammes (facultatif) ; absent sinon.
+  // D'AVANT le 02/12/2026 (la demande refondue ne les pose plus : l'athlète les renseigne dans sa carte d'identité) : lus, jamais exigés.
+  critere_intensite?: ReponseCritere; critere_denivele?: ReponseCritere;
+  // Le tapis (une demande d'avant garde aussi route, chemins, escaliers).
+  terrain?: string[];
+  // La plus longue côte, en minutes.
+  cote_min?: string;
+  // Les glucides par heure, en grammes.
   glucides_cible?: string;
   objectif: ObjectifDemande;
   // D'AVANT le 02/12/2026 (plus posées) : lues, jamais exigées.
@@ -273,35 +279,13 @@ export function lireDemande(
   const sortie = texte(o.sortie_longue_actuelle, 20);
   const hSortie = lireTemps(sortie);
   if (hSortie === null || !(hSortie > 0) || hSortie > 24) return { ok: false, message: Q.semaine.longueIllisible };
-  // Les deux critères sont obligatoires, comme au plan.
-  if (!estReponseCritere(o.critere_intensite)) return manque('ta réponse sur le fractionné ou le seuil');
-  if (!estReponseCritere(o.critere_denivele)) return manque('ta réponse sur le dénivelé');
-  const points = pointsSaisis((champ) => o[champ]);
-  const terrain = (Array.isArray(o.terrain) ? o.terrain : []).filter((x: unknown): x is string => dans(Q.terrain.presChoix, x));
-  // Les glucides par heure : facultatifs, en grammes.
-  const glDonne = o.glucides_cible != null && String(o.glucides_cible).trim() !== '';
-  const gl = glDonne ? nombre(o.glucides_cible) : null;
-  if (glDonne && (gl === null || gl <= 0 || gl > 150)) return { ok: false, message: Q.objectif.glucidesIllisible };
-  // La côte : facultative, mais lue ou refusée (« douze » n'est pas deviné).
-  const coteDonnee = o.cote_min != null && String(o.cote_min).trim() !== '';
-  const cote = coteDonnee ? lireCote(o.cote_min) : '';
-  if (cote === null) return { ok: false, message: TEXTES_COTE.illisible };
-
   // L'objectif : une course de l'app (relue en base), une autre course, ou pas encore de course.
   let objectif: ObjectifDemande;
   const ob = (o.objectif && typeof o.objectif === 'object' ? o.objectif : {}) as Record<string, any>;
-  // Le chrono visé et le D−, facultatifs, pour une course de l'app comme pour une autre.
-  const tcBrut = texte(ob.temps_cible, 20);
-  const hTc = tcBrut ? lireTemps(tcBrut) : null;
-  if (tcBrut && (hTc === null || !(hTc > 0))) return { ok: false, message: Q.objectif.chronoIllisible };
-  const dmBrut = ob.dmoins_m === '' || ob.dmoins_m == null ? null : nombre(ob.dmoins_m);
-  if (ob.dmoins_m !== '' && ob.dmoins_m != null && (dmBrut === null || dmBrut < 0 || dmBrut > 50000))
-    return { ok: false, message: 'Écris le D− de ta course en mètres, avec des chiffres.' };
-  const facultatifs: Facultatifs = { ...(tcBrut ? { temps_cible: tcBrut } : {}), ...(dmBrut !== null ? { dmoins_m: Math.round(dmBrut) } : {}) };
   if (ob.kind === 'app') {
     const c = options.coursesDuCompte.find((x) => x.id === ob.course_id);
     if (!c) return { ok: false, message: 'Cette course n’est pas dans ton compte : choisis-en une autre.' };
-    objectif = { kind: 'app', course_id: c.id, nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, ...facultatifs };
+    objectif = { kind: 'app', course_id: c.id, nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m };
   } else if (ob.kind === 'libre') {
     const nomCourse = texte(ob.nom, 120);
     if (!nomCourse) return manque('le nom de ta course');
@@ -311,7 +295,7 @@ export function lireDemande(
     const dp = ob.dplus_m === '' || ob.dplus_m == null ? null : nombre(ob.dplus_m);
     if ((km !== null && (km <= 0 || km > 1000)) || (dp !== null && (dp < 0 || dp > 50000)))
       return { ok: false, message: 'Écris la distance de ta course en km et son D+ en mètres, avec des chiffres.' };
-    objectif = { kind: 'libre', nom: nomCourse, date, distance_km: km, dplus_m: dp === null ? null : Math.round(dp), ...facultatifs };
+    objectif = { kind: 'libre', nom: nomCourse, date, distance_km: km, dplus_m: dp === null ? null : Math.round(dp) };
   } else if (ob.kind === 'aucune') objectif = { kind: 'aucune' };
   else return manque('ton objectif (ou « pas encore de course »)');
 
@@ -334,9 +318,7 @@ export function lireDemande(
         courses_marquantes: paragraphes(o.courses_marquantes, 400),
         objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
         seances: o.seances, volume_hebdo_actuel: volume, sortie_longue_actuelle: sortie,
-        critere_intensite: o.critere_intensite, critere_denivele: o.critere_denivele,
-        terrain, cote_min: String(cote), ...(gl !== null ? { glucides_cible: String(Math.round(gl)) } : {}),
-        objectif, ...points,
+        objectif,
         montre: o.montre, nolio: o.nolio,
         attentes: paragraphes(o.attentes, 800),
       },
