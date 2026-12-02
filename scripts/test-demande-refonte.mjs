@@ -125,10 +125,9 @@ test('les durées se lisent comme au plan (lireTemps), plancher de 45 min pour l
     assert.equal(demande({ volume_hebdo_actuel: brut }).ok, false, `volume « ${brut} »`);
     assert.equal(demande({ sortie_longue_actuelle: brut }).ok, false, `sortie « ${brut} »`);
   }
-  assert.equal(demande({ sortie_longue_actuelle: '44min' }).message, regles.QUESTIONS_COACHING.semaine.longueCourte);
+  assert.ok(demande({ sortie_longue_actuelle: '44min' }).ok, 'sous 45 min : ni refus ni avertissement');
   assert.ok(demande({ sortie_longue_actuelle: '45min' }).ok);
   assert.ok(demande({ sortie_longue_actuelle: '0h45' }).ok);
-  assert.equal(regles.PLANCHER_SORTIE_LONGUE_H, 0.75);
   // Les mêmes questions que le plan (rien n'est réécrit).
   assert.equal(regles.QUESTIONS_COACHING.semaine.volume, plan.textes.charge.volume);
   assert.equal(regles.QUESTIONS_COACHING.semaine.longue, plan.textes.charge.sortieLongue);
@@ -266,7 +265,7 @@ test('le formulaire peut poser le volume et la sortie longue : lus comme au plan
   assert.ok(!('volume_hebdo_actuel' in vide.profil) && !('sortie_longue_actuelle' in vide.profil), 'un champ vidé s’efface');
   assert.equal(vide.profil.avant_appel.ville, 'Rennes');
   assert.equal(lireProfil(formulaire({ volume_hebdo_actuel: 'beaucoup' }), 'son', PROFIL_RICHE).erreur, regles.QUESTIONS_COACHING.semaine.volumeIllisible);
-  assert.equal(lireProfil(formulaire({ sortie_longue_actuelle: '30min' }), 'son', PROFIL_RICHE).erreur, regles.QUESTIONS_COACHING.semaine.longueCourte);
+  assert.ok(lireProfil(formulaire({ sortie_longue_actuelle: '30min' }), 'son', PROFIL_RICHE).profil, 'sous 45 min : accepté');
   assert.ok(lireProfil(formulaire({ sortie_longue_actuelle: '45min' }), 'son', PROFIL_RICHE).profil);
 });
 test('un profil sans ces clés n’en reçoit pas ; enregistrerProfil lit le profil d’avant (le code)', () => {
