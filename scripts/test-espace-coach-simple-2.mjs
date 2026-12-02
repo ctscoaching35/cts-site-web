@@ -54,7 +54,7 @@ const point = (niveau, genre, extra = {}) => ({ niveau, genre, athlete: 'x', tex
 const GPX = { montees: [{ dplus_m: 300 }], dplus_par_pente: { vallonne: 120, cote_moderee: 60, cote_raide: 20 } };
 // Sa semaine habituelle comme l'objectif la garde (parametres.champs) : ses jours, sa sortie longue, son nombre de séances.
 const SEMAINE = { jours_disponibles: ['mardi', 'jeudi', 'samedi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '4' };
-const PROFIL_COMPLET = { niveau: 'intermediaire', terrain: 'pentu', jour_sl: 'dimanche', freq_hebdo: '4', jours_disponibles: ['mardi', 'jeudi', 'samedi', 'dimanche'] };
+const PROFIL_COMPLET = { terrain: 'pentu', jour_sl: 'dimanche', freq_hebdo: '4', jours_disponibles: ['mardi', 'jeudi', 'samedi', 'dimanche'] };
 const ENTREE = (x = {}) => entreeDe({
   athleteId: 'a1', nolio: true, accord: true, programmation: 'auto', objectif: { plan_id: 'p1', ecrit: true, demarre: true, prevu: null },
   dimanchesJusqua: '2026-12-01', aujourdhui: '2026-11-24', ...x,
@@ -344,11 +344,12 @@ test('ce qui manque à la carte : le repère de son objectif en cours, le même 
   assert.deepEqual(etatDeLaCarte(null, { ...fiche, ...SEMAINE }), { repere: 'Complet', complet: true, manquants: [] });
   // Un objectif envoyé en entier : rien à vérifier, rien à surligner.
   assert.deepEqual(etatDeLaCarte({ champs: null }, {}), { repere: TEXTES_PAGE_ATHLETE.envoyeEnEntier, complet: false, manquants: [] });
-  // Les cinq réponses de la règle de « Profil à remplir » (lib/app/espaceCoach.ts), comme avant.
+  // Les quatre réponses de la règle de « Profil à remplir » (lib/app/espaceCoach.ts) ; plus le niveau (02/12/2026), un ancien niveau ne gêne pas.
   assert.equal(profilEstRempli(PROFIL_COMPLET), true);
   for (const k of Object.keys(PROFIL_COMPLET)) assert.equal(profilEstRempli({ ...PROFIL_COMPLET, [k]: undefined }), false, k);
   assert.equal(profilEstRempli({ ...PROFIL_COMPLET, jours_disponibles: [] }), false);
   assert.equal(profilEstRempli(null), false);
+  assert.equal(profilEstRempli({ ...PROFIL_COMPLET, niveau: 'confirme' }), true);
 });
 
 test('la carte : un seul formulaire, un seul bouton ; chaque manque surligné dans son champ ; chaque adresse sur sa partie ; ses zones et son style repliés', () => {
@@ -524,7 +525,7 @@ test('aucun texte nouveau n’est lu par un athlète : le fichier et les trois c
   const grep = (motif, ...dossiers) => execFileSync('grep', ['-rlE', motif, ...dossiers], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
   // « Mes athlètes » (un mot par coaché, 241) en lit la vérification de l'objectif (lib/app/motsDesCoaches.ts), pour le coach seul.
   assert.deepEqual(grep("from '[^']*pageAthleteSimple'", 'app', 'components', 'lib').concat(grep("from '\\./pageAthleteSimple'", 'lib')).sort().filter((f, i, a) => a.indexOf(f) === i), [
-    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PointsPourLui.tsx',
+    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/espaceCoach.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PointsPourLui.tsx',
   ].sort());
   // La carte et son calcul ne sont lus que par l'espace coach : la page, la carte, les gestes du coach.
   assert.deepEqual(grep("from '[^']*carteSavoir'", 'app', 'components', 'lib'), [PAGE, 'components/app/CarteSavoir.tsx', 'lib/app/actionsCoaching.ts'].sort());

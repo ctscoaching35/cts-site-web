@@ -29,6 +29,7 @@ registerHooks({
 });
 const { aCompleter, ancreDuChamp, LIBELLES_A_COMPLETER } = await import(`${RACINE}lib/app/aCompleter.ts`);
 const { lireProfil } = await import(`${RACINE}lib/app/profilEntrainement.ts`);
+const { profilEstRempli, REPONSES_DU_PROFIL } = await import(`${RACINE}lib/app/pageAthleteSimple.ts`);
 const { modifierDossier } = await import(`${RACINE}lib/app/dossier.ts`);
 const lire = (f) => readFileSync(join(RACINE, f), 'utf8');
 
@@ -83,17 +84,17 @@ test('modifierMonProfil : le profil lu pour « ton », critères compris, part a
 // ─── « À compléter » ──────────────────────────────────────────────────────────────────────────────────────────────────────
 test('À compléter : tout manque sur un profil vide, dans l’ordre du formulaire, chaque élément avec son ancre', () => {
   const l = aCompleter({}, true);
-  assert.deepEqual(l.map((e) => e.cle), ['niveau', 'critere_intensite', 'critere_denivele', 'cote_min', 'jours_disponibles', 'jour_sl', 'freq_hebdo',
+  assert.deepEqual(l.map((e) => e.cle), ['critere_intensite', 'critere_denivele', 'cote_min', 'jours_disponibles', 'jour_sl', 'freq_hebdo',
     'volume_hebdo_actuel', 'sortie_longue_actuelle']);
   assert.ok(l.every((e) => e.ancre === ancreDuChamp(e.cle) && e.ancre === `profil-${e.cle}` && e.libelle === LIBELLES_A_COMPLETER[e.cle]));
-  assert.deepEqual(aCompleter(null, true).length, 9);
+  assert.deepEqual(aCompleter(null, true).length, 8);
 });
 
 test('À compléter : rien quand tout est rempli', () => {
   assert.deepEqual(aCompleter(COMPLET, true), []);
-  // Le niveau choisi par le coach suffit, sans les deux faits.
-  const { anciennete, entrainement, ...sansFaits } = COMPLET;
-  assert.deepEqual(aCompleter({ ...sansFaits, niveau_coach: 'confirme' }, true), []);
+  // Plus de niveau (02/12/2026) : sans lui ni ses deux faits, rien ne manque.
+  const { niveau, anciennete, entrainement, ...sansNiveau } = COMPLET;
+  assert.deepEqual(aCompleter(sansNiveau, true), []);
 });
 
 test('À compléter : seulement ce qui manque ; un critère « jamais » est une réponse', () => {
@@ -102,7 +103,8 @@ test('À compléter : seulement ce qui manque ; un critère « jamais » est une
   assert.deepEqual(aCompleter({ ...COMPLET, critere_intensite: 'toujours' }, true).map((e) => e.cle), ['critere_intensite']);
   assert.deepEqual(aCompleter({ ...COMPLET, cote_min: 'beaucoup', jours_disponibles: [], freq_hebdo: '0', sortie_longue_actuelle: '  ' }, true).map((e) => e.cle),
     ['cote_min', 'jours_disponibles', 'freq_hebdo', 'sortie_longue_actuelle']);
-  assert.deepEqual(aCompleter({ ...COMPLET, anciennete: undefined }, true).map((e) => e.cle), ['niveau'], 'un fait manque, pas de niveau du coach');
+  assert.deepEqual(aCompleter({ ...COMPLET, anciennete: undefined }, true).map((e) => e.cle), [], 'le niveau n’est plus attendu');
+  assert.ok(!('niveau' in LIBELLES_A_COMPLETER));
 });
 
 test('À compléter : jamais le tapis, les points trail ni les tests ; jamais pour un acheteur ni le gratuit', () => {
@@ -136,4 +138,54 @@ test('la page d’essai est fermée en production, avec des données inventées'
 test('avant_appel n’est jamais posé par le formulaire du coaché', () => {
   assert.ok(!lire('components/app/ProfilAthlete.tsx').includes('avant_appel'));
   assert.ok(!lire('lib/app/aCompleter.ts').includes("'avant_appel'"));
+});
+
+// ─── Plus de niveau (décision du coach du 02/12/2026) ───────────────────────────────────────────────────────
+const SANS_NIVEAU = { cote_min: '12', jours_disponibles: ['mardi', 'jeudi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '3' };
+
+test('plus de niveau à saisir : ni ancienneté, ni entraînement, ni « Son niveau » dans le formulaire du profil', () => {
+  const f = lire('components/app/ProfilAthlete.tsx');
+  for (const m of ['name="anciennete"', 'name="entrainement"', 'name="niveau_coach"', 'Ton niveau', 'Son niveau', 'lib/app/niveau']) assert.ok(!f.includes(m), m);
+});
+
+test('lireProfil : sans niveau, le profil s’enregistre (« ton » et « son »), plafond à 7 ; un niveau posé par le formulaire est ignoré', () => {
+  for (const pour of ['ton', 'son']) {
+    const lu = lireProfil(formulaire({ ...SANS_NIVEAU, freq_hebdo: '3' }), pour, null, { debutant: 3 });
+    assert.ok(lu.profil, lu.erreur);
+    for (const k of ['niveau', 'anciennete', 'entrainement', 'niveau_coach']) assert.ok(!(k in lu.profil), `${pour} : ${k}`);
+  }
+  const sept = lireProfil(formulaire({ ...SANS_NIVEAU, jours_disponibles: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'], freq_hebdo: '7' }), 'ton', null, {});
+  assert.ok(sept.profil, sept.erreur);
+  const force = lireProfil(formulaire({ ...SANS_NIVEAU, anciennete: 'plus_5', entrainement: 'structure', niveau_coach: 'confirme' }), 'son', null, {}).profil;
+  assert.ok(!('niveau' in force) && !('niveau_coach' in force) && !('anciennete' in force));
+});
+
+test('lireProfil : un enregistrement garde telles quelles les anciennes valeurs du niveau', () => {
+  const ancien = { niveau: 'intermediaire', anciennete: '2_5', entrainement: 'plan', niveau_coach: 'confirme', freq_hebdo: '5' };
+  for (const pour of ['ton', 'son']) {
+    const lu = lireProfil(formulaire(SANS_NIVEAU), pour, ancien, {});
+    assert.ok(lu.profil, lu.erreur);
+    assert.deepEqual([lu.profil.niveau, lu.profil.anciennete, lu.profil.entrainement, lu.profil.niveau_coach], ['intermediaire', '2_5', 'plan', 'confirme'], pour);
+    assert.equal(lu.profil.freq_hebdo, '3', 'le reste suit le formulaire');
+  }
+  // Le plafond d'un ancien niveau, lu dans /v1/config, s'applique encore.
+  assert.ok('erreur' in lireProfil(formulaire(SANS_NIVEAU), 'ton', { niveau: 'debutant' }, { debutant: 2 }));
+});
+
+test('un coaché sans niveau, le reste rempli, sort de l’attente du profil', () => {
+  assert.ok(!REPONSES_DU_PROFIL.includes('niveau'));
+  const lu = lireProfil(formulaire(SANS_NIVEAU), 'son', null, {});
+  assert.ok(lu.profil, lu.erreur);
+  assert.equal(profilEstRempli(lu.profil), true);
+  // La sortie de l'attente suit cette règle-là, et la fiche et l'espace coach la lisent aussi (une seule règle).
+  const a = lire('lib/app/actionsCoaching.ts');
+  assert.match(a, /if \(profilEstRempli\(lu\.profil\)\) await quitterLAttenteDuProfil\(/);
+  assert.match(lire('lib/app/espaceCoach.ts'), /const profilComplet = profilEstRempli\(a\.profil\);/);
+  assert.match(lire('app/app/coach/athlete/[id]/page.tsx'), /const profilRempli = profilEstRempli\(profil\);/);
+  for (const f of ['lib/app/espaceCoach.ts', 'app/app/coach/athlete/[id]/page.tsx']) assert.ok(!/\['niveau', 'terrain', 'jour_sl'/.test(lire(f)), f);
+});
+
+test('les textes du profil ne parlent plus du niveau', () => {
+  for (const f of ['app/app/profil/page.tsx', 'app/app/objectif/nouveau/page.tsx', 'app/app/coach/athlete/[id]/page.tsx', 'app/app/coach/nouveau/page.tsx'])
+    assert.ok(!/(ton|son) niveau et (ta|sa) semaine habituelle/.test(lire(f)), f);
 });
