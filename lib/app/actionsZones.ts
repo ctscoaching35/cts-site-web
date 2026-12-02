@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache';
 import { accordDeLAthlete, ficheAthlete, marquerTestsLus } from './coaching';
 import { ficheDuCompte } from './demandes';
 import { objectifEcrit, plansALaMain, zonesDeLaFicheVersNolio, zonesVersNolio } from './ecriture';
+import { modifierLesChamps } from './dossier';
 import { clientServeur, clientService } from './supabase';
 import { lireDistance, lireDuree, vitesseCritique } from './zones';
 
@@ -79,8 +80,7 @@ async function enregistrerSurLaFiche(compteId: string, planId: string, valeurs: 
     sources.fc_seuil2 = { le, source: 'athlete' };
     lus.push(['fc_seuil2', { fc_seuil2: valeurs.fc_seuil2 }]);
   }
-  const { error } = await service.from('athletes_coaches').update({ ...maj, reperes_sources: sources })
-    .eq('id', moi.id).eq('coach_id', moi.coach_id);
+  const { error } = await modifierLesChamps(service, moi.id, { ...maj, reperes_sources: sources }, 'athlete', compteId);
   if (error) {
     console.error(`Tes zones, fiche ${moi.id} :`, error.message);
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };

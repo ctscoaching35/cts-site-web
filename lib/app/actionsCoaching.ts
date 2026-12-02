@@ -20,6 +20,7 @@ import { lireNouveauCoache } from './messageAccord';
 import { messageAuCoach, pasEncoreSonAccordAuCoach, profilEnregistre, soucisAuCoach } from './erreursDuCoach';
 import { moteurEstV9 } from './moteurEnLigne';
 import { clientService } from './supabase';
+import { modifierDossier, modifierLesChamps } from './dossier';
 
 // avertissement : une ligne sous le résultat, quand ce qui s'enregistre sort de l'habituel (le test de vitesse critique).
 export type EtatCoach = { message: string; ok: boolean; avertissement?: string } | null;
@@ -168,12 +169,15 @@ export async function enregistrerValeurs(athleteId: string, _e: EtatCoach, form:
   if (aGarder && !(await accordDeLAthlete(coach.compteId, athleteId)))
     return { ok: false, message: await pasEncoreSonAccordAuCoach() };
   const avant = await ficheAthlete(coach.compteId, athleteId);
-  const { error } = await clientService().from('athletes_coaches').update({
+  // Le dossier s'écrit par la fonction SQL, qui ne connaît pas le coach : la fiche doit être à lui.
+  if (!avant) return { ok: false, message: 'Athlète introuvable.' };
+  // Les repères du dossier : un appel par champ, tracés « coach » (modifier_dossier).
+  const { error } = await modifierLesChamps(clientService(), athleteId, {
     fc_seuil1: fc1.valeur === null ? null : Math.round(fc1.valeur),
     vc_ms: vcMs,
     v_seuil1_ms: s1Ms,
     fc_seuil2: fc2.valeur === null ? null : Math.round(fc2.valeur),
-  }).eq('id', athleteId).eq('coach_id', coach.compteId);
+  }, 'coach', coach.compteId);
   if (error) return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie.' };
   // La source de chaque repère changé (saisi par le coach), après la migration du 19/10/2026 seulement.
   if (avant) {
@@ -190,7 +194,7 @@ export async function enregistrerValeurs(athleteId: string, _e: EtatCoach, form:
       if (nouveau[cle] === null) delete sources[cle];
       else sources[cle] = { le: jour, source: 'coach' };
     }
-    if (change) await clientService().from('athletes_coaches').update({ reperes_sources: sources }).eq('id', athleteId).eq('coach_id', coach.compteId);
+    if (change) await modifierDossier(clientService(), athleteId, 'reperes_sources', sources, 'coach', coach.compteId);
     // Un test de la parole ou de FC au seuil 2 en attente de lecture : la valeur du coach le clôt.
     if (nouveau.fc_seuil1 !== null && nouveau.fc_seuil1 !== avant.fc_seuil1) await marquerTestsLus(avant, 'parole', { fc_seuil1: nouveau.fc_seuil1 }, 'coach');
     if (nouveau.fc_seuil2 !== null && nouveau.fc_seuil2 !== avant.fc_seuil2) await marquerTestsLus(avant, 'fc_seuil2', { fc_seuil2: nouveau.fc_seuil2 }, 'coach');
@@ -215,8 +219,7 @@ export async function enregistrerLeCoureur(athleteId: string, form: FormData): P
   const { profilDeLaFiche } = await import('./profilEntrainement');
   const lu = profilAvecLaCarte(await profilDeLaFiche(athleteId), lireSaisieCoureur(form));
   if ('erreur' in lu) return { ok: false, message: lu.erreur };
-  const { error } = await clientService().from('athletes_coaches').update({ profil: lu.profil })
-    .eq('id', athleteId).eq('coach_id', coach.compteId);
+  const { error } = await modifierDossier(clientService(), athleteId, 'profil', lu.profil, 'coach', coach.compteId);
   if (error) {
     console.error(`Fiche de ${athleteId} :`, error.message);
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie.' };
@@ -345,8 +348,8 @@ export async function enregistrerProfil(athleteId: string, _e: EtatCoach, form: 
   const { lireProfil, plafondsDeSeances } = await import('./profilEntrainement');
   const lu = lireProfil(form, 'son', null, await plafondsDeSeances());
   if ('erreur' in lu) return { ok: false, message: lu.erreur };
-  const { error } = await clientService().from('athletes_coaches').update({ profil: lu.profil })
-    .eq('id', athleteId).eq('coach_id', coach.compteId);
+  if (!(await ficheAthlete(coach.compteId, athleteId))) return { ok: false, message: 'Athlète introuvable.' };
+  const { error } = await modifierDossier(clientService(), athleteId, 'profil', lu.profil, 'coach', coach.compteId);
   if (error) return { ok: false, message: await messageAuCoach('L’enregistrement n’a pas abouti : la migration du 19/10/2026 est-elle passée ?') };
   // Une fiche créée d'elle-même depuis l'équipe Nolio : son profil rempli, elle quitte la programmation à la main.
   await quitterLAttenteDuProfil(coach.compteId, athleteId);
@@ -385,9 +388,9 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
   const vc_ms = Math.round(vc.vc_ms * 1000) / 1000;
   const d_prime_m = Math.round(vc.d_prime_m);
   const service = clientService();
-  const { error } = await service.from('athletes_coaches').update({
+  const { error } = await modifierLesChamps(service, athleteId, {
     vc_ms, d_prime_m, reperes_sources: { ...fiche.reperes_sources, vc_ms: { le, source: 'test_coach' } },
-  }).eq('id', athleteId).eq('coach_id', coach.compteId);
+  }, 'coach', coach.compteId);
   // Hors des bornes d'avant de la fiche (1,5 à 7,5 m/s, 20 à 600 m), la base refuse tant que la migration du 07/11 manque.
   const horsDesBornesDAvant = vc_ms < 1.5 || vc_ms > 7.5 || d_prime_m < 20 || d_prime_m > 600;
   if (error) return { ok: false, message: horsDesBornesDAvant

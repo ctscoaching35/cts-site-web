@@ -11,6 +11,7 @@ import { coachConnecte, moiNolio } from './nolio';
 import { effacerSignaux } from './signauxGardes';
 import { aujourdhuiParis, relireEtGarder, seuilsSuivi } from './suivi';
 import { clientService } from './supabase';
+import { modifierLesChamps } from './dossier';
 
 const USR = /^usr_[A-Za-z0-9]+$/;
 
@@ -27,10 +28,13 @@ export async function retirerAccord(usr: string): Promise<void> {
   await clientService().from('nolio_accords').delete().eq('coach_id', coach.compteId).eq('nolio_athlete_id', usr);
   // Ses badges partent avec l'accord (BG1 à BG3, décisions coach du 20/10/2026).
   await clientService().from('badges').delete().eq('nolio_athlete_id', usr);
-  await clientService().from('athletes_coaches').update({ fc_seuil1: null, vc_ms: null, v_seuil1_ms: null, fc_seuil2: null })
-    .eq('coach_id', coach.compteId).eq('nolio_athlete_id', usr);
-  // Les chiffres gardés de ses semaines écrites (charge faite, Hooper : moteur 8.327) s'effacent aussi (T5).
+  // Les repères du dossier s'effacent par la fonction SQL (tracés « coach ») : un appel par champ et par fiche.
   const { data: fiches } = await clientService().from('athletes_coaches').select('id').eq('coach_id', coach.compteId).eq('nolio_athlete_id', usr);
+  for (const f of fiches ?? []) {
+    const { error } = await modifierLesChamps(clientService(), String(f.id), { fc_seuil1: null, vc_ms: null, v_seuil1_ms: null, fc_seuil2: null }, 'coach', coach.compteId);
+    if (error) console.error(`Repères de ${f.id} non effacés :`, error.message);
+  }
+  // Les chiffres gardés de ses semaines écrites (charge faite, Hooper : moteur 8.327) s'effacent aussi (T5).
   const { data: objectifs } = fiches?.length
     ? await clientService().from('coaching').select('plan_id').in('athlete_id', fiches.map((f) => f.id))
     : { data: [] };

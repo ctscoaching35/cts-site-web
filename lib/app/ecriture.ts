@@ -58,6 +58,7 @@ import { JOURS_DERNIERE_REPONSE, QUESTIONNAIRE_SEMAINE, reponseDepuisSesJours, r
 
 export { QUESTIONNAIRE_SEMAINE, type Questionnaire };
 import { seuilsSuivi } from './suivi';
+import { athleteDuPlan, modifierDossier, modifierLesChamps, semaineReponse } from './dossier';
 import type { FamilleLue, ProfilLu } from './classement';
 import { messageDoublon, objectifQuiCouvre } from './departs';
 import { debutApres, departCalcule, dureeTexte, enReprise, heuresDuTemps as heures, lundiApresLaCourse, lundiDuRythme, partApres, partEnSuite,
@@ -529,7 +530,16 @@ async function garderSesJours(planId: string, retours: Retours | null | undefine
   try {
     const avant = await sesJoursDe(planId);
     const apres = sesJoursApres(avant, lecture);
-    if (!apres || JSON.stringify(apres) === JSON.stringify(avant)) return;
+    if (!apres) return;
+    // Sa réponse du dimanche, aussi dans le dossier (`semaine_reponse`, tracée « dimanche ») ; l'ancienne copie ci-dessous reste écrite pareil.
+    const athlete = await athleteDuPlan(clientService(), planId);
+    if (athlete) {
+      const arret = lecture.cause === 'ancienne' || apres.du !== lecture.du ? null : lecture.questionnaire?.arret;
+      const { error: erreurDossier } = await modifierDossier(clientService(), athlete, 'semaine_reponse',
+        semaineReponse(apres.du, { jours: apres.jours, jour_sl: apres.jour_sl, nb_seances: apres.nb_seances, arret }), 'dimanche');
+      if (erreurDossier) console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, erreurDossier.message);
+    }
+    if (JSON.stringify(apres) === JSON.stringify(avant)) return;
     const { error } = await clientService().from('plans').update({ ses_jours: apres }).eq('id', planId);
     if (error) console.error(`Ses jours de ${planId} non gardés :`, error.message);
   } catch (e) {
@@ -2423,17 +2433,17 @@ async function enregistrerValeurs(o: Objectif, v: Valeurs) {
   if (o.coache) {
     const { data: c } = await service.from('coaching').select('athlete_id').eq('plan_id', o.planId).maybeSingle();
     if (!c) return;
-    await service.from('athletes_coaches').update({
+    // Les repères lus dans Nolio se rangent dans le dossier (modifier_dossier, tracés « nolio ») : un appel par champ.
+    await modifierLesChamps(service, c.athlete_id, {
       ...(v.vc_ms ? { vc_ms: r3(v.vc_ms) } : {}), ...(v.fc_seuil1 ? { fc_seuil1: v.fc_seuil1 } : {}),
       ...(v.v_seuil1_ms ? { v_seuil1_ms: r3(v.v_seuil1_ms) } : {}), ...(v.fc_seuil2 ? { fc_seuil2: v.fc_seuil2 } : {}),
-    }).eq('id', c.athlete_id);
+    }, 'nolio');
     // La D′ (AP4) et la source de chaque repère (lu dans un test), après la migration du 19/10/2026 seulement.
     const { data: avant } = await service.from('athletes_coaches').select('*').eq('id', c.athlete_id).maybeSingle();
     if (avant && 'reperes_sources' in avant) {
       const sources = { ...((avant.reperes_sources ?? {}) as Record<string, unknown>) };
       for (const cle of ['fc_seuil1', 'vc_ms', 'fc_seuil2'] as const) if (v[cle]) sources[cle] = { le: jour, source: 'test' };
-      await service.from('athletes_coaches').update({ reperes_sources: sources, ...(v.d_prime_m ? { d_prime_m: Math.round(v.d_prime_m) } : {}) })
-        .eq('id', c.athlete_id);
+      await modifierLesChamps(service, c.athlete_id, { reperes_sources: sources, ...(v.d_prime_m ? { d_prime_m: Math.round(v.d_prime_m) } : {}) }, 'nolio');
     }
     return;
   }

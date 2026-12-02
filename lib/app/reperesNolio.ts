@@ -18,6 +18,7 @@ import { appelNolio } from './nolio';
 import { ajouterJours } from './plan';
 import { METRIQUES_LUES as METRIQUES, reprendreDeNolio } from './reperesLus';
 import { clientService } from './supabase';
+import { modifierLesChamps } from './dossier';
 
 export type CompteReperes = { athlete: string; quoi: string; erreur?: string };
 
@@ -51,7 +52,7 @@ export async function reperesDeNolio(budgetMs = 60_000): Promise<CompteReperes[]
         if (m.cle === 'fc_seuil1') maj.v_seuil1_ms = null;
       }
       if (!Object.keys(maj).length) continue;
-      const { error } = await service.from('athletes_coaches').update({ ...maj, reperes_sources: sources }).eq('id', f.id);
+      const { error } = await modifierLesChamps(service, f.id, { ...maj, reperes_sources: sources }, 'nolio');
       if (error) throw new Error(error.message);
       comptes.push({ athlete: usr, quoi: `repris de Nolio : ${Object.keys(maj).join(', ')}` });
     } catch (e) {

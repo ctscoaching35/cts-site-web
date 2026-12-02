@@ -9,6 +9,7 @@ import { ficheDuCompte } from './demandes';
 import { clientServeur, clientService } from './supabase';
 import { demonstrationOuverte } from './demonstrationPorte';
 import { moteurEstV9 } from './moteurEnLigne';
+import { modifierDossier } from './dossier';
 
 // La démonstration de l'app (développement seulement) : aucune fiche, rien ne s'enregistre (modifierMonProfil le dit).
 async function maFiche() {
@@ -62,7 +63,7 @@ export async function modifierMonProfil(_e: { ok: boolean; message: string } | n
   // Le niveau choisi par son coach reste le sien (décision coach du 23/10/2026).
   const lu = lireProfil(form, 'ton', await profilDeLaFiche(fiche.id), await plafondsDeSeances());
   if ('erreur' in lu) return { ok: false, message: lu.erreur };
-  const { error } = await clientService().from('athletes_coaches').update({ profil: lu.profil }).eq('id', fiche.id);
+  const { error } = await modifierDossier(clientService(), fiche.id, 'profil', lu.profil, 'athlete');
   if (error) return { ok: false, message: 'L’enregistrement n’a pas abouti : réessaie dans un moment.' };
   revalidatePath('/app/profil');
   const v9 = await moteurEstV9().catch(() => false);

@@ -9,6 +9,7 @@ import { redirect } from 'next/navigation';
 import { lireAcces } from './acces';
 import { lireDemande, objectifEnClair, QUESTIONS_COACHING } from './coachingRegles';
 import { coursesPourCoaching } from './coursesPourCoaching';
+import { modifierLesChamps } from './dossier';
 import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande } from './demandesCoaching';
 import { ficheDuCompte } from './demandes';
 import { prevenirCoach } from './ecriture';
@@ -103,12 +104,19 @@ export async function accepterDemande(demandeId: string): Promise<EtatDemande> {
 
   const service = clientService();
   const { data: fiche, error } = await service.from('athletes_coaches')
-    .insert({ coach_id: coach.compteId, nom, ...reperes, reperes_sources: sources }).select('id').single();
+    .insert({ coach_id: coach.compteId, nom }).select('id').single();
   if (error || !fiche) {
     console.error('Fiche depuis une demande :', error?.message);
     return { ok: false, message: 'La fiche n’a pas pu être créée. Réessaie dans un moment.' };
   }
   const athleteId = String(fiche.id);
+  // Ses repères du profil gratuit, rangés dans le dossier (tracés « demande ») : un appel par champ. Un échec : rien à moitié, la fiche repart.
+  const { error: erreurDossier } = await modifierLesChamps(service, athleteId, { ...reperes, reperes_sources: sources }, 'demande', coach.compteId);
+  if (erreurDossier) {
+    console.error('Fiche depuis une demande, repères non rangés :', erreurDossier.message);
+    await service.from('athletes_coaches').delete().eq('id', athleteId);
+    return { ok: false, message: 'La fiche n’a pas pu être créée. Réessaie dans un moment.' };
+  }
   try {
     await ouvrirEspace(coach.compteId, { id: athleteId, nom }, email);
   } catch (e) {
