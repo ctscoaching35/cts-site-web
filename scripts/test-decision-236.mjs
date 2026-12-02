@@ -114,8 +114,7 @@ test('S49 : « dis-le-moi : j’adapte ta préparation avec toi », sans « lui 
 const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: '',
   seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
-  objectif_court: 'Ma prochaine course', jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc',
-  nolio: 'sais_pas', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '',
+  objectif_court: 'Ma prochaine course', jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '',
 });
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
 const demande = (changement) => regles.lireDemande({ ...ENVOI(), ...changement }, OPTIONS);

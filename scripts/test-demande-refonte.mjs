@@ -47,7 +47,6 @@ const ENVOI = (extra = {}) => ({
   nom: 'Camille Exemple', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km',
   objectif_court: 'Le Trail des Crêtes, le 24 janvier 2027', objectif_moyen: 'Un trail de 60 km', objectif_long: '', attentes: 'Un cadre.',
   seances: '4', volume_hebdo_actuel: '5h30', sortie_longue_actuelle: '2 h 30',
-  montre: 'gps_fc', nolio: 'oui',
   telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '', ...extra,
 });
 const demande = (extra, options = OPTIONS) => regles.lireDemande(ENVOI(extra), options);
@@ -134,14 +133,14 @@ test('ce qui est retiré de la demande : plus posé, plus dans les textes', () =
   assert.ok(!('mot' in q.appel) && !('montagne' in q.terrain) && !('vise' in q.objectif));
 });
 
-test('l’ordre du formulaire (02/12) : qui tu es, expérience, semaine, objectifs, attentes, montre, santé, appel', () => {
+test('l’ordre du formulaire (02/12) : qui tu es, expérience, semaine, objectifs, attentes, santé, appel', () => {
   const q = regles.QUESTIONS_COACHING;
   const f = lire('components/app/FormulaireCoaching.tsx');
   const titres = [...f.matchAll(/<Section n="(\d\d)" titre=\{([^}]+)\}/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(titres, [['01', 'Q.sections.qui'], ['02', 'Q.sections.experience'], ['03', 'Q.semaine.titre'], ['04', 'Q.objectif.titre'],
-    ['05', 'Q.sections.attentes'], ['06', 'Q.montre.titre'], ['07', 'Q.sante.titre'], ['08', 'Q.appel.titre']]);
-  assert.deepEqual([q.sections.qui, q.sections.experience, q.semaine.titre, q.objectif.titre, q.sections.attentes, q.montre.titre, q.sante.titre, q.appel.titre],
-    ['Qui tu es', 'Ton expérience', 'Ta semaine', 'Tes objectifs', 'Ce que tu attends du coaching', 'Ta montre', 'Ta santé', 'Pour l’appel']);
+    ['05', 'Q.sections.attentes'], ['06', 'Q.sante.titre'], ['07', 'Q.appel.titre']]);
+  assert.deepEqual([q.sections.qui, q.sections.experience, q.semaine.titre, q.objectif.titre, q.sections.attentes, q.sante.titre, q.appel.titre],
+    ['Qui tu es', 'Ton expérience', 'Ta semaine', 'Tes objectifs', 'Ce que tu attends du coaching', 'Ta santé', 'Pour l’appel']);
   const place = (id) => f.indexOf(`id="${id}"`);
   const ordre = ['nom', 'naissance', 'ville', 'marquantes', 'volume', 'sortie', 'court', 'moyen', 'long', 'attentes', 'telephone'].map(place);
   assert.ok(ordre.every((n, i) => n > 0 && (i === 0 || n > ordre[i - 1])), 'champs dans l’ordre');
@@ -372,7 +371,7 @@ test('une nouvelle demande : plus de jours, de temps de séance ni de jour de so
   const form = lire('components/app/FormulaireCoaching.tsx');
   assert.ok(!/dispos|jour_sl|temps_seance/.test(form), 'le formulaire ne pose plus ces questions');
   const numeros = [...form.matchAll(/<Section n="(\d\d)"/g)].map((m) => m[1]);
-  assert.deepEqual(numeros, ['01', '02', '03', '04', '05', '06', '07', '08'], 'les sections sont renumérotées sans trou');
+  assert.deepEqual(numeros, ['01', '02', '03', '04', '05', '06', '07'], 'les sections sont renumérotées sans trou');
 });
 test('à l’acceptation d’une nouvelle demande : ni jours ni jour de sortie longue au dossier, mais les séances sont reprises ; une ancienne les garde', () => {
   const p = profilDepuisLaDemande(demande().demande.reponses, '2026-12-03T10:00:00Z');
@@ -389,4 +388,15 @@ test('la carte : « Semaine de départ » n’est plus « à compléter » avant
   const avec = { ...sans, jours_disponibles: ['mardi', 'samedi'], jour_sl: 'samedi', freq_hebdo: '3' };
   const l = blocPeuChange(dossier(avec), avec, null).find((x) => x.cle === 'depart');
   assert.equal(l.valeur, 'mar, sam · sortie longue le samedi · 3 séances');
+});
+
+test('la montre et Nolio ne sont plus posés ni exigés ; une ancienne demande les garde lisibles', () => {
+  assert.ok(demande().ok, 'sans montre ni Nolio, la demande est valide');
+  const r = demande({ montre: 'gps_fc', nolio: 'oui' });
+  assert.ok(r.ok && !('montre' in r.demande.reponses) && !('nolio' in r.demande.reponses), 'envoyés par un navigateur d’avant : ignorés');
+  const f = lire('components/app/FormulaireCoaching.tsx');
+  assert.ok(!/name="montre"|name="nolio"|Q\.montre/.test(f));
+  assert.equal(regles.enClair.montre('gps_fc'), 'GPS avec FC');
+  assert.equal(regles.enClair.nolio('oui'), 'Oui');
+  assert.match(lire('components/app/DemandeLue.tsx'), /enClair\.montre\(r\.montre\)/);
 });

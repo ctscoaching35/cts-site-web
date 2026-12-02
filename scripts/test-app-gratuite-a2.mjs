@@ -63,7 +63,7 @@ const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km, 1 800 m D+, 5 h 40',
   seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
   objectif_court: 'Le Trail de la Côte sauvage, le 14 mars 2027', objectif_moyen: '', objectif_long: '',
-  jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc', nolio: 'sais_pas', attentes: 'Un cadre.',
+  jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', attentes: 'Un cadre.',
   telephone: '06 12 34 56 78', moments: ['lun_soir', 'mer_midi'], consentement_sante: false, sante: 'Tendinite du genou en 2026',
 });
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
@@ -71,7 +71,7 @@ const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
 // ─── Le contrôle des réponses ────────────────────────────────────────────────────────────────────────────────────────
 test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les huit blocs de la demande (le bloc « dispos » est retiré le 02/12)', () => {
   const q = regles.QUESTIONS_COACHING;
-  for (const bloc of ['semaine', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'montre', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
+  for (const bloc of ['semaine', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
   assert.equal(q.sante.consentement, 'J’accepte que City to Summit garde ces informations de santé pour préparer notre appel et mon coaching. Sans suite, elles sont effacées 3 mois après ma demande.');
   assert.equal(q.apres, 'C’est envoyé. Je t’appelle dans la semaine, à l’un des moments que tu as choisis.');
   assert.deepEqual(q.avantAppel.depuisChoix.map((c) => c.titre), ['Moins d’un an', '1 à 3 ans', '3 à 5 ans', 'Plus de 5 ans']);
