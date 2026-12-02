@@ -10,7 +10,7 @@ import { coteEnClair, lireCote, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote'
 import { CRITERES, estReponseCritere, titreReponse } from '@/lib/criteres';
 import { API_URL, lireTemps, textes } from '@/lib/plan';
 import { CLES_GARDEES } from './avantAppel';
-import { PLANCHER_SORTIE_LONGUE_H, QUESTIONS_COACHING } from './coachingRegles';
+import { QUESTIONS_COACHING } from './coachingRegles';
 import { enTetesMoteur } from './cleMoteur';
 import { niveauDesFaits, texteDesFaits } from './niveau';
 import { ACCENTS } from './accentFond';
@@ -177,7 +177,6 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     if (!v) continue;
     const h = lireTemps(v);
     if (h === null || !(h > 0) || h > 40) return { erreur: nom === 'volume_hebdo_actuel' ? QUESTIONS_COACHING.semaine.volumeIllisible : QUESTIONS_COACHING.semaine.longueIllisible };
-    if (nom === 'sortie_longue_actuelle' && h < PLANCHER_SORTIE_LONGUE_H - 1e-9) return { erreur: QUESTIONS_COACHING.semaine.longueCourte };
     durees[nom] = v;
   }
   const gardees: ProfilEntrainement = Object.fromEntries(CLES_GARDEES.filter((k) => ancien?.[k] !== undefined && k !== 'volume_hebdo_actuel' && k !== 'sortie_longue_actuelle').map((k) => [k, ancien![k] as string]));

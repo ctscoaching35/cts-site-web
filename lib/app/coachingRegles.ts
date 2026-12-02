@@ -28,9 +28,8 @@ export const QUESTIONS_COACHING = {
     volumeAide: 'En durée, par exemple 4 h ou 4 h 30.',
     volumeIllisible: 'Écris ton volume par semaine en durée, par exemple 4 h ou 4 h 30.',
     longue: textesPlan.charge.sortieLongue,
-    longueAide: 'En durée aussi, par exemple 1 h 30 ou 90 min. Au moins 45 minutes.',
+    longueAide: 'En durée aussi, par exemple 1 h 30 ou 90 min.',
     longueIllisible: 'Écris ta plus longue sortie en durée, par exemple 1 h 30 ou 90 min.',
-    longueCourte: 'Sous 45 minutes, ce n’est pas encore une sortie longue : écris ta plus longue sortie de ces dernières semaines.',
   },
   dispos: {
     titre: 'Tes disponibilités',
@@ -247,9 +246,6 @@ const dateIso = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t ? null : t;
 };
 
-// Le plancher de la plus longue sortie : 45 min, comme au questionnaire du plan (lib/plan.ts, alerteSortieLongue ; CONTRAT_API_CTS.md §4).
-export const PLANCHER_SORTIE_LONGUE_H = 0.75;
-
 // Ce que le navigateur envoie, lu et contrôlé. experienceConnue : l'expérience du profil gratuit (alors non redemandée) ;
 // courseDuCompte : la course de l'app choisie, relue en base (le serveur ne croit pas le nom ni la date envoyés) ou null.
 export function lireDemande(
@@ -272,14 +268,13 @@ export function lireDemande(
     experience = o.experience_trail;
   }
   if (!dans(Q.semaine.seancesChoix, o.seances)) return manque('ton nombre de séances par semaine');
-  // Le volume et la plus longue sortie, en durée : la même lecture que le questionnaire du plan (lireTemps) et son plancher de 45 min.
+  // Le volume et la plus longue sortie, en durée : la même lecture que le questionnaire du plan (lireTemps) ; sous 45 min, aucun refus ni avertissement (02/12, le coach).
   const volume = texte(o.volume_hebdo_actuel, 20);
   const hVolume = lireTemps(volume);
   if (hVolume === null || !(hVolume > 0) || hVolume > 40) return { ok: false, message: Q.semaine.volumeIllisible };
   const sortie = texte(o.sortie_longue_actuelle, 20);
   const hSortie = lireTemps(sortie);
   if (hSortie === null || !(hSortie > 0) || hSortie > 24) return { ok: false, message: Q.semaine.longueIllisible };
-  if (hSortie < PLANCHER_SORTIE_LONGUE_H - 1e-9) return { ok: false, message: Q.semaine.longueCourte };
   // Les deux critères sont obligatoires, comme au plan.
   if (!estReponseCritere(o.critere_intensite)) return manque('ta réponse sur le fractionné ou le seuil');
   if (!estReponseCritere(o.critere_denivele)) return manque('ta réponse sur le dénivelé');
