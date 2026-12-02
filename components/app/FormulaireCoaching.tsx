@@ -27,7 +27,6 @@ type Valeurs = {
   critere_intensite: string; critere_denivele: string; trail: ValeursTrail;
   objectif_kind: 'app' | 'libre' | 'aucune' | ''; course_id: string; autre_nom: string; autre_date: string; autre_km: string; autre_dplus: string;
   dmoins: string; temps_cible: string; glucides: string;
-  jours: string[]; temps_seance: string; jour_sl: string;
   montre: string; nolio: string;
   attentes: string;
   consentement_sante: boolean; sante: string;
@@ -54,7 +53,6 @@ function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | nu
     autre_km: ob?.kind === 'libre' && ob.distance_km != null ? String(ob.distance_km) : '',
     autre_dplus: ob?.kind === 'libre' && ob.dplus_m != null ? String(ob.dplus_m) : '',
     dmoins: facultatifs?.dmoins_m != null ? String(facultatifs.dmoins_m) : '', temps_cible: facultatifs?.temps_cible ?? '', glucides: d?.glucides_cible ?? '',
-    jours: d?.jours ?? [], temps_seance: d?.temps_seance ?? '', jour_sl: d?.jour_sl ?? '',
     montre: d?.montre ?? '', nolio: d?.nolio ?? '', attentes: d?.attentes ?? '',
     consentement_sante: extra.consentement, sante: extra.sante ?? '',
     telephone: extra.telephone, moments: extra.moments,
@@ -187,7 +185,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       seances: v.seances, volume_hebdo_actuel: v.volume, sortie_longue_actuelle: v.sortie,
       terrain: v.terrain, cote_min: v.cote_min, critere_intensite: v.critere_intensite, critere_denivele: v.critere_denivele, ...v.trail,
       glucides_cible: v.glucides, objectif,
-      jours: v.jours, temps_seance: v.temps_seance, jour_sl: v.jour_sl, montre: v.montre, nolio: v.nolio, attentes: v.attentes,
+      montre: v.montre, nolio: v.nolio, attentes: v.attentes,
       telephone: v.telephone, moments: v.moments, consentement_sante: v.consentement_sante, sante: v.consentement_sante ? v.sante : '',
     });
     setEnCours(false);
@@ -231,19 +229,12 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <Texte id="sortie" titre={Q.semaine.longue} valeur={v.sortie} onChange={pose('sortie')} aideTexte={Q.semaine.longueAide} placeholder="1h30" required />
       </Section>
 
-      <Section n="02" titre={Q.dispos.titre}>
-        <Plusieurs titre={Q.dispos.jours} choix={JOURS.map((j) => ({ cle: j.cle, titre: j.titre }))} valeur={v.jours} onChange={pose('jours')} />
-        <Un nom="temps" titre={Q.dispos.tempsSeance} choix={Q.dispos.tempsChoix} valeur={v.temps_seance} onChange={pose('temps_seance')} />
-        <Un nom="jour-sl" titre={Q.dispos.jourSl} choix={[...JOURS.map((j) => ({ cle: j.cle, titre: j.titre })), { cle: 'peu_importe', titre: Q.dispos.jourSlIndifferent }]}
-          valeur={v.jour_sl} onChange={pose('jour_sl')} />
-      </Section>
-
-      <Section n="03" titre={Q.terrain.titre}>
+      <Section n="02" titre={Q.terrain.titre}>
         <Cote valeur={v.cote_min} onChange={pose('cote_min')} />
         <Plusieurs titre={Q.terrain.pres} choix={Q.terrain.presChoix} valeur={v.terrain} onChange={pose('terrain')} />
       </Section>
 
-      <Section n="04" titre={Q.objectif.titre}>
+      <Section n="03" titre={Q.objectif.titre}>
         <Un nom="objectif" titre={Q.objectif.quelle}
           choix={[...(courses.length ? [{ cle: 'app', titre: Q.objectif.deLApp }] : []), { cle: 'libre', titre: Q.objectif.autre }, { cle: 'aucune', titre: Q.objectif.aucune }]}
           valeur={v.objectif_kind} onChange={(x) => pose('objectif_kind')(x as Valeurs['objectif_kind'])} />
@@ -278,7 +269,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <Texte id="glucides" titre={`${Q.objectif.glucides} · ${Q.objectif.facultatif.toLowerCase()}`} valeur={v.glucides} onChange={pose('glucides')} inputMode="numeric" aideTexte={Q.objectif.glucidesAide} />
       </Section>
 
-      <Section n="05" titre={Q.entrainement.titre}>
+      <Section n="04" titre={Q.entrainement.titre}>
         {Q.entrainement.criteres.map((q) => (
           <Un key={q.champ} nom={q.champ} titre={q.question} large
             choix={REPONSES_CRITERE.map((r) => ({ cle: r.valeur, titre: r.precision ? `${r.titre} · ${r.precision}` : r.titre }))}
@@ -287,7 +278,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <ChoixPointsTrail titre={Q.entrainement.trail} valeurs={v.trail} onChange={(champ: ChampTrail, valeur: string) => setV((x) => ({ ...x, trail: { ...x.trail, [champ]: valeur } }))} />
       </Section>
 
-      <Section n="06" titre={Q.avantAppel.titre}>
+      <Section n="05" titre={Q.avantAppel.titre}>
         <p className={aide}>{Q.avantAppel.intro}</p>
         <Un nom="depuis" titre={Q.avantAppel.depuis} choix={Q.avantAppel.depuisChoix} valeur={v.course_depuis} onChange={pose('course_depuis')} />
         {!experienceConnue && <Un nom="experience" titre={Q.avantAppel.experience} choix={titreExperience} valeur={v.experience_trail} onChange={(x) => pose('experience_trail')(x as Experience)} large sous={PHRASE_SOUS_LA_GRILLE} />}
@@ -299,12 +290,12 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <Texte id="ville" titre={Q.avantAppel.ville} valeur={v.ville} onChange={pose('ville')} autoComplete="address-level2" required />
       </Section>
 
-      <Section n="07" titre={Q.montre.titre}>
+      <Section n="06" titre={Q.montre.titre}>
         <Un nom="montre" titre={Q.montre.type} choix={Q.montre.typeChoix} valeur={v.montre} onChange={pose('montre')} />
         <Un nom="nolio" titre={Q.montre.nolio} choix={Q.montre.nolioChoix} valeur={v.nolio} onChange={pose('nolio')} />
       </Section>
 
-      <Section n="08" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
+      <Section n="07" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
         <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" className="mt-1 w-4 h-4 accent-teal shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
           <span>{Q.sante.consentement}</span>
@@ -314,7 +305,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
           : <p className={aide}>{Q.sante.sansCase}</p>}
       </Section>
 
-      <Section n="09" titre={Q.appel.titre}>
+      <Section n="08" titre={Q.appel.titre}>
         <Texte id="nom" titre={Q.appel.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
         <Texte id="telephone" titre={Q.appel.telephone} valeur={v.telephone} onChange={pose('telephone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" required />
         <fieldset>

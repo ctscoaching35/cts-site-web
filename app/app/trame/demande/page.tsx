@@ -20,7 +20,7 @@ export default function PageDemandeEssai() {
           critere_intensite: 'regulier', critere_denivele: 'parfois', trail_montees: 'fort', trail_descentes: 'faible', trail_technique: 'neutre', trail_fin: 'faible',
           glucides_cible: '60',
           objectif: { kind: 'libre', nom: 'Trail des Crêtes (inventé)', date: '2027-01-24', distance_km: 42, dplus_m: 1800, dmoins_m: 1800, temps_cible: '6h30' },
-          jours: ['mar', 'jeu', 'sam', 'dim'], temps_seance: '45_60', jour_sl: 'dim', montre: 'gps_fc', nolio: 'oui', attentes: 'Un cadre et un regard extérieur.',
+          montre: 'gps_fc', nolio: 'oui', attentes: 'Un cadre et un regard extérieur.',
         },
       }} />
   );

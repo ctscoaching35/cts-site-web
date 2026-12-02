@@ -27,13 +27,14 @@ const NOM_DU_JOUR: Record<string, string> = { lun: 'lundi', mar: 'mardi', mer: '
 // reprises l'emportent seulement sur les siennes. null si la demande n'apporte rien.
 export function profilDepuisLaDemande(r: Partial<ReponsesCoaching>, envoyeeLe: string, ancien?: Profil | null): Profil | null {
   const repris: Profil = {};
+  // Depuis le 02/12/2026 la demande ne pose plus les jours ni la sortie longue (le dimanche fait foi) : ils ne sont repris que d'une ancienne demande qui les contient.
   const jours = JOURS.map((j) => j.cle).filter((j) => Array.isArray(r.jours) && r.jours.includes(j)).map((j) => NOM_DU_JOUR[j]);
   if (jours.length) repris.jours_disponibles = jours;
   // « Peu importe » : pas de valeur. Un jour hors de ses jours disponibles n'est pas repris (le formulaire du profil le refuserait).
   const sl = typeof r.jour_sl === 'string' ? NOM_DU_JOUR[r.jour_sl] : undefined;
   if (sl && jours.includes(sl)) repris.jour_sl = sl;
   const freq = r.seances === '5_plus' ? 5 : Number(r.seances);
-  if (Number.isInteger(freq) && freq >= 1 && freq <= 7 && freq <= jours.length) repris.freq_hebdo = String(freq);
+  if (Number.isInteger(freq) && freq >= 1 && freq <= 7 && (!jours.length || freq <= jours.length)) repris.freq_hebdo = String(freq);
   const cote = r.cote_min != null && String(r.cote_min).trim() !== '' ? lireCote(r.cote_min) : null;
   const terrain = terrainDeLaCote(cote);
   if (cote !== null && terrain) { repris.cote_min = String(cote); repris.terrain = terrain; }

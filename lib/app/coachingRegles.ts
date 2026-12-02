@@ -31,14 +31,12 @@ export const QUESTIONS_COACHING = {
     longueAide: 'En durée aussi, par exemple 1 h 30 ou 90 min.',
     longueIllisible: 'Écris ta plus longue sortie en durée, par exemple 1 h 30 ou 90 min.',
   },
+  // Retirées de la demande le 02/12/2026 (le coach) : jours, temps d'une séance, jour de la sortie longue. Le questionnaire du dimanche dans Nolio les redemande et sa réponse prime.
+  // Les titres restent pour LIRE une demande d'avant (affichage du coach).
   dispos: {
-    titre: 'Tes disponibilités',
-    jours: 'Les jours où tu peux t’entraîner',
-    tempsSeance: 'Le temps d’une séance en semaine',
     tempsChoix: [
       { cle: 'moins_45', titre: 'Moins de 45 min' }, { cle: '45_60', titre: '45 min à 1 h' }, { cle: '60_90', titre: '1 h à 1 h 30' }, { cle: 'plus_90', titre: 'Plus de 1 h 30' },
     ] as Choix[],
-    jourSl: 'Le jour possible pour la sortie longue',
     jourSlIndifferent: 'Peu importe',
   },
   terrain: {
@@ -160,7 +158,6 @@ export const JOURS = [
   { cle: 'dim', titre: 'Dimanche', court: 'D' },
 ] as const;
 export const PLAGES = [{ cle: 'matin', titre: 'Matin' }, { cle: 'midi', titre: 'Midi' }, { cle: 'soir', titre: 'Soir' }] as const;
-const CLES_JOURS = JOURS.map((j) => j.cle) as readonly string[];
 export const CLES_MOMENTS: string[] = JOURS.flatMap((j) => PLAGES.map((p) => `${j.cle}_${p.cle}`));
 
 // « lun_matin » en « lundi matin ».
@@ -200,7 +197,8 @@ export type ReponsesCoaching = {
   // Les glucides par heure, en grammes (facultatif) ; absent sinon.
   glucides_cible?: string;
   objectif: ObjectifDemande;
-  jours: string[]; temps_seance: string; jour_sl: string;
+  // D'AVANT le 02/12/2026 (plus posées) : lues, jamais exigées.
+  jours?: string[]; temps_seance?: string; jour_sl?: string;
   montre: string; nolio: string;
   attentes: string;
   // D'AVANT le 02/12/2026.
@@ -317,10 +315,6 @@ export function lireDemande(
   } else if (ob.kind === 'aucune') objectif = { kind: 'aucune' };
   else return manque('ton objectif (ou « pas encore de course »)');
 
-  const jours = CLES_JOURS.filter((j) => Array.isArray(o.jours) && o.jours.includes(j));
-  if (!jours.length) return manque('les jours où tu peux t’entraîner');
-  if (!dans(Q.dispos.tempsChoix, o.temps_seance)) return manque('le temps d’une séance en semaine');
-  const jourSl = o.jour_sl === 'peu_importe' || (typeof o.jour_sl === 'string' && CLES_JOURS.includes(o.jour_sl)) ? String(o.jour_sl) : 'peu_importe';
   if (!dans(Q.montre.typeChoix, o.montre)) return manque('ta montre');
   if (!dans(Q.montre.nolioChoix, o.nolio)) return manque('ta réponse sur Nolio');
 
@@ -343,7 +337,7 @@ export function lireDemande(
         critere_intensite: o.critere_intensite, critere_denivele: o.critere_denivele,
         terrain, cote_min: String(cote), ...(gl !== null ? { glucides_cible: String(Math.round(gl)) } : {}),
         objectif, ...points,
-        jours, temps_seance: o.temps_seance, jour_sl: jourSl, montre: o.montre, nolio: o.nolio,
+        montre: o.montre, nolio: o.nolio,
         attentes: paragraphes(o.attentes, 800),
       },
       sante: sante || null, consentementSante: Boolean(sante), moments, telephone,

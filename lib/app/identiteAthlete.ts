@@ -82,7 +82,8 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
     ligne('cote_min', 'Plus longue côte', coteEnClair(profil.cote_min), m('profil.cote_min')),
     ligne('tapis', 'Tapis qui monte', profil.tapis === 'oui' ? 'Oui' : profil.cote_min ? 'Non' : null, m('profil.tapis')),
     ...CRITERES.map((q) => ligne(q.champ, q.fiche, estReponseCritere(profil[q.champ]) ? titreReponse(String(profil[q.champ])) : null, m(`profil.${q.champ}`))),
-    ligne('depart', 'Semaine de départ', texteDuDepart(profil), laPlusRecente(d.dernieres, ['profil.jours_disponibles', 'profil.jour_sl', 'profil.freq_hebdo'])),
+    // « Semaine de départ » : montrée seulement si le dossier l'a (réponse du dimanche ou ancienne demande) ; plus signalée « à remplir » avant le premier dimanche (02/12/2026).
+    ...(texteDuDepart(profil) ? [ligne('depart', 'Semaine de départ', texteDuDepart(profil), laPlusRecente(d.dernieres, ['profil.jours_disponibles', 'profil.jour_sl', 'profil.freq_hebdo']))] : []),
     // Ce qu'il a déclaré, en durée (demande de coaching, 02/12/2026) : gardé dans le dossier, pas encore envoyé au moteur.
     ligne('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volume, texteDe(profil.volume_hebdo_actuel), m('profil.volume_hebdo_actuel')),
     ligne('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongue, texteDe(profil.sortie_longue_actuelle), m('profil.sortie_longue_actuelle')),
@@ -125,7 +126,6 @@ export function champsManquants(d: DossierLu, profil?: Record<string, string | s
     ...vide('cote_min', 'Plus longue côte', coteEnClair(p.cote_min) === null),
     ...vide('tapis', 'Tapis qui monte', p.tapis === undefined && coteEnClair(p.cote_min) === null),
     ...CRITERES.flatMap((q) => vide(q.champ, `Critère ${q.fiche.toLowerCase()}`, !estReponseCritere(p[q.champ]))),
-    ...vide('depart', 'Semaine de départ (jours, sortie longue, séances)', texteDuDepart(p) === null),
     ...vide('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volumeManque, texteDe(p.volume_hebdo_actuel) === null),
     ...vide('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongueManque, texteDe(p.sortie_longue_actuelle) === null),
     ...vide('dimanche', 'Dernière réponse du dimanche', texteDuDimanche(f.semaine_reponse) === null),
