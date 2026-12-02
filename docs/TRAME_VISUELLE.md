@@ -189,7 +189,26 @@ Liste de contrôle, dans l'ordre.
 8. **Tests** : `node --test scripts/test-*.mjs` et `npx tsc --noEmit -p .`. Code et tests dans des commits séparés.
 9. **Mettre à jour ce document** si une brique change, et la page `/app/trame` avec elle.
 
-## 5. Ce qui n'est pas encore dans la trame
+## 5. Le corps des pages
+
+Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de cartes blanches. Première page : « Ton profil » du coaché.
+1. **Des sections.** Les cartes se rangent sous deux ou trois `TitreSection` ; la carte ne redit pas le titre de sa section.
+2. **Une photo de détail entre deux sections**, une par page (`<Photo detail>`) : entière sur téléphone, en bande 5:2 sur
+   ordinateur, le point gardé réglé photo par photo. Un détail (chaussures, gourde, montre), jamais un visage coupé.
+3. **Des blocs sauge dans les cartes.** Chaque groupe de lignes ou de questions est un `.blocSauge`, avec son petit titre
+   vert (`.blocTitre`). Champs et pastilles restent blancs. Jamais une carte dans une carte.
+4. **Une question courte se répond par des pastilles** (sept réponses de trois mots au plus) : des `.chip` qui portent leur
+   bouton radio ou leur case, le choix en indigo. Une échelle commune à plusieurs questions se dit une fois, sous le groupe.
+5. **Une seule zone ambre par page** : la carte « À compléter », un lien par champ ; le champ n'a plus qu'un point ambre (`.aFaire`).
+6. **Ce qui est à faire passe devant.** Tant qu'il manque une réponse, le bandeau porte le titre et la phrase de ce qu'il
+   faut remplir, puis « À compléter » et le formulaire ouvert ; ce qui se lit vient après. Tout rempli, l'ordre revient.
+7. **Sur ordinateur, deux colonnes** : une colonne étroite qui reste à l'écran (la carte d'identité, ou « À compléter » en
+   sommaire) et le contenu. Formulaire : champs de 48 px, texte de 16 px, un seul bouton vert.
+
+Écarts connus : « Tes zones », « Tes tests » et « Tes badges » gardent leur surtitre ; les pastilles à bouton radio ne sont
+pas encore sur `/app/trame` ; la fiche que remplit le coach garde ses listes déroulantes.
+
+## 6. Ce qui n'est pas encore dans la trame
 
 - Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones » (carte de lecture : coches, « Pour comprendre »,
   tableau des sept zones), les documents légaux (briques de la trame, texte de la page du site) et les deux calculateurs.
