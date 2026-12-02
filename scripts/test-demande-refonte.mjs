@@ -49,7 +49,7 @@ const ENVOI = (extra = {}) => ({
   seances: '4', volume_hebdo_actuel: '5h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], cote_min: '12',
   critere_intensite: 'regulier', critere_denivele: 'parfois', trail_montees: 'fort', trail_descentes: 'faible', trail_technique: 'neutre', trail_fin: 'faible',
   glucides_cible: '60', objectif: { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: '42', dplus_m: '1800', dmoins_m: '1750', temps_cible: '6h30' },
-  jours: ['mar', 'jeu', 'sam', 'dim'], temps_seance: '45_60', jour_sl: 'dim', montre: 'gps_fc', nolio: 'oui',
+  montre: 'gps_fc', nolio: 'oui',
   telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '', ...extra,
 });
 const demande = (extra, options = OPTIONS) => regles.lireDemande(ENVOI(extra), options);
@@ -186,7 +186,7 @@ test('l’acceptation : les clés du moteur, les durées, les glucides et « Ava
   const r = demande().demande.reponses;
   const p = profilDepuisLaDemande(r, '2026-12-03T10:00:00Z');
   assert.deepEqual(Object.keys(p).sort(), [
-    'avant_appel', 'cote_min', 'critere_denivele', 'critere_intensite', 'freq_hebdo', 'glucides_cible', 'jour_sl', 'jours_disponibles', 'sortie_longue_actuelle', 'tapis', 'terrain',
+    'avant_appel', 'cote_min', 'critere_denivele', 'critere_intensite', 'freq_hebdo', 'glucides_cible', 'sortie_longue_actuelle', 'tapis', 'terrain',
     'trail_descentes', 'trail_fin', 'trail_montees', 'trail_technique', 'volume_hebdo_actuel',
   ]);
   assert.deepEqual([p.critere_intensite, p.critere_denivele], ['regulier', 'parfois']);
@@ -348,4 +348,31 @@ test('la page d’essai de la demande : 404 en production, sans base ni réseau'
   assert.match(page, /process\.env\.NODE_ENV === 'production'\) notFound\(\)/);
   assert.ok(!/supabase|fetch\(|lireAcces|clientService/.test(page));
   assert.match(lire('components/app/FormulaireCoaching.tsx'), /if \(essai\) \{[^}]*return;/);
+});
+
+// ─── Le bloc « Tes disponibilités » est retiré (02/12/2026, le coach) : le questionnaire du dimanche fait foi ────────────────────
+test('une nouvelle demande : plus de jours, de temps de séance ni de jour de sortie longue ; le formulaire ne les pose plus', () => {
+  const r = demande();
+  assert.ok(r.ok, r.message);
+  for (const k of ['jours', 'temps_seance', 'jour_sl']) assert.ok(!(k in r.demande.reponses), k);
+  const form = lire('components/app/FormulaireCoaching.tsx');
+  assert.ok(!/dispos|jour_sl|temps_seance/.test(form), 'le formulaire ne pose plus ces questions');
+  const numeros = [...form.matchAll(/<Section n="(\d\d)"/g)].map((m) => m[1]);
+  assert.deepEqual(numeros, ['01', '02', '03', '04', '05', '06', '07', '08'], 'les sections sont renumérotées sans trou');
+});
+test('à l’acceptation d’une nouvelle demande : ni jours ni jour de sortie longue au dossier, mais les séances sont reprises ; une ancienne les garde', () => {
+  const p = profilDepuisLaDemande(demande().demande.reponses, '2026-12-03T10:00:00Z');
+  assert.ok(!('jours_disponibles' in p) && !('jour_sl' in p));
+  assert.equal(p.freq_hebdo, '4');
+  const ancien = profilDepuisLaDemande(ANCIENNE, '2026-11-20T10:00:00Z');
+  assert.deepEqual([ancien.jours_disponibles, ancien.jour_sl], [['mardi', 'jeudi', 'samedi'], 'samedi']);
+  assert.ok(lire('components/app/DemandeLue.tsx').includes('r.jours') && lire('components/app/DemandeLue.tsx').includes('r.jour_sl'), 'le coach lit encore les anciennes réponses');
+});
+test('la carte : « Semaine de départ » n’est plus « à compléter » avant le premier dimanche ; si le dossier l’a, elle s’affiche', () => {
+  const sans = { cote_min: '10' };
+  assert.ok(!champsManquants(dossier(sans), sans, null).some((m) => m.cle === 'depart'));
+  assert.ok(!blocPeuChange(dossier(sans), sans, null).some((l) => l.cle === 'depart'));
+  const avec = { ...sans, jours_disponibles: ['mardi', 'samedi'], jour_sl: 'samedi', freq_hebdo: '3' };
+  const l = blocPeuChange(dossier(avec), avec, null).find((x) => x.cle === 'depart');
+  assert.equal(l.valeur, 'mar, sam · sortie longue le samedi · 3 séances');
 });

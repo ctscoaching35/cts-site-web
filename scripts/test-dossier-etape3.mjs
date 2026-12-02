@@ -83,7 +83,7 @@ test('bloc « Qui il est » : offre, course, dernier dimanche', () => {
 
 test('champsManquants : la liste claire, avec l\'ancre de chaque ligne ; tout rempli : liste vide', () => {
   const vide = champsManquants(dossier(), {}, null);
-  assert.deepEqual(vide.map((m) => m.cle), ['fc_seuil1', 'fc_seuil2', 'vc_ms', 'cote_min', 'tapis', 'critere_intensite', 'critere_denivele', 'depart', 'volume_hebdo_actuel', 'sortie_longue_actuelle', 'dimanche', 'course']);
+  assert.deepEqual(vide.map((m) => m.cle), ['fc_seuil1', 'fc_seuil2', 'vc_ms', 'cote_min', 'tapis', 'critere_intensite', 'critere_denivele', 'volume_hebdo_actuel', 'sortie_longue_actuelle', 'dimanche', 'course']);
   assert.ok(vide.every((m) => m.ancre === `identite-${m.cle}` && m.libelle));
   const plein = dossier({ fc_seuil1: 150, fc_seuil2: 170, vc_ms: 3.8, semaine_reponse: { le: '2026-11-29', jours: ['mardi'] } });
   const profil = { cote_min: '10', tapis: 'oui', critere_intensite: 'jamais', critere_denivele: 'regulier', jours_disponibles: ['mardi'], jour_sl: 'mardi', freq_hebdo: '3',

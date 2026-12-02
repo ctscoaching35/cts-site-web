@@ -69,9 +69,9 @@ const ENVOI = () => ({
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
 
 // ─── Le contrôle des réponses ────────────────────────────────────────────────────────────────────────────────────────
-test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les neuf blocs du coach', () => {
+test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les huit blocs de la demande (le bloc « dispos » est retiré le 02/12)', () => {
   const q = regles.QUESTIONS_COACHING;
-  for (const bloc of ['semaine', 'dispos', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'montre', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
+  for (const bloc of ['semaine', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'montre', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
   assert.equal(q.sante.consentement, 'J’accepte que City to Summit garde ces informations de santé pour préparer notre appel et mon coaching. Sans suite, elles sont effacées 3 mois après ma demande.');
   assert.equal(q.apres, 'C’est envoyé. Je t’appelle dans la semaine, à l’un des moments que tu as choisis.');
   assert.deepEqual(q.avantAppel.depuisChoix.map((c) => c.titre), ['Moins d’un an', '1 à 3 ans', '3 à 5 ans', 'Plus de 5 ans']);
@@ -112,7 +112,7 @@ test('l’expérience du profil n’est pas redemandée ni redonnée ; sans prof
   assert.equal(connue.demande.reponses.experience_trail, null);
 });
 
-test('les refus : nom, année, téléphone, moments, jours, course d’un autre compte, objectif', () => {
+test('les refus : nom, année, téléphone, moments, course d’un autre compte, objectif', () => {
   const refus = (changement, options = OPTIONS) => regles.lireDemande({ ...ENVOI(), ...changement }, options);
   assert.equal(refus({ nom: 'C' }).ok, false);
   assert.equal(refus({ naissance: '88' }).ok, false);
@@ -121,7 +121,8 @@ test('les refus : nom, année, téléphone, moments, jours, course d’un autre 
   assert.equal(refus({ telephone: '0612' }).ok, false);
   assert.equal(refus({ moments: [] }).ok, false);
   assert.equal(refus({ moments: ['dim_nuit'] }).ok, false);
-  assert.equal(refus({ jours: [] }).ok, false);
+  // Le bloc « Tes disponibilités » n'est plus posé (02/12) : ni jours, ni temps, ni jour de sortie longue ne sont exigés.
+  assert.ok(refus({ jours: [], temps_seance: undefined, jour_sl: undefined }).ok);
   assert.equal(refus({ critere_intensite: 'toujours' }).ok, false);
   assert.equal(refus({ objectif: {} }).ok, false);
   assert.equal(refus({ objectif: { kind: 'libre', nom: '' } }).ok, false);
