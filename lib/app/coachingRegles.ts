@@ -50,7 +50,7 @@ export const QUESTIONS_COACHING = {
     cote: TEXTES_COTE,
   },
   objectif: {
-    titre: 'Ta course et tes objectifs',
+    titre: 'Tes objectifs',
     quelle: 'Ton objectif à court terme : ta course',
     deLApp: 'Une de mes courses de l’app',
     autre: 'Une autre course',
@@ -70,7 +70,7 @@ export const QUESTIONS_COACHING = {
     criteres: CRITERES.map((q) => ({ champ: q.champ, question: q.question })),
     trail: TEXTES_TRAIL.ton,
   },
-  // Les sections de la demande, dans l'ordre (02/12/2026) : 01 Qui tu es, 02 Ton expérience, 03 Ta semaine, 04 Ta course et tes objectifs, 05 Ce que tu attends du coaching,
+  // Les sections de la demande, dans l'ordre (02/12/2026) : 01 Qui tu es, 02 Ton expérience, 03 Ta semaine, 04 Tes objectifs, 05 Ce que tu attends du coaching,
   // 06 Ta montre, 07 Ta santé, 08 Pour l'appel.
   sections: { qui: 'Qui tu es', experience: 'Ton expérience', attentes: 'Ce que tu attends du coaching' },
   // Avant l'appel : pour que je prépare notre appel ; rien de tout cela ne part au moteur.
@@ -87,6 +87,8 @@ export const QUESTIONS_COACHING = {
     experience: 'Ton expérience en trail',
     marquantes: 'Tes courses les plus marquantes',
     marquantesAide: 'Distance, D+, temps : par exemple « Trail de 42 km, 1 800 m D+, 5 h 40 ».',
+    court: 'Ton objectif à court terme',
+    courtAide: 'Par exemple une course, avec sa date si tu la connais. 300 signes au plus.',
     moyen: 'Ton objectif à moyen terme',
     long: 'Ton objectif à long terme',
     termeAide: 'Quelques mots, 300 signes au plus. Facultatif.',
@@ -95,7 +97,7 @@ export const QUESTIONS_COACHING = {
     // La carte d'identité du coach (components/app/CarteIdentite.tsx) : le bloc et ses lignes.
     carte: {
       titre: 'Avant l’appel',
-      depuis: 'Court depuis', experience: 'Expérience en trail', marquantes: 'Courses marquantes', moyen: 'Objectif à moyen terme', long: 'Objectif à long terme',
+      depuis: 'Court depuis', experience: 'Expérience en trail', marquantes: 'Courses marquantes', court: 'Objectif à court terme', moyen: 'Objectif à moyen terme', long: 'Objectif à long terme',
       attentes: 'Ce qui est attendu d’un coach', naissance: 'Année de naissance', ville: 'Ville',
       modifier: 'Enregistrer', enregistre: 'Enregistré.', illisible: 'Écris une année de naissance en quatre chiffres, par exemple 1988.',
     },
@@ -189,7 +191,8 @@ export type ObjectifDemande =
 export type ReponsesCoaching = {
   nom: string; naissance: number; ville: string;
   course_depuis: string; experience_trail: Experience | null; courses_marquantes: string;
-  objectif_moyen: string; objectif_long: string;
+  // Depuis le 02/12/2026 : trois objectifs en texte libre (le court terme est obligatoire). Une demande d'avant n'a pas `objectif_court`.
+  objectif_court?: string; objectif_moyen: string; objectif_long: string;
   seances: string;
   // Le volume par semaine et la plus longue sortie, EN DURÉE, tels que saisis (« 4h30 ») : les mêmes clés et la même lecture que le questionnaire du plan.
   volume_hebdo_actuel: string; sortie_longue_actuelle: string;
@@ -202,7 +205,8 @@ export type ReponsesCoaching = {
   cote_min?: string;
   // Les glucides par heure, en grammes.
   glucides_cible?: string;
-  objectif: ObjectifDemande;
+  // D'AVANT le 02/12/2026 (la course structurée) : lu, jamais écrit par une nouvelle demande.
+  objectif?: ObjectifDemande;
   // D'AVANT le 02/12/2026 (plus posées) : lues, jamais exigées.
   jours?: string[]; temps_seance?: string; jour_sl?: string;
   montre: string; nolio: string;
@@ -251,10 +255,9 @@ const dateIso = (v: unknown): string | null => {
 };
 
 // Ce que le navigateur envoie, lu et contrôlé. experienceConnue : l'expérience du profil gratuit (alors non redemandée) ;
-// courseDuCompte : la course de l'app choisie, relue en base (le serveur ne croit pas le nom ni la date envoyés) ou null.
 export function lireDemande(
   brut: unknown,
-  options: { experienceConnue: Experience | null; anneeCourante: number; coursesDuCompte: { id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null }[] },
+  options: { experienceConnue: Experience | null; anneeCourante: number },
 ): { ok: true; demande: DemandeLue } | { ok: false; message: string } {
   const o = (brut && typeof brut === 'object' ? brut : {}) as Record<string, any>;
   const manque = (quoi: string) => ({ ok: false as const, message: `Il manque ${quoi}.` });
@@ -279,25 +282,9 @@ export function lireDemande(
   const sortie = texte(o.sortie_longue_actuelle, 20);
   const hSortie = lireTemps(sortie);
   if (hSortie === null || !(hSortie > 0) || hSortie > 24) return { ok: false, message: Q.semaine.longueIllisible };
-  // L'objectif : une course de l'app (relue en base), une autre course, ou pas encore de course.
-  let objectif: ObjectifDemande;
-  const ob = (o.objectif && typeof o.objectif === 'object' ? o.objectif : {}) as Record<string, any>;
-  if (ob.kind === 'app') {
-    const c = options.coursesDuCompte.find((x) => x.id === ob.course_id);
-    if (!c) return { ok: false, message: 'Cette course n’est pas dans ton compte : choisis-en une autre.' };
-    objectif = { kind: 'app', course_id: c.id, nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m };
-  } else if (ob.kind === 'libre') {
-    const nomCourse = texte(ob.nom, 120);
-    if (!nomCourse) return manque('le nom de ta course');
-    const date = ob.date ? dateIso(ob.date) : null;
-    if (ob.date && !date) return { ok: false, message: 'Choisis la date de ta course dans le calendrier.' };
-    const km = ob.distance_km === '' || ob.distance_km == null ? null : nombre(ob.distance_km);
-    const dp = ob.dplus_m === '' || ob.dplus_m == null ? null : nombre(ob.dplus_m);
-    if ((km !== null && (km <= 0 || km > 1000)) || (dp !== null && (dp < 0 || dp > 50000)))
-      return { ok: false, message: 'Écris la distance de ta course en km et son D+ en mètres, avec des chiffres.' };
-    objectif = { kind: 'libre', nom: nomCourse, date, distance_km: km, dplus_m: dp === null ? null : Math.round(dp) };
-  } else if (ob.kind === 'aucune') objectif = { kind: 'aucune' };
-  else return manque('ton objectif (ou « pas encore de course »)');
+  // Les trois objectifs, en texte libre : le court terme est obligatoire (la prochaine course ou le prochain cap).
+  const objectifCourt = paragraphes(o.objectif_court, 300);
+  if (!objectifCourt) return manque('ton objectif à court terme');
 
   if (!dans(Q.montre.typeChoix, o.montre)) return manque('ta montre');
   if (!dans(Q.montre.nolioChoix, o.nolio)) return manque('ta réponse sur Nolio');
@@ -316,9 +303,8 @@ export function lireDemande(
       reponses: {
         nom, naissance, ville, course_depuis: o.course_depuis, experience_trail: options.experienceConnue ? null : experience,
         courses_marquantes: paragraphes(o.courses_marquantes, 400),
-        objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
+        objectif_court: objectifCourt, objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
         seances: o.seances, volume_hebdo_actuel: volume, sortie_longue_actuelle: sortie,
-        objectif,
         montre: o.montre, nolio: o.nolio,
         attentes: paragraphes(o.attentes, 800),
       },
@@ -358,6 +344,9 @@ export function objectifEnClair(ob: ObjectifDemande): string {
   const dp = ob.dplus_m != null ? `${ob.dplus_m.toLocaleString('fr-FR')} m D+` : null;
   return [ob.nom, date, km, dp].filter(Boolean).join(' · ');
 }
+
+// L'objectif à court terme d'une demande, en une ligne : le texte d'une nouvelle demande, la course d'une ancienne ; null sans rien.
+export const objectifCourtEnClair = (r: Partial<ReponsesCoaching>): string | null => r.objectif_court || (r.objectif ? objectifEnClair(r.objectif) : null);
 
 // Le profil d'une demande sans objectif lu : les réponses d'un objet quelconque de la base, relues (la forme d'une ligne ancienne).
 export function reponsesSures(brut: unknown): Partial<ReponsesCoaching> {

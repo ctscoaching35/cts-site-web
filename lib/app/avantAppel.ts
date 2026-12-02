@@ -8,7 +8,7 @@
 import { QUESTIONS_COACHING as Q, type ReponsesCoaching } from './coachingRegles';
 import { estExperience } from './profilGratuit';
 
-export const CHAMPS_AVANT_APPEL = ['depuis', 'experience_trail', 'courses_marquantes', 'objectif_moyen', 'objectif_long', 'attentes', 'naissance', 'ville'] as const;
+export const CHAMPS_AVANT_APPEL = ['depuis', 'experience_trail', 'courses_marquantes', 'objectif_court', 'objectif_moyen', 'objectif_long', 'attentes', 'naissance', 'ville'] as const;
 export type ChampAvantAppel = (typeof CHAMPS_AVANT_APPEL)[number];
 export type AvantAppel = Partial<Record<ChampAvantAppel, string>>;
 
@@ -16,13 +16,13 @@ export type AvantAppel = Partial<Record<ChampAvantAppel, string>>;
 // traversent un enregistrement sans se perdre (lib/app/profilEntrainement.ts, lireProfil). Aucune n'est envoyée au moteur.
 export const CLES_GARDEES = ['volume_hebdo_actuel', 'sortie_longue_actuelle', 'glucides_cible', 'avant_appel'] as const;
 
-const MAX: Record<ChampAvantAppel, number> = { depuis: 20, experience_trail: 30, courses_marquantes: 400, objectif_moyen: 300, objectif_long: 300, attentes: 800, naissance: 4, ville: 80 };
+const MAX: Record<ChampAvantAppel, number> = { depuis: 20, experience_trail: 30, courses_marquantes: 400, objectif_court: 300, objectif_moyen: 300, objectif_long: 300, attentes: 800, naissance: 4, ville: 80 };
 const net = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max) : '');
 
 // Ce que la demande met dans `avant_appel` : seulement les réponses données (une valeur vide n'a pas de clé). La naissance se garde en texte.
 export function avantAppelDeLaDemande(r: Partial<ReponsesCoaching>): AvantAppel | null {
   const brut: Record<ChampAvantAppel, unknown> = {
-    depuis: r.course_depuis, experience_trail: r.experience_trail, courses_marquantes: r.courses_marquantes, objectif_moyen: r.objectif_moyen,
+    depuis: r.course_depuis, experience_trail: r.experience_trail, courses_marquantes: r.courses_marquantes, objectif_court: r.objectif_court, objectif_moyen: r.objectif_moyen,
     objectif_long: r.objectif_long, attentes: r.attentes, naissance: r.naissance != null ? String(r.naissance) : '', ville: r.ville,
   };
   const out: AvantAppel = {};
@@ -45,7 +45,7 @@ export function lireAvantAppel(brut: unknown): AvantAppel {
   return out;
 }
 
-// Le formulaire de la carte : les huit champs, contrôlés ; vides permis (le coach complète à son rythme).
+// Le formulaire de la carte : les neuf champs, contrôlés ; vides permis (le coach complète à son rythme).
 export function lireFormAvantAppel(form: { get(nom: string): unknown }, anneeCourante: number): { avant: AvantAppel } | { erreur: string } {
   // Seuls les champs posés comptent ; un champ posé vide s'efface (valeur « »).
   const out: AvantAppel = {};

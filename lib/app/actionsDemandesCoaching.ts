@@ -7,8 +7,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { lireAcces } from './acces';
-import { lireDemande, objectifEnClair, QUESTIONS_COACHING } from './coachingRegles';
-import { coursesPourCoaching } from './coursesPourCoaching';
+import { lireDemande, objectifCourtEnClair, QUESTIONS_COACHING } from './coachingRegles';
 import { lireDossier, modifierLesChamps } from './dossier';
 import { profilDepuisLaDemande } from './demandePreremplie';
 import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande } from './demandesCoaching';
@@ -28,12 +27,9 @@ export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDeman
   const acces = await lireAcces();
   if (acces.cas !== 'gratuit' || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
   const supabase = await clientServeur();
-  // La même liste que le formulaire : les dossiers de course et les courses à venir du calendrier.
-  const courses = await coursesPourCoaching(acces.compteId);
   const lue = lireDemande(entree, {
     experienceConnue: null, // l'expérience du profil n'existe plus dans l'app gratuite : la demande la redemande
     anneeCourante: anneeParis(),
-    coursesDuCompte: courses,
   });
   if (!lue.ok) return { ok: false, message: lue.message };
   const { data: avant } = await supabase.from('demandes_coaching').select('id').eq('compte_id', acces.compteId).maybeSingle();
@@ -48,7 +44,7 @@ export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDeman
   await prevenirCoach(
     `${avant ? 'Demande de coaching mise à jour' : 'Demande de coaching'} : ${r.nom.split(' ')[0]}, ${r.ville}`,
     [`${avant ? 'Une demande de coaching a été mise à jour' : 'Nouvelle demande de coaching'} : ${r.nom}, ${r.ville}.`,
-      `Objectif : ${r.objectif ? objectifEnClair(r.objectif) : 'non précisé'}.`, '', `À lire dans ton espace : ${site.url}/app/coach/demandes`].join('\n'),
+      `Objectif : ${objectifCourtEnClair(r) ?? 'non précisé'}.`, '', `À lire dans ton espace : ${site.url}/app/coach/demandes`].join('\n'),
   ).catch((e) => console.error('Prévenir le coach (demande) :', e instanceof Error ? e.message : e));
   revalidatePath('/app/compte');
   revalidatePath('/app/coaching');

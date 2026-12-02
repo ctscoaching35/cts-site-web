@@ -44,10 +44,11 @@ export default function DemandeLue({ d, jointes, v9 = false }: { d: LigneDemande
       </Bloc>
 
       <Bloc titre="Son objectif">
-        <Ligne titre="Course" valeur={r.objectif ? objectifEnClair(r.objectif) : null} />
+        <Ligne titre="Course (ancienne demande)" valeur={r.objectif ? objectifEnClair(r.objectif) : null} />
         {/* Une demande d'avant le 02/12/2026 disait ce qu'elle visait ; la nouvelle dit son chrono dans la ligne de la course. */}
         <Ligne titre="Ce qui est visé" valeur={r.vise ? `${enClair.vise(r.vise)}${r.vise_autre ? ` : ${r.vise_autre}` : ''}` : null} />
         <Ligne titre="Glucides par heure" valeur={r.glucides_cible ? `${r.glucides_cible} g` : null} />
+        <Ligne titre="À court terme" valeur={r.objectif_court} />
         <Ligne titre="À moyen terme" valeur={r.objectif_moyen} />
         <Ligne titre="À long terme" valeur={r.objectif_long} />
       </Bloc>

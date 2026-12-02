@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import CadreCoach from '@/components/app/CadreCoach';
 import { Carte } from '@/components/app/Ui';
-import { momentsEnClair, objectifEnClair } from '@/lib/app/coachingRegles';
+import { momentsEnClair, objectifCourtEnClair } from '@/lib/app/coachingRegles';
 import { coachDesDemandes, demandesOuvertes } from '@/lib/app/demandesCoaching';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
 import { exigerCoach } from '@/lib/app/nolio';
@@ -47,7 +47,7 @@ export default async function Demandes() {
                 <Link href={`/app/coach/demandes/${d.id}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 py-3.5 min-h-12 hover:bg-sand/60 rounded-xl">
                   <span className="min-w-0 flex-[1_1_260px]">
                     <span className="block text-sm font-bold text-indigo">{String(d.reponses.nom ?? '').split(' ')[0] || 'Sans nom'}{d.reponses.ville ? ` · ${d.reponses.ville}` : ''}</span>
-                    <span className="block text-[0.8125rem] text-[#4A4866]">{d.reponses.objectif ? motsDuCoach(v9).enMots(objectifEnClair(d.reponses.objectif)) : 'Objectif non précisé'}</span>
+                    <span className="block text-[0.8125rem] text-[#4A4866]">{objectifCourtEnClair(d.reponses) ? motsDuCoach(v9).enMots(objectifCourtEnClair(d.reponses)!) : 'Objectif non précisé'}</span>
                     <span className="block text-xs text-[#5E5C78]">À appeler : {momentsEnClair(d.moments) || 'moments non précisés'}</span>
                   </span>
                   <span className="text-xs font-semibold text-[#5E5C78] whitespace-nowrap">Envoyée le {dateAbregee(d.envoyee_le.slice(0, 10))}</span>

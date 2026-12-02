@@ -18,30 +18,22 @@ const aide = 'mt-1 text-xs text-gris leading-relaxed';
 
 type Valeurs = {
   nom: string; naissance: string; ville: string;
-  course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string; objectif_moyen: string; objectif_long: string;
+  course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string; objectif_court: string; objectif_moyen: string; objectif_long: string;
   seances: string; volume: string; sortie: string;
-  objectif_kind: 'app' | 'libre' | 'aucune' | ''; course_id: string; autre_nom: string; autre_date: string; autre_km: string; autre_dplus: string;
   montre: string; nolio: string;
   attentes: string;
   consentement_sante: boolean; sante: string;
   telephone: string; moments: string[];
 };
 
-export type CourseDuCompte = { id: string; nom: string; resume: string };
-
 // Les valeurs de départ : vides, ou celles de la demande déjà envoyée (la renvoyer la met à jour). Une demande d'avant le 02/12/2026 n'a pas les
 // nouvelles réponses (durées, objectifs) : elles restent vides ; ses anciennes réponses ne sont plus posées ni reprises.
 function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | null; consentement: boolean; telephone: string; moments: string[] }): Valeurs {
-  const ob = d?.objectif;
   return {
     nom: d?.nom ?? '', naissance: d?.naissance ? String(d.naissance) : '', ville: d?.ville ?? '',
     course_depuis: d?.course_depuis ?? '', experience_trail: d?.experience_trail ?? '', courses_marquantes: d?.courses_marquantes ?? '',
-    objectif_moyen: d?.objectif_moyen ?? '', objectif_long: d?.objectif_long ?? '',
+    objectif_court: d?.objectif_court ?? '', objectif_moyen: d?.objectif_moyen ?? '', objectif_long: d?.objectif_long ?? '',
     seances: d?.seances ?? '', volume: d?.volume_hebdo_actuel ?? '', sortie: d?.sortie_longue_actuelle ?? '',
-    objectif_kind: ob?.kind ?? '', course_id: ob?.kind === 'app' ? ob.course_id : '',
-    autre_nom: ob?.kind === 'libre' ? ob.nom : '', autre_date: ob?.kind === 'libre' ? ob.date ?? '' : '',
-    autre_km: ob?.kind === 'libre' && ob.distance_km != null ? String(ob.distance_km) : '',
-    autre_dplus: ob?.kind === 'libre' && ob.dplus_m != null ? String(ob.dplus_m) : '',
     montre: d?.montre ?? '', nolio: d?.nolio ?? '', attentes: d?.attentes ?? '',
     consentement_sante: extra.consentement, sante: extra.sante ?? '',
     telephone: extra.telephone, moments: extra.moments,
@@ -74,11 +66,11 @@ function Texte({ id, titre, valeur, onChange, aideTexte, type = 'text', inputMod
   );
 }
 
-function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3, max }: { id: string; titre: string; valeur: string; onChange: (v: string) => void; aideTexte?: string; lignes?: number; max?: number }) {
+function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3, max, required }: { id: string; titre: string; valeur: string; onChange: (v: string) => void; aideTexte?: string; lignes?: number; max?: number; required?: boolean }) {
   return (
     <div>
       <label htmlFor={id} className={etiquette}>{titre}</label>
-      <textarea id={id} rows={lignes} maxLength={max} value={valeur} onChange={(e) => onChange(e.target.value)}
+      <textarea id={id} rows={lignes} maxLength={max} required={required} value={valeur} onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-champ border border-indigo/20 bg-white px-3 py-2.5 text-sm text-indigo outline-none focus:border-teal" />
       {aideTexte && <p className={aide}>{aideTexte}</p>}
     </div>
@@ -104,9 +96,9 @@ function Un({ nom, titre, choix, valeur, onChange, large, sous }: { nom: string;
   );
 }
 
-export default function FormulaireCoaching({ experienceConnue, courses, demande, envoyeeLe, email, essai = false }: {
+export default function FormulaireCoaching({ experienceConnue, demande, envoyeeLe, email, essai = false }: {
   // essai : la page d'essai à données inventées (app/app/trame/demande) : rien ne part, aucun appel au serveur.
-  essai?: boolean; email?: string; experienceConnue: Experience | null; courses: CourseDuCompte[];
+  essai?: boolean; email?: string; experienceConnue: Experience | null;
   demande: { reponses: Partial<ReponsesCoaching>; sante: string | null; consentementSante: boolean; telephone: string; moments: string[] } | null;
   envoyeeLe: string | null;
 }) {
@@ -126,15 +118,11 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       setErreur('Essai : rien n’est envoyé.');
       return;
     }
-    const objectif = v.objectif_kind === 'app' ? { kind: 'app', course_id: v.course_id }
-      : v.objectif_kind === 'libre' ? { kind: 'libre', nom: v.autre_nom, date: v.autre_date, distance_km: v.autre_km, dplus_m: v.autre_dplus }
-      : v.objectif_kind === 'aucune' ? { kind: 'aucune' } : {};
     setEnCours(true);
     const r = await envoyerDemandeCoaching({
       nom: v.nom, naissance: v.naissance, ville: v.ville, course_depuis: v.course_depuis, experience_trail: v.experience_trail,
-      courses_marquantes: v.courses_marquantes, objectif_moyen: v.objectif_moyen, objectif_long: v.objectif_long,
+      courses_marquantes: v.courses_marquantes, objectif_court: v.objectif_court, objectif_moyen: v.objectif_moyen, objectif_long: v.objectif_long,
       seances: v.seances, volume_hebdo_actuel: v.volume, sortie_longue_actuelle: v.sortie,
-      objectif,
       montre: v.montre, nolio: v.nolio, attentes: v.attentes,
       telephone: v.telephone, moments: v.moments, consentement_sante: v.consentement_sante, sante: v.consentement_sante ? v.sante : '',
     });
@@ -193,28 +181,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
       </Section>
 
       <Section n="04" titre={Q.objectif.titre}>
-        <Un nom="objectif" titre={Q.objectif.quelle}
-          choix={[...(courses.length ? [{ cle: 'app', titre: Q.objectif.deLApp }] : []), { cle: 'libre', titre: Q.objectif.autre }, { cle: 'aucune', titre: Q.objectif.aucune }]}
-          valeur={v.objectif_kind} onChange={(x) => pose('objectif_kind')(x as Valeurs['objectif_kind'])} />
-        {v.objectif_kind === 'app' && (
-          <div>
-            <label htmlFor="course" className={etiquette}>{Q.objectif.deLApp}</label>
-            <select id="course" value={v.course_id} onChange={(e) => pose('course_id')(e.target.value)} className={CHAMP} required>
-              <option value="">Choisis une course</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.nom}{c.resume ? ` · ${c.resume}` : ''}</option>)}
-            </select>
-          </div>
-        )}
-        {v.objectif_kind === 'libre' && (
-          <div className="space-y-3">
-            <Texte id="autre-nom" titre={Q.objectif.nom} valeur={v.autre_nom} onChange={pose('autre_nom')} required />
-            <Texte id="autre-date" titre={Q.objectif.date} valeur={v.autre_date} onChange={pose('autre_date')} type="date" />
-            <div className="grid grid-cols-2 gap-3">
-              <Texte id="autre-km" titre={Q.objectif.distance} valeur={v.autre_km} onChange={pose('autre_km')} inputMode="decimal" />
-              <Texte id="autre-dplus" titre={Q.objectif.dplus} valeur={v.autre_dplus} onChange={pose('autre_dplus')} inputMode="numeric" />
-            </div>
-          </div>
-        )}
+        <Zone id="court" titre={Q.avantAppel.court} valeur={v.objectif_court} onChange={pose('objectif_court')} aideTexte={Q.avantAppel.courtAide} lignes={2} max={300} required />
         <Zone id="moyen" titre={Q.avantAppel.moyen} valeur={v.objectif_moyen} onChange={pose('objectif_moyen')} aideTexte={Q.avantAppel.termeAide} lignes={2} max={300} />
         <Zone id="long" titre={Q.avantAppel.long} valeur={v.objectif_long} onChange={pose('objectif_long')} aideTexte={Q.avantAppel.termeAide} lignes={2} max={300} />
       </Section>

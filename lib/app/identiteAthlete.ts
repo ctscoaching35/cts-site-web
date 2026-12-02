@@ -93,7 +93,7 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
 }
 
 // Bloc « Avant l'appel » (demande de coaching, 02/12/2026) : ce que la personne a dit de son parcours (`profil.avant_appel`), pour le coach seul ; jamais envoyé au moteur.
-// Les huit lignes y sont toujours (« à remplir » si vide) : le coach les complète à l'appel.
+// Les neuf lignes y sont toujours (« à remplir » si vide) : le coach les complète à l'appel.
 export function blocAvantAppel(d: DossierLu, profil: Record<string, unknown>): LigneIdentite[] {
   const a = lireAvantAppel(profil.avant_appel);
   const T = QUESTIONS_COACHING.avantAppel.carte;
@@ -103,6 +103,7 @@ export function blocAvantAppel(d: DossierLu, profil: Record<string, unknown>): L
     ligne('aa_depuis', T.depuis, a.depuis ? enClair.depuis(a.depuis) : null, modif),
     ligne('aa_experience_trail', T.experience, a.experience_trail ? EXPERIENCES.find((e) => e.cle === a.experience_trail)?.titre ?? a.experience_trail : null, modif),
     ligne('aa_courses_marquantes', T.marquantes, a.courses_marquantes ?? null, modif),
+    ligne('aa_objectif_court', T.court, a.objectif_court ?? null, modif),
     ligne('aa_objectif_moyen', T.moyen, a.objectif_moyen ?? null, modif),
     ligne('aa_objectif_long', T.long, a.objectif_long ?? null, modif),
     ligne('aa_attentes', T.attentes, a.attentes ?? null, modif),

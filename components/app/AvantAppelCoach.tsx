@@ -29,6 +29,7 @@ export default function AvantAppelCoach({ athleteId, profil }: { athleteId: stri
         </select>
       </Champ>
       <Champ libelle={T.carte.marquantes}><textarea name="courses_marquantes" defaultValue={a.courses_marquantes ?? ''} maxLength={400} /></Champ>
+      <Champ libelle={T.carte.court}><textarea name="objectif_court" defaultValue={a.objectif_court ?? ''} maxLength={300} /></Champ>
       <Champ libelle={T.carte.moyen}><textarea name="objectif_moyen" defaultValue={a.objectif_moyen ?? ''} maxLength={300} /></Champ>
       <Champ libelle={T.carte.long}><textarea name="objectif_long" defaultValue={a.objectif_long ?? ''} maxLength={300} /></Champ>
       <p className={c.apercu}>{T.termeAide}</p>
