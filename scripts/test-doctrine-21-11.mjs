@@ -50,7 +50,9 @@ const SANS_TRACE = JSON.parse(lire('scripts/fixtures/course-libre-sans-trace.jso
 test('classes : quatre, dans l’ordre de la doctrine', () => {
   assert.deepEqual(courseLibre.CLASSES, ['roulant', 'vallonne', 'montagne', 'montagne_raide']);
   assert.deepEqual(Object.keys(carte.CLASSE_COURTE), courseLibre.CLASSES);
-  assert.equal(carte.CLASSE_COURTE.montagne_raide, 'de montagne raide');
+  assert.equal(carte.CLASSE_COURTE.montagne, 'raide');
+  assert.equal(carte.CLASSE_COURTE.montagne_raide, 'très raide');
+  assert.deepEqual(Object.values(courseLibre.NOM_CLASSE), ['Roulant', 'Vallonné', 'Raide', 'Très raide']);
 });
 
 test('classes : une clé d’avant ou d’un autre nom se ramène aux quatre ; une clé inconnue reste inconnue', () => {
@@ -58,7 +60,7 @@ test('classes : une clé d’avant ou d’un autre nom se ramène aux quatre ; u
   for (const [brut, attendu] of [
     ['roulant', 'roulant'], ['roulante', 'roulant'], ['vallonne', 'vallonne'], ['vallonnee', 'vallonne'], ['Vallonné', 'vallonne'],
     ['montagne', 'montagne'], ['montagne_raide', 'montagne_raide'], ['Montagne raide', 'montagne_raide'], ['montagne-raide', 'montagne_raide'],
-    ['raide', 'montagne_raide'], ['très raide', 'montagne_raide'],
+    ['raide', 'montagne'], ['très raide', 'montagne_raide'], ['tres_raide', 'montagne_raide'],
   ]) assert.equal(lireClasse(brut), attendu, String(brut));
   for (const inconnu of ['plate', '', null, undefined, 3, {}]) assert.equal(lireClasse(inconnu), null, String(inconnu));
 });
@@ -67,7 +69,8 @@ test('classes : une réponse du moteur se range sous la clé d’aujourd’hui, 
   const avec = (classe) => ({ ...SANS_TRACE, course: { ...SANS_TRACE.course, classe } });
   assert.equal(courseLibre.reponseSure(avec('vallonnee')).course.classe, 'vallonne', 'une réponse d’avant le changement de noms');
   assert.equal(courseLibre.reponseSure(avec('montagne_raide')).course.classe, 'montagne_raide');
-  assert.equal(courseLibre.reponseSure(avec('raide')).course.classe, 'montagne_raide');
+  assert.equal(courseLibre.reponseSure(avec('raide')).course.classe, 'montagne');
+  assert.equal(courseLibre.reponseSure(avec('tres_raide')).course.classe, 'montagne_raide');
   assert.equal(courseLibre.reponseSure(avec('inconnue')), null);
 });
 
@@ -85,9 +88,9 @@ test('classes : l’attribut Brevo suit les seuils 10, 30 et 50 m/km, bornes bas
   assert.equal(liste.typeDeCourse(10, -1), null);
 });
 
-test('classes : l’échelle de la carte de course dit les quatre noms et leurs seuils', () => {
+test('classes : l’échelle de la carte de course dit les quatre noms (roulant, vallonné, raide, très raide) et leurs seuils', () => {
   const source = lire('components/app/courses/BlocsCourse.tsx');
-  for (const phrase of ['Roulant', 'moins de 10 m/km', 'Vallonné', '10 à 30 m/km', 'Montagne', '30 à 50 m/km', 'Montagne raide', '50 m/km et plus'])
+  for (const phrase of ['NOM_CLASSE.roulant', 'moins de 10 m/km', 'NOM_CLASSE.vallonne', '10 à 30 m/km', 'NOM_CLASSE.montagne,', '30 à 50 m/km', 'NOM_CLASSE.montagne_raide', '50 m/km et plus'])
     assert.ok(source.includes(phrase), phrase);
   assert.ok(!/moins de 20 m\/km|20 à 40 m\/km|plus de 40 m\/km/.test(source), 'plus aucun seuil d’avant');
 });
