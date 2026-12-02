@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { formatRouteDe } from '@/lib/app/route';
 import { BOUTON, BOUTON_DANGER } from './Ui';
 import {
-  ajouterCourse, ajouterTraceObjectif, annulerSemaine, appliquerLaSemaineDuLundiGeste, arreterPreparationRemboursee, demarrerDansNolio, donnerMonAccord, modifierCourse, reessayerLaSemaine, retirerCourse, retirerMonAccord,
+  ajouterCourse, ajouterTraceObjectif, annulerSemaine, appliquerLaSemaineDuLundiGeste, arreterPreparationRemboursee, demarrerDansNolio, donnerMonAccord, modifierCourse, modifierCourseObjectif, reessayerLaSemaine, retirerCourse, retirerMonAccord,
   type EtatGeste,
 } from '@/lib/app/actionsEcriture';
 
@@ -79,6 +79,56 @@ export function ModifierCourse({ planId, course, sansMode = false }: {
     <details className="text-xs min-w-0 open:basis-full">
       <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-gris underline underline-offset-2">Modifier</summary>
       <div className="mt-1 pb-2"><AjouterCourse planId={planId} ancienne={course.date} sansMode={sansMode} initial={{ ...course, chrono: course.chrono ?? null }} /></div>
+    </details>
+  );
+}
+
+// « Modifier ma course » (étape 7, lot 2a, décision du coach du 02/12/2026) : la course de son objectif majeur, changée par le coaché sans validation (lib/app/actionsEcriture.ts,
+// modifierCourseObjectif) ; sur le modèle de « Modifier » d'une course de préparation. Sur route, la distance est celle du format : ni distance, ni dénivelé.
+// essai : la page d'essai (données inventées) ; rien ne s'enregistre.
+export function ModifierMaCourse({ planId, course, essai = false }: {
+  planId: string; essai?: boolean;
+  course: { nom: string; date: string; distance_km: number | string; dplus_m: number | string; dmoins_m?: number | string | null; temps_cible: string; route: boolean };
+}) {
+  const [etat, action, enCours] = useActionState<EtatGeste, FormData>(modifierCourseObjectif.bind(null, planId), null);
+  const [demo, setDemo] = useState<EtatGeste>(null);
+  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  const libelle = 'block text-xs font-semibold text-indigo';
+  return (
+    <details className="text-xs min-w-0">
+      <summary className="cursor-pointer inline-flex items-center min-h-11 font-semibold text-gris underline underline-offset-2">Modifier ma course</summary>
+      <form action={action} onSubmit={essai ? (e) => { e.preventDefault(); setDemo({ ok: false, message: 'Essai : rien ne s’enregistre.' }); } : undefined}
+        className="mt-1 pb-2 space-y-3">
+        <p className="text-gris leading-relaxed">Le changement compte à partir de ta prochaine semaine écrite ; les semaines déjà dans Nolio restent telles quelles.</p>
+        <label className={libelle}>Nom de la course
+          <input name="nom" className={champ} maxLength={80} defaultValue={course.nom} />
+        </label>
+        <div className="grid grid-cols-2 gap-2.5">
+          <label className={libelle}>Date
+            <input name="date" type="date" required className={champ} defaultValue={course.date} />
+          </label>
+          <label className={libelle}>Chrono visé
+            <input name="chrono" required placeholder={course.route ? '0h45' : '5h30'} className={champ} defaultValue={course.temps_cible} />
+          </label>
+          {!course.route && (
+            <>
+              <label className={libelle}>Distance (km)
+                <input name="distance_km" inputMode="decimal" required className={champ} defaultValue={course.distance_km} />
+              </label>
+              <label className={libelle}>D+ (m)
+                <input name="dplus_m" inputMode="numeric" className={champ} defaultValue={course.dplus_m} />
+              </label>
+              <label className={libelle}>D− (m)
+                <input name="dmoins_m" inputMode="numeric" className={champ} defaultValue={course.dmoins_m ?? undefined} placeholder="comme le D+" />
+              </label>
+            </>
+          )}
+        </div>
+        <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>
+          {enCours ? 'Enregistrement…' : 'Enregistrer ma course'}
+        </button>
+        <Message etat={demo ?? etat} />
+      </form>
     </details>
   );
 }

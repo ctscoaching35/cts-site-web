@@ -18,6 +18,7 @@ import { moteurEstV9 } from './moteurEnLigne';
 import { garderLeGpxDuPlan, lireLaTraceV9 } from './traceV9';
 import { clientServeur, clientService } from './supabase';
 import { estPlanDeDemonstration, REFUS_DEMONSTRATION } from './demonstrationPorte';
+import { modifierLaCourseDeLObjectif } from './modifierCourseObjectif';
 
 export type EtatGeste = { ok: boolean; message: string } | null;
 
@@ -97,6 +98,21 @@ export async function ajouterCourse(planId: string, _e: EtatGeste, form: FormDat
 // rester dans la semaine en cours si elle ne change pas.
 export async function modifierCourse(planId: string, ancienne: string, _e: EtatGeste, form: FormData): Promise<EtatGeste> {
   return enregistrerCourse(planId, form, ancienne);
+}
+
+// « Modifier ma course » (étape 7, lot 2a, décision du coach du 02/12/2026) : le coaché change la course de son objectif majeur, sans validation ; la suite change à la prochaine
+// semaine écrite (lib/app/modifierCourseObjectif.ts, les mêmes garde-fous que le coach).
+export async function modifierCourseObjectif(planId: string, _e: EtatGeste, form: FormData): Promise<EtatGeste> {
+  const lire = (cle: string) => String(form.get(cle) ?? '');
+  const r = await modifierLaCourseDeLObjectif(planId, {
+    nom: lire('nom'), date: lire('date'), distance_km: lire('distance_km'), dplus_m: lire('dplus_m'), dmoins_m: lire('dmoins_m'), temps_cible: lire('chrono'),
+  }, await qui());
+  if (r.ok) {
+    revalidatePath('/app/plan');
+    revalidatePath('/app');
+    revalidatePath(`/app/coach/plan/${planId}`);
+  }
+  return { ok: r.ok, message: r.message };
 }
 
 // La trace d'une course de préparation, gardée pour la modifier ensuite.

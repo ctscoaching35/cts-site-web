@@ -639,7 +639,8 @@ export default async function PageAthlete({ params, searchParams }: {
 
       {dossier && (
         <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
-          course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible } : null} />
+          course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible,
+            modifiee: (coursePrincipale.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null} />
       )}
 
       {v9 ? (

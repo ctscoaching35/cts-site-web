@@ -10,7 +10,8 @@ import { avecLeGpx } from '@/lib/app/gpxV9';
 import { avecLesEntreesGardees } from '@/lib/app/entreesGardees';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import { messageAuCoach } from '@/lib/app/erreursDuCoach';
-import { lireLaTraceV9 } from '@/lib/app/traceV9';
+import { garderLeGpxDuPlan, lireLaTraceV9 } from '@/lib/app/traceV9';
+import { modifierLaCourseDeLObjectif } from '@/lib/app/modifierCourseObjectif';
 import { coachConnecte } from '@/lib/app/nolio';
 import { clientService } from '@/lib/app/supabase';
 import { enTetesMoteur } from '@/lib/app/cleMoteur';
@@ -87,7 +88,26 @@ export async function POST(request: NextRequest) {
     const km = (v: unknown) => Number(String(v ?? '').replace(',', '.'));
     if (String(champs.date_course) !== String(avant.date_course) || km(champs.distance_km) !== km(avant.distance_km)
       || String(champs.format) !== String(avant.format)) {
-      return NextResponse.json({ message: 'Il est déjà en route : sa date, sa distance et son format ne changent plus. Pour une autre course, retire cet objectif et crée-en un nouveau.' }, { status: 422 });
+      if (!(await moteurEstV9())) {
+        return NextResponse.json({ message: 'Il est déjà en route : sa date, sa distance et son format ne changent plus. Pour une autre course, retire cet objectif et crée-en un nouveau.' }, { status: 422 });
+      }
+      // SOUS LA 9.x, EN COACHING (étape 7, lot 2a, décision du coach du 02/12/2026) : sa course change sans rien remettre à zéro, par la même fonction que le geste du coaché
+      // (lib/app/modifierCourseObjectif.ts : mêmes garde-fous ; ni l'état, ni l'entrée, ni le départ, ni les semaines écrites ne bougent). Ses jours se changent à part.
+      const memes = (a: unknown, b: unknown) => JSON.stringify(Array.isArray(a) ? a.map(String).sort() : String(a ?? ''))
+        === JSON.stringify(Array.isArray(b) ? b.map(String).sort() : String(b ?? ''));
+      if (['jours_disponibles', 'jour_sl', 'freq_hebdo'].some((k) => avant[k] !== undefined && !memes(champs[k], avant[k]))) {
+        return NextResponse.json({ message: 'Enregistre d’abord sa course seule, puis ses jours.' }, { status: 422 });
+      }
+      const texte = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+      const r = await modifierLaCourseDeLObjectif(ancien.id, {
+        date: texte(champs.date_course), distance_km: texte(champs.distance_km), dplus_m: texte(champs.dplus_m), dmoins_m: texte(champs.dmoins_m), temps_cible: texte(champs.temps_cible),
+      }, { compteId: coach.compteId, coachId: coach.compteId });
+      if (!r.ok) return NextResponse.json({ message: r.message }, { status: 422 });
+      // Une nouvelle trace donnée avec : son profil s'ajoute, comme « Ajouter la trace ».
+      const trace = formulaire.get('gpx');
+      const profil = trace instanceof File && trace.size > 0 ? await lireLaTraceV9(trace) : null;
+      if (profil && !(await garderLeGpxDuPlan(ancien.id, profil))) console.error(`Trace de ${ancien.id} : le profil n’a pas été gardé avec le plan.`);
+      return NextResponse.json({ page: `/app/coach/plan/${ancien.id}`, message: r.message });
     }
     formulaire.set('intake', JSON.stringify({ ...champs, duree_mois: avant.duree_mois }));
   }

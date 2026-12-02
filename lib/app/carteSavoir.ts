@@ -41,7 +41,7 @@ export const TEXTES_CARTE = {
   sortieLongue: 'Sortie longue le',
   seances: 'Nombre de séances par semaine',
   choisis: 'Choisis',
-  enRoute: 'Il est déjà en route : sa date et sa distance ne changent plus.',
+  enRoute: 'Il est déjà en route : sa course peut changer, elle compte à partir de sa prochaine semaine écrite (rien n’est remis à zéro). Change ses jours à part.',
   programme: 'Son départ est programmé : changer son objectif l’annule.',
   departAnnule: 'Son départ programmé est annulé : lance sa préparation à nouveau.',
   modifierObjectif: 'Modifier l’objectif',

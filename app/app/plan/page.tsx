@@ -7,7 +7,7 @@ import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau'
 import { Pastille } from '@/components/app/habillage/Pieces';
 import s from '@/components/app/habillage/habillage.module.css';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
-import { AjouterCourse, ModifierCourse, RetirerCourse } from '@/components/app/GestesEcriture';
+import { AjouterCourse, ModifierCourse, ModifierMaCourse, RetirerCourse } from '@/components/app/GestesEcriture';
 import { Carte, LIEN, PastilleDate, Surtitre } from '@/components/app/Ui';
 import { choisirPlan } from '@/lib/app/actionsPlan';
 import { contexte, initiales, lien, plansDuCompte, type PlanDuCompte, type Recherche } from '@/lib/app/contexte';
@@ -131,6 +131,18 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
           </span>
           <span aria-hidden>›</span>
         </Link>}
+
+        {/* « Modifier ma course » (étape 7, lot 2a, décision du coach du 02/12/2026) : un coaché sous la 9.x, son objectif à venir ; jamais un plan acheté. */}
+        {ctx.coache && v9 && courseAVenir && !plan.fond && d.nolio !== 'arrete' && (
+          <Carte className="!py-1">
+            <ModifierMaCourse planId={ctx.cle} course={{
+              nom: course.nom, date: course.date, distance_km: course.distance_km, dplus_m: course.dplus_m,
+              // Un D− égal au D+ le suit : vide, il le suit encore.
+              dmoins_m: course.dmoins_m && course.dmoins_m !== course.dplus_m ? course.dmoins_m : null,
+              temps_cible: course.temps_cible, route: (course.format ?? '').startsWith('R'),
+            }} />
+          </Carte>
+        )}
 
         {r.demande === 'envoyee' && (
           <Carte className="text-sm text-indigo"><p role="status">Ta demande m’est bien arrivée : je la relis et je lance ta préparation.</p></Carte>

@@ -325,12 +325,12 @@ export default function CarteSavoir({
                   {objectif.programme && <p className="text-t-detail text-ambre-texte">{t.programme}</p>}
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className={LIBELLE}>{t.dateDeLaCourse}
-                      <SelecteurDate valeur={v.date_course} onValeur={(d) => maj('date_course', d)} desactive={objectif.enRoute} />
+                      <SelecteurDate valeur={v.date_course} onValeur={(d) => maj('date_course', d)} />
                     </label>
                     <label className={LIBELLE}>{t.chrono}
                       <input value={v.temps_cible} onChange={(e) => maj('temps_cible', e.target.value)} placeholder={objectif.route ? '0h46' : '5h30'} className={CHAMP} />
                     </label>
-                    {!objectif.route && nombre('distance_km', t.km, objectif.enRoute)}
+                    {!objectif.route && nombre('distance_km', t.km)}
                     {!objectif.route && nombre('dplus_m', t.denivele)}
                   </div>
                   {!objectif.route && (

@@ -12,10 +12,12 @@ import { CRITERES, estReponseCritere, titreReponse } from '../criteres';
 import { lireAvantAppel } from './avantAppel';
 import { enClair, QUESTIONS_COACHING } from './coachingRegles';
 import { EXPERIENCES } from './profilGratuit';
+import { texteCourseModifiee } from './courseDeLObjectif';
 
 export const A_REMPLIR = 'à remplir';
 export type LigneIdentite = { cle: string; libelle: string; valeur: string | null; modif: string; note?: string };
-export type CourseIdentite = { nom: string; date: string; distance_km: string; chrono: string };
+// modifiee : `parametres.course_modifiee` de son plan (étape 7, lot 2a), dit à côté de la course.
+export type CourseIdentite = { nom: string; date: string; distance_km: string; chrono: string; modifiee?: unknown };
 export type TitresTests = { fc1: string; vs1: string; vc: string; fc2: string };
 export const TITRES_TESTS: TitresTests = { fc1: 'FC au seuil 1', vs1: 'Allure au seuil 1', vc: 'Vitesse critique', fc2: 'FC au seuil 2' };
 
@@ -57,7 +59,7 @@ export function blocQui(d: DossierLu, course: CourseIdentite | null): LigneIdent
   return [
     { cle: 'nom', libelle: 'Nom', valeur: d.fiche.nom || null, modif: '' },
     { cle: 'offre', libelle: 'Offre', valeur: d.fiche.mode === 'plan' ? 'Plan' : 'Coaching', modif: '' },
-    { cle: 'course', libelle: 'Course objectif', valeur: laCourse, modif: '', note: laCourse ? 'Lue dans son plan en cours' : undefined },
+    { cle: 'course', libelle: 'Course objectif', valeur: laCourse, modif: texteCourseModifiee(course?.modifiee), note: laCourse ? 'Lue dans son plan en cours' : undefined },
     { cle: 'dimanche', libelle: 'Dernière réponse du dimanche', valeur: dim, modif: dim ? etiquetteModif(derniereModif(d.dernieres, 'semaine_reponse') ?? (r?.le ? { par: 'dimanche', le: r.le } : undefined)) : '' },
   ];
 }
