@@ -272,7 +272,7 @@ const demande = (changement) => regles.lireDemande({ ...ENVOI(), ...changement }
 
 test('coaching : « Montées de plus de 10 minutes » et « Côtes courtes » ne sont plus des cases ; la côte en minutes se lit', () => {
   const titres = regles.QUESTIONS_COACHING.terrain.presChoix.map((c) => c.titre);
-  assert.deepEqual(titres, ['Route ou plat', 'Chemins', 'Escaliers', 'Tapis de course'], 'la rubrique « Ton terrain » du coach (24/11/2026)');
+  assert.deepEqual(titres, ['Route ou plat', 'Chemins', 'Escaliers', 'Tapis de course avec pente'], 'la rubrique « Ton terrain » du coach (24/11/2026)');
   assert.equal(demande({ cote_min: '12' }).demande.reponses.cote_min, '12');
   assert.equal(demande({ cote_min: '12,5' }).demande.reponses.cote_min, '12.5');
   assert.equal(demande({ cote_min: 7 }).demande.reponses.cote_min, '7');
