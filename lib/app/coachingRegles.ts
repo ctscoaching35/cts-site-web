@@ -4,6 +4,9 @@
  * base. Tout ce que lit la personne est dans QUESTIONS_COACHING (UN SEUL BLOC, à faire valider par le coach).
  */
 import { coteEnClair, lireCote, TEXTES_COTE } from '../cote';
+import { CRITERES, estReponseCritere, type ReponseCritere } from '../criteres';
+import { lireTemps, textes as textesPlan } from '../plan';
+import { pointsSaisis, TEXTES_TRAIL, type ValeursTrail } from './pointsTrail';
 import { estExperience, EXPERIENCES, type Experience } from './profilGratuit';
 
 // ─── Les textes à valider, en un bloc ─────────────────────────────────────────────────────────────────────────────────
@@ -12,61 +15,22 @@ import { estExperience, EXPERIENCES, type Experience } from './profilGratuit';
 type Choix = { cle: string; titre: string };
 export const QUESTIONS_COACHING = {
   titre: 'Demander le coaching',
-  intro: 'Quelques questions pour que je comprenne où tu en es, puis je t’appelle pour voir si on peut travailler ensemble. Aucun paiement ici. Trois minutes au plus.',
+  intro: 'Quelques questions pour que je comprenne où tu en es, puis je t’appelle pour voir si on peut travailler ensemble. Aucun paiement ici. Cinq minutes au plus.',
   dejaConnu: 'Repris de ton compte : tes tests, ton expérience et tes courses sont joints à ta demande, tu ne les redonnes pas.',
-  toi: { titre: 'Toi', nom: 'Prénom et nom', naissance: 'Année de naissance', ville: 'Ville' },
-  vecu: {
-    titre: 'Ton vécu',
-    depuis: 'Depuis combien de temps tu cours ?',
-    depuisChoix: [
-      { cle: 'moins_1', titre: 'Moins d’un an' }, { cle: '1_3', titre: '1 à 3 ans' },
-      { cle: '3_5', titre: '3 à 5 ans' }, { cle: 'plus_5', titre: 'Plus de 5 ans' },
-    ] as Choix[],
-    experience: 'Ton expérience en trail',
-    marquantes: 'Tes courses les plus marquantes',
-    marquantesAide: 'Distance, D+, temps : par exemple « Trail de 42 km, 1 800 m D+, 5 h 40 ».',
-  },
+  // Ta semaine : le nombre de séances, puis le volume et la plus longue sortie EN DURÉE, comme au questionnaire du plan (lib/plan.ts : même saisie, même lecture).
   semaine: {
     titre: 'Ta semaine aujourd’hui',
     seances: 'Séances par semaine',
     seancesChoix: [
       { cle: '1', titre: '1' }, { cle: '2', titre: '2' }, { cle: '3', titre: '3' }, { cle: '4', titre: '4' }, { cle: '5_plus', titre: '5 ou plus' },
     ] as Choix[],
-    heures: 'Heures par semaine, environ',
-    longue: 'Ta plus longue sortie des deux derniers mois',
-    longueAide: 'Sa durée, ou sa distance et son D+ : par exemple « 2 h 30 » ou « 22 km, 900 m D+ ».',
-  },
-  terrain: {
-    titre: 'Ton terrain',
-    pres: 'Ce que tu as près de chez toi',
-    // « Montées de plus de 10 minutes » (23/11/2026) et « Côtes courtes » (24/11/2026, entrée 191) ne sont plus des cases : la côte se
-    // dit en minutes, juste au-dessous (décision du coach, entrée 188). Les anciennes demandes les gardent (TITRES_D_AVANT).
-    presChoix: [
-      { cle: 'route', titre: 'Route ou plat' }, { cle: 'chemins', titre: 'Chemins' },
-      { cle: 'escaliers', titre: 'Escaliers' }, { cle: 'tapis', titre: 'Tapis de course avec pente' },
-    ] as Choix[],
-    // La plus longue côte, en minutes : la même question qu'à l'achat, sans « pas de côte » (lib/cote.ts). Facultative ici : la
-    // demande n'est pas un achat, le coach la relit à l'appel.
-    cote: TEXTES_COTE,
-    dplus: 'Le D+ possible sur une sortie près de chez toi',
-    dplusAide: 'Un ordre de grandeur : par exemple « 300 m ».',
-    montagne: 'La montagne',
-    montagneChoix: [
-      { cle: 'jamais', titre: 'Jamais' }, { cle: 'quelques_we', titre: 'Quelques week-ends par an' }, { cle: 'souvent', titre: 'Souvent' },
-    ] as Choix[],
-  },
-  objectif: {
-    titre: 'Ton objectif',
-    quelle: 'Ta course',
-    deLApp: 'Une de mes courses de l’app',
-    autre: 'Une autre course',
-    aucune: 'Pas encore de course',
-    nom: 'Nom de la course', date: 'Date', distance: 'Distance, en km', dplus: 'D+, en m',
-    vise: 'Ce que tu vises',
-    viseChoix: [
-      { cle: 'finir', titre: 'Finir' }, { cle: 'chrono', titre: 'Un chrono' }, { cle: 'progresser', titre: 'Progresser' }, { cle: 'autre', titre: 'Autre' },
-    ] as Choix[],
-    viseAutre: 'Dis-le en quelques mots',
+    volume: textesPlan.charge.volume,
+    volumeAide: 'En durée, par exemple 4 h ou 4 h 30.',
+    volumeIllisible: 'Écris ton volume par semaine en durée, par exemple 4 h ou 4 h 30.',
+    longue: textesPlan.charge.sortieLongue,
+    longueAide: 'En durée aussi, par exemple 1 h 30 ou 90 min. Au moins 45 minutes.',
+    longueIllisible: 'Écris ta plus longue sortie en durée, par exemple 1 h 30 ou 90 min.',
+    longueCourte: 'Sous 45 minutes, ce n’est pas encore une sortie longue : écris ta plus longue sortie de ces dernières semaines.',
   },
   dispos: {
     titre: 'Tes disponibilités',
@@ -78,6 +42,69 @@ export const QUESTIONS_COACHING = {
     jourSl: 'Le jour possible pour la sortie longue',
     jourSlIndifferent: 'Peu importe',
   },
+  terrain: {
+    titre: 'Ton terrain',
+    pres: 'Ce que tu as à portée',
+    // Seul le tapis reste une case (02/12/2026 : le D+ près de chez soi, la montagne, route, chemins et escaliers sont retirés de la demande) ; la côte se dit en
+    // minutes (décision du coach, entrée 188). Les anciennes réponses gardent leurs titres (`avant`, plus bas).
+    presChoix: [{ cle: 'tapis', titre: 'Tapis de course avec pente' }] as Choix[],
+    cote: TEXTES_COTE,
+  },
+  objectif: {
+    titre: 'Ton objectif',
+    quelle: 'Ton objectif à court terme : ta course',
+    deLApp: 'Une de mes courses de l’app',
+    autre: 'Une autre course',
+    aucune: 'Pas encore de course',
+    nom: 'Nom de la course', date: 'Date', distance: 'Distance, en km', dplus: 'D+, en m', dmoins: 'D−, en m',
+    chrono: 'Chrono visé',
+    chronoAide: 'Un ordre de grandeur suffit, par exemple 6 h 30.',
+    chronoIllisible: 'Écris ton chrono visé en durée, par exemple 6 h 30 ou 6:30.',
+    facultatif: 'Facultatif',
+    glucides: 'Glucides par heure en course',
+    glucidesAide: 'En grammes par heure, par exemple 60. Si tu le sais.',
+    glucidesIllisible: 'Écris tes glucides par heure en grammes, avec des chiffres, par exemple 60.',
+  },
+  // Ton entraînement : les deux critères et les quatre points forts et faibles reprennent mot pour mot ceux du plan (lib/criteres.ts) et de l'app (lib/app/pointsTrail.ts).
+  entrainement: {
+    titre: 'Ton entraînement',
+    criteres: CRITERES.map((q) => ({ champ: q.champ, question: q.question })),
+    trail: TEXTES_TRAIL.ton,
+  },
+  // Avant l'appel : pour que je prépare notre appel ; rien de tout cela ne part au moteur.
+  avantAppel: {
+    titre: 'Avant l’appel',
+    intro: 'Ces réponses sont pour moi : je les lis avant de t’appeler.',
+    naissance: 'Année de naissance',
+    ville: 'Ville',
+    depuis: 'Depuis combien de temps tu cours ?',
+    depuisChoix: [
+      { cle: 'moins_1', titre: 'Moins d’un an' }, { cle: '1_3', titre: '1 à 3 ans' },
+      { cle: '3_5', titre: '3 à 5 ans' }, { cle: 'plus_5', titre: 'Plus de 5 ans' },
+    ] as Choix[],
+    experience: 'Ton expérience en trail',
+    marquantes: 'Tes courses les plus marquantes',
+    marquantesAide: 'Distance, D+, temps : par exemple « Trail de 42 km, 1 800 m D+, 5 h 40 ».',
+    moyen: 'Ton objectif à moyen terme',
+    long: 'Ton objectif à long terme',
+    termeAide: 'Quelques mots, 300 signes au plus. Facultatif.',
+    attentes: 'Ce que tu attends d’un coach',
+    attentesAide: 'En quelques mots, si tu veux.',
+    // La carte d'identité du coach (components/app/CarteIdentite.tsx) : le bloc et ses lignes.
+    carte: {
+      titre: 'Avant l’appel',
+      depuis: 'Court depuis', experience: 'Expérience en trail', marquantes: 'Courses marquantes', moyen: 'Objectif à moyen terme', long: 'Objectif à long terme',
+      attentes: 'Ce qui est attendu d’un coach', naissance: 'Année de naissance', ville: 'Ville',
+      modifier: 'Enregistrer', enregistre: 'Enregistré.', illisible: 'Écris une année de naissance en quatre chiffres, par exemple 1988.',
+    },
+  },
+  // La carte d'identité : ce que la demande ajoute au dossier, et ce qui manque.
+  carte: {
+    volume: 'Volume par semaine, déclaré',
+    sortieLongue: 'Plus longue sortie, déclarée',
+    volumeManque: 'Volume par semaine',
+    sortieLongueManque: 'Plus longue sortie',
+  },
   montre: {
     titre: 'Ta montre',
     type: 'Ta montre',
@@ -87,7 +114,7 @@ export const QUESTIONS_COACHING = {
     nolio: 'Un compte Nolio',
     nolioChoix: [{ cle: 'oui', titre: 'Oui' }, { cle: 'non', titre: 'Non' }, { cle: 'sais_pas', titre: 'Je ne sais pas' }] as Choix[],
   },
-  attentes: { titre: 'Ce que tu attends d’un coach', label: 'En quelques mots, si tu veux', facultatif: 'Facultatif' },
+  facultatif: 'Facultatif',
   sante: {
     titre: 'Ta santé',
     facultatif: 'Facultatif',
@@ -97,10 +124,20 @@ export const QUESTIONS_COACHING = {
   },
   appel: {
     titre: 'Pour t’appeler',
+    nom: 'Prénom et nom',
     telephone: 'Ton téléphone',
     moments: 'Les moments où tu peux répondre',
     momentsAide: 'Au moins un.',
-    mot: 'Un mot pour moi',
+  },
+  // Les réponses d'AVANT le 02/12/2026 (la demande d'alors posait d'autres questions) : lues et montrées au coach, plus posées.
+  avant: {
+    terrainChoix: [{ cle: 'route', titre: 'Route ou plat' }, { cle: 'chemins', titre: 'Chemins' }, { cle: 'escaliers', titre: 'Escaliers' }] as Choix[],
+    montagneChoix: [
+      { cle: 'jamais', titre: 'Jamais' }, { cle: 'quelques_we', titre: 'Quelques week-ends par an' }, { cle: 'souvent', titre: 'Souvent' },
+    ] as Choix[],
+    viseChoix: [
+      { cle: 'finir', titre: 'Finir' }, { cle: 'chrono', titre: 'Un chrono' }, { cle: 'progresser', titre: 'Progresser' }, { cle: 'autre', titre: 'Autre' },
+    ] as Choix[],
   },
   envoyer: 'Envoyer ma demande',
   metAJour: 'Mettre ma demande à jour',
@@ -138,23 +175,38 @@ export function momentEnClair(cle: string): string {
 export const momentsEnClair = (moments: string[]) => CLES_MOMENTS.filter((m) => moments.includes(m)).map(momentEnClair).join(', ');
 
 // ─── Ce que garde la demande ──────────────────────────────────────────────────────────────────────────────────────────
+// Le chrono visé (`temps_cible`, tel que saisi : « 6 h 30 ») et le D− (`dmoins_m`) sont facultatifs, sur une course de l'app comme sur une autre course ;
+// absents, ils n'ont pas de clé.
+type Facultatifs = { temps_cible?: string; dmoins_m?: number };
 export type ObjectifDemande =
   | { kind: 'aucune' }
-  | { kind: 'app'; course_id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null }
-  | { kind: 'libre'; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null };
+  | ({ kind: 'app'; course_id: string; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null } & Facultatifs)
+  | ({ kind: 'libre'; nom: string; date: string | null; distance_km: number | null; dplus_m: number | null } & Facultatifs);
 
+// Ce que la demande garde. Les réponses d'avant le 02/12/2026 (heures, longue, dplus_pres, montagne, vise, vise_autre, mot) restent lisibles : elles ne
+// sont plus posées, et une demande d'avant n'a pas les nouvelles (volume, sortie longue, critères, points trail, glucides, objectifs moyen et long).
 export type ReponsesCoaching = {
   nom: string; naissance: number; ville: string;
   course_depuis: string; experience_trail: Experience | null; courses_marquantes: string;
-  seances: string; heures: number; longue: string;
-  terrain: string[]; dplus_pres: string; montagne: string;
+  objectif_moyen: string; objectif_long: string;
+  seances: string;
+  // Le volume par semaine et la plus longue sortie, EN DURÉE, tels que saisis (« 4h30 ») : les mêmes clés et la même lecture que le questionnaire du plan.
+  volume_hebdo_actuel: string; sortie_longue_actuelle: string;
+  // Les deux critères (même texte et mêmes valeurs qu'au plan) et les quatre points forts et faibles en trail (ceux qui sont donnés).
+  critere_intensite: ReponseCritere; critere_denivele: ReponseCritere;
+  // Le tapis seul ; une demande d'avant garde aussi route, chemins, escaliers.
+  terrain: string[];
   // La plus longue côte, en minutes (un nombre d'au moins 1) ; vide si elle n'est pas donnée (une demande d'avant le 23/11/2026).
   cote_min: string;
-  objectif: ObjectifDemande; vise: string; vise_autre: string;
+  // Les glucides par heure, en grammes (facultatif) ; absent sinon.
+  glucides_cible?: string;
+  objectif: ObjectifDemande;
   jours: string[]; temps_seance: string; jour_sl: string;
   montre: string; nolio: string;
-  attentes: string; mot: string;
-};
+  attentes: string;
+  // D'AVANT le 02/12/2026.
+  heures?: number; longue?: string; dplus_pres?: string; montagne?: string; vise?: string; vise_autre?: string; mot?: string;
+} & Partial<ValeursTrail>;
 
 export type DemandeLue = {
   reponses: ReponsesCoaching;
@@ -195,6 +247,9 @@ const dateIso = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t ? null : t;
 };
 
+// Le plancher de la plus longue sortie : 45 min, comme au questionnaire du plan (lib/plan.ts, alerteSortieLongue ; CONTRAT_API_CTS.md §4).
+export const PLANCHER_SORTIE_LONGUE_H = 0.75;
+
 // Ce que le navigateur envoie, lu et contrôlé. experienceConnue : l'expérience du profil gratuit (alors non redemandée) ;
 // courseDuCompte : la course de l'app choisie, relue en base (le serveur ne croit pas le nom ni la date envoyés) ou null.
 export function lireDemande(
@@ -210,17 +265,30 @@ export function lireDemande(
     return { ok: false, message: 'Écris ton année de naissance en quatre chiffres, par exemple 1988.' };
   const ville = texte(o.ville, 80);
   if (!ville) return manque('ta ville');
-  if (!dans(Q.vecu.depuisChoix, o.course_depuis)) return manque('depuis combien de temps tu cours');
+  if (!dans(Q.avantAppel.depuisChoix, o.course_depuis)) return manque('depuis combien de temps tu cours');
   let experience: Experience | null = options.experienceConnue;
   if (!experience) {
     if (!estExperience(o.experience_trail)) return manque('ton expérience en trail');
     experience = o.experience_trail;
   }
   if (!dans(Q.semaine.seancesChoix, o.seances)) return manque('ton nombre de séances par semaine');
-  const heures = nombre(o.heures);
-  if (heures === null || heures < 0 || heures > 40) return { ok: false, message: 'Écris tes heures par semaine en nombre, par exemple 5 ou 5,5.' };
+  // Le volume et la plus longue sortie, en durée : la même lecture que le questionnaire du plan (lireTemps) et son plancher de 45 min.
+  const volume = texte(o.volume_hebdo_actuel, 20);
+  const hVolume = lireTemps(volume);
+  if (hVolume === null || !(hVolume > 0) || hVolume > 40) return { ok: false, message: Q.semaine.volumeIllisible };
+  const sortie = texte(o.sortie_longue_actuelle, 20);
+  const hSortie = lireTemps(sortie);
+  if (hSortie === null || !(hSortie > 0) || hSortie > 24) return { ok: false, message: Q.semaine.longueIllisible };
+  if (hSortie < PLANCHER_SORTIE_LONGUE_H - 1e-9) return { ok: false, message: Q.semaine.longueCourte };
+  // Les deux critères sont obligatoires, comme au plan.
+  if (!estReponseCritere(o.critere_intensite)) return manque('ta réponse sur le fractionné ou le seuil');
+  if (!estReponseCritere(o.critere_denivele)) return manque('ta réponse sur le dénivelé');
+  const points = pointsSaisis((champ) => o[champ]);
   const terrain = (Array.isArray(o.terrain) ? o.terrain : []).filter((x: unknown): x is string => dans(Q.terrain.presChoix, x));
-  if (!dans(Q.terrain.montagneChoix, o.montagne)) return manque('ta fréquence en montagne');
+  // Les glucides par heure : facultatifs, en grammes.
+  const glDonne = o.glucides_cible != null && String(o.glucides_cible).trim() !== '';
+  const gl = glDonne ? nombre(o.glucides_cible) : null;
+  if (glDonne && (gl === null || gl <= 0 || gl > 150)) return { ok: false, message: Q.objectif.glucidesIllisible };
   // La côte : facultative, mais lue ou refusée (« douze » n'est pas deviné).
   const coteDonnee = o.cote_min != null && String(o.cote_min).trim() !== '';
   const cote = coteDonnee ? lireCote(o.cote_min) : '';
@@ -229,10 +297,18 @@ export function lireDemande(
   // L'objectif : une course de l'app (relue en base), une autre course, ou pas encore de course.
   let objectif: ObjectifDemande;
   const ob = (o.objectif && typeof o.objectif === 'object' ? o.objectif : {}) as Record<string, any>;
+  // Le chrono visé et le D−, facultatifs, pour une course de l'app comme pour une autre.
+  const tcBrut = texte(ob.temps_cible, 20);
+  const hTc = tcBrut ? lireTemps(tcBrut) : null;
+  if (tcBrut && (hTc === null || !(hTc > 0))) return { ok: false, message: Q.objectif.chronoIllisible };
+  const dmBrut = ob.dmoins_m === '' || ob.dmoins_m == null ? null : nombre(ob.dmoins_m);
+  if (ob.dmoins_m !== '' && ob.dmoins_m != null && (dmBrut === null || dmBrut < 0 || dmBrut > 50000))
+    return { ok: false, message: 'Écris le D− de ta course en mètres, avec des chiffres.' };
+  const facultatifs: Facultatifs = { ...(tcBrut ? { temps_cible: tcBrut } : {}), ...(dmBrut !== null ? { dmoins_m: Math.round(dmBrut) } : {}) };
   if (ob.kind === 'app') {
     const c = options.coursesDuCompte.find((x) => x.id === ob.course_id);
     if (!c) return { ok: false, message: 'Cette course n’est pas dans ton compte : choisis-en une autre.' };
-    objectif = { kind: 'app', course_id: c.id, nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m };
+    objectif = { kind: 'app', course_id: c.id, nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, ...facultatifs };
   } else if (ob.kind === 'libre') {
     const nomCourse = texte(ob.nom, 120);
     if (!nomCourse) return manque('le nom de ta course');
@@ -242,11 +318,9 @@ export function lireDemande(
     const dp = ob.dplus_m === '' || ob.dplus_m == null ? null : nombre(ob.dplus_m);
     if ((km !== null && (km <= 0 || km > 1000)) || (dp !== null && (dp < 0 || dp > 50000)))
       return { ok: false, message: 'Écris la distance de ta course en km et son D+ en mètres, avec des chiffres.' };
-    objectif = { kind: 'libre', nom: nomCourse, date, distance_km: km, dplus_m: dp === null ? null : Math.round(dp) };
+    objectif = { kind: 'libre', nom: nomCourse, date, distance_km: km, dplus_m: dp === null ? null : Math.round(dp), ...facultatifs };
   } else if (ob.kind === 'aucune') objectif = { kind: 'aucune' };
   else return manque('ton objectif (ou « pas encore de course »)');
-  if (!dans(Q.objectif.viseChoix, o.vise)) return manque('ce que tu vises');
-  const viseAutre = o.vise === 'autre' ? texte(o.vise_autre, 200) : '';
 
   const jours = CLES_JOURS.filter((j) => Array.isArray(o.jours) && o.jours.includes(j));
   if (!jours.length) return manque('les jours où tu peux t’entraîner');
@@ -269,11 +343,13 @@ export function lireDemande(
       reponses: {
         nom, naissance, ville, course_depuis: o.course_depuis, experience_trail: options.experienceConnue ? null : experience,
         courses_marquantes: paragraphes(o.courses_marquantes, 400),
-        seances: o.seances, heures: Math.round(heures * 10) / 10, longue: texte(o.longue, 120),
-        terrain, dplus_pres: texte(o.dplus_pres, 60), montagne: o.montagne, cote_min: String(cote),
-        objectif, vise: o.vise, vise_autre: viseAutre,
+        objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
+        seances: o.seances, volume_hebdo_actuel: volume, sortie_longue_actuelle: sortie,
+        critere_intensite: o.critere_intensite, critere_denivele: o.critere_denivele,
+        terrain, cote_min: String(cote), ...(gl !== null ? { glucides_cible: String(Math.round(gl)) } : {}),
+        objectif, ...points,
         jours, temps_seance: o.temps_seance, jour_sl: jourSl, montre: o.montre, nolio: o.nolio,
-        attentes: paragraphes(o.attentes, 800), mot: paragraphes(o.mot, 400),
+        attentes: paragraphes(o.attentes, 800),
       },
       sante: sante || null, consentementSante: Boolean(sante), moments, telephone,
     },
@@ -286,15 +362,15 @@ export function lireDemande(
 // garde son ancien libellé en lecture, et son tapis n'est pas repris dans le dossier (lib/app/demandePreremplie.ts).
 export const TAPIS_AVEC_PENTE_DEPUIS = '2026-12-02';
 const TITRES_D_AVANT: Record<string, string> = { montees_longues: 'Montées de plus de 10 minutes', cotes_courtes: 'Côtes courtes' };
-const titreDe = (choix: Choix[], cle: string) => choix.find((c) => c.cle === cle)?.titre ?? TITRES_D_AVANT[cle] ?? cle;
+const titreDe = (choix: Choix[], cle: string) => choix.find((c) => c.cle === cle)?.titre ?? Q.avant.terrainChoix.find((c) => c.cle === cle)?.titre ?? TITRES_D_AVANT[cle] ?? cle;
 export const enClair = {
-  depuis: (c: string) => titreDe(Q.vecu.depuisChoix, c),
+  depuis: (c: string) => titreDe(Q.avantAppel.depuisChoix, c),
   seances: (c: string) => titreDe(Q.semaine.seancesChoix, c),
   terrain: (c: string, envoyeeLe?: string) => (c === 'tapis' && envoyeeLe && envoyeeLe.slice(0, 10) < TAPIS_AVEC_PENTE_DEPUIS ? 'Tapis de course' : titreDe(Q.terrain.presChoix, c)),
-  montagne: (c: string) => titreDe(Q.terrain.montagneChoix, c),
+  montagne: (c: string) => titreDe(Q.avant.montagneChoix, c),
   // « 12 min » ; null si la demande ne la donne pas.
   cote: (c: unknown) => coteEnClair(c),
-  vise: (c: string) => titreDe(Q.objectif.viseChoix, c),
+  vise: (c: string) => titreDe(Q.avant.viseChoix, c),
   tempsSeance: (c: string) => titreDe(Q.dispos.tempsChoix, c),
   montre: (c: string) => titreDe(Q.montre.typeChoix, c),
   nolio: (c: string) => titreDe(Q.montre.nolioChoix, c),

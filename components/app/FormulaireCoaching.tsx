@@ -7,6 +7,9 @@ import s from './habillage/habillage.module.css';
 import { envoyerDemandeCoaching } from '@/lib/app/actionsDemandesCoaching';
 import { JOURS, PLAGES, QUESTIONS_COACHING as Q, type ReponsesCoaching } from '@/lib/app/coachingRegles';
 import { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '@/lib/app/profilGratuit';
+import { REPONSES_CRITERE } from '@/lib/criteres';
+import { type ChampTrail, pointsTrail, type ValeursTrail } from '@/lib/app/pointsTrail';
+import ChoixPointsTrail from './ChoixPointsTrail';
 import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Carte, Surtitre } from './Ui';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
 
@@ -18,39 +21,43 @@ const aide = 'mt-1 text-xs text-gris leading-relaxed';
 
 type Valeurs = {
   nom: string; naissance: string; ville: string;
-  course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string;
-  seances: string; heures: string; longue: string;
-  terrain: string[]; dplus_pres: string; montagne: string; cote_min: string;
+  course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string; objectif_moyen: string; objectif_long: string;
+  seances: string; volume: string; sortie: string;
+  terrain: string[]; cote_min: string;
+  critere_intensite: string; critere_denivele: string; trail: ValeursTrail;
   objectif_kind: 'app' | 'libre' | 'aucune' | ''; course_id: string; autre_nom: string; autre_date: string; autre_km: string; autre_dplus: string;
-  vise: string; vise_autre: string;
+  dmoins: string; temps_cible: string; glucides: string;
   jours: string[]; temps_seance: string; jour_sl: string;
   montre: string; nolio: string;
   attentes: string;
   consentement_sante: boolean; sante: string;
-  telephone: string; moments: string[]; mot: string;
+  telephone: string; moments: string[];
 };
 
 export type CourseDuCompte = { id: string; nom: string; resume: string };
 
-// Les valeurs de départ : vides, ou celles de la demande déjà envoyée (la renvoyer la met à jour).
+// Les valeurs de départ : vides, ou celles de la demande déjà envoyée (la renvoyer la met à jour). Une demande d'avant le 02/12/2026 n'a pas les
+// nouvelles réponses (durées, critères, points, glucides, chrono, D−) : elles restent vides ; ses anciennes réponses ne sont plus reprises.
 function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | null; consentement: boolean; telephone: string; moments: string[] }): Valeurs {
   const ob = d?.objectif;
+  const facultatifs = ob && ob.kind !== 'aucune' ? ob : null;
   return {
     nom: d?.nom ?? '', naissance: d?.naissance ? String(d.naissance) : '', ville: d?.ville ?? '',
     course_depuis: d?.course_depuis ?? '', experience_trail: d?.experience_trail ?? '', courses_marquantes: d?.courses_marquantes ?? '',
-    seances: d?.seances ?? '', heures: d?.heures != null ? String(d.heures) : '', longue: d?.longue ?? '',
-    // Une demande d'avant garde « Montées de plus de 10 minutes » ou « Côtes courtes » : plus des cases, mais la case gardée ne gêne
-    // pas (le serveur la retire), et la côte se redit en minutes.
-    terrain: d?.terrain ?? [], dplus_pres: d?.dplus_pres ?? '', montagne: d?.montagne ?? '', cote_min: d?.cote_min ?? '',
+    objectif_moyen: d?.objectif_moyen ?? '', objectif_long: d?.objectif_long ?? '',
+    seances: d?.seances ?? '', volume: d?.volume_hebdo_actuel ?? '', sortie: d?.sortie_longue_actuelle ?? '',
+    // Une demande d'avant garde route, chemins, escaliers : plus des cases, le serveur les retire ; seul le tapis se reprend.
+    terrain: (d?.terrain ?? []).filter((t) => t === 'tapis'), cote_min: d?.cote_min ?? '',
+    critere_intensite: d?.critere_intensite ?? '', critere_denivele: d?.critere_denivele ?? '', trail: pointsTrail(d ?? null),
     objectif_kind: ob?.kind ?? '', course_id: ob?.kind === 'app' ? ob.course_id : '',
     autre_nom: ob?.kind === 'libre' ? ob.nom : '', autre_date: ob?.kind === 'libre' ? ob.date ?? '' : '',
     autre_km: ob?.kind === 'libre' && ob.distance_km != null ? String(ob.distance_km) : '',
     autre_dplus: ob?.kind === 'libre' && ob.dplus_m != null ? String(ob.dplus_m) : '',
-    vise: d?.vise ?? '', vise_autre: d?.vise_autre ?? '',
+    dmoins: facultatifs?.dmoins_m != null ? String(facultatifs.dmoins_m) : '', temps_cible: facultatifs?.temps_cible ?? '', glucides: d?.glucides_cible ?? '',
     jours: d?.jours ?? [], temps_seance: d?.temps_seance ?? '', jour_sl: d?.jour_sl ?? '',
     montre: d?.montre ?? '', nolio: d?.nolio ?? '', attentes: d?.attentes ?? '',
     consentement_sante: extra.consentement, sante: extra.sante ?? '',
-    telephone: extra.telephone, moments: extra.moments, mot: d?.mot ?? '',
+    telephone: extra.telephone, moments: extra.moments,
   };
 }
 
@@ -80,11 +87,11 @@ function Texte({ id, titre, valeur, onChange, aideTexte, type = 'text', inputMod
   );
 }
 
-function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3 }: { id: string; titre: string; valeur: string; onChange: (v: string) => void; aideTexte?: string; lignes?: number }) {
+function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3, max }: { id: string; titre: string; valeur: string; onChange: (v: string) => void; aideTexte?: string; lignes?: number; max?: number }) {
   return (
     <div>
       <label htmlFor={id} className={etiquette}>{titre}</label>
-      <textarea id={id} rows={lignes} value={valeur} onChange={(e) => onChange(e.target.value)}
+      <textarea id={id} rows={lignes} maxLength={max} value={valeur} onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-champ border border-indigo/20 bg-white px-3 py-2.5 text-sm text-indigo outline-none focus:border-teal" />
       {aideTexte && <p className={aide}>{aideTexte}</p>}
     </div>
@@ -147,8 +154,9 @@ function Plusieurs({ titre, choix, valeur, onChange, aideTexte }: {
   );
 }
 
-export default function FormulaireCoaching({ experienceConnue, courses, demande, envoyeeLe, email }: {
-  email?: string; experienceConnue: Experience | null; courses: CourseDuCompte[];
+export default function FormulaireCoaching({ experienceConnue, courses, demande, envoyeeLe, email, essai = false }: {
+  // essai : la page d'essai à données inventées (app/app/trame/demande) : rien ne part, aucun appel au serveur.
+  essai?: boolean; email?: string; experienceConnue: Experience | null; courses: CourseDuCompte[];
   demande: { reponses: Partial<ReponsesCoaching>; sante: string | null; consentementSante: boolean; telephone: string; moments: string[] } | null;
   envoyeeLe: string | null;
 }) {
@@ -164,16 +172,23 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
     setErreur('');
-    const objectif = v.objectif_kind === 'app' ? { kind: 'app', course_id: v.course_id }
-      : v.objectif_kind === 'libre' ? { kind: 'libre', nom: v.autre_nom, date: v.autre_date, distance_km: v.autre_km, dplus_m: v.autre_dplus }
+    if (essai) {
+      setErreur('Essai : rien n’est envoyé.');
+      return;
+    }
+    const plus = { temps_cible: v.temps_cible, dmoins_m: v.dmoins };
+    const objectif = v.objectif_kind === 'app' ? { kind: 'app', course_id: v.course_id, ...plus }
+      : v.objectif_kind === 'libre' ? { kind: 'libre', nom: v.autre_nom, date: v.autre_date, distance_km: v.autre_km, dplus_m: v.autre_dplus, ...plus }
       : v.objectif_kind === 'aucune' ? { kind: 'aucune' } : {};
     setEnCours(true);
     const r = await envoyerDemandeCoaching({
       nom: v.nom, naissance: v.naissance, ville: v.ville, course_depuis: v.course_depuis, experience_trail: v.experience_trail,
-      courses_marquantes: v.courses_marquantes, seances: v.seances, heures: v.heures, longue: v.longue,
-      terrain: v.terrain, dplus_pres: v.dplus_pres, montagne: v.montagne, cote_min: v.cote_min, objectif, vise: v.vise, vise_autre: v.vise_autre,
+      courses_marquantes: v.courses_marquantes, objectif_moyen: v.objectif_moyen, objectif_long: v.objectif_long,
+      seances: v.seances, volume_hebdo_actuel: v.volume, sortie_longue_actuelle: v.sortie,
+      terrain: v.terrain, cote_min: v.cote_min, critere_intensite: v.critere_intensite, critere_denivele: v.critere_denivele, ...v.trail,
+      glucides_cible: v.glucides, objectif,
       jours: v.jours, temps_seance: v.temps_seance, jour_sl: v.jour_sl, montre: v.montre, nolio: v.nolio, attentes: v.attentes,
-      telephone: v.telephone, moments: v.moments, mot: v.mot, consentement_sante: v.consentement_sante, sante: v.consentement_sante ? v.sante : '',
+      telephone: v.telephone, moments: v.moments, consentement_sante: v.consentement_sante, sante: v.consentement_sante ? v.sante : '',
     });
     setEnCours(false);
     if (r.ok) {
@@ -210,32 +225,25 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
     <form onSubmit={envoyer} className="space-y-4">
       {envoyeeLe && <p className="text-t-detail font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
 
-      <Section n="01" titre={Q.toi.titre}>
-        <Texte id="nom" titre={Q.toi.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
-        <Texte id="naissance" titre={Q.toi.naissance} valeur={v.naissance} onChange={pose('naissance')} inputMode="numeric" placeholder="1988" required />
-        <Texte id="ville" titre={Q.toi.ville} valeur={v.ville} onChange={pose('ville')} autoComplete="address-level2" required />
-      </Section>
-
-      <Section n="02" titre={Q.vecu.titre}>
-        <Un nom="depuis" titre={Q.vecu.depuis} choix={Q.vecu.depuisChoix} valeur={v.course_depuis} onChange={pose('course_depuis')} />
-        {!experienceConnue && <Un nom="experience" titre={Q.vecu.experience} choix={titreExperience} valeur={v.experience_trail} onChange={(x) => pose('experience_trail')(x as Experience)} large sous={PHRASE_SOUS_LA_GRILLE} />}
-        <Zone id="marquantes" titre={Q.vecu.marquantes} valeur={v.courses_marquantes} onChange={pose('courses_marquantes')} aideTexte={Q.vecu.marquantesAide} />
-      </Section>
-
-      <Section n="03" titre={Q.semaine.titre}>
+      <Section n="01" titre={Q.semaine.titre}>
         <Un nom="seances" titre={Q.semaine.seances} choix={Q.semaine.seancesChoix} valeur={v.seances} onChange={pose('seances')} />
-        <Texte id="heures" titre={Q.semaine.heures} valeur={v.heures} onChange={pose('heures')} inputMode="decimal" placeholder="5" />
-        <Texte id="longue" titre={Q.semaine.longue} valeur={v.longue} onChange={pose('longue')} aideTexte={Q.semaine.longueAide} />
+        <Texte id="volume" titre={Q.semaine.volume} valeur={v.volume} onChange={pose('volume')} aideTexte={Q.semaine.volumeAide} placeholder="4h30" required />
+        <Texte id="sortie" titre={Q.semaine.longue} valeur={v.sortie} onChange={pose('sortie')} aideTexte={Q.semaine.longueAide} placeholder="1h30" required />
       </Section>
 
-      <Section n="04" titre={Q.terrain.titre}>
-        <Plusieurs titre={Q.terrain.pres} choix={Q.terrain.presChoix} valeur={v.terrain} onChange={pose('terrain')} />
+      <Section n="02" titre={Q.dispos.titre}>
+        <Plusieurs titre={Q.dispos.jours} choix={JOURS.map((j) => ({ cle: j.cle, titre: j.titre }))} valeur={v.jours} onChange={pose('jours')} />
+        <Un nom="temps" titre={Q.dispos.tempsSeance} choix={Q.dispos.tempsChoix} valeur={v.temps_seance} onChange={pose('temps_seance')} />
+        <Un nom="jour-sl" titre={Q.dispos.jourSl} choix={[...JOURS.map((j) => ({ cle: j.cle, titre: j.titre })), { cle: 'peu_importe', titre: Q.dispos.jourSlIndifferent }]}
+          valeur={v.jour_sl} onChange={pose('jour_sl')} />
+      </Section>
+
+      <Section n="03" titre={Q.terrain.titre}>
         <Cote valeur={v.cote_min} onChange={pose('cote_min')} />
-        <Texte id="dplus" titre={Q.terrain.dplus} valeur={v.dplus_pres} onChange={pose('dplus_pres')} aideTexte={Q.terrain.dplusAide} />
-        <Un nom="montagne" titre={Q.terrain.montagne} choix={Q.terrain.montagneChoix} valeur={v.montagne} onChange={pose('montagne')} />
+        <Plusieurs titre={Q.terrain.pres} choix={Q.terrain.presChoix} valeur={v.terrain} onChange={pose('terrain')} />
       </Section>
 
-      <Section n="05" titre={Q.objectif.titre}>
+      <Section n="04" titre={Q.objectif.titre}>
         <Un nom="objectif" titre={Q.objectif.quelle}
           choix={[...(courses.length ? [{ cle: 'app', titre: Q.objectif.deLApp }] : []), { cle: 'libre', titre: Q.objectif.autre }, { cle: 'aucune', titre: Q.objectif.aucune }]}
           valeur={v.objectif_kind} onChange={(x) => pose('objectif_kind')(x as Valeurs['objectif_kind'])} />
@@ -258,15 +266,37 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
             </div>
           </div>
         )}
-        <Un nom="vise" titre={Q.objectif.vise} choix={Q.objectif.viseChoix} valeur={v.vise} onChange={pose('vise')} />
-        {v.vise === 'autre' && <Texte id="vise-autre" titre={Q.objectif.viseAutre} valeur={v.vise_autre} onChange={pose('vise_autre')} />}
+        {(v.objectif_kind === 'app' || v.objectif_kind === 'libre') && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Texte id="dmoins" titre={`${Q.objectif.dmoins} · ${Q.objectif.facultatif.toLowerCase()}`} valeur={v.dmoins} onChange={pose('dmoins')} inputMode="numeric" />
+              <Texte id="chrono" titre={`${Q.objectif.chrono} · ${Q.objectif.facultatif.toLowerCase()}`} valeur={v.temps_cible} onChange={pose('temps_cible')} placeholder="6h30" />
+            </div>
+            <p className={aide}>{Q.objectif.chronoAide}</p>
+          </div>
+        )}
+        <Texte id="glucides" titre={`${Q.objectif.glucides} · ${Q.objectif.facultatif.toLowerCase()}`} valeur={v.glucides} onChange={pose('glucides')} inputMode="numeric" aideTexte={Q.objectif.glucidesAide} />
       </Section>
 
-      <Section n="06" titre={Q.dispos.titre}>
-        <Plusieurs titre={Q.dispos.jours} choix={JOURS.map((j) => ({ cle: j.cle, titre: j.titre }))} valeur={v.jours} onChange={pose('jours')} />
-        <Un nom="temps" titre={Q.dispos.tempsSeance} choix={Q.dispos.tempsChoix} valeur={v.temps_seance} onChange={pose('temps_seance')} />
-        <Un nom="jour-sl" titre={Q.dispos.jourSl} choix={[...JOURS.map((j) => ({ cle: j.cle, titre: j.titre })), { cle: 'peu_importe', titre: Q.dispos.jourSlIndifferent }]}
-          valeur={v.jour_sl} onChange={pose('jour_sl')} />
+      <Section n="05" titre={Q.entrainement.titre}>
+        {Q.entrainement.criteres.map((q) => (
+          <Un key={q.champ} nom={q.champ} titre={q.question} large
+            choix={REPONSES_CRITERE.map((r) => ({ cle: r.valeur, titre: r.precision ? `${r.titre} · ${r.precision}` : r.titre }))}
+            valeur={q.champ === 'critere_intensite' ? v.critere_intensite : v.critere_denivele} onChange={pose(q.champ)} />
+        ))}
+        <ChoixPointsTrail titre={Q.entrainement.trail} valeurs={v.trail} onChange={(champ: ChampTrail, valeur: string) => setV((x) => ({ ...x, trail: { ...x.trail, [champ]: valeur } }))} />
+      </Section>
+
+      <Section n="06" titre={Q.avantAppel.titre}>
+        <p className={aide}>{Q.avantAppel.intro}</p>
+        <Un nom="depuis" titre={Q.avantAppel.depuis} choix={Q.avantAppel.depuisChoix} valeur={v.course_depuis} onChange={pose('course_depuis')} />
+        {!experienceConnue && <Un nom="experience" titre={Q.avantAppel.experience} choix={titreExperience} valeur={v.experience_trail} onChange={(x) => pose('experience_trail')(x as Experience)} large sous={PHRASE_SOUS_LA_GRILLE} />}
+        <Zone id="marquantes" titre={Q.avantAppel.marquantes} valeur={v.courses_marquantes} onChange={pose('courses_marquantes')} aideTexte={Q.avantAppel.marquantesAide} />
+        <Zone id="moyen" titre={Q.avantAppel.moyen} valeur={v.objectif_moyen} onChange={pose('objectif_moyen')} aideTexte={Q.avantAppel.termeAide} lignes={2} max={300} />
+        <Zone id="long" titre={Q.avantAppel.long} valeur={v.objectif_long} onChange={pose('objectif_long')} aideTexte={Q.avantAppel.termeAide} lignes={2} max={300} />
+        <Zone id="attentes" titre={Q.avantAppel.attentes} valeur={v.attentes} onChange={pose('attentes')} aideTexte={Q.avantAppel.attentesAide} />
+        <Texte id="naissance" titre={Q.avantAppel.naissance} valeur={v.naissance} onChange={pose('naissance')} inputMode="numeric" placeholder="1988" required />
+        <Texte id="ville" titre={Q.avantAppel.ville} valeur={v.ville} onChange={pose('ville')} autoComplete="address-level2" required />
       </Section>
 
       <Section n="07" titre={Q.montre.titre}>
@@ -274,11 +304,7 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
         <Un nom="nolio" titre={Q.montre.nolio} choix={Q.montre.nolioChoix} valeur={v.nolio} onChange={pose('nolio')} />
       </Section>
 
-      <Section n="08" titre={Q.attentes.titre} facultatif={Q.attentes.facultatif}>
-        <Zone id="attentes" titre={Q.attentes.label} valeur={v.attentes} onChange={pose('attentes')} />
-      </Section>
-
-      <Section n="09" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
+      <Section n="08" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
         <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" className="mt-1 w-4 h-4 accent-teal shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
           <span>{Q.sante.consentement}</span>
@@ -288,7 +314,8 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
           : <p className={aide}>{Q.sante.sansCase}</p>}
       </Section>
 
-      <Section n="10" titre={Q.appel.titre}>
+      <Section n="09" titre={Q.appel.titre}>
+        <Texte id="nom" titre={Q.appel.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
         <Texte id="telephone" titre={Q.appel.telephone} valeur={v.telephone} onChange={pose('telephone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" required />
         <fieldset>
           <legend className={etiquette}>{Q.appel.moments}</legend>
@@ -315,7 +342,6 @@ export default function FormulaireCoaching({ experienceConnue, courses, demande,
           </div>
           <p className={aide}>{Q.appel.momentsAide}</p>
         </fieldset>
-        <Zone id="mot" titre={`${Q.appel.mot} · ${Q.attentes.facultatif.toLowerCase()}`} valeur={v.mot} onChange={pose('mot')} lignes={2} />
       </Section>
 
       <div className="space-y-3">

@@ -4,6 +4,8 @@ import type { Jointes, LigneDemande } from '@/lib/app/demandesCoaching';
 import { titreExperience } from '@/lib/app/profilGratuit';
 import { allure, profilCoureur } from '@/lib/app/zones';
 import { motsDuCoach } from '@/lib/app/motsDuCoach';
+import { CRITERES, estReponseCritere, titreReponse } from '@/lib/criteres';
+import { listeDesPoints, pointsSaisis, POINTS_TRAIL } from '@/lib/app/pointsTrail';
 
 // Une demande de coaching, lue en entier par le coach (app gratuite, lot A2) : ses réponses, ce que l'app sait déjà de la personne
 // (expérience, tests, style, courses : joints sans qu'elle les redonne), sa santé SEULEMENT si le consentement est donné, le
@@ -43,7 +45,11 @@ export default function DemandeLue({ d, jointes, v9 = false }: { d: LigneDemande
 
       <Bloc titre="Son objectif">
         <Ligne titre="Course" valeur={r.objectif ? objectifEnClair(r.objectif) : null} />
+        {/* Une demande d'avant le 02/12/2026 disait ce qu'elle visait ; la nouvelle dit son chrono dans la ligne de la course. */}
         <Ligne titre="Ce qui est visé" valeur={r.vise ? `${enClair.vise(r.vise)}${r.vise_autre ? ` : ${r.vise_autre}` : ''}` : null} />
+        <Ligne titre="Glucides par heure" valeur={r.glucides_cible ? `${r.glucides_cible} g` : null} />
+        <Ligne titre="À moyen terme" valeur={r.objectif_moyen} />
+        <Ligne titre="À long terme" valeur={r.objectif_long} />
       </Bloc>
 
       <Bloc titre="Son vécu">
@@ -55,12 +61,22 @@ export default function DemandeLue({ d, jointes, v9 = false }: { d: LigneDemande
 
       <Bloc titre="Sa semaine aujourd’hui">
         <Ligne titre="Séances par semaine" valeur={r.seances ? enClair.seances(r.seances) : null} />
+        <Ligne titre="Volume par semaine" valeur={r.volume_hebdo_actuel} />
+        <Ligne titre="Plus longue sortie" valeur={r.sortie_longue_actuelle} />
+        {/* D'avant le 02/12/2026 : des heures en nombre, une sortie en texte libre. */}
         <Ligne titre="Heures par semaine" valeur={r.heures != null ? `${r.heures.toLocaleString('fr-FR')} h` : null} />
-        <Ligne titre="Plus longue sortie" valeur={r.longue} />
+        <Ligne titre="Plus longue sortie (ancienne réponse)" valeur={r.longue} />
+      </Bloc>
+
+      <Bloc titre="Son entraînement">
+        {CRITERES.map((q) => <Ligne key={q.champ} titre={q.fiche} valeur={estReponseCritere(r[q.champ]) ? titreReponse(String(r[q.champ])) : null} />)}
+        <Ligne titre="Points forts en trail" valeur={listeDesPoints(pointsSaisis((c) => r[c]), 'fort')} />
+        <Ligne titre="Points faibles en trail" valeur={listeDesPoints(pointsSaisis((c) => r[c]), 'faible')} />
+        {POINTS_TRAIL.every((p) => !r[p.champ]) && !estReponseCritere(r.critere_intensite) && <Ligne titre="Réponses" valeur="Demande d’avant : pas de question sur son entraînement." />}
       </Bloc>
 
       <Bloc titre="Son terrain">
-        <Ligne titre="Près de chez la personne" valeur={r.terrain?.length ? r.terrain.map((t) => enClair.terrain(t, d.envoyee_le)).join(', ') : null} />
+        <Ligne titre="À portée" valeur={r.terrain?.length ? r.terrain.map((t) => enClair.terrain(t, d.envoyee_le)).join(', ') : null} />
         <Ligne titre="Plus longue côte" valeur={enClair.cote(r.cote_min)} />
         <Ligne titre={mots.demandes.dplusPossible} valeur={r.dplus_pres} />
         <Ligne titre="Montagne" valeur={r.montagne ? enClair.montagne(r.montagne) : null} />
