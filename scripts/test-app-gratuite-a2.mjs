@@ -123,7 +123,8 @@ test('les refus : nom, année, téléphone, moments, course d’un autre compte,
   assert.equal(refus({ moments: ['dim_nuit'] }).ok, false);
   // Le bloc « Tes disponibilités » n'est plus posé (02/12) : ni jours, ni temps, ni jour de sortie longue ne sont exigés.
   assert.ok(refus({ jours: [], temps_seance: undefined, jour_sl: undefined }).ok);
-  assert.equal(refus({ critere_intensite: 'toujours' }).ok, false);
+  // Les critères ne sont plus posés (02/12) : une valeur quelconque est ignorée, jamais refusée ni gardée.
+  assert.ok(refus({ critere_intensite: 'toujours' }).ok);
   assert.equal(refus({ objectif: {} }).ok, false);
   assert.equal(refus({ objectif: { kind: 'libre', nom: '' } }).ok, false);
   assert.equal(refus({ objectif: { kind: 'libre', nom: 'X', date: '2027-02-30' } }).ok, false);

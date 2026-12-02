@@ -157,8 +157,7 @@ test('S51 : « Écris ta plus longue côte en minutes, par exemple 12. » pour l
   assert.equal(cote.TEXTES_COTE.illisibleSa, 'Écris sa plus longue côte en minutes, par exemple 12.');
   assert.ok(!('illisibleCoache' in cote.TEXTES_COTE), 'une clé de moins : la voix du coach n’est plus nécessaire');
   assert.ok(!MACHINE.test(cote.TEXTES_COTE.illisible) && !MACHINE.test(cote.TEXTES_COTE.illisibleSa));
-  // Où elles sortent : la demande de coaching, le profil du coaché (« ton »), la fiche vue par le coach (« son »).
-  assert.equal(demande({ cote_min: 'douze' }).message, 'Écris ta plus longue côte en minutes, par exemple 12.');
+  // Où elles sortent : le profil du coaché (« ton »), la fiche vue par le coach (« son »). La demande ne pose plus la côte (02/12/2026).
   const f = new FormData();
   for (const [k, v] of Object.entries({ anciennete: '2_5', entrainement: 'plan', jours_disponibles: ['mardi', 'jeudi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '3' })) for (const x of [].concat(v)) f.append(k, x);
   assert.equal(profil.lireProfil(f, 'ton', null, {}).erreur, 'Écris ta plus longue côte en minutes, par exemple 12.');

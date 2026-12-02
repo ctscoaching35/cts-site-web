@@ -212,12 +212,12 @@ test('fiche, carte du coach, demande : « 1min30 » s’enregistre en 1,5 ; ce q
   assert.equal(carte('1 min trente').erreur, cote.TEXTES_COTE.illisibleSa);
   assert.equal(carteSavoir.erreurDeLaCarte({ cote_min: '1:30' }, null), null);
   assert.equal(carteSavoir.erreurDeLaCarte({ cote_min: '1m30' }, null), cote.TEXTES_COTE.illisibleSa);
-  assert.equal(demande({ cote_min: '1:30' }).demande.reponses.cote_min, '1.5');
+  // La demande ne pose plus la côte (02/12/2026) : même saisie, elle n'est ni lue ni gardée.
+  assert.equal(demande({ cote_min: '1:30' }).demande.reponses.cote_min, undefined);
 });
 
 test('les champs de la côte sont des champs de texte : un champ numérique vidait « 1min30 » sans rien dire', () => {
-  for (const [fichier, repere] of [['components/plan/Questionnaire.tsx', 'id="cote"'], ['components/app/ProfilAthlete.tsx', 'name="cote_min"'],
-    ['components/app/FormulaireCoaching.tsx', 'aria-label={Q.terrain.cote.unite}']]) {
+  for (const [fichier, repere] of [['components/plan/Questionnaire.tsx', 'id="cote"'], ['components/app/ProfilAthlete.tsx', 'name="cote_min"']]) {
     const ligne = lire(fichier).split('\n').find((l) => l.includes(repere) && l.includes('<input'));
     assert.ok(ligne?.includes('type="text"') && ligne.includes('inputMode="decimal"'), fichier);
   }
@@ -270,31 +270,18 @@ const ENVOI = () => ({
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
 const demande = (changement) => regles.lireDemande({ ...ENVOI(), ...changement }, OPTIONS);
 
-test('coaching : « Montées de plus de 10 minutes » et « Côtes courtes » ne sont plus des cases ; la côte en minutes se lit', () => {
+test('coaching : la demande ne pose plus la côte ni le tapis (02/12/2026) ; ce qui est envoyé est ignoré, jamais refusé ni gardé', () => {
   const titres = regles.QUESTIONS_COACHING.terrain.presChoix.map((c) => c.titre);
-  assert.deepEqual(titres, ['Tapis de course avec pente'], 'la rubrique « Ton terrain » : seul le tapis reste une case (02/12/2026)');
-  assert.equal(demande({ cote_min: '12' }).demande.reponses.cote_min, '12');
-  assert.equal(demande({ cote_min: '12,5' }).demande.reponses.cote_min, '12.5');
-  assert.equal(demande({ cote_min: 7 }).demande.reponses.cote_min, '7');
-  assert.equal(demande({ cote_min: '0,5' }).demande.reponses.cote_min, '1', 'sous 1 min, 1 : le plancher du moteur');
-});
-
-test('coaching : la côte est facultative, mais jamais devinée', () => {
-  for (const vide of [undefined, '', '  ', null]) {
-    const r = demande({ cote_min: vide });
-    assert.ok(r.ok, String(vide));
-    assert.equal(r.demande.reponses.cote_min, '');
-  }
-  for (const brut of ['douze', '-1', '999', 'aucune', 'pas de côte']) {
-    const r = demande({ cote_min: brut });
-    assert.equal(r.ok, false, brut);
-    assert.equal(r.message, cote.TEXTES_COTE.illisible);
+  assert.deepEqual(titres, ['Tapis de course avec pente'], 'le titre reste pour lire une ancienne demande');
+  for (const brut of [undefined, '', '12', '12,5', 'douze', '999', 'pas de côte']) {
+    const r = demande({ cote_min: brut, terrain: ['tapis', 'chemins'] });
+    assert.ok(r.ok, String(brut));
+    assert.equal(r.demande.reponses.cote_min, undefined);
+    assert.equal(r.demande.reponses.terrain, undefined);
   }
 });
 
-test('coaching : les anciennes cases ne sont plus acceptées à l’envoi, mais une demande d’avant se relit sous leur titre', () => {
-  const r = demande({ terrain: ['chemins', 'montees_longues', 'cotes_courtes', 'escaliers', 'tapis'], cote_min: '12' });
-  assert.deepEqual(r.demande.reponses.terrain, ['tapis'], 'route, chemins et escaliers ne sont plus posés non plus (02/12/2026)');
+test('coaching : une demande d’avant se relit sous les titres de ses anciennes cases', () => {
   assert.equal(regles.enClair.terrain('montees_longues'), 'Montées de plus de 10 minutes');
   assert.equal(regles.enClair.terrain('cotes_courtes'), 'Côtes courtes', 'une demande déjà envoyée la garde en lecture');
   assert.equal(regles.enClair.terrain('chemins'), 'Chemins', 'une demande d’avant se relit');
@@ -302,10 +289,8 @@ test('coaching : les anciennes cases ne sont plus acceptées à l’envoi, mais 
   assert.equal(regles.enClair.cote(undefined), null, 'une demande d’avant ne donne pas la côte');
 });
 
-test('coaching : le formulaire pose la côte, le coach la lit', () => {
-  assert.ok(lire('components/app/FormulaireCoaching.tsx').includes('<Cote valeur={v.cote_min}'));
-  assert.ok(lire('components/app/FormulaireCoaching.tsx').includes('Q.terrain.cote.aide'), 'l’aide sous la question');
-  assert.ok(!lire('components/app/FormulaireCoaching.tsx').includes('SANS_COTE'), 'plus de « Je n’ai pas de côte »');
-  assert.ok(lire('components/app/FormulaireCoaching.tsx').includes('cote_min: v.cote_min'), 'elle part avec la demande');
+test('coaching : le formulaire ne pose plus la côte, le coach lit celle d’une ancienne demande', () => {
+  const f = lire('components/app/FormulaireCoaching.tsx');
+  assert.ok(!f.includes('Cote') && !f.includes('cote_min'), 'plus de question sur la côte');
   assert.ok(lire('components/app/DemandeLue.tsx').includes('enClair.cote(r.cote_min)'));
 });
