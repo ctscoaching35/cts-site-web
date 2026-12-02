@@ -116,7 +116,9 @@ test('la création ou la refonte de l’objectif d’un coaché lit la trace, de
   const route = readFileSync(`${RACINE}app/app/coach/athletes/route.ts`, 'utf8');
   assert.match(route, /fichierGpx instanceof File && fichierGpx\.size > 0 && \(await moteurEstV9\(\)\) \? await lireLaTraceV9\(fichierGpx\) : null/);
   assert.ok(route.indexOf('lireLaTraceV9(fichierGpx)') < route.indexOf('/v1/checkout'), 'lue avant le moteur de l’achat, une fois');
-  assert.equal((route.match(/lireLaTraceV9\(/g) ?? []).length, 1);
+  // Deux lectures : celle de l'objectif créé ou refait, et celle d'une trace donnée avec la course d'un objectif démarré (étape 7, lot 2a, 02/12/2026 : sans le moteur de l'achat).
+  assert.equal((route.match(/lireLaTraceV9\(/g) ?? []).length, 2);
+  assert.match(route, /trace instanceof File && trace\.size > 0 \? await lireLaTraceV9\(trace\) : null/);
   assert.match(route, /const parametres = avecLeGpx\(\{\n\s+\.\.\.anciensParametres, \.\.\.nouveaux,\n[^]*?\n\s+\.\.\.\(ancien\.demarre_le \? \{ declaree_le: anciensParametres\.declaree_le \} : \{\}\),\n\s+\}, gpxV9, anciensParametres\);/);
   assert.equal((route.match(/\}, gpxV9, anciensParametres\);/g) ?? []).length, 2, 'un objectif modifié, un plan acheté repris');
   assert.match(route, /parametres: avecLeGpx\(c2\.parametres, gpxV9\), coach_id/);

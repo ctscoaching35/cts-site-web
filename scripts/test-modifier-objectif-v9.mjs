@@ -17,9 +17,9 @@ const PIECES = {
   '/lib/app/supabase.ts': 'export const clientService = () => globalThis.__essai.base; export const supabaseConfigure = () => true; export const clientServeur = async () => globalThis.__essai.base;',
   '/lib/app/acheteurs.ts': 'export const planAchete = async () => null;',
   '/lib/app/coaching.ts': 'export const quitterLAttenteDuProfil = async () => {};',
-  '/lib/app/ecriture.ts': 'export const objectifEcrit = async () => globalThis.__essai.objectif; export const reprogrammerSortie = async () => {};',
+  '/lib/app/ecriture.ts': 'export const objectifEcrit = async () => globalThis.__essai.objectif; export const reprogrammerSortie = async () => {}; export const prevenirCoach = async () => {};',
   '/lib/app/moteurEnLigne.ts': 'export const moteurEstV9 = async () => globalThis.__essai.v9;',
-  '/lib/app/traceV9.ts': 'export const lireLaTraceV9 = async () => null;',
+  '/lib/app/traceV9.ts': 'export const lireLaTraceV9 = async () => null; export const garderLeGpxDuPlan = async () => true;',
   '/lib/app/profilEntrainement.ts': 'export const profilDeLaFiche = async () => globalThis.__essai.fiche;',
   '/lib/app/strategie.ts': 'export const strategieDeLaCourse = async () => null;',
 };
@@ -52,7 +52,7 @@ const MODIFIES = { ...CHAMPS, temps_cible: '6h30', freq_hebdo: '3' };
 const DONNEES = { schema: 1, version_moteur: '8.474', athlete: { nom: 'Camille Essai' }, course: { nom: 'Trail inventé', date: '2027-03-06', date_debut_plan: '2026-10-05' },
   semaines: [{ numero: 'S1', lundi: '2026-10-05' }, { numero: 'S2', lundi: '2026-10-12' }] };
 
-async function modifier({ v9 }) {
+async function modifier({ v9, modifies = MODIFIES }) {
   const appels = [];
   const ecrits = [];
   const requete = (table) => {
@@ -65,7 +65,7 @@ async function modifier({ v9 }) {
   };
   globalThis.__essai = {
     v9, base: { from: requete },
-    objectif: { planId: 'p1', coache: true, accordLecture: true, parametres: AVANT, plan: DONNEES, profil: { vc_ms: 4 }, reperesSources: {}, dPrime: null },
+    objectif: { planId: 'p1', coache: true, coachId: 'coach-1', accordLecture: true, parametres: AVANT, plan: DONNEES, profil: { vc_ms: 4 }, reperesSources: {}, dPrime: null },
     fiche: { cote_min: '1min30', tapis: 'non', critere_intensite: 'regulier', critere_denivele: 'parfois' },
   };
   const reponse = (corps) => ({ ok: true, status: 200, json: async () => corps });
@@ -80,9 +80,9 @@ async function modifier({ v9 }) {
   const formulaire = new FormData();
   formulaire.set('plan_id', 'p1');
   formulaire.set('athlete_id', 'a1');
-  formulaire.set('intake', JSON.stringify(MODIFIES));
+  formulaire.set('intake', JSON.stringify(modifies));
   const r = await POST({ formData: async () => formulaire });
-  return { r, trame: appels.find(([c]) => c === '/v1/trame')?.[1], ecrit: ecrits.find(([t]) => t === 'plans')?.[1] };
+  return { r, appels, trame: appels.find(([c]) => c === '/v1/trame')?.[1], ecrit: ecrits.find(([t]) => t === 'plans')?.[1] };
 }
 
 test('9.x : un trail démarré puis modifié : le moteur reçoit des paramètres à plat, ceux du dimanche, et la modification s’enregistre', async () => {
@@ -103,4 +103,27 @@ test('8.x : rien ne change, la forme rangée part au moteur', async () => {
   assert.equal(r.status, 200);
   assert.deepEqual(trame.parametres, ecrit.parametres);
   assert.ok('champs' in trame.parametres);
+});
+
+// Étape 7, lot 2a (décision du coach du 02/12/2026) : un objectif démarré, en coaching sous la 9.x, change de date par la même fonction que le geste du coaché ; rien n'est refait ni remis à zéro.
+test('9.x : la date d’un objectif démarré change sans rien remettre à zéro (ni questionnaire refait, ni état, ni entrée)', async () => {
+  const { r, appels, ecrit } = await modifier({ v9: true, modifies: { ...CHAMPS, date_course: '2027-03-20' } });
+  assert.equal(r.status, 200, JSON.stringify(r.corps));
+  assert.equal(r.corps.page, '/app/coach/plan/p1');
+  assert.ok(!appels.some(([c]) => c === '/v1/checkout' || c === '/v1/plans'));
+  assert.deepEqual([ecrit.course_date, ecrit.parametres.champs.date_course, ecrit.parametres.champs.entree, ecrit.parametres.course_modifiee.par], ['2027-03-20', '2027-03-20', '2026-10-05', 'coach']);
+  for (const cle of ['etat_moteur', 'demarre_le', 'depart_prevu']) assert.ok(!(cle in ecrit), cle);
+});
+
+test('9.x : sa course et ses jours ensemble : refusé, ses jours se changent à part', async () => {
+  const { r, ecrit } = await modifier({ v9: true, modifies: { ...CHAMPS, date_course: '2027-03-20', freq_hebdo: '3' } });
+  assert.deepEqual([r.status, r.corps.message], [422, 'Enregistre d’abord sa course seule, puis ses jours.']);
+  assert.equal(ecrit, undefined);
+});
+
+test('8.x : la date d’un objectif démarré reste refusée', async () => {
+  const { r, ecrit } = await modifier({ v9: false, modifies: { ...CHAMPS, date_course: '2027-03-20' } });
+  assert.equal(r.status, 422);
+  assert.match(r.corps.message, /ne changent plus/);
+  assert.equal(ecrit, undefined);
 });

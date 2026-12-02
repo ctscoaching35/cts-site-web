@@ -214,8 +214,9 @@ test('l’enregistrement : l’objectif d’abord par la route de « Modifier »
   assert.match(geste, /if \(testSaisi\(efforts\)\)/);
   assert.match(c, /fetch\('\/app\/coach\/athletes', \{ method: 'POST', body: donnees \}\)/);
   for (const cle of ['intake', 'plan_id', 'athlete_id', 'gpx']) assert.ok(c.includes(`donnees.append('${cle}'`), cle);
-  assert.match(c, /desactive=\{objectif\.enRoute\}/, 'la date, en route');
-  assert.match(c, /nombre\('distance_km', t\.km, objectif\.enRoute\)/);
+  // Étape 7, lot 2a (décision du coach du 02/12/2026) : en route, sa date et sa distance changent aussi (sans rien remettre à zéro : lib/app/modifierCourseObjectif.ts).
+  assert.ok(!/desactive=\{objectif\.enRoute\}/.test(c), 'la date, en route');
+  assert.match(c, /nombre\('distance_km', t\.km\)/);
   // Rien de ce qui ne se demande plus.
   assert.ok(!/niveau_coach|volume_hebdo|sortie_longue_actuelle|anciennete|entrainement/.test(c));
 });
