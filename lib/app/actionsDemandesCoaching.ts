@@ -9,7 +9,8 @@ import { redirect } from 'next/navigation';
 import { lireAcces } from './acces';
 import { lireDemande, objectifEnClair, QUESTIONS_COACHING } from './coachingRegles';
 import { coursesPourCoaching } from './coursesPourCoaching';
-import { modifierLesChamps } from './dossier';
+import { lireDossier, modifierLesChamps } from './dossier';
+import { profilDepuisLaDemande } from './demandePreremplie';
 import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande } from './demandesCoaching';
 import { ficheDuCompte } from './demandes';
 import { prevenirCoach } from './ecriture';
@@ -111,7 +112,9 @@ export async function accepterDemande(demandeId: string): Promise<EtatDemande> {
   }
   const athleteId = String(fiche.id);
   // Ses repères du profil gratuit, rangés dans le dossier (tracés « demande ») : un appel par champ. Un échec : rien à moitié, la fiche repart.
-  const { error: erreurDossier } = await modifierLesChamps(service, athleteId, { ...reperes, reperes_sources: sources }, 'demande', coach.compteId);
+  // Ce qu'elle a déjà répondu (jours, sortie longue, séances, côte, tapis) : le profil entier, écrit directement (« par sa demande »).
+  const profil = profilDepuisLaDemande(d.reponses, d.envoyee_le, (await lireDossier(service, athleteId))?.fiche.profil);
+  const { error: erreurDossier } = await modifierLesChamps(service, athleteId, { ...reperes, reperes_sources: sources, ...(profil ? { profil } : {}) }, 'demande', coach.compteId);
   if (erreurDossier) {
     console.error('Fiche depuis une demande, repères non rangés :', erreurDossier.message);
     await service.from('athletes_coaches').delete().eq('id', athleteId);

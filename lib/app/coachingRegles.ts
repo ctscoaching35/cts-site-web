@@ -43,7 +43,7 @@ export const QUESTIONS_COACHING = {
     // dit en minutes, juste au-dessous (décision du coach, entrée 188). Les anciennes demandes les gardent (TITRES_D_AVANT).
     presChoix: [
       { cle: 'route', titre: 'Route ou plat' }, { cle: 'chemins', titre: 'Chemins' },
-      { cle: 'escaliers', titre: 'Escaliers' }, { cle: 'tapis', titre: 'Tapis de course' },
+      { cle: 'escaliers', titre: 'Escaliers' }, { cle: 'tapis', titre: 'Tapis de course avec pente' },
     ] as Choix[],
     // La plus longue côte, en minutes : la même question qu'à l'achat, sans « pas de côte » (lib/cote.ts). Facultative ici : la
     // demande n'est pas un achat, le coach la relit à l'appel.
@@ -282,12 +282,15 @@ export function lireDemande(
 
 // ─── Le titre d'une réponse, pour le coach ────────────────────────────────────────────────────────────────────────────
 // Les choix d'avant le 23/11/2026, qu'une demande déjà envoyée garde : lus, plus posés.
+// Le tapis : avant cette date (jour d'envoi de la demande), l'option se disait « Tapis de course », sans « avec pente » ; une demande d'avant
+// garde son ancien libellé en lecture, et son tapis n'est pas repris dans le dossier (lib/app/demandePreremplie.ts).
+export const TAPIS_AVEC_PENTE_DEPUIS = '2026-12-02';
 const TITRES_D_AVANT: Record<string, string> = { montees_longues: 'Montées de plus de 10 minutes', cotes_courtes: 'Côtes courtes' };
 const titreDe = (choix: Choix[], cle: string) => choix.find((c) => c.cle === cle)?.titre ?? TITRES_D_AVANT[cle] ?? cle;
 export const enClair = {
   depuis: (c: string) => titreDe(Q.vecu.depuisChoix, c),
   seances: (c: string) => titreDe(Q.semaine.seancesChoix, c),
-  terrain: (c: string) => titreDe(Q.terrain.presChoix, c),
+  terrain: (c: string, envoyeeLe?: string) => (c === 'tapis' && envoyeeLe && envoyeeLe.slice(0, 10) < TAPIS_AVEC_PENTE_DEPUIS ? 'Tapis de course' : titreDe(Q.terrain.presChoix, c)),
   montagne: (c: string) => titreDe(Q.terrain.montagneChoix, c),
   // « 12 min » ; null si la demande ne la donne pas.
   cote: (c: unknown) => coteEnClair(c),

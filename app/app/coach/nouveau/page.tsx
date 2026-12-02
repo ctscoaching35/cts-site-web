@@ -11,6 +11,8 @@ import { exigerCoach } from '@/lib/app/nolio';
 import { questionnairePrerempli, reponsesDe } from '@/lib/app/coaching';
 import { demandeDuCoach } from '@/lib/app/demandes';
 import { courseNolio } from '@/lib/app/coursesNolio';
+import { demandeDeLAthlete } from '@/lib/app/demandesCoaching';
+import { courseDeLaDemande } from '@/lib/app/demandePreremplie';
 import { lignesDuProfil, profilDeLaFiche } from '@/lib/app/profilEntrainement';
 import { clientService } from '@/lib/app/supabase';
 import type { Recherche } from '@/lib/app/contexte';
@@ -57,6 +59,15 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
     ...(c.dplus_m ? { dplus_m: String(c.dplus_m) } : {}), ...(c.dmoins_m ? { dmoins_m: String(c.dmoins_m) } : {}),
     ...(c.chrono ? { temps_cible: c.chrono } : {}),
   } : null;
+  // La course de la demande acceptée reliée à sa fiche (dossier unique, étape 6) : le formulaire s'ouvre rempli (nom, date, distance, D+), le coach
+  // valide et ajoute le chrono. Rien n'est créé tout seul ; rien sans course (« pas encore de course »), ni quand cet objectif existe déjà.
+  const demandeAcceptee = suite && !demande && !c && !aModifier && !achete ? await demandeDeLAthlete(suite.athlete.id) : null;
+  const deLaDemande = (() => {
+    const course = courseDeLaDemande(demandeAcceptee?.reponses.objectif);
+    if (!course || !suite) return null;
+    const dejaCree = suite.athlete.objectifs.some((o) => o.course_date === course.date_course || o.course_nom.trim().toLowerCase() === course.course_nom.trim().toLowerCase());
+    return dejaCree ? null : course;
+  })();
   // La discipline (décision coach du 23/10/2026, « deux entrées ») : demandée (?discipline=route), ou celle de l'objectif
   // modifié, de la demande, de la course de Nolio (10, 21 ou 42 km presque sans dénivelé).
   const formatConnu = String((aModifier ? { ...(aModifier.intake as Record<string, unknown>), ...((pm?.champs as Record<string, unknown>) ?? {}) }
@@ -155,7 +166,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
           initial={achete ? { ...reponsesDe(achete.intake), ...reponsesDe(pm?.champs), nom: achete.nom || String(achete.intake.nom ?? '') }
             : aModifier ? { ...reponsesDe(aModifier.intake), ...reponsesDe(pm?.champs), ...suite?.profil, nom: suite?.athlete.nom ?? '' }
             : demande ? { ...demande.champs, ...suite?.profil, nom: suite?.athlete.nom ?? '' }
-              : deNolio ? { ...suite?.initial, ...semaineDeLObjectifEnCours, ...deNolio, ...(routeNolio ? { format: routeNolio } : {}) } : suite ? { ...suite.initial, ...semaineDeLObjectifEnCours } : undefined} />}
+              : deNolio ? { ...suite?.initial, ...semaineDeLObjectifEnCours, ...deNolio, ...(routeNolio ? { format: routeNolio } : {}) } : suite ? { ...suite.initial, ...semaineDeLObjectifEnCours, ...(deLaDemande ?? {}) } : undefined} />}
       </div>
     </CadreCoach>
   );

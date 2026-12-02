@@ -60,7 +60,7 @@ export default function DemandeLue({ d, jointes, v9 = false }: { d: LigneDemande
       </Bloc>
 
       <Bloc titre="Son terrain">
-        <Ligne titre="Près de chez la personne" valeur={r.terrain?.length ? r.terrain.map(enClair.terrain).join(', ') : null} />
+        <Ligne titre="Près de chez la personne" valeur={r.terrain?.length ? r.terrain.map((t) => enClair.terrain(t, d.envoyee_le)).join(', ') : null} />
         <Ligne titre="Plus longue côte" valeur={enClair.cote(r.cote_min)} />
         <Ligne titre={mots.demandes.dplusPossible} valeur={r.dplus_pres} />
         <Ligne titre="Montagne" valeur={r.montagne ? enClair.montagne(r.montagne) : null} />
