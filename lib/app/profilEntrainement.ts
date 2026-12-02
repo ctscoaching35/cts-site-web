@@ -24,7 +24,7 @@ export type ProfilEntrainement = Record<string, string | string[]>;
 // Le tapis qui monte (FT3-1, décision coach du 01/11/2026) part aussi : facultatif, dans le profil (jsonb), sans migration.
 // La côte en minutes (décision du coach du 23/11/2026, entrée 188) aussi : `cote_min`, à côté de `terrain`, l'ancien terrain à quatre
 // valeurs qu'elle donne et que lit encore le moteur en ligne (lib/cote.ts).
-// Les deux critères que le coach remplit sur la fiche (entrée 183 du 23/11/2026, lib/criteres.ts) suivent aussi, sous les clés du questionnaire.
+// Les deux critères, que le coach (sur la fiche) et le coaché (dans son profil) remplissent (02/12/2026, lib/criteres.ts), suivent aussi, sous les clés du questionnaire.
 //
 // NE PARTENT PAS (demande refondue, 02/12/2026) : le volume par semaine et la plus longue sortie déclarés (`volume_hebdo_actuel`, `sortie_longue_actuelle`), les glucides
 // par heure (`glucides_cible`), « Avant l'appel » (`avant_appel`) et les quatre points trail (`trail_*`) restent dans le dossier. Les envoyer au moteur est l'étape 5 :
@@ -180,10 +180,11 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     durees[nom] = v;
   }
   const gardees: ProfilEntrainement = Object.fromEntries(CLES_GARDEES.filter((k) => ancien?.[k] !== undefined && k !== 'volume_hebdo_actuel' && k !== 'sortie_longue_actuelle').map((k) => [k, ancien![k] as string]));
-  // Les deux critères : le coach les remplit (« son »), l'athlète garde ceux de son coach (« ton »). Sans réponse lue, la clé manque,
-  // et le critère vaut « jamais ».
+  // Les deux critères : le coach (« son ») et l'athlète (« ton ») les remplissent tous les deux (décision du coach du 02/12/2026, qui remplace
+  // l'entrée 183 : tout ce que le moteur attend est modifiable par le coaché). Un formulaire qui ne les pose pas garde ceux d'avant ; posés
+  // sans réponse, la clé manque, et le critère vaut « jamais ».
   const criteres = Object.fromEntries(CRITERES.flatMap((q) => {
-    const v = pour === 'son' ? form.get(q.champ) : ancien?.[q.champ];
+    const v = form.has(q.champ) ? form.get(q.champ) : ancien?.[q.champ];
     return estReponseCritere(v) ? [[q.champ, v]] : [];
   }));
   if (!niveau) return { erreur: pour === 'son'

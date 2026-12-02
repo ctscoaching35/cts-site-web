@@ -39,10 +39,13 @@ export const CHAMPS_CRITERES: ChampCritere[] = CRITERES.map((q) => q.champ);
 // dénivelé ne sont ni posées, ni résumées, ni envoyées (intakePourApi, lib/plan.ts).
 export const criteresDe = (route: boolean) => (route ? CRITERES.filter((q) => q.champ === 'critere_intensite') : CRITERES);
 
-// LA FICHE DU COACHÉ (entrée 183 de la mémoire du coach, 23/11/2026) : le coach remplit lui-même les deux critères, sur la fiche (« Modifier
-// son profil »), dans le profil (jsonb, sans migration) sous les mêmes clés ; un critère manquant vaut « jamais ». `fiche` et
-// `fichePrecision` : ses mots, `Intensité` et `Mécanique` (BROUILLONS). Rien n'en part au moteur tant que `CRITERES_BRANCHES` est faux.
+// LE PROFIL DU COACHÉ : le coach remplit les deux critères sur la fiche (« Modifier son profil »), et le coaché aussi, dans son onglet Profil,
+// avec les questions du plan (`question`, au « tu ») ; décision du coach du 02/12/2026, qui remplace l'entrée 183 du 23/11/2026 (le coach
+// seul). Dans le profil (jsonb, sans migration) sous les mêmes clés ; un critère manquant vaut « jamais ». `fiche` et `fichePrecision` :
+// les mots du coach, `Intensité` et `Mécanique` (BROUILLONS). Rien n'en part au moteur tant que `CRITERES_BRANCHES` est faux.
 export const TITRE_CRITERES_FICHE = 'Ses deux critères';
+// Le même bloc, côté coaché (02/12/2026, BROUILLON).
+export const TITRE_CRITERES_MOI = 'Tes 3 derniers mois';
 export const SANS_CRITERE = 'Pas renseigné : compte comme « Jamais »';
 export const estReponseCritere = (v: unknown): v is ReponseCritere => REPONSES_CRITERE.some((r) => r.valeur === v);
 

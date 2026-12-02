@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TesBadges } from '@/components/app/Badges';
 import ProfilAthlete from '@/components/app/ProfilAthlete';
+import ACompleter from '@/components/app/ACompleter';
+import { aCompleter } from '@/lib/app/aCompleter';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { Carte, Surtitre } from '@/components/app/Ui';
@@ -97,6 +99,9 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
   // Ce qu'il a rempli : un coaché, tout son profil (lignesDuProfil, qui dit aussi d'où vient le niveau) ; un acheteur, les
   // réponses de son questionnaire. Puis ce qui se mesure, en lecture seule.
   const vide = Boolean(entrainement && Object.keys(entrainement).length === 0);
+  // « À compléter » (étape 7 du dossier unique, 02/12/2026) : ce que le moteur attend et qui manque, pour un coaché seulement (jamais un
+  // acheteur, jamais le gratuit, qui sort plus haut) ; son formulaire s'ouvre alors, pour que chaque lien mène à son champ.
+  const manquants = aCompleter(entrainement, ctx.coache && entrainement !== null);
   const rempliLignes = entrainement ? (vide ? [] : lignesDuProfil(entrainement)) : carte;
   const lignesDeLEntrainement = (lignesAffichees: [string, string][]) => (
     <dl>
@@ -120,7 +125,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
       {rempliLignes.length > 0 && lignesDeLEntrainement(rempliLignes)}
       {mesures.length > 0 && <div className={rempliLignes.length > 0 ? 'border-t border-sauge' : ''}>{lignesDeLEntrainement(mesures)}</div>}
       {entrainement && (
-        <details className="group pt-1" open={vide}>
+        <details className="group pt-1" open={vide || manquants.length > 0}>
           <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">{vide ? 'Remplir mon profil' : 'Modifier mon profil'}</summary>
           {!vide && (
             <p className="pb-2 text-t-note leading-relaxed text-gris">
@@ -130,7 +135,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
                 : motsDuQuestionnaire('profilAcheteur', v9)}
             </p>
           )}
-          <div className="pt-2 max-w-xl"><ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} /></div>
+          <div className="pt-2 max-w-xl"><ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} manquants={manquants.map((m) => m.cle)} /></div>
         </details>
       )}
     </Carte>
@@ -144,6 +149,8 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
       </Bandeau>
       {ctx.demonstration && <Demonstration ctx={ctx} />}
       <Corps>
+        <ACompleter elements={manquants} />
+
         {/* Un profil d'entraînement pas encore rempli passe en tête. */}
         {vide && carteEntrainement}
 

@@ -8,10 +8,11 @@ import { ANCIENNETES, ENTRAINEMENTS, niveauDesFaits } from '@/lib/app/niveau';
 import { ACCENTS } from '@/lib/app/accentFond';
 import ChoixPointsTrail from './ChoixPointsTrail';
 import { pointsTrail, TEXTES_TRAIL } from '@/lib/app/pointsTrail';
-import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE } from '@/lib/criteres';
+import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TITRE_CRITERES_MOI } from '@/lib/criteres';
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { textes } from '@/lib/plan';
 import { QUESTIONS_COACHING as Q } from '@/lib/app/coachingRegles';
+import { ancreDuChamp, TEXTES_A_COMPLETER } from '@/lib/app/aCompleter';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
@@ -20,8 +21,9 @@ const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dim
 // (décision coach du 23/10/2026) : rafraichir recharge la page une fois enregistré, pour passer à la course. Le niveau,
 // tiré de deux faits (lib/app/niveau.ts) ; le coach peut le choisir, et son choix l'emporte.
 // pointDuDimanche : vrai sous le moteur 9.0 (le questionnaire de la semaine s'appelle « Ton point du dimanche »), choisi par la page, côté serveur.
-export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false }: {
-  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean;
+// manquants : les clés « À compléter » du coaché (lib/app/aCompleter.ts) ; chacune porte un repère à côté de son champ, dont l'id est son ancre.
+export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [] }: {
+  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean; manquants?: string[];
 }) {
   const [etat, action, enCours] = useActionState<EtatCoach, FormData>(
     pourMoi || !athleteId ? modifierMonProfil : enregistrerProfil.bind(null, athleteId), null);
@@ -39,11 +41,16 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
   const desFaits = titre(niveauDesFaits(anciennete, entrainement));
   const jours = Array.isArray(profil.jours_disponibles) ? profil.jours_disponibles : [];
   const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  // Le repère d'un champ « à compléter » (seulement ceux que la page signale, donc jamais pour le coach).
+  const repere = (cle: string) => (manquants.includes(cle)
+    ? <span className="ml-1.5 inline-block rounded-full bg-ambre-fond px-2 py-0.5 text-[0.6875rem] font-bold text-ambre-texte align-middle">{TEXTES_A_COMPLETER.repere}</span>
+    : null);
+  const ancre = (cle: string) => ({ id: ancreDuChamp(cle) });
   return (
     <form action={action} onReset={(e) => e.preventDefault()} className="space-y-3.5">
       <fieldset className="space-y-2.5">
-        <legend className="text-t-detail font-bold text-indigo">{moi ? 'Ton niveau' : 'Son niveau'}</legend>
-        <label className="block text-xs font-semibold text-indigo">
+        <legend className="text-t-detail font-bold text-indigo">{moi ? 'Ton niveau' : 'Son niveau'}{repere('niveau')}</legend>
+        <label {...ancre('niveau')} className="block text-xs font-semibold text-indigo scroll-mt-24">
           {moi ? 'Depuis combien de temps cours-tu régulièrement ?' : 'Depuis combien de temps court-il régulièrement ?'}
           <span className="block font-normal text-gris">Au moins deux fois par semaine, sans arrêt de plus de 3 mois.</span>
           <select name="anciennete" value={anciennete} onChange={(e) => setAnciennete(e.target.value)} className={champ} required={moi || !choix}>
@@ -78,27 +85,25 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
           </label>
         )}
       </fieldset>
-      {/* Les deux critères (entrée 183 du 23/11/2026) : le coach les remplit lui-même sur la fiche, pas l'athlète ; sans réponse, ils
-          valent « jamais ». TEXTES : BROUILLONS. */}
-      {!moi && (
-        <fieldset className="space-y-2.5">
-          <legend className="text-t-detail font-bold text-indigo">{TITRE_CRITERES_FICHE}</legend>
-          {CRITERES.map((q) => (
-            <label key={q.champ} className="block text-xs font-semibold text-indigo">{q.fiche}
-              <span className="block font-normal text-gris">{q.fichePrecision}</span>
-              <select name={q.champ} defaultValue={String(profil[q.champ] ?? '')} className={champ}>
-                <option value="">{SANS_CRITERE}</option>
-                {REPONSES_CRITERE.map((r) => <option key={r.valeur} value={r.valeur}>{r.precision ? `${r.titre} — ${r.precision}` : r.titre}</option>)}
-              </select>
-            </label>
-          ))}
-        </fieldset>
-      )}
+      {/* Les deux critères : le coach les remplit sur la fiche, et le coaché aussi, dans son profil, avec les questions du plan (décision du
+          coach du 02/12/2026, qui remplace l'entrée 183 du 23/11/2026 : le coach seul). Sans réponse, ils valent « jamais ». TEXTES : BROUILLONS. */}
+      <fieldset className="space-y-2.5">
+        <legend className="text-t-detail font-bold text-indigo">{moi ? TITRE_CRITERES_MOI : TITRE_CRITERES_FICHE}</legend>
+        {CRITERES.map((q) => (
+          <label key={q.champ} {...ancre(q.champ)} className="block text-xs font-semibold text-indigo scroll-mt-24">{moi ? q.question : q.fiche}{repere(q.champ)}
+            {!moi && <span className="block font-normal text-gris">{q.fichePrecision}</span>}
+            <select name={q.champ} defaultValue={String(profil[q.champ] ?? '')} className={champ}>
+              <option value="">{moi ? 'Choisis' : SANS_CRITERE}</option>
+              {REPONSES_CRITERE.map((r) => <option key={r.valeur} value={r.valeur}>{r.precision ? `${r.titre} — ${r.precision}` : r.titre}</option>)}
+            </select>
+          </label>
+        ))}
+      </fieldset>
       {/* La plus longue côte, en minutes (décision du coach du 23/11/2026, entrée 188), à la place des quatre cases du terrain : toujours
           un nombre, sans « pas de côte » (24/11/2026) ; sous 1 min, elle vaut 1 min. Un profil d'avant dit sa réponse à quatre cases
           au-dessous, à remplacer. */}
-      <fieldset className="space-y-1.5">
-        <legend className="text-xs font-semibold text-indigo leading-relaxed">{moi ? textes.cote.question : textes.cote.sa}</legend>
+      <fieldset {...ancre('cote_min')} className="space-y-1.5 scroll-mt-24">
+        <legend className="text-xs font-semibold text-indigo leading-relaxed">{moi ? textes.cote.question : textes.cote.sa}{repere('cote_min')}</legend>
         <div className="flex items-center gap-2">
           <input name="cote_min" type="text" inputMode="decimal" aria-label={textes.cote.sa}
             defaultValue={String(profil.cote_min ?? '')} required className={`${champ} !mt-0 !w-24`} />
@@ -135,7 +140,7 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
             ? motsDuQuestionnaire('profilSemaineMoi', pointDuDimanche)
             : motsDuQuestionnaire('profilSemaineSon', pointDuDimanche)}
         </p>
-        <div className="text-xs font-semibold text-indigo">Jours disponibles</div>
+        <div {...ancre('jours_disponibles')} className="text-xs font-semibold text-indigo scroll-mt-24">Jours disponibles{repere('jours_disponibles')}</div>
         <div className="flex flex-wrap gap-1.5">
           {JOURS.map((j) => (
             <label key={j} className="inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-champ border border-indigo/20 text-t-detail text-indigo has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal/60 cursor-pointer">
@@ -145,23 +150,23 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="block text-xs font-semibold text-indigo">Sortie longue le
+          <label {...ancre('jour_sl')} className="block text-xs font-semibold text-indigo scroll-mt-24">Sortie longue le{repere('jour_sl')}
             <select name="jour_sl" defaultValue={String(profil.jour_sl ?? '')} className={champ} required>
               <option value="" disabled>Choisis</option>
               {JOURS.map((j) => <option key={j} value={j}>{j.charAt(0).toUpperCase() + j.slice(1)}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-semibold text-indigo">{moi ? textes.disponibilite.seances : textes.disponibilite.seancesDuCoach}
+          <label {...ancre('freq_hebdo')} className="block text-xs font-semibold text-indigo scroll-mt-24">{moi ? textes.disponibilite.seances : textes.disponibilite.seancesDuCoach}{repere('freq_hebdo')}
             <input name="freq_hebdo" type="number" min={1} max={7} defaultValue={String(profil.freq_hebdo ?? '')} className={champ} required />
           </label>
         </div>
         {/* Le volume par semaine et la plus longue sortie, déclarés, en durée (comme au plan) : gardés dans le dossier, pas encore envoyés au moteur. Facultatifs ici. */}
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="block text-xs font-semibold text-indigo">{moi ? Q.semaine.volume : Q.carte.volume}
+          <label {...ancre('volume_hebdo_actuel')} className="block text-xs font-semibold text-indigo scroll-mt-24">{moi ? Q.semaine.volume : Q.carte.volume}{repere('volume_hebdo_actuel')}
             <input name="volume_hebdo_actuel" type="text" placeholder="4h30" defaultValue={String(profil.volume_hebdo_actuel ?? '')} className={champ} />
             <span className="block font-normal text-gris">{Q.semaine.volumeAide}</span>
           </label>
-          <label className="block text-xs font-semibold text-indigo">{moi ? Q.semaine.longue : Q.carte.sortieLongue}
+          <label {...ancre('sortie_longue_actuelle')} className="block text-xs font-semibold text-indigo scroll-mt-24">{moi ? Q.semaine.longue : Q.carte.sortieLongue}{repere('sortie_longue_actuelle')}
             <input name="sortie_longue_actuelle" type="text" placeholder="1h30" defaultValue={String(profil.sortie_longue_actuelle ?? '')} className={champ} />
             <span className="block font-normal text-gris">{Q.semaine.longueAide}</span>
           </label>
