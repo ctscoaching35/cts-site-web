@@ -113,7 +113,7 @@ test('ses lignes en clair : les deux listes remplacent « ce qui coûte le plus 
 
 test('sous la 9.x seulement le formulaire change ; sous la 8.x, la question d’avant ; rien des points ne part au moteur', () => {
   const f = source('components/app/ProfilAthlete.tsx');
-  assert.match(f, /\{pointDuDimanche \? \(\s*<>\s*<ChoixPointsTrail titre=\{moi \? TEXTES_TRAIL\.ton : TEXTES_TRAIL\.son\} valeurs=\{pointsTrail\(profil\)\} \/>\s*<input type="hidden" name="cout_trail"/);
+  assert.match(f, /\{pointDuDimanche \? \(\s*<>\s*<ChoixPointsTrail titre=\{moi \? TEXTES_TRAIL\.ton : TEXTES_TRAIL\.son\} valeurs=\{pointsTrail\(profil\)\}( trame=\{moi\})? \/>\s*<input type="hidden" name="cout_trail"/);
   assert.match(f, /\) : \(\s*<label[^>]*>\{moi \? 'Ce qui te coûte le plus en trail' : 'Ce qui lui coûte le plus en trail'\}/);
   for (const envoi of ['lib/app/passeUnPlanV9.ts', 'lib/app/parametresPlanV9.ts', 'lib/app/moteurV9.ts']) assert.ok(!/trail_(montees|descentes|technique|fin)|pointsTrail/.test(source(envoi)), envoi);
 });
