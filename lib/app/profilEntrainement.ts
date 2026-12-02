@@ -8,7 +8,9 @@
 import { listeDesPoints, pointsSaisis, TEXTES_TRAIL } from './pointsTrail';
 import { coteEnClair, lireCote, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
 import { CRITERES, estReponseCritere, titreReponse } from '@/lib/criteres';
-import { API_URL, textes } from '@/lib/plan';
+import { API_URL, lireTemps, textes } from '@/lib/plan';
+import { CLES_GARDEES } from './avantAppel';
+import { PLANCHER_SORTIE_LONGUE_H, QUESTIONS_COACHING } from './coachingRegles';
 import { enTetesMoteur } from './cleMoteur';
 import { niveauDesFaits, texteDesFaits } from './niveau';
 import { ACCENTS } from './accentFond';
@@ -16,12 +18,17 @@ import { ficheDuCompte } from './demandes';
 import { clientServeur, clientService } from './supabase';
 import { enHeures } from './tableau';
 
+// Typé comme les textes et listes que le code lit ; la seule clé qui est un objet, `avant_appel` (lib/app/avantAppel.ts), n'est lue que par lui et traverse sans être lue ici.
 export type ProfilEntrainement = Record<string, string | string[]>;
 // Les réponses qui partent au questionnaire d'un objectif ; les deux faits du niveau et le choix du coach restent ici.
 // Le tapis qui monte (FT3-1, décision coach du 01/11/2026) part aussi : facultatif, dans le profil (jsonb), sans migration.
 // La côte en minutes (décision du coach du 23/11/2026, entrée 188) aussi : `cote_min`, à côté de `terrain`, l'ancien terrain à quatre
 // valeurs qu'elle donne et que lit encore le moteur en ligne (lib/cote.ts).
 // Les deux critères que le coach remplit sur la fiche (entrée 183 du 23/11/2026, lib/criteres.ts) suivent aussi, sous les clés du questionnaire.
+//
+// NE PARTENT PAS (demande refondue, 02/12/2026) : le volume par semaine et la plus longue sortie déclarés (`volume_hebdo_actuel`, `sortie_longue_actuelle`), les glucides
+// par heure (`glucides_cible`), « Avant l'appel » (`avant_appel`) et les quatre points trail (`trail_*`) restent dans le dossier. Les envoyer au moteur est l'étape 5 :
+// ne pas les ajouter ici sans la décision du coach. Ils traversent un enregistrement du profil (CLES_GARDEES, lireProfil).
 const CLES = ['niveau', 'terrain', 'cote_min', 'tapis', 'critere_intensite', 'critere_denivele', 'jours_disponibles', 'jour_sl', 'freq_hebdo'];
 const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
@@ -158,6 +165,22 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
   const donnes = pointsSaisis((champ) => form.get(champ));
   const points = Object.keys(donnes).length ? donnes : pointsSaisis((champ) => ancien?.[champ]);
   const ses = pour === 'son' ? 'ses' : 'tes';
+  // Le volume par semaine et la plus longue sortie déclarés, en durée (comme au plan : lireTemps, plancher de 45 min) : lus seulement si le formulaire les pose ;
+  // vides, ils s'effacent ; non posés, ceux d'avant restent. Les glucides et « Avant l'appel » ne sont jamais posés ici : ils restent comme avant (plus bas).
+  const durees: ProfilEntrainement = {};
+  for (const nom of ['volume_hebdo_actuel', 'sortie_longue_actuelle'] as const) {
+    if (!form.has(nom)) {
+      if (typeof ancien?.[nom] === 'string') durees[nom] = ancien[nom] as string;
+      continue;
+    }
+    const v = String(form.get(nom) ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!v) continue;
+    const h = lireTemps(v);
+    if (h === null || !(h > 0) || h > 40) return { erreur: nom === 'volume_hebdo_actuel' ? QUESTIONS_COACHING.semaine.volumeIllisible : QUESTIONS_COACHING.semaine.longueIllisible };
+    if (nom === 'sortie_longue_actuelle' && h < PLANCHER_SORTIE_LONGUE_H - 1e-9) return { erreur: QUESTIONS_COACHING.semaine.longueCourte };
+    durees[nom] = v;
+  }
+  const gardees: ProfilEntrainement = Object.fromEntries(CLES_GARDEES.filter((k) => ancien?.[k] !== undefined && k !== 'volume_hebdo_actuel' && k !== 'sortie_longue_actuelle').map((k) => [k, ancien![k] as string]));
   // Les deux critères : le coach les remplit (« son »), l'athlète garde ceux de son coach (« ton »). Sans réponse lue, la clé manque,
   // et le critère vaut « jamais ».
   const criteres = Object.fromEntries(CRITERES.flatMap((q) => {
@@ -180,7 +203,7 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     niveau, ...(faits ? { anciennete, entrainement } : {}), ...(niveauCoach ? { niveau_coach: niveauCoach } : {}),
     terrain, cote_min: String(cote), tapis: tapis ? 'oui' : 'non', ...criteres, jours_disponibles: jours, jour_sl: jourSl, freq_hebdo: String(freq),
     ...(ACCENTS.some(([cle]) => cle === cout) ? { cout_trail: cout } : {}),
-    ...points,
+    ...points, ...durees, ...gardees,
   } };
 }
 

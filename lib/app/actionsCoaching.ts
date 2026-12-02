@@ -345,10 +345,11 @@ async function reprendreSiRetiree(coachId: string, ficheId: string) {
 export async function enregistrerProfil(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
   const coach = await coachConnecte();
   if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
-  const { lireProfil, plafondsDeSeances } = await import('./profilEntrainement');
-  const lu = lireProfil(form, 'son', null, await plafondsDeSeances());
-  if ('erreur' in lu) return { ok: false, message: lu.erreur };
+  const { lireProfil, plafondsDeSeances, profilDeLaFiche } = await import('./profilEntrainement');
   if (!(await ficheAthlete(coach.compteId, athleteId))) return { ok: false, message: 'Athlète introuvable.' };
+  // Le profil d'avant : ce que le formulaire ne pose pas (« Avant l'appel », glucides, volume et sortie longue déclarés) traverse l'enregistrement.
+  const lu = lireProfil(form, 'son', await profilDeLaFiche(athleteId), await plafondsDeSeances());
+  if ('erreur' in lu) return { ok: false, message: lu.erreur };
   const { error } = await modifierDossier(clientService(), athleteId, 'profil', lu.profil, 'coach', coach.compteId);
   if (error) return { ok: false, message: await messageAuCoach('L’enregistrement n’a pas abouti : la migration du 19/10/2026 est-elle passée ?') };
   // Une fiche créée d'elle-même depuis l'équipe Nolio : son profil rempli, elle quitte la programmation à la main.

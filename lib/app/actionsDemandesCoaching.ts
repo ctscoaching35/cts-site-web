@@ -112,7 +112,8 @@ export async function accepterDemande(demandeId: string): Promise<EtatDemande> {
   }
   const athleteId = String(fiche.id);
   // Ses repères du profil gratuit, rangés dans le dossier (tracés « demande ») : un appel par champ. Un échec : rien à moitié, la fiche repart.
-  // Ce qu'elle a déjà répondu (jours, sortie longue, séances, côte, tapis) : le profil entier, écrit directement (« par sa demande »).
+  // Ce qu'elle a déjà répondu (jours, sortie longue, séances, côte, tapis, critères, points trail, volume et sortie longue déclarés, glucides, « Avant l'appel »,
+  // lib/app/demandePreremplie.ts) : le profil entier, écrit directement (« par sa demande »). Les durées, les glucides et « Avant l'appel » ne partent pas au moteur.
   const profil = profilDepuisLaDemande(d.reponses, d.envoyee_le, (await lireDossier(service, athleteId))?.fiche.profil);
   const { error: erreurDossier } = await modifierLesChamps(service, athleteId, { ...reperes, reperes_sources: sources, ...(profil ? { profil } : {}) }, 'demande', coach.compteId);
   if (erreurDossier) {

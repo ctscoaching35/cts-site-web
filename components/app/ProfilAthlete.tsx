@@ -11,6 +11,7 @@ import { pointsTrail, TEXTES_TRAIL } from '@/lib/app/pointsTrail';
 import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE } from '@/lib/criteres';
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { textes } from '@/lib/plan';
+import { QUESTIONS_COACHING as Q } from '@/lib/app/coachingRegles';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
@@ -152,6 +153,17 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
           </label>
           <label className="block text-xs font-semibold text-indigo">{moi ? textes.disponibilite.seances : textes.disponibilite.seancesDuCoach}
             <input name="freq_hebdo" type="number" min={1} max={7} defaultValue={String(profil.freq_hebdo ?? '')} className={champ} required />
+          </label>
+        </div>
+        {/* Le volume par semaine et la plus longue sortie, déclarés, en durée (comme au plan) : gardés dans le dossier, pas encore envoyés au moteur. Facultatifs ici. */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <label className="block text-xs font-semibold text-indigo">{moi ? Q.semaine.volume : Q.carte.volume}
+            <input name="volume_hebdo_actuel" type="text" placeholder="4h30" defaultValue={String(profil.volume_hebdo_actuel ?? '')} className={champ} />
+            <span className="block font-normal text-gris">{Q.semaine.volumeAide}</span>
+          </label>
+          <label className="block text-xs font-semibold text-indigo">{moi ? Q.semaine.longue : Q.carte.sortieLongue}
+            <input name="sortie_longue_actuelle" type="text" placeholder="1h30" defaultValue={String(profil.sortie_longue_actuelle ?? '')} className={champ} />
+            <span className="block font-normal text-gris">{Q.semaine.longueAide}</span>
           </label>
         </div>
       </fieldset>

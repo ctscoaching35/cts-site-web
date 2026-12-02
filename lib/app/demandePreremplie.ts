@@ -5,13 +5,22 @@
  *
  * Repris : les jours où il peut s'entraîner, le jour de sortie longue, le nombre de séances, la côte en minutes, le tapis. Les formats
  * sont ceux du formulaire du profil (lireProfil) : jours en noms entiers (« lundi »), séances en texte (« 3 »), côte en minutes (« 12 »).
- * Jamais repris : la santé, le téléphone, les moments d'appel, la montre, Nolio, ce qu'il attend, le mot, la naissance, la ville, le niveau.
+ * Repris aussi depuis la demande refondue (02/12/2026) : les deux critères (`critere_intensite`, `critere_denivele`), les quatre points forts et faibles
+ * (`trail_*`), le volume par semaine et la plus longue sortie déclarés (`volume_hebdo_actuel`, `sortie_longue_actuelle`, en durée, tels que saisis), les glucides par
+ * heure (`glucides_cible`) et, dans UNE clé, « Avant l'appel » (`avant_appel` : depuis, experience_trail, courses_marquantes, objectif_moyen, objectif_long,
+ * attentes, naissance, ville). Les trois durées et les glucides sont GARDÉS dans le dossier, mais pas encore envoyés au moteur (absents de CLES,
+ * lib/app/profilEntrainement.ts : l'étape 5) ; `avant_appel` n'est jamais envoyé. Aucune clé existante du profil n'est perdue.
+ * Jamais repris : la santé, le téléphone, les moments d'appel, la montre, Nolio, le niveau.
  */
 import { lireCote, terrainDeLaCote } from '../cote';
+import { CRITERES, estReponseCritere } from '../criteres';
+import { avantAppelDeLaDemande, type AvantAppel } from './avantAppel';
+import { pointsSaisis } from './pointsTrail';
 import { JOURS, TAPIS_AVEC_PENTE_DEPUIS, type ObjectifDemande, type ReponsesCoaching } from './coachingRegles';
 
 
-type Profil = Record<string, string | string[]>;
+// `avant_appel` est le seul objet du profil (lib/app/avantAppel.ts) ; les autres valeurs sont des textes.
+type Profil = Record<string, string | string[] | AvantAppel>;
 const NOM_DU_JOUR: Record<string, string> = { lun: 'lundi', mar: 'mardi', mer: 'mercredi', jeu: 'jeudi', ven: 'vendredi', sam: 'samedi', dim: 'dimanche' };
 
 // Le profil du dossier, complété de ce que dit la demande ; `ancien` (le profil déjà dans le dossier) garde toutes ses clés, les clés
@@ -29,11 +38,19 @@ export function profilDepuisLaDemande(r: Partial<ReponsesCoaching>, envoyeeLe: s
   const terrain = terrainDeLaCote(cote);
   if (cote !== null && terrain) { repris.cote_min = String(cote); repris.terrain = terrain; }
   if (envoyeeLe.slice(0, 10) >= TAPIS_AVEC_PENTE_DEPUIS && Array.isArray(r.terrain)) repris.tapis = r.terrain.includes('tapis') ? 'oui' : 'non';
+  for (const q of CRITERES) if (estReponseCritere(r[q.champ])) repris[q.champ] = String(r[q.champ]);
+  Object.assign(repris, pointsSaisis((champ) => r[champ]));
+  const texte = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+  if (texte(r.volume_hebdo_actuel)) repris.volume_hebdo_actuel = texte(r.volume_hebdo_actuel);
+  if (texte(r.sortie_longue_actuelle)) repris.sortie_longue_actuelle = texte(r.sortie_longue_actuelle);
+  if (texte(r.glucides_cible)) repris.glucides_cible = texte(r.glucides_cible);
+  const avant = avantAppelDeLaDemande(r);
+  if (avant) repris.avant_appel = avant;
   return Object.keys(repris).length ? { ...(ancien ?? {}), ...repris } : null;
 }
 
 // Les champs du formulaire d'objectif (questionnaire coach) préremplis de la course de la demande ; null sans course (« pas encore de course »).
-// Le chrono visé n'est pas donné par la demande : il reste vide.
+// Le chrono visé (`temps_cible`) et le D− (`dmoins_m`), quand la demande les donne (facultatifs) ; sinon ils restent vides.
 export function courseDeLaDemande(o: ObjectifDemande | undefined | null): Record<string, string> | null {
   if (!o || (o.kind !== 'app' && o.kind !== 'libre') || !o.nom) return null;
   return {
@@ -41,5 +58,7 @@ export function courseDeLaDemande(o: ObjectifDemande | undefined | null): Record
     ...(o.date ? { date_course: o.date } : {}),
     ...(o.distance_km ? { distance_km: String(o.distance_km) } : {}),
     ...(o.dplus_m ? { dplus_m: String(o.dplus_m) } : {}),
+    ...(o.dmoins_m ? { dmoins_m: String(o.dmoins_m) } : {}),
+    ...(o.temps_cible ? { temps_cible: o.temps_cible } : {}),
   };
 }
