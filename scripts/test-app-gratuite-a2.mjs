@@ -238,6 +238,7 @@ test('accepter : la fiche (nom, FC et VC avec le consentement FC), l’espace ou
   assert.equal(fiche.vc_ms, 4.1);
   assert.equal(fiche.d_prime_m, 160);
   assert.equal(fiche.reperes_sources.vc_ms.source, 'athlete');
+  assert.ok(m.base.tables.dossier_historique.length >= 5 && m.base.tables.dossier_historique.every((h) => h.par === 'demande'), 'les repères passent par le dossier, tracés « demande »');
   assert.equal(fiche.compte_id, COMPTE, 'l’espace relie le compte gratuit à la fiche');
   assert.deepEqual(m.ouverts.map((o) => o.email), [EMAIL]);
   const d = m.base.tables.demandes_coaching[0];

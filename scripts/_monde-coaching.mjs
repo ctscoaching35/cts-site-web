@@ -73,6 +73,17 @@ export function creerBase(tables = {}) {
     }
     return q;
   };
+  // La fonction SQL modifier_dossier (étape 2 du dossier unique) : change le champ de la fiche et le trace, comme la vraie.
+  base.rpc = async (nom, args) => {
+    if (nom !== 'modifier_dossier') return { data: null, error: { message: `fonction inconnue : ${nom}` } };
+    const fiche = lignes('athletes_coaches').find((x) => x.id === args.p_athlete);
+    if (!fiche) return { data: null, error: { message: 'athlète inconnu du dossier' } };
+    const avant = fiche[args.p_champ] ?? null;
+    fiche[args.p_champ] = args.p_valeur;
+    if (JSON.stringify(avant) !== JSON.stringify(args.p_valeur ?? null))
+      lignes('dossier_historique').push({ athlete_id: args.p_athlete, champ: args.p_champ, ancienne: avant, nouvelle: args.p_valeur ?? null, par: args.p_par });
+    return { data: null, error: null };
+  };
   return base;
 }
 
@@ -88,6 +99,7 @@ export const clientServeur = async () => ({
 });
 export const clientService = () => ({
   from: (nom) => monde().base.from(nom),
+  rpc: (nom, args) => monde().base.rpc(nom, args),
   auth: { admin: { getUserById: async (id) => ({ data: { user: { id, email: monde().emails?.[id] ?? null } } }), deleteUser: async (id) => { monde().appels.push(`deleteUser:${id}`); return { error: null }; } } },
   storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
 });

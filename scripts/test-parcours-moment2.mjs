@@ -225,7 +225,7 @@ test('les gestes du serveur : la fiche fusionnée sans les exigences d’avant ;
   const fiche = a.slice(a.indexOf('export async function enregistrerLeCoureur'), a.indexOf('export async function inviterDansLApp'));
   assert.match(fiche, /profilAvecLaCarte\(await profilDeLaFiche\(athleteId\), lireSaisieCoureur\(form\)\)/);
   assert.match(fiche, /if \(!\(await ficheAthlete\(coach\.compteId, athleteId\)\)\)/);
-  assert.match(fiche, /\.eq\('id', athleteId\)\.eq\('coach_id', coach\.compteId\)/);
+  assert.match(fiche, /modifierDossier\(clientService\(\), athleteId, 'profil', lu\.profil, 'coach', coach\.compteId\)/);
   assert.match(fiche, /if \(profilEstRempli\(lu\.profil\)\) await quitterLAttenteDuProfil/);
   assert.ok(!fiche.includes('lireProfil'));
   // Sans la carte de la 9.x, `allures_gardees` n'est jamais envoyé : l'enregistrement des repères est celui d'avant.
