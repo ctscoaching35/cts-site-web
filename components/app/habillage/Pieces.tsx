@@ -80,9 +80,11 @@ export function Silhouette({ hauteurs, w, h, clair = false }: { hauteurs: number
 }
 
 // Une photo de l'app, en entier et à ses proportions (3:2) : jamais recadrée (retour du coach du 01/12/2026).
-export function Photo({ fichier, alt, legende }: { fichier: 'sommet' | 'vallee' | 'chaussures'; alt: string; legende?: string }) {
+// detail : la photo de détail entre deux sections (« Le corps des pages », 03/12/2026) : entière sur téléphone, en bande plus basse sur
+// ordinateur, le sujet gardé entier (cadrage vérifié à l'œil pour « chaussures » ; toute autre photo se vérifie avant).
+export function Photo({ fichier, alt, legende, detail = false }: { fichier: 'sommet' | 'vallee' | 'chaussures'; alt: string; legende?: string; detail?: boolean }) {
   return (
-    <figure className={s.photo}>
+    <figure className={clsx(s.photo, detail && s.detail)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/app/${fichier}.jpg`} alt={alt} width={1200} height={801} loading="lazy" />
       {legende && <figcaption>{legende}</figcaption>}

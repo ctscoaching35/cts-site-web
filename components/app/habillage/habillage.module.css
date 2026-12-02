@@ -405,7 +405,7 @@
 /* La carte d'identité de coureur */
 .styleC { display: flex; flex-direction: column; gap: 14px; margin: 16px 12px 0; padding: 18px 16px 16px; border-radius: var(--rayon); border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); }
 .styleC .eyebrow { color: var(--menthe); }
-.styleC h1 { margin-top: -6px; font-size: 31px; line-height: 1.08; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
+.styleC h1, .styleC h2 { margin-top: -6px; font-size: 31px; line-height: 1.08; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
 .styleC > p { font-size: var(--t-texte); line-height: 1.5; color: var(--creme); }
 .curseur { position: relative; height: 12px; margin-top: 8px; border-radius: var(--rayon-champ); background: linear-gradient(90deg, var(--violet), var(--menthe)); }
 .curseur i { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--blanc); border: 6px solid var(--vert); box-shadow: 0 4px 12px rgba(33, 31, 56, .5); }
@@ -790,4 +790,35 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .photoTexte .photo { max-width: none; }
   .photoTexte.inverse > figure { order: 2; }
   .texteL { font-size: var(--t-champ); }
+}
+
+/* ---------- Le corps des pages (docs/TRAME_VISUELLE.md, 03/12/2026 ; d'abord « Ton profil » du coaché) ----------
+   Sous le bandeau : des sections à tiret menthe, une photo de détail entre deux sections, des blocs sauge dans les cartes,
+   des pastilles pour les questions courtes, une seule zone ambre. */
+/* Une pastille qui porte son bouton radio ou sa case (un formulaire sans script) : le choix se lit sur la pastille. */
+.chip:has(input) { position: relative; padding: 0 16px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip:has(input:checked) { background: var(--indigo); border-color: var(--indigo); color: var(--blanc); }
+.chip:has(input:focus-visible) { border-color: var(--vert); box-shadow: var(--halo); }
+@media (hover: hover) { .chip:has(input:not(:checked)):hover { border-color: var(--bord-survol); } }
+/* Le bloc sauge : un groupe de questions ou de lignes dans une carte blanche (jamais une carte dans une carte). */
+.blocSauge { min-width: 0; padding: 14px; border: 0; border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
+.blocTitre { float: left; width: 100%; margin-bottom: 10px; padding: 0; font-size: var(--t-sur); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+.blocTitre + * { clear: both; }
+/* Le point ambre d'un champ à compléter : la zone « À compléter » dit le reste. */
+.aFaire { display: inline-block; width: 8px; height: 8px; margin-left: 7px; border-radius: 999px; background: var(--ambre); vertical-align: 1px; }
+/* « À compléter » : la seule zone ambre de la page ; ses liens sur deux colonnes dès que la place le permet. */
+.aCompleter ul { display: grid; grid-template-columns: 1fr; gap: 0 18px; }
+@media (min-width: 560px) { .aCompleter ul { grid-template-columns: 1fr 1fr; } }
+/* La carte d'identité de coureur hors du bandeau (profil à compléter : elle passe après le profil d'entraînement). */
+.identiteCarte { border-radius: var(--rayon); background-color: var(--indigo); color: var(--blanc); box-shadow: var(--ombre-couleur); padding-bottom: 16px; }
+.identiteCarte .styleC { margin: 0; border: 0; background: none; }
+/* La photo de détail : entière sur téléphone ; sur ordinateur, une bande plus basse, le sujet gardé entier (point réglé photo par photo). */
+@media (min-width: 1024px) {
+  .photo.detail img { aspect-ratio: 5 / 2; object-fit: cover; object-position: 50% 82%; }
+  .profilACompleter { max-width: 1200px; margin: 0 auto; }
+  .profilACompleter > .corps { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .profilACompleter > .corps > * { grid-column: 2; }
+  .profilACompleter > .corps > .aCompleter { grid-column: 1; grid-row: 1 / span 12; position: sticky; top: 92px; }
+  .profilACompleter .aCompleter ul { grid-template-columns: 1fr; }
 }

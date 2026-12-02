@@ -13,8 +13,9 @@ import type { CleTest } from '@/lib/app/plan';
 import { allure, conseilsV1, profilCoureur, STYLE_SANS_TEST_V1, type PreparationV1, type Profil } from '@/lib/app/zones';
 
 // saisie : « Tes tests » (null sans zones) ; un repère « à tester » ouvre son test. phrase : à quoi servent les repères.
-export function CarteIdentite({ profil, saisie, v1, phrase }: {
-  profil: Profil; saisie: string | null; v1: PreparationV1 | null; phrase: string;
+// niveau : « h2 » quand la carte n'est plus dans le bandeau (profil à compléter : le titre de la page est alors celui du bandeau).
+export function CarteIdentite({ profil, saisie, v1, phrase, niveau: Titre = 'h1' }: {
+  profil: Profil; saisie: string | null; v1: PreparationV1 | null; phrase: string; niveau?: 'h1' | 'h2';
 }) {
   const coureur = profilCoureur(profil);
   const reperes: [string, string | null, string, string, CleTest][] = [
@@ -26,7 +27,7 @@ export function CarteIdentite({ profil, saisie, v1, phrase }: {
   return (
     <section className={s.styleC} aria-label="Tes repères">
       <span className={s.eyebrow}>Ta carte d’identité de coureur</span>
-      <h1>{coureur ? coureur.nom : aucun ? 'À remplir avec tes tests' : 'Il reste ta vitesse critique'}</h1>
+      <Titre>{coureur ? coureur.nom : aucun ? 'À remplir avec tes tests' : 'Il reste ta vitesse critique'}</Titre>
       {coureur && (
         <>
           <div className={s.curseur} role="img" aria-label={`Entre rapide et endurant, tu es ${coureur.nom.toLowerCase()}`}>

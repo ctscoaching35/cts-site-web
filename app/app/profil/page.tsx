@@ -16,9 +16,11 @@ import { lignesDeLaCarte, lignesDuNiveau, lignesDuProfil, monProfilDEntrainement
   profilPourLeQuestionnaire } from '@/lib/app/profilEntrainement';
 import { niveauHabituelDeDemonstration, profilDEntrainementDeDemonstration } from '@/lib/app/demonstration';
 import { donneesTableau } from '@/lib/app/tableauDuPlan';
-import { Bandeau, Corps, Page } from '@/components/app/habillage/Bandeau';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { TitreSection } from '@/components/app/habillage/Briques';
+import clsx from 'clsx';
 import { CarteIdentite, Conseils } from '@/components/app/IdentiteCoureur';
-import { Pastille } from '@/components/app/habillage/Pieces';
+import { Pastille, Photo } from '@/components/app/habillage/Pieces';
 import s from '@/components/app/habillage/habillage.module.css';
 import { Demonstration } from '@/components/app/EnTeteApp';
 import { testsDeDemonstration } from '@/lib/app/demonstrationSaison';
@@ -40,6 +42,10 @@ export const metadata: Metadata = { title: 'Ton profil de coureur' };
 // Retour du coach du 01/12/2026 : la même hiérarchie que la carte d'identité du compte gratuit (repères et style en tête,
 // puis les zones) ; « Ta carte de coureur » et « Ton profil d'entraînement » ne font plus qu'une carte (rien n'est dit deux
 // fois) ; les longs textes et les badges repliés ; sur ordinateur, l'identité à gauche, le reste à droite.
+// Le corps des pages (docs/TRAME_VISUELLE.md, décisions du coach du 03/12/2026, « Tout A ») : des sections à tiret menthe, une photo de
+// détail entre deux sections, des blocs sauge dans les cartes, une seule zone ambre. Tant qu'il manque une réponse, la page s'ouvre sur
+// « Ton profil d'entraînement » (« À compléter », puis le formulaire) et la carte d'identité de coureur passe après ; tout rempli, l'ordre
+// d'avant revient (la carte d'identité dans le bandeau, les zones et les tests, puis le profil d'entraînement).
 
 const FICHES_TESTS: [string, string, string][] = [
   ['parole', 'Le test de la parole', 'test-parole'],
@@ -102,9 +108,10 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
   // « À compléter » (étape 7 du dossier unique, 02/12/2026) : ce que le moteur attend et qui manque, pour un coaché seulement (jamais un
   // acheteur, jamais le gratuit, qui sort plus haut) ; son formulaire s'ouvre alors, pour que chaque lien mène à son champ.
   const manquants = aCompleter(entrainement, ctx.coache && entrainement !== null);
+  const incomplet = manquants.length > 0;
   const rempliLignes = entrainement ? (vide ? [] : lignesDuProfil(entrainement)) : carte;
   const lignesDeLEntrainement = (lignesAffichees: [string, string][]) => (
-    <dl>
+    <dl className={clsx(s.blocSauge, '!py-1')}>
       {lignesAffichees.map(([cle, valeur]) => (
         <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2.5 border-b last:border-b-0 border-sauge text-t-detail text-indigo">
           <dt className="font-semibold text-gris">{cle}</dt><dd>{valeur}</dd>
@@ -113,94 +120,126 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     </dl>
   );
   const carteEntrainement = (entrainement || rempliLignes.length > 0 || mesures.length > 0) && (
-    <Carte id="profil-entrainement" className="space-y-1 scroll-mt-20">
-      <Surtitre>{entrainement ? 'Ton profil d’entraînement' : 'Ta carte de coureur'}</Surtitre>
-      {/* Rempli d'abord, avant le premier objectif (décision coach du 23/10/2026) : vide, son formulaire ouvert. */}
-      {vide && (
-        <p className="pt-1 text-t-detail leading-relaxed text-gris">
-          À remplir une fois, avant ta première course : ta semaine habituelle. Tes objectifs ne
-          demanderont ensuite que ta course et ta charge du moment.
-        </p>
-      )}
+    <Carte id="profil-entrainement" className="space-y-2.5 scroll-mt-20">
+      {/* Le titre est celui de la section (ou du bandeau, tant qu'il manque une réponse) : la carte ne le redit pas. */}
       {rempliLignes.length > 0 && lignesDeLEntrainement(rempliLignes)}
-      {mesures.length > 0 && <div className={rempliLignes.length > 0 ? 'border-t border-sauge' : ''}>{lignesDeLEntrainement(mesures)}</div>}
-      {entrainement && (
-        <details className="group pt-1" open={vide || manquants.length > 0}>
-          <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">{vide ? 'Remplir mon profil' : 'Modifier mon profil'}</summary>
-          {!vide && (
-            <p className="pb-2 text-t-note leading-relaxed text-gris">
-              {ctx.aLaMain
-                // C47 : Validé par le coach le 05/11/2026 (1A).
-                ? 'Il sert à tes prochains objectifs ; ton coach en tient compte pour ta semaine suivante.'
-                : motsDuQuestionnaire('profilAcheteur', v9)}
-            </p>
-          )}
-          <div className="pt-2 max-w-xl"><ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} manquants={manquants.map((m) => m.cle)} /></div>
+      {mesures.length > 0 && lignesDeLEntrainement(mesures)}
+      {/* Tant qu'il manque une réponse, le formulaire est là, ouvert, sans repli : chaque lien de « À compléter » mène à son champ. */}
+      {entrainement && incomplet && (
+        <ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} manquants={manquants.map((m) => m.cle)} />
+      )}
+      {entrainement && !incomplet && (
+        <details className="group">
+          <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">{'Modifier mon profil'}</summary>
+          <p className="pb-2 text-t-note leading-relaxed text-gris">
+            {ctx.aLaMain
+              // C47 : Validé par le coach le 05/11/2026 (1A).
+              ? 'Il sert à tes prochains objectifs ; ton coach en tient compte pour ta semaine suivante.'
+              : motsDuQuestionnaire('profilAcheteur', v9)}
+          </p>
+          <div className="pt-2"><ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} manquants={[]} /></div>
         </details>
       )}
     </Carte>
   );
+  // C39 : les trois repères alignés ; C36 : un repère « à tester » ouvre son test.
+  const identite = (niveau: 'h1' | 'h2') => (
+    <CarteIdentite profil={profil} saisie={saisie} v1={v9 ? (ctx.coache && !ctx.aLaMain ? 'ecrite' : 'sans') : null} niveau={niveau}
+      phrase={`Tes repères, tirés de tes tests. Ils règlent les cibles de tes séances${d.ecrit ? ' et tes zones dans Nolio' : ''}.`} />
+  );
+  const compte = <Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />;
+  // La photo de détail, entre deux sections (la même que sur l'accueil du visiteur).
+  const photo = <Photo fichier="chaussures" detail alt="Deux paires de chaussures de trail sur des pavés" />;
+  const cartesTests = (
+    <>
+      <Conseils profil={profil} v1={v9 ? (ctx.coache && !ctx.aLaMain ? 'ecrite' : 'sans') : null} />
+
+      {/* AT2 (décision coach du 04/11/2026) : les zones et les tests en haut, sous les repères. */}
+      {zones && <TableauZones zones={zones} lignes={lignes} profil={profil} titre="Tes zones" saisie={saisie} />}
+
+      <Carte className="space-y-1.5">
+        <Surtitre>Tes tests</Surtitre>
+        {/* Les tests que « Tes zones » propose, pas d'autres (sans « Tes zones », les fiches de la bibliothèque). */}
+        <ul>
+          {FICHES_TESTS.map(([cle, titre, fiche]) => (zones && !testsProposes(zones).includes(cle as CleTest) ? null : (
+            <li key={cle}>
+              <Link href={saisie ? `${saisie}#${cle}` : lien(`/app/bibliotheque/${fiche}`, ctx)}
+                className="flex items-center justify-between gap-3 min-h-12 border-t border-sauge text-t-detail font-bold text-indigo hover:text-teal">
+                <span>{titre}</span>
+                <span className={valeurDuTest[cle] ? 'text-teal whitespace-nowrap' : 'text-ambre-texte whitespace-nowrap'}>
+                  {valeurDuTest[cle] ?? 'à tester'}<span aria-hidden> ›</span>
+                </span>
+              </Link>
+            </li>
+          )))}
+        </ul>
+        <details className="border-t border-sauge">
+          <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">Comment ça marche</summary>
+          <div className="space-y-2 pb-1">
+            {/* C34 (audits du 05/11/2026) : « son résultat se lit dans Nolio » seulement avec l'accord de lecture ; sans lui,
+                il l'entre ici. Validé par le coach le 05/11/2026 (1A ; la phrase sans accord). */}
+            <p className="text-t-detail text-gris leading-relaxed">
+              {d.ecrit && !ctx.aLaMain
+                ? (d.accord || !saisie
+                  ? (ctx.coache ? 'Quand un repère manque, je mets le test à la place d’une séance ; tu retrouves son résultat dans Nolio.'
+                    : 'Quand un repère manque, un test remplace une séance ; son résultat est dans Nolio.')
+                  : <>{ctx.coache ? 'Quand un repère manque, je mets le test à la place d’une séance ;' : 'Quand un repère manque, un test remplace une séance ;'}{' '}
+                    <Link href={saisie} className="font-bold text-teal whitespace-nowrap">entre ton résultat ici ›</Link></>)
+                : 'Trois tests de terrain donnent tes repères : leur protocole, ce qu’ils changent et leurs limites.'}
+            </p>
+            {ctx.coache && saisie && <p className="text-xs text-gris">{ctx.aLaMain
+              // C47 : à la main ou sans objectif, aucune semaine ne s'écrit le dimanche. Validé par le coach le 05/11/2026 (1A).
+              ? 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, je le vois sur ta fiche et j’en tiens compte pour ta semaine suivante.'
+              : 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, tes séances à partir de la semaine que je te prépare dimanche, et je le vois sur ta fiche.'}</p>}
+          </div>
+        </details>
+      </Carte>
+    </>
+  );
+  const titreTests = <TitreSection titre={zones ? 'Tes zones et tes tests' : 'Tes tests'} />;
+  // Ses badges (BG1 à BG3, maquette validée par le coach le 20/10/2026).
+  const badgesCarte = (
+    <TesBadges etat={badges.etat} accord={badges.accord} aujourdhui={ctx.jour} donnerAccord={ctx.coache ? null : `${lien('/app/compte', ctx)}#accord`} coache={ctx.coache} />
+  );
+  // Tant qu'il manque une réponse (un coaché seulement) : « À compléter » et le profil d'entraînement d'abord, la carte d'identité après.
+  if (incomplet) {
+    return (
+      <Page className={s.profilACompleter}>
+        <Bandeau accueil={lien('/app', ctx)} droite={compte}>
+          <Titre surtitre="Ton profil" titre="Ton profil d’entraînement">
+            <p>Ce dont ta préparation a besoin : tes deux critères, ta côte et ta semaine habituelle. Tu peux le modifier quand tu veux.</p>
+          </Titre>
+        </Bandeau>
+        {ctx.demonstration && <Demonstration ctx={ctx} />}
+        <Corps>
+          <ACompleter elements={manquants} />
+          {carteEntrainement}
+          {photo}
+          {titreTests}
+          <div className={clsx(s.identiteCarte, s.contours)}>{identite('h2')}</div>
+          {cartesTests}
+          {badgesCarte}
+        </Corps>
+      </Page>
+    );
+  }
   return (
     <Page className={s.profilCote}>
-      <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
-        {/* C39 : les trois repères alignés ; C36 : un repère « à tester » ouvre son test. */}
-        <CarteIdentite profil={profil} saisie={saisie} v1={v9 ? (ctx.coache && !ctx.aLaMain ? 'ecrite' : 'sans') : null}
-          phrase={`Tes repères, tirés de tes tests. Ils règlent les cibles de tes séances${d.ecrit ? ' et tes zones dans Nolio' : ''}.`} />
+      <Bandeau accueil={lien('/app', ctx)} droite={compte}>
+        {identite('h1')}
       </Bandeau>
       {ctx.demonstration && <Demonstration ctx={ctx} />}
       <Corps>
-        <ACompleter elements={manquants} />
-
-        {/* Un profil d'entraînement pas encore rempli passe en tête. */}
-        {vide && carteEntrainement}
-
-        <Conseils profil={profil} v1={v9 ? (ctx.coache && !ctx.aLaMain ? 'ecrite' : 'sans') : null} />
-
-        {/* AT2 (décision coach du 04/11/2026) : les zones et les tests en haut, sous les repères. */}
-        {zones && <TableauZones zones={zones} lignes={lignes} profil={profil} titre="Tes zones" saisie={saisie} />}
-
-        <Carte className="space-y-1.5">
-          <Surtitre>Tes tests</Surtitre>
-          {/* Les tests que « Tes zones » propose, pas d'autres (sans « Tes zones », les fiches de la bibliothèque). */}
-          <ul>
-            {FICHES_TESTS.map(([cle, titre, fiche]) => (zones && !testsProposes(zones).includes(cle as CleTest) ? null : (
-              <li key={cle}>
-                <Link href={saisie ? `${saisie}#${cle}` : lien(`/app/bibliotheque/${fiche}`, ctx)}
-                  className="flex items-center justify-between gap-3 min-h-12 border-t border-sauge text-t-detail font-bold text-indigo hover:text-teal">
-                  <span>{titre}</span>
-                  <span className={valeurDuTest[cle] ? 'text-teal whitespace-nowrap' : 'text-ambre-texte whitespace-nowrap'}>
-                    {valeurDuTest[cle] ?? 'à tester'}<span aria-hidden> ›</span>
-                  </span>
-                </Link>
-              </li>
-            )))}
-          </ul>
-          <details className="border-t border-sauge">
-            <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-teal">Comment ça marche</summary>
-            <div className="space-y-2 pb-1">
-              {/* C34 (audits du 05/11/2026) : « son résultat se lit dans Nolio » seulement avec l'accord de lecture ; sans lui,
-                  il l'entre ici. Validé par le coach le 05/11/2026 (1A ; la phrase sans accord). */}
-              <p className="text-t-detail text-gris leading-relaxed">
-                {d.ecrit && !ctx.aLaMain
-                  ? (d.accord || !saisie
-                    ? (ctx.coache ? 'Quand un repère manque, je mets le test à la place d’une séance ; tu retrouves son résultat dans Nolio.'
-                      : 'Quand un repère manque, un test remplace une séance ; son résultat est dans Nolio.')
-                    : <>{ctx.coache ? 'Quand un repère manque, je mets le test à la place d’une séance ;' : 'Quand un repère manque, un test remplace une séance ;'}{' '}
-                      <Link href={saisie} className="font-bold text-teal whitespace-nowrap">entre ton résultat ici ›</Link></>)
-                  : 'Trois tests de terrain donnent tes repères : leur protocole, ce qu’ils changent et leurs limites.'}
-              </p>
-              {ctx.coache && saisie && <p className="text-xs text-gris">{ctx.aLaMain
-                // C47 : à la main ou sans objectif, aucune semaine ne s'écrit le dimanche. Validé par le coach le 05/11/2026 (1A).
-                ? 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, je le vois sur ta fiche et j’en tiens compte pour ta semaine suivante.'
-                : 'Tu as refait un test de ton côté ? Entre-le ici. Tes zones changent tout de suite, tes séances à partir de la semaine que je te prépare dimanche, et je le vois sur ta fiche.'}</p>}
-            </div>
-          </details>
-        </Carte>
-
-        {!vide && carteEntrainement}
-
-        {/* Ses badges (BG1 à BG3, maquette validée par le coach le 20/10/2026). */}
-        <TesBadges etat={badges.etat} accord={badges.accord} aujourdhui={ctx.jour} donnerAccord={ctx.coache ? null : `${lien('/app/compte', ctx)}#accord`} coache={ctx.coache} />
+        {titreTests}
+        {cartesTests}
+        {carteEntrainement && (
+          <>
+            {photo}
+            <TitreSection titre={entrainement ? 'Ton profil d’entraînement' : 'Ta carte de coureur'} />
+            {carteEntrainement}
+          </>
+        )}
+        {badgesCarte}
       </Corps>
     </Page>
   );
