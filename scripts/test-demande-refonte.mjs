@@ -41,13 +41,12 @@ const { lireProfil, profilPourLeQuestionnaire } = await import(`${RACINE}lib/app
 const { blocAvantAppel, blocPeuChange, champsManquants } = await import(`${RACINE}lib/app/identiteAthlete.ts`);
 const lire = (chemin) => readFileSync(`${RACINE}${chemin}`, 'utf8');
 
-const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
+const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
 // Une demande fictive, telle que le navigateur l'envoie.
 const ENVOI = (extra = {}) => ({
   nom: 'Camille Exemple', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km',
-  objectif_moyen: 'Un trail de 60 km', objectif_long: '', attentes: 'Un cadre.',
+  objectif_court: 'Le Trail des Crêtes, le 24 janvier 2027', objectif_moyen: 'Un trail de 60 km', objectif_long: '', attentes: 'Un cadre.',
   seances: '4', volume_hebdo_actuel: '5h30', sortie_longue_actuelle: '2 h 30',
-  objectif: { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: '42', dplus_m: '1800' },
   montre: 'gps_fc', nolio: 'oui',
   telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '', ...extra,
 });
@@ -60,24 +59,24 @@ const RETIRES = {
 const OBJECTIF_RETIRE = { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: '42', dplus_m: '1800', dmoins_m: '1750', temps_cible: '6h30' };
 // Une demande ENREGISTRÉE avant le 02/12/2026 qui contient ces champs (ce que la base garde ; lireDemande ne la relit pas).
 const ENREGISTREE_AVANT = () => ({
-  ...regles.lireDemande(ENVOI(), OPTIONS).demande.reponses, ...RETIRES, cote_min: '12',
+  ...(({ objectif_court, ...reste }) => reste)(regles.lireDemande(ENVOI(), OPTIONS).demande.reponses), ...RETIRES, cote_min: '12',
   objectif: { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: 42, dplus_m: 1800, dmoins_m: 1750, temps_cible: '6h30' },
 });
 const sansCle = (cle) => { const e = ENVOI(); delete e[cle]; return regles.lireDemande(e, OPTIONS); };
 
 // ─── La nouvelle demande : lecture et contrôle ────────────────────────────────────────────────────────────────────────────
-test('une nouvelle demande est lue : durées, objectifs moyen et long, et rien des champs retirés le 02/12', () => {
+test('une nouvelle demande est lue : durées, trois objectifs en texte, et rien des champs retirés le 02/12', () => {
   const r = demande();
   assert.ok(r.ok, r.message);
   const d = r.demande.reponses;
   assert.equal(d.volume_hebdo_actuel, '5h30');
   assert.equal(d.sortie_longue_actuelle, '2 h 30');
-  assert.deepEqual(d.objectif, { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: 42, dplus_m: 1800 });
+  assert.equal(d.objectif_court, 'Le Trail des Crêtes, le 24 janvier 2027');
+  assert.ok(!('objectif' in d), 'plus d\'objectif structuré pour une nouvelle demande');
   assert.equal(d.objectif_moyen, 'Un trail de 60 km');
   assert.equal(d.objectif_long, '');
   // Rien des questions retirées, ni d'avant (heures, longue, ...) ni du 02/12 (terrain, côte, critères, points trail, glucides).
   for (const k of ['heures', 'longue', 'dplus_pres', 'montagne', 'vise', 'vise_autre', 'mot', 'terrain', 'cote_min', 'critere_intensite', 'critere_denivele', 'glucides_cible', ...trail.POINTS_TRAIL.map((p) => p.champ)]) assert.ok(!(k in d), k);
-  assert.ok(!('temps_cible' in d.objectif) && !('dmoins_m' in d.objectif));
 });
 
 test('les champs retirés ne sont plus exigés, et un navigateur qui les enverrait encore n’en fait rien : ni refus, ni écriture', () => {
@@ -86,21 +85,20 @@ test('les champs retirés ne sont plus exigés, et un navigateur qui les enverra
   assert.ok(r.ok, r.message);
   const d = r.demande.reponses;
   for (const k of ['terrain', 'cote_min', 'critere_intensite', 'critere_denivele', 'glucides_cible', ...trail.POINTS_TRAIL.map((p) => p.champ)]) assert.ok(!(k in d), k);
-  assert.deepEqual(d.objectif, { kind: 'libre', nom: 'Trail des Crêtes', date: '2027-01-24', distance_km: 42, dplus_m: 1800 });
+  assert.ok(!('objectif' in d), 'un objectif structuré envoyé par un navigateur d\'avant est ignoré');
   // Les textes des questions restent (carte d'identité, lecture d'une ancienne demande) ; ceux du plan ne sont pas recopiés.
   assert.deepEqual(regles.QUESTIONS_COACHING.entrainement.criteres.map((q) => [q.champ, q.question]), criteres.CRITERES.map((q) => [q.champ, q.question]));
   assert.deepEqual(criteres.REPONSES_CRITERE.map((r) => r.valeur), ['jamais', 'parfois', 'regulier']);
 });
 
-test('les objectifs moyen et long sont facultatifs et tiennent en 300 signes ; une course de l’app garde son nom et sa date de la base', () => {
-  const o = { kind: 'libre', nom: 'X', date: '2027-06-12', distance_km: '20', dplus_m: '900' };
-  const r = demande({ objectif: o, objectif_moyen: '', objectif_long: '' });
+test('le court terme est obligatoire, le moyen et le long sont facultatifs ; chacun tient en 300 signes', () => {
+  const r = demande({ objectif_moyen: '', objectif_long: '' });
   assert.ok(r.ok, r.message);
-  assert.deepEqual(r.demande.reponses.objectif, { kind: 'libre', nom: 'X', date: '2027-06-12', distance_km: 20, dplus_m: 900 });
-  const courses = [{ id: 'c1', nom: 'Course du compte', date: '2027-05-01', distance_km: 42, dplus_m: 1800 }];
-  const app = demande({ objectif: { kind: 'app', course_id: 'c1', nom: 'Faux' } }, { ...OPTIONS, coursesDuCompte: courses });
-  assert.deepEqual(app.demande.reponses.objectif, { kind: 'app', course_id: 'c1', nom: 'Course du compte', date: '2027-05-01', distance_km: 42, dplus_m: 1800 });
-  assert.deepEqual(demande({ objectif: { kind: 'aucune' } }).demande.reponses.objectif, { kind: 'aucune' });
+  for (const vide of ['', '   ', undefined]) {
+    const x = demande({ objectif_court: vide });
+    assert.ok(!x.ok && /objectif à court terme/.test(x.message), String(vide));
+  }
+  assert.equal(demande({ objectif_court: 'c'.repeat(500) }).demande.reponses.objectif_court.length, 300);
   const l = demande({ objectif_moyen: 'a'.repeat(500), objectif_long: 'b'.repeat(301) });
   assert.equal(l.demande.reponses.objectif_moyen.length, 300);
   assert.equal(l.demande.reponses.objectif_long.length, 300);
@@ -136,16 +134,16 @@ test('ce qui est retiré de la demande : plus posé, plus dans les textes', () =
   assert.ok(!('mot' in q.appel) && !('montagne' in q.terrain) && !('vise' in q.objectif));
 });
 
-test('l’ordre du formulaire (02/12) : qui tu es, expérience, semaine, course et objectifs, attentes, montre, santé, appel', () => {
+test('l’ordre du formulaire (02/12) : qui tu es, expérience, semaine, objectifs, attentes, montre, santé, appel', () => {
   const q = regles.QUESTIONS_COACHING;
   const f = lire('components/app/FormulaireCoaching.tsx');
   const titres = [...f.matchAll(/<Section n="(\d\d)" titre=\{([^}]+)\}/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(titres, [['01', 'Q.sections.qui'], ['02', 'Q.sections.experience'], ['03', 'Q.semaine.titre'], ['04', 'Q.objectif.titre'],
     ['05', 'Q.sections.attentes'], ['06', 'Q.montre.titre'], ['07', 'Q.sante.titre'], ['08', 'Q.appel.titre']]);
   assert.deepEqual([q.sections.qui, q.sections.experience, q.semaine.titre, q.objectif.titre, q.sections.attentes, q.montre.titre, q.sante.titre, q.appel.titre],
-    ['Qui tu es', 'Ton expérience', 'Ta semaine', 'Ta course et tes objectifs', 'Ce que tu attends du coaching', 'Ta montre', 'Ta santé', 'Pour l’appel']);
+    ['Qui tu es', 'Ton expérience', 'Ta semaine', 'Tes objectifs', 'Ce que tu attends du coaching', 'Ta montre', 'Ta santé', 'Pour l’appel']);
   const place = (id) => f.indexOf(`id="${id}"`);
-  const ordre = ['nom', 'naissance', 'ville', 'marquantes', 'volume', 'sortie', 'course', 'moyen', 'long', 'attentes', 'telephone'].map(place);
+  const ordre = ['nom', 'naissance', 'ville', 'marquantes', 'volume', 'sortie', 'court', 'moyen', 'long', 'attentes', 'telephone'].map(place);
   assert.ok(ordre.every((n, i) => n > 0 && (i === 0 || n > ordre[i - 1])), 'champs dans l’ordre');
 });
 
@@ -193,14 +191,14 @@ test('l’acceptation d’une NOUVELLE demande : séances, durées et « Avant l
   assert.deepEqual([p.volume_hebdo_actuel, p.sortie_longue_actuelle, p.freq_hebdo], ['5h30', '2 h 30', '4']);
   // Les durées sont gardées telles que saisies : le moteur les relira comme au plan.
   assert.ok(plan.lireTemps(p.volume_hebdo_actuel) > 0 && plan.lireTemps(p.sortie_longue_actuelle) > 0);
-  // « Avant l'appel » : UN objet, huit champs au plus, rien d'autre ; la santé, le téléphone, la montre, Nolio n'y sont pas.
+  // « Avant l'appel » : UN objet, neuf champs au plus, rien d'autre ; la santé, le téléphone, la montre, Nolio n'y sont pas.
   assert.equal(typeof p.avant_appel, 'object');
-  assert.deepEqual(p.avant_appel, { depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km', objectif_moyen: 'Un trail de 60 km',
+  assert.deepEqual(p.avant_appel, { depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km', objectif_court: 'Le Trail des Crêtes, le 24 janvier 2027', objectif_moyen: 'Un trail de 60 km',
     attentes: 'Un cadre.', naissance: '1988', ville: 'Rennes' });
   assert.ok(Object.keys(p.avant_appel).every((k) => avant.CHAMPS_AVANT_APPEL.includes(k)));
   assert.ok(!JSON.stringify(p).match(/0612|montre|nolio|sante|gps_fc/i));
-  // La course de la demande ne porte plus ni chrono ni D−.
-  assert.deepEqual(courseDeLaDemande(r.objectif), { course_nom: 'Trail des Crêtes', date_course: '2027-01-24', distance_km: '42', dplus_m: '1800' });
+  // Une nouvelle demande n'a pas de course structurée : le formulaire d'objectif du coach n'est pas prérempli.
+  assert.equal(courseDeLaDemande(r.objectif), null);
 });
 
 test('l’acceptation d’une ANCIENNE demande qui contient ces champs : elle les reprend toujours (côte, tapis, critères, points trail, glucides)', () => {
@@ -327,10 +325,10 @@ test('la carte montre le volume et la plus longue sortie déclarés, les critèr
   assert.ok(lignes.find((l) => l.cle === 'critere_intensite').valeur && lignes.find((l) => l.cle === 'trail_forts').valeur);
   assert.equal(blocPeuChange(dossier({}), {}, null).find((l) => l.cle === 'volume_hebdo_actuel').valeur, null, 'sans réponse : « à remplir »');
 });
-test('« Avant l’appel » : huit lignes, vides à remplir ; la fusion garde le reste du profil, un champ vidé s’efface', () => {
+test('« Avant l’appel » : neuf lignes, vides à remplir ; la fusion garde le reste du profil, un champ vidé s’efface', () => {
   const lignes = blocAvantAppel(dossier(PROFIL_RICHE, { profil: { par: 'coach', le: '2026-12-04T10:00:00Z' } }), PROFIL_RICHE);
-  assert.equal(lignes.length, 8);
-  assert.deepEqual(lignes.map((l) => l.valeur !== null), [true, false, false, false, true, false, false, true]);
+  assert.equal(lignes.length, 9);
+  assert.deepEqual(lignes.map((l) => l.valeur !== null), [true, false, false, false, false, true, false, false, true]);
   assert.equal(lignes[0].valeur, '3 à 5 ans');
   assert.equal(lignes[0].modif, 'modifié le 04/12 par toi');
   // La fusion : le profil ENTIER revient, avec avant_appel fusionné.

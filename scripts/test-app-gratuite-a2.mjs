@@ -62,11 +62,11 @@ const ROMAIN_COACH = { compteId: 'coach-romain', email: ROMAIN };
 const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km, 1 800 m D+, 5 h 40',
   seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
-  objectif: { kind: 'libre', nom: 'Trail de la Côte sauvage', date: '2027-03-14', distance_km: '18', dplus_m: '540' },
+  objectif_court: 'Le Trail de la Côte sauvage, le 14 mars 2027', objectif_moyen: '', objectif_long: '',
   jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc', nolio: 'sais_pas', attentes: 'Un cadre.',
   telephone: '06 12 34 56 78', moments: ['lun_soir', 'mer_midi'], consentement_sante: false, sante: 'Tendinite du genou en 2026',
 });
-const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
+const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
 
 // ─── Le contrôle des réponses ────────────────────────────────────────────────────────────────────────────────────────
 test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les huit blocs de la demande (le bloc « dispos » est retiré le 02/12)', () => {
@@ -85,7 +85,8 @@ test('une demande complète est lue ; la santé sans la case n’est ni lue ni g
   assert.equal(d.reponses.nom, 'Clara Test');
   assert.equal(d.reponses.volume_hebdo_actuel, '4h30');
   assert.equal(d.reponses.experience_trail, 'intermediaire');
-  assert.deepEqual(d.reponses.objectif, { kind: 'libre', nom: 'Trail de la Côte sauvage', date: '2027-03-14', distance_km: 18, dplus_m: 540 });
+  assert.equal(d.reponses.objectif_court, 'Le Trail de la Côte sauvage, le 14 mars 2027');
+  assert.ok(!('objectif' in d.reponses));
   assert.equal(d.telephone, '0612345678');
   assert.deepEqual(d.moments, ['lun_soir', 'mer_midi']);
   assert.equal(d.sante, null);
@@ -112,7 +113,7 @@ test('l’expérience du profil n’est pas redemandée ni redonnée ; sans prof
   assert.equal(connue.demande.reponses.experience_trail, null);
 });
 
-test('les refus : nom, année, téléphone, moments, course d’un autre compte, objectif', () => {
+test('les refus : nom, année, téléphone, moments, objectif à court terme', () => {
   const refus = (changement, options = OPTIONS) => regles.lireDemande({ ...ENVOI(), ...changement }, options);
   assert.equal(refus({ nom: 'C' }).ok, false);
   assert.equal(refus({ naissance: '88' }).ok, false);
@@ -125,17 +126,9 @@ test('les refus : nom, année, téléphone, moments, course d’un autre compte,
   assert.ok(refus({ jours: [], temps_seance: undefined, jour_sl: undefined }).ok);
   // Les critères ne sont plus posés (02/12) : une valeur quelconque est ignorée, jamais refusée ni gardée.
   assert.ok(refus({ critere_intensite: 'toujours' }).ok);
-  assert.equal(refus({ objectif: {} }).ok, false);
-  assert.equal(refus({ objectif: { kind: 'libre', nom: '' } }).ok, false);
-  assert.equal(refus({ objectif: { kind: 'libre', nom: 'X', date: '2027-02-30' } }).ok, false);
-  assert.equal(refus({ objectif: { kind: 'app', course_id: 'celle-d-un-autre' } }).ok, false);
-  assert.ok(refus({ objectif: { kind: 'aucune' } }).ok);
-});
-
-test('une course de l’app : le nom et la date viennent de la base, pas du navigateur', () => {
-  const courses = [{ id: 'c1', nom: 'Course du compte', date: '2027-05-01', distance_km: 42, dplus_m: 1800 }];
-  const r = regles.lireDemande({ ...ENVOI(), objectif: { kind: 'app', course_id: 'c1', nom: 'Faux nom' } }, { ...OPTIONS, coursesDuCompte: courses });
-  assert.deepEqual(r.demande.reponses.objectif, { kind: 'app', course_id: 'c1', nom: 'Course du compte', date: '2027-05-01', distance_km: 42, dplus_m: 1800 });
+  assert.equal(refus({ objectif_court: '' }).ok, false);
+  assert.equal(refus({ objectif_court: undefined }).ok, false);
+  assert.ok(refus({ objectif_moyen: '', objectif_long: '' }).ok);
 });
 
 test('le téléphone et les moments, à l’écran', () => {

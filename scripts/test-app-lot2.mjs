@@ -92,25 +92,13 @@ function base({ sansTable = false } = {}) {
   return lus;
 }
 
-test('les deux listes se lisent pour SON compte ; une course du calendrier passe le contrôle du serveur', async () => {
+test('les deux listes se lisent pour SON compte (le formulaire de la demande ne s’en sert plus depuis le 02/12)', async () => {
   const lus = base();
   const liste = await courses.coursesPourCoaching('u1');
   assert.deepEqual(lus.map((l) => l.slice(1)), [['compte_id', 'u1'], ['compte_id', 'u1']]);
   assert.deepEqual(liste.map((c) => c.id), ['d1', 's1']);
-  const envoi = {
-    nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', seances: '4', volume_hebdo_actuel: '5h',
-    sortie_longue_actuelle: '2h', terrain: ['tapis'], critere_intensite: 'parfois', critere_denivele: 'jamais', jours: ['mar'], temps_seance: '45_60', montre: 'gps_fc', nolio: 'sais_pas',
-    telephone: '06 12 34 56 78', moments: ['lun_soir'], objectif: { kind: 'app', course_id: 's1', nom: 'Faux nom' },
-  };
-  const options = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: liste };
-  const r = regles.lireDemande(envoi, options);
-  assert.ok(r.ok, r.message);
-  assert.deepEqual(r.demande.reponses.objectif,
-    { kind: 'app', course_id: 's1', nom: 'La Boucle des Marais', date: '2099-01-15', distance_km: 12, dplus_m: 110 });
-  assert.equal(regles.lireDemande({ ...envoi, objectif: { kind: 'app', course_id: 'celle-d-un-autre' } }, options).ok, false);
-  assert.match(lire('lib/app/actionsDemandesCoaching.ts'), /coursesDuCompte: courses,/);
-  assert.match(lire('lib/app/actionsDemandesCoaching.ts'), /await coursesPourCoaching\(acces\.compteId\)/);
-  assert.match(lire('app/app/coaching/page.tsx'), /await coursesPourCoaching\(acces\.compteId\)/);
+  assert.doesNotMatch(lire('lib/app/actionsDemandesCoaching.ts'), /coursesPourCoaching|coursesDuCompte/);
+  assert.doesNotMatch(lire('app/app/coaching/page.tsx'), /coursesPourCoaching/);
 });
 
 test('sans la table du calendrier : les dossiers seuls, comme avant, et une course d’un autre est refusée', async () => {
