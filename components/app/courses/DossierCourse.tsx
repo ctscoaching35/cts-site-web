@@ -13,10 +13,10 @@ import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
 import { Carte, LIEN, Surtitre } from '../Ui';
 import { nomDeLaCourse, pentesPourBarres, type Dossier } from '@/lib/app/courseLibre';
 import { dateLongue } from '@/lib/app/plan';
-import { lignesDeZones, lignesDesEtapes, nomDeZone, ORDRE_ZONES, texteAllure, texteFc } from '@/lib/app/dossierTexte';
+import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
 
 // Le dossier d'une course sans plan (lot B, maquette « Course » validée le 16/11/2026) : ce que la course demande au corps, l'effort
-// du jour J, les zones, une séance type par zone, la nutrition. Les phrases viennent du moteur (POST /v1/course-libre, textes AF
+// du jour J, les zones, la nutrition (la séance type par zone ira avec les tests, sur la page des zones). Les phrases viennent du moteur (POST /v1/course-libre, textes AF
 // du moteur 8.470), affichées telles qu'il les rend ; le site ne met que les titres de sections et les liens. Aucun texte ne
 // parle de « ta préparation » ni de « ton plan ».
 // Ce composant ne lit rien (ni session ni base) : le visiteur (dans son navigateur), le compte gratuit et l'acheteur (sur le
@@ -117,32 +117,6 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
           <p className="text-t-detail text-gris leading-relaxed">Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p>
           <Link href={profilHref} className={LIEN}>Faire un test ›</Link>
         </Carte>
-      )}
-
-      {/* Une séance type par zone : des exemples, jamais un programme (AF.7). */}
-      {r.seances_types.length > 0 && (
-        <Partie titre="Une séance type par zone">
-          <p className="font-semibold text-indigo">Des exemples, pas un programme.</p>
-          <div>
-            {[...r.seances_types].sort((a, b) => ORDRE_ZONES.indexOf(a.zone) - ORDRE_ZONES.indexOf(b.zone)).map((s) => (
-              <details key={s.code} className="border-t first:border-t-0 border-sauge">
-                <summary className="cursor-pointer min-h-12 flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-indigo">{nom(s.zone)}</span>
-                    <span className="block text-t-note text-gris">{s.code} · {s.duree_min} min</span>
-                  </span>
-                  <span aria-hidden className="text-gris">›</span>
-                </summary>
-                <div className="pb-3 space-y-2">
-                  <ul className="space-y-1 text-t-detail text-indigo">
-                    {lignesDesEtapes(s.etapes).map((l, i) => <li key={`${i}-${l}`}>{l}</li>)}
-                  </ul>
-                  <p className="text-t-detail leading-relaxed">{s.consigne}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </Partie>
       )}
 
     </>
