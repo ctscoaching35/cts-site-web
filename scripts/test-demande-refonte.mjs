@@ -258,12 +258,12 @@ test('enregistrerProfil (le coach) : les nouvelles clés traversent l’enregist
   assert.deepEqual([lu.profil.trail_montees, lu.profil.trail_fin], ['fort', 'faible']);
   assert.equal(lu.profil.freq_hebdo, '4');
 });
-test('modifierMonProfil (l’athlète) : les nouvelles clés traversent aussi, et les critères de son coach restent', () => {
+test('modifierMonProfil (l’athlète) : les nouvelles clés traversent aussi, et il change ses critères (02/12/2026)', () => {
   const lu = lireProfil(formulaire({ critere_intensite: 'jamais' }), 'ton', PROFIL_RICHE);
   assert.ok(lu.profil, lu.erreur);
   for (const k of ['volume_hebdo_actuel', 'sortie_longue_actuelle', 'glucides_cible']) assert.equal(lu.profil[k], PROFIL_RICHE[k], k);
   assert.deepEqual(lu.profil.avant_appel, AVANT_APPEL);
-  assert.equal(lu.profil.critere_intensite, 'regulier', 'l’athlète ne change pas les critères');
+  assert.equal(lu.profil.critere_intensite, 'jamais', 'l’athlète change ses critères');
 });
 test('les points trail que le formulaire ne pose pas restent aussi', () => {
   const lu = lireProfil(formulaire({}, ['trail_montees', 'trail_descentes', 'trail_technique', 'trail_fin']), 'son', PROFIL_RICHE);

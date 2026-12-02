@@ -341,7 +341,7 @@ test('configuration du nouveau moteur : sans formats par niveau ni fréquence mi
   assert.equal(plan.referenceExigee(c, sans), null, 'plus de course de référence exigée');
 });
 
-// ─── La fiche du coaché : les deux critères que le coach remplit (entrée 183, 23/11/2026) ───────────
+// ─── Les deux critères, remplis par le coach sur la fiche (entrée 183, 23/11/2026) et par le coaché (02/12/2026) ───────────
 
 const formulaireFiche = (champs) => {
   const f = new FormData();
@@ -371,17 +371,22 @@ test('fiche : un critère sans réponse manque, et il vaut « jamais » ; une va
   assert.equal(criteres.SANS_CRITERE, 'Pas renseigné : compte comme « Jamais »');
 });
 
-test('fiche : l’athlète n’a pas ces menus, et garde ceux de son coach quand il enregistre son profil', () => {
+test('profil : le coaché remplit aussi ses deux critères (02/12/2026, remplace l’entrée 183), le coach garde ses menus sur la fiche', () => {
   const ancien = { critere_intensite: 'regulier', critere_denivele: 'parfois' };
   const lu = profilDeLaFiche({ critere_intensite: 'jamais', critere_denivele: 'jamais' }, 'ton', ancien).profil;
-  assert.equal(lu.critere_intensite, 'regulier', 'ce que le formulaire de l’athlète enverrait ne change rien');
-  assert.equal(lu.critere_denivele, 'parfois');
+  assert.equal(lu.critere_intensite, 'jamais', 'sa réponse l’emporte sur celle d’avant');
+  assert.equal(lu.critere_denivele, 'jamais');
   const sansCoach = profilDeLaFiche({ critere_intensite: 'regulier' }, 'ton', {}).profil;
-  assert.ok(!('critere_intensite' in sansCoach));
+  assert.equal(sansCoach.critere_intensite, 'regulier', 'lu pour « ton » comme pour « son »');
+  assert.ok(!('critere_denivele' in sansCoach), 'jamais répondu : absent (le moteur dit « jamais »)');
   assert.ok(!('critere_intensite' in profilDeLaFiche({}, 'ton', null).profil));
+  const garde = profilDeLaFiche({}, 'ton', ancien).profil;
+  assert.deepEqual([garde.critere_intensite, garde.critere_denivele], ['regulier', 'parfois'], 'un formulaire qui ne les pose pas garde ceux d’avant');
   const f = lire('components/app/ProfilAthlete.tsx');
-  assert.match(f, /\{!moi && \(\s*<fieldset[^>]*>\s*<legend[^>]*>\{TITRE_CRITERES_FICHE\}/, 'les menus ne sont posés qu’au coach');
-  assert.ok(f.includes('name={q.champ}') && f.includes('<option value="">{SANS_CRITERE}</option>'));
+  assert.ok(!/\{!moi && \(\s*<fieldset[^>]*>\s*<legend[^>]*>\{TITRE_CRITERES_FICHE\}/.test(f), 'les menus ne sont plus réservés au coach');
+  assert.ok(f.includes('{moi ? TITRE_CRITERES_MOI : TITRE_CRITERES_FICHE}') && f.includes('{moi ? q.question : q.fiche}'));
+  assert.ok(f.includes("{moi ? 'Choisis' : SANS_CRITERE}"));
+  assert.ok(f.includes('name={q.champ}'));
 });
 
 test('fiche : le coach relit les critères remplis ; l’athlète ne les voit pas sur sa carte ; le questionnaire d’un objectif les reprend', () => {
