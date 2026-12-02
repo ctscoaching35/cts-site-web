@@ -124,8 +124,11 @@ const lire = (f) => readFileSync(new URL(`../lib/app/${f}`, import.meta.url), 'u
 test('les fichiers migrés appellent le dossier avec le bon « par »', () => {
   const attendu = {
     'actionsCoaching.ts': ["'coach'"], 'actionsObjectifs.ts': ["'athlete'"], 'actionsZones.ts': ["'athlete'"], 'reperesNolio.ts': ["'nolio'"],
-    'actionsSuivi.ts': ["'coach'"], 'actionsDemandesCoaching.ts': ["'demande'"], 'ecriture.ts': ["'nolio'", "'dimanche'"], 'passagesV9.ts': ["'dimanche'"],
+    'actionsSuivi.ts': ["'coach'"], 'actionsDemandesCoaching.ts': ["'demande'"], 'ecriture.ts': ["'nolio'", "'dimanche'"],
   };
+  // passagesV9.ts : la réponse du dimanche passe par `garderLaReponseDuDimanche` (dossier.ts, par « dimanche »), un seul code (test-dossier-semaine-reponse.mjs).
+  assert.match(lire('passagesV9.ts'), /garderLaReponseDuDimanche\(/);
+  assert.match(lire('dossier.ts'), /modifierDossier\([^;]*'dimanche'/s);
   for (const [f, pars] of Object.entries(attendu)) {
     const t = lire(f);
     assert.match(t, /from '\.\/dossier'/, f);
