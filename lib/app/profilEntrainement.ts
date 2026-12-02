@@ -1,7 +1,7 @@
 /**
  * Le profil d'entraînement d'un coaché (PO1, décisions coach des 19 et 20/10/2026) : niveau, terrain, jours disponibles,
  * jour de la sortie longue, séances par semaine. Rempli d'abord, à part des objectifs (décision coach du 23/10/2026) ;
- * son niveau tiré de deux faits (lib/app/niveau.ts), ou choisi par le coach (niveau_coach), qui l'emporte. Celui de sa fiche s'il a été modifié (par lui ou son coach), sinon celui
+ * son niveau n'est plus saisi (décision du coach du 02/12/2026 : le moteur 9.x ne le lit plus) ; celui déjà enregistré reste. Celui de sa fiche s'il a été modifié (par lui ou son coach), sinon celui
  * de son dernier objectif. Il ne sert qu'à ses prochains objectifs ; sa semaine s'ajuste chaque dimanche par son
  * questionnaire. Une seule règle de lecture et de vérification, pour le coach et pour l'athlète. Côté serveur seulement.
  */
@@ -12,7 +12,6 @@ import { API_URL, lireTemps, textes } from '@/lib/plan';
 import { CLES_GARDEES } from './avantAppel';
 import { QUESTIONS_COACHING } from './coachingRegles';
 import { enTetesMoteur } from './cleMoteur';
-import { niveauDesFaits, texteDesFaits } from './niveau';
 import { ACCENTS } from './accentFond';
 import { ficheDuCompte } from './demandes';
 import { clientServeur, clientService } from './supabase';
@@ -20,7 +19,7 @@ import { enHeures } from './tableau';
 
 // Typé comme les textes et listes que le code lit ; la seule clé qui est un objet, `avant_appel` (lib/app/avantAppel.ts), n'est lue que par lui et traverse sans être lue ici.
 export type ProfilEntrainement = Record<string, string | string[]>;
-// Les réponses qui partent au questionnaire d'un objectif ; les deux faits du niveau et le choix du coach restent ici.
+// Les réponses qui partent au questionnaire d'un objectif (le niveau, s'il a été enregistré avant le 02/12/2026) ; les deux faits du niveau et le choix du coach restent ici.
 // Le tapis qui monte (FT3-1, décision coach du 01/11/2026) part aussi : facultatif, dans le profil (jsonb), sans migration.
 // La côte en minutes (décision du coach du 23/11/2026, entrée 188) aussi : `cote_min`, à côté de `terrain`, l'ancien terrain à quatre
 // valeurs qu'elle donne et que lit encore le moteur en ligne (lib/cote.ts).
@@ -30,6 +29,8 @@ export type ProfilEntrainement = Record<string, string | string[]>;
 // par heure (`glucides_cible`), « Avant l'appel » (`avant_appel`) et les quatre points trail (`trail_*`) restent dans le dossier. Les envoyer au moteur est l'étape 5 :
 // ne pas les ajouter ici sans la décision du coach. Ils traversent un enregistrement du profil (CLES_GARDEES, lireProfil).
 const CLES = ['niveau', 'terrain', 'cote_min', 'tapis', 'critere_intensite', 'critere_denivele', 'jours_disponibles', 'jour_sl', 'freq_hebdo'];
+// Le niveau d'avant le 02/12/2026 et ses deux faits : plus saisis, gardés tels quels par un enregistrement (lireProfil).
+const CLES_DU_NIVEAU = ['niveau', 'anciennete', 'entrainement', 'niveau_coach'] as const;
 const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
 export async function profilDeLaFiche(athleteId: string): Promise<ProfilEntrainement> {
@@ -58,8 +59,8 @@ function ligneDeLaCote(profil: ProfilEntrainement): [string, string | undefined]
   return minutes ? ['Plus longue côte', minutes] : ['Terrain', textes.terrain.options.find((o) => o.valeur === profil.terrain)?.titre];
 }
 
-// Le profil en clair : « Niveau », « Terrain », « Semaine habituelle ». pourCoach : le niveau qu'il a choisi, à côté
-// de celui des faits.
+// Le profil d'un coaché en clair : « Plus longue côte », « Semaine habituelle ». Plus de ligne « Niveau » (décision du coach du 02/12/2026 :
+// le moteur 9.x ne le lit plus, les deux critères l'ont remplacé ; un niveau déjà enregistré reste dans le profil, sans être affiché).
 // Ses points forts et faibles en trail, quand il les a donnés (ils remplacent alors la réponse d'avant) ; null sans réponse.
 function lignesDesPoints(profil: ProfilEntrainement): [string, string][] | null {
   const points = pointsSaisis((champ) => profil[champ]);
@@ -69,15 +70,7 @@ function lignesDesPoints(profil: ProfilEntrainement): [string, string][] | null 
 
 export function lignesDuProfil(profil: ProfilEntrainement, pourCoach = false): [string, string][] {
   const jours = Array.isArray(profil.jours_disponibles) ? profil.jours_disponibles : [];
-  const faits = texteDesFaits(profil.anciennete, profil.entrainement);
-  const desFaits = titreNiveau(niveauDesFaits(profil.anciennete, profil.entrainement));
-  const niveau = titreNiveau(profil.niveau) ?? '—';
   return [
-    ['Niveau', profil.niveau_coach && pourCoach
-      ? `${niveau}, choisi par toi${desFaits ? ` · d’après ses réponses : ${desFaits.toLowerCase()} (${faits})` : ''}`
-      : profil.niveau_coach ? `${niveau}, choisi par ton coach`
-      : faits && pourCoach ? `${niveau}, proposé d’après ses réponses (${faits})`
-      : faits ? `${niveau} · ${faits}` : niveau],
     // Ses deux critères, pour le coach, quand il les a remplis (sans réponse, ils valent « jamais »).
     ...(pourCoach ? CRITERES.filter((q) => estReponseCritere(profil[q.champ])).map((q) => [q.fiche, titreReponse(String(profil[q.champ]))] as [string, string]) : []),
     [ligneDeLaCote(profil)[0], (ligneDeLaCote(profil)[1] ?? '—') + (profil.tapis === 'oui' ? ' · un tapis qui monte' : '')],
@@ -141,16 +134,15 @@ export async function plafondsDeSeances(): Promise<Record<string, number>> {
   } catch { return {}; }
 }
 
-// Le profil d'un formulaire, vérifié : le profil, ou la phrase de ce qui manque. pour : « son » (le coach, qui peut
-// choisir le niveau : niveau_coach, vide pour celui des faits), « ton » (l'athlète, qui garde le choix de son coach,
-// pris dans ancien).
+// Le profil d'un formulaire, vérifié : le profil, ou la phrase de ce qui manque. pour : « son » (le coach), « ton » (l'athlète).
+// PLUS DE NIVEAU (décision du coach du 02/12/2026) : ni le coach ni l'athlète ne le saisissent, et il n'est plus exigé. Celui déjà
+// enregistré (niveau, anciennete, entrainement, niveau_coach) reste tel quel, pris dans ancien : le moteur 8.x et la saison de fond le
+// lisent encore (repli « intermediaire » sans lui). Sans niveau, le plafond de séances est 7 (le moteur 9.x fixe lui-même plancher et
+// plafond par les critères).
 export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilEntrainement | null, plafonds: Record<string, number> = {}): { profil: ProfilEntrainement } | { erreur: string } {
-  const anciennete = String(form.get('anciennete') ?? '');
-  const entrainement = String(form.get('entrainement') ?? '');
-  const choix = pour === 'son' ? String(form.get('niveau_coach') ?? '') : String(ancien?.niveau_coach ?? '');
-  const niveauCoach = textes.niveau.options.some((o) => o.valeur === choix) ? choix : '';
-  const faits = niveauDesFaits(anciennete, entrainement);
-  const niveau = niveauCoach || faits || '';
+  const niveauGarde: ProfilEntrainement = Object.fromEntries(CLES_DU_NIVEAU.filter((k) => typeof ancien?.[k] === 'string' && ancien[k] !== '')
+    .map((k) => [k, ancien![k] as string]));
+  const niveau = typeof niveauGarde.niveau === 'string' ? niveauGarde.niveau : '';
   // La plus longue côte, en minutes (23/11/2026), d'au moins 1 (24/11/2026) ; l'ancien terrain, que lit le moteur en ligne, s'en déduit.
   const cote = lireCote(form.get('cote_min'));
   const terrain = terrainDeLaCote(cote);
@@ -187,20 +179,15 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     const v = form.has(q.champ) ? form.get(q.champ) : ancien?.[q.champ];
     return estReponseCritere(v) ? [[q.champ, v]] : [];
   }));
-  if (!niveau) return { erreur: pour === 'son'
-    ? 'Réponds aux deux questions de son niveau, ou choisis-le.'
-    : 'Réponds aux deux questions de ton niveau.' };
   if (cote === null || !terrain) return { erreur: pour === 'son' ? TEXTES_COTE.illisibleSa : TEXTES_COTE.illisible };
   if (!jours.length || !jours.includes(jourSl)) return { erreur: `Coche ${ses} jours disponibles, dont celui de ${pour === 'son' ? 'sa' : 'ta'} sortie longue.` };
   if (!Number.isInteger(freq) || freq < 1 || freq > Math.min(7, jours.length))
     return { erreur: `Le nombre de séances doit tenir dans ${ses} jours disponibles.` };
-  // Le plafond de séances du niveau, lu dans /v1/config (7 sans la valeur) : le moteur l'aurait refusé à l'objectif.
-  const plafond = Math.min(7, plafonds[niveau] ?? 7);
-  if (freq > plafond) return { erreur: pour === 'son'
-    ? `À ce niveau, ${plafond} séances par semaine au plus : choisis-en ${plafond}, ou change son niveau.`
-    : `À ton niveau, ${plafond} séances par semaine au plus : choisis-en ${plafond}. Ton coach peut revoir ton niveau.` };
+  // Le plafond de séances d'un niveau déjà enregistré, lu dans /v1/config (7 sans la valeur, ou sans niveau).
+  const plafond = Math.min(7, (niveau && plafonds[niveau]) || 7);
+  if (freq > plafond) return { erreur: `${plafond} séances par semaine au plus : choisis-en ${plafond}.` };
   return { profil: {
-    niveau, ...(faits ? { anciennete, entrainement } : {}), ...(niveauCoach ? { niveau_coach: niveauCoach } : {}),
+    ...niveauGarde,
     terrain, cote_min: String(cote), tapis: tapis ? 'oui' : 'non', ...criteres, jours_disponibles: jours, jour_sl: jourSl, freq_hebdo: String(freq),
     ...(ACCENTS.some(([cle]) => cle === cout) ? { cout_trail: cout } : {}),
     ...points, ...durees, ...gardees,

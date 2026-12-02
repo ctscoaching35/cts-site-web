@@ -99,7 +99,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
           <Carte className="space-y-3">
             <Surtitre>Ton profil de coureur, d’abord</Surtitre>
             <p className="text-t-texte text-gris leading-relaxed">
-              Une seule fois : ton niveau et ta semaine habituelle. Tes prochains objectifs ne demanderont plus que ta
+              Une seule fois : ta semaine habituelle. Tes prochains objectifs ne demanderont plus que ta
               course et ta charge du moment. Tu le retrouves dans ton onglet Profil.
             </p>
             <ProfilAthlete profil={await profilDeLaFiche(fiche.id)} pourMoi rafraichir pointDuDimanche={v9} />

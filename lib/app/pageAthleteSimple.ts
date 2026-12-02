@@ -188,8 +188,10 @@ export const pointsAVenir = (points: Point[]): Point[] => points.filter((p) => g
 
 type Reponses = Record<string, unknown> | null | undefined;
 
-// Les cinq réponses sans lesquelles une saison ne part pas (la même règle que le point « Profil à remplir » : lib/app/espaceCoach.ts).
-const REPONSES_DU_PROFIL = ['niveau', 'terrain', 'jour_sl', 'freq_hebdo', 'jours_disponibles'];
+// Les réponses sans lesquelles une saison ne part pas : LA règle du « profil rempli », seule, que lisent aussi le point « Profil à remplir »
+// (lib/app/espaceCoach.ts), la fiche du coach et la sortie de l'attente du profil (lib/app/actionsCoaching.ts). Plus le niveau (décision du
+// coach du 02/12/2026 : ni saisi ni lu par le moteur 9.x ; le 8.x et la saison de fond prennent « intermediaire » sans lui).
+export const REPONSES_DU_PROFIL = ['terrain', 'jour_sl', 'freq_hebdo', 'jours_disponibles'] as const;
 export const profilEstRempli = (profil: Reponses): boolean => REPONSES_DU_PROFIL.every((k) => profil?.[k] !== undefined && String(profil[k]).length > 0);
 
 // Les trois parties de la carte où un lien peut mener (lib/app/testsASaisir.ts) : sa côte, son tapis et ses critères ; son test ; ses repères.

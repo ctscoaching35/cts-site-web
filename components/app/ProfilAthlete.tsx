@@ -1,10 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { enregistrerProfil, type EtatCoach } from '@/lib/app/actionsCoaching';
 import { modifierMonProfil } from '@/lib/app/actionsObjectifs';
-import { ANCIENNETES, ENTRAINEMENTS, niveauDesFaits } from '@/lib/app/niveau';
 import { ACCENTS } from '@/lib/app/accentFond';
 import ChoixPointsTrail from './ChoixPointsTrail';
 import { pointsTrail, TEXTES_TRAIL } from '@/lib/app/pointsTrail';
@@ -18,8 +17,9 @@ const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dim
 
 // PO1 : le profil d'un athlète coaché, modifié à part de ses objectifs, sur sa fiche : par son coach (athleteId), ou par
 // lui-même dans son onglet Profil (pourMoi ; décision coach du 20/10/2026). Rempli d'abord, avant tout objectif
-// (décision coach du 23/10/2026) : rafraichir recharge la page une fois enregistré, pour passer à la course. Le niveau,
-// tiré de deux faits (lib/app/niveau.ts) ; le coach peut le choisir, et son choix l'emporte.
+// (décision coach du 23/10/2026) : rafraichir recharge la page une fois enregistré, pour passer à la course.
+// PLUS DE NIVEAU (décision du coach du 02/12/2026, « je ne veux que les questions qui vont nous intéresser pour le moteur ») : le moteur 9.x
+// ne le lit plus, les deux critères l'ont remplacé ; ni saisi ni affiché ici, les valeurs déjà enregistrées restent (lireProfil).
 // pointDuDimanche : vrai sous le moteur 9.0 (le questionnaire de la semaine s'appelle « Ton point du dimanche »), choisi par la page, côté serveur.
 // manquants : les clés « À compléter » du coaché (lib/app/aCompleter.ts) ; chacune porte un repère à côté de son champ, dont l'id est son ancre.
 export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [] }: {
@@ -31,14 +31,9 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
   useEffect(() => {
     if (rafraichir && etat?.ok) router.refresh();
   }, [rafraichir, etat, router]);
-  const [anciennete, setAnciennete] = useState(String(profil.anciennete ?? ''));
-  const [entrainement, setEntrainement] = useState(String(profil.entrainement ?? ''));
-  const [choix, setChoix] = useState(String(profil.niveau_coach ?? ''));
   const moi = pourMoi || !athleteId;
   // La réponse d'avant, à quatre cases, d'un profil sans minutes.
   const avant = profil.cote_min ? null : textes.terrain.options.find((o) => o.valeur === profil.terrain);
-  const titre = (n: string | null) => textes.niveau.options.find((o) => o.valeur === n)?.titre;
-  const desFaits = titre(niveauDesFaits(anciennete, entrainement));
   const jours = Array.isArray(profil.jours_disponibles) ? profil.jours_disponibles : [];
   const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
   // Le repère d'un champ « à compléter » (seulement ceux que la page signale, donc jamais pour le coach).
@@ -48,43 +43,6 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
   const ancre = (cle: string) => ({ id: ancreDuChamp(cle) });
   return (
     <form action={action} onReset={(e) => e.preventDefault()} className="space-y-3.5">
-      <fieldset className="space-y-2.5">
-        <legend className="text-t-detail font-bold text-indigo">{moi ? 'Ton niveau' : 'Son niveau'}{repere('niveau')}</legend>
-        <label {...ancre('niveau')} className="block text-xs font-semibold text-indigo scroll-mt-24">
-          {moi ? 'Depuis combien de temps cours-tu régulièrement ?' : 'Depuis combien de temps court-il régulièrement ?'}
-          <span className="block font-normal text-gris">Au moins deux fois par semaine, sans arrêt de plus de 3 mois.</span>
-          <select name="anciennete" value={anciennete} onChange={(e) => setAnciennete(e.target.value)} className={champ} required={moi || !choix}>
-            <option value="" disabled>Choisis</option>
-            {ANCIENNETES.map((o) => <option key={o.valeur} value={o.valeur}>{o.titre}</option>)}
-          </select>
-        </label>
-        <div role="radiogroup" aria-label={moi ? 'Ton entraînement' : 'Son entraînement'}>
-          <div className="text-xs font-semibold text-indigo">{moi ? 'Ton entraînement' : 'Son entraînement'}</div>
-          <div className="mt-1.5 space-y-1.5">
-            {ENTRAINEMENTS.map((o) => (
-              <label key={o.valeur} className="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-champ border border-indigo/20 bg-white text-sm text-indigo has-[:checked]:border-teal has-[:checked]:bg-sauge">
-                <input type="radio" name="entrainement" value={o.valeur} checked={entrainement === o.valeur}
-                  onChange={() => setEntrainement(o.valeur)} required={moi || !choix} className="accent-teal" />
-                {o.titre}
-              </label>
-            ))}
-          </div>
-        </div>
-        {moi ? (
-          <p className="text-t-detail text-indigo" role="status">
-            {profil.niveau_coach
-              ? <>Ton niveau, choisi par ton coach : <b>{titre(String(profil.niveau_coach))}</b>.</>
-              : desFaits ? <>Ton niveau : <b>{desFaits}</b>. Je le relis.</> : 'Tes deux réponses donnent ton niveau.'}
-          </p>
-        ) : (
-          <label className="block text-xs font-semibold text-indigo">Son niveau
-            <select name="niveau_coach" value={choix} onChange={(e) => setChoix(e.target.value)} className={champ}>
-              <option value="">{desFaits ? `D’après ses réponses : ${desFaits.toLowerCase()}` : 'D’après ses réponses'}</option>
-              {textes.niveau.options.map((o) => <option key={o.valeur} value={o.valeur}>{o.titre}, choisi par toi</option>)}
-            </select>
-          </label>
-        )}
-      </fieldset>
       {/* Les deux critères : le coach les remplit sur la fiche, et le coaché aussi, dans son profil, avec les questions du plan (décision du
           coach du 02/12/2026, qui remplace l'entrée 183 du 23/11/2026 : le coach seul). Sans réponse, ils valent « jamais ». TEXTES : BROUILLONS. */}
       <fieldset className="space-y-2.5">

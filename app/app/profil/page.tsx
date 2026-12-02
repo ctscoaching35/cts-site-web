@@ -96,7 +96,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     vitesse_critique: profil.vc_ms !== null ? `${allure(profil.vc_ms)} /km` : null,
     fc_seuil2: profil.fc_seuil2 !== null ? `${profil.fc_seuil2} bpm` : null,
   };
-  // Ce qu'il a rempli : un coaché, tout son profil (lignesDuProfil, qui dit aussi d'où vient le niveau) ; un acheteur, les
+  // Ce qu'il a rempli : un coaché, tout son profil (lignesDuProfil ; plus de niveau depuis le 02/12/2026) ; un acheteur, les
   // réponses de son questionnaire. Puis ce qui se mesure, en lecture seule.
   const vide = Boolean(entrainement && Object.keys(entrainement).length === 0);
   // « À compléter » (étape 7 du dossier unique, 02/12/2026) : ce que le moteur attend et qui manque, pour un coaché seulement (jamais un
@@ -118,7 +118,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
       {/* Rempli d'abord, avant le premier objectif (décision coach du 23/10/2026) : vide, son formulaire ouvert. */}
       {vide && (
         <p className="pt-1 text-t-detail leading-relaxed text-gris">
-          À remplir une fois, avant ta première course : ton niveau et ta semaine habituelle. Tes objectifs ne
+          À remplir une fois, avant ta première course : ta semaine habituelle. Tes objectifs ne
           demanderont ensuite que ta course et ta charge du moment.
         </p>
       )}

@@ -112,7 +112,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
               : court
               ? 'Son profil est déjà rempli : seules sa charge du moment et la course sont demandées.'
               : suite
-              ? 'Son profil de coureur d’abord, une seule fois : son niveau et sa semaine habituelle. Sa course ensuite.'
+              ? 'Son profil de coureur d’abord, une seule fois : sa semaine habituelle. Sa course ensuite.'
               : 'Remplis le questionnaire avec ses réponses. L’objectif se crée sans paiement et rejoint ton espace coach.'}
           </p>
           {suite && !aModifier && !demande && (

@@ -95,7 +95,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
       // Validé par le coach le 08/11/2026 (avant : « Ton niveau et ta semaine habituelle, une seule fois : tes objectifs
       // partent de lui. »).
       : { fait: false, titre: 'Remplis ton profil de coureur', texte: (
-        <>Ton niveau, ton terrain et ta semaine habituelle : un mémo pour ton coach, pas un engagement. Tu peux le modifier quand tu veux.{' '}
+        <>Ton terrain et ta semaine habituelle : un mémo pour ton coach, pas un engagement. Tu peux le modifier quand tu veux.{' '}
           <Link href={lienProfil} className="font-bold text-teal whitespace-nowrap">Le remplir ›</Link></>
       ) },
     accord

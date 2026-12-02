@@ -32,6 +32,7 @@ import { athletesNolio, ErreurNolio, nolioConfigure, type AthleteNolio } from '.
 import { faiteSansRpe } from './resumeSemaine';
 import { apresLePassage, lundiDeLaSemainePassee, lundiQuiVient } from './semainesDuDimanche';
 import { clientService } from './supabase';
+import { profilEstRempli } from './pageAthleteSimple';
 import { debutDeLObjectif, jaugeDuPlan, weekEndChoc, type Montee, type Verdict } from './tableau';
 
 export type LigneAthlete = {
@@ -357,8 +358,7 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
     }
     // Sans objectif ni profil de coureur (25/10/2026 : 4 saisons de fond refusées en silence par le moteur, faute de
     // niveau, de terrain, de jour de sortie longue ou de nombre de séances) : sa saison ne peut pas partir.
-    const profilComplet = ['niveau', 'terrain', 'jour_sl', 'freq_hebdo', 'jours_disponibles']
-      .every((k) => a.profil?.[k] !== undefined && String(a.profil[k]).length > 0);
+    const profilComplet = profilEstRempli(a.profil);
     if (a.programmation !== 'main' && a.nolio_athlete_id && !a.objectifs.length && !profilComplet) {
       aRegarder.push({ niveau: 'bloque', genre: 'profil', cle: `profil:${a.id}`, athlete: a.nom, action: 'Son profil ›',
         href: `/app/coach/athlete/${a.id}#son-profil`, texte: 'profil de coureur à remplir : sa saison de fond ne peut pas partir sans lui.' });

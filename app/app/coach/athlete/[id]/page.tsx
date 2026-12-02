@@ -265,7 +265,7 @@ export default async function PageAthlete({ params, searchParams }: {
   const enRoute = semaines.length > 0;
   const partie = semaines.length > 0 && semaines.every((x) => x.etat === 'ecrite' || (x.etat === 'pas_partie' && x.laissee));
   const messages = points.filter((p) => p.genre === 'commentaire' || p.genre === 'mot').length;
-  const profilRempli = ['niveau', 'terrain', 'jour_sl', 'freq_hebdo', 'jours_disponibles'].every((k) => profil[k] !== undefined && String(profil[k]).length > 0);
+  const profilRempli = profilEstRempli(profil);
   const revue: { ok: boolean; texte: string; ancre: string }[] = [
     { ok: !fenetre || !enRoute || partie, ancre: '#semaine-qui-arrive', texte: `Sa semaine qui arrive : ${aLaMain ? 'à la main' : !enRoute ? 'rien à écrire'
       : !fenetre ? 's’écrit dimanche soir' : partie ? `partie${retouchee ? ', retouchée par toi' : ''}` : 'pas partie'}` },
@@ -805,7 +805,7 @@ export default async function PageAthlete({ params, searchParams }: {
                 <Surtitre>Son profil de coureur</Surtitre>
                 {profilVide ? (
                   <p className="pt-1 text-[0.8125rem] leading-relaxed text-[#4A4866]">
-                    À remplir avant son premier objectif : son niveau et sa semaine habituelle. Ses objectifs ne demanderont
+                    À remplir avant son premier objectif : sa semaine habituelle. Ses objectifs ne demanderont
                     ensuite que sa course et sa charge du moment. Invité dans l’app, il peut aussi le remplir lui-même.
                   </p>
                 ) : (

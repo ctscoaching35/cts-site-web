@@ -11,8 +11,9 @@ export const metadata: Metadata = { title: 'Le profil du coaché (essai)' };
 // L'onglet Profil d'un coaché (étape 7 du dossier unique, 02/12/2026), montré avec deux profils INVENTÉS : aucune base, aucun réseau,
 // aucune donnée réelle. L'un a des réponses manquantes (« À compléter » et ses repères), l'autre est complet (rien ne s'affiche).
 // Enregistrer ne garde rien (pas de session). Page de travail : développement seulement (404 en production), comme /app/trame/identite.
+// Plus de niveau (décision du coach du 02/12/2026) : ni demandé, ni dans « À compléter ».
 const INCOMPLET: Record<string, string | string[]> = {
-  niveau: 'intermediaire', anciennete: '2_5', entrainement: 'plan', critere_intensite: 'parfois',
+  critere_intensite: 'parfois',
   jours_disponibles: ['mardi', 'jeudi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '3',
 };
 const COMPLET: Record<string, string | string[]> = {

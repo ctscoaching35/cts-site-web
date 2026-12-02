@@ -4,13 +4,12 @@
  * Sur le modèle de `champsManquants` (lib/app/identiteAthlete.ts, côté coach), qu'elle ne remplace pas. Pur : aucun réseau, aucune base.
  *
  * Ce que le moteur attend (obligatoire, ou une valeur par défaut qui peut mal faire) : les deux critères, la plus longue côte, le volume par
- * semaine et la plus longue sortie, les jours disponibles, le jour de la sortie longue, le nombre de séances, le niveau (ancienneté et
- * entraînement, ou le choix du coach). JAMAIS ici, car facultatifs : le tapis, les points forts et faibles en trail, les tests.
+ * semaine et la plus longue sortie, les jours disponibles, le jour de la sortie longue, le nombre de séances. Plus le niveau
+ * (décision du coach du 02/12/2026 : le moteur 9.x ne le lit plus, les deux critères l'ont remplacé). JAMAIS ici, car facultatifs : le tapis, les points forts et faibles en trail, les tests.
  * Un acheteur de plan ou un compte gratuit : rien (coache faux). TEXTES : BROUILLONS.
  */
 import { coteEnClair } from '../cote';
 import { CRITERES, estReponseCritere } from '../criteres';
-import { niveauDesFaits } from './niveau';
 
 export type ElementACompleter = { cle: string; libelle: string; ancre: string };
 
@@ -22,7 +21,6 @@ export const TEXTES_A_COMPLETER = {
 
 // Les libellés, dans l'ordre du formulaire.
 export const LIBELLES_A_COMPLETER: Record<string, string> = {
-  niveau: 'Depuis quand tu cours et comment tu t’entraînes',
   critere_intensite: 'Tes séances de fractionné ou de seuil',
   critere_denivele: 'Tes sorties avec du dénivelé',
   cote_min: 'Ta plus longue côte',
@@ -43,7 +41,6 @@ export function aCompleter(profil: Record<string, unknown> | null | undefined, c
   const jours = Array.isArray(p.jours_disponibles) ? p.jours_disponibles.filter((j) => typeof j === 'string' && j) : [];
   const freq = Number(p.freq_hebdo);
   const manque: Record<string, boolean> = {
-    niveau: !texte(p.niveau_coach) && niveauDesFaits(String(p.anciennete ?? ''), String(p.entrainement ?? '')) === null,
     ...Object.fromEntries(CRITERES.map((q) => [q.champ, !estReponseCritere(p[q.champ])])),
     cote_min: coteEnClair(p.cote_min) === null,
     jours_disponibles: jours.length === 0,
