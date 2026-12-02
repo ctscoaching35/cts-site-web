@@ -19,6 +19,7 @@ import { profilEstRempli } from './pageAthleteSimple';
 import { lireNouveauCoache } from './messageAccord';
 import { messageAuCoach, pasEncoreSonAccordAuCoach, profilEnregistre, soucisAuCoach } from './erreursDuCoach';
 import { moteurEstV9 } from './moteurEnLigne';
+import { QUESTIONS_COACHING } from './coachingRegles';
 import { clientService } from './supabase';
 import { modifierDossier, modifierLesChamps, noterPourLeCoach } from './dossier';
 
@@ -406,6 +407,23 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
   const { allure } = await import('./zones');
   return { ok: true, message: `C’est enregistré : vitesse critique à ${allure(vc_ms)}/km. Ses prochaines semaines et ses zones la prennent en repère.${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}`,
     ...(vc.avertissement ? { avertissement: vc.avertissement } : {}) };
+}
+
+// « Avant l'appel » (carte d'identité) : ses huit champs, fusionnés dans le profil ENTIER du dossier (rien d'autre n'y est touché ; tracé « par toi »). Jamais envoyé
+// au moteur. Refusé si la fiche n'est pas à ce coach.
+export async function modifierAvantAppel(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
+  const coach = await coachConnecte();
+  if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
+  const { lireFormAvantAppel, profilAvecAvantAppel } = await import('./avantAppel');
+  const { profilDeLaFiche } = await import('./profilEntrainement');
+  const lu = lireFormAvantAppel(form, Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric' }).format(new Date())));
+  if ('erreur' in lu) return { ok: false, message: lu.erreur };
+  if (!(await ficheAthlete(coach.compteId, athleteId))) return { ok: false, message: 'Athlète introuvable.' };
+  const profil = profilAvecAvantAppel(await profilDeLaFiche(athleteId), lu.avant);
+  const { error } = await modifierDossier(clientService(), athleteId, 'profil', profil, 'coach', coach.compteId);
+  if (error) return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
+  revalidatePath(`/app/coach/athlete/${athleteId}`);
+  return { ok: true, message: QUESTIONS_COACHING.avantAppel.carte.enregistre };
 }
 
 // Ses notes (carte d'identité, « Ce que tu décides ») : un texte libre que le coach seul lit, gardé dans le dossier de sa fiche

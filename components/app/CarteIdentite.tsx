@@ -7,7 +7,9 @@ import VoletModifier from '@/components/app/VoletModifier';
 import { renommerAthlete } from '@/lib/app/actionsCoaching';
 import { allureDepuisVitesse } from '@/lib/app/allureCoach';
 import { derniereModif, etiquetteModif, type DossierLu } from '@/lib/app/dossier';
-import { A_REMPLIR, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
+import AvantAppelCoach from '@/components/app/AvantAppelCoach';
+import { QUESTIONS_COACHING } from '@/lib/app/coachingRegles';
+import { A_REMPLIR, blocAvantAppel, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
 import c from './carteIdentite.module.css';
 
 // Les lignes d'un bloc : le libellé, la valeur (ou « à remplir »), et en petit sa date et son auteur (ou une note).
@@ -29,7 +31,7 @@ function Lignes({ lignes }: { lignes: LigneIdentite[] }) {
 
 /**
  * LA CARTE D'IDENTITÉ DE L'ATHLÈTE (étape 3 du dossier unique, 02/12/2026), en haut de la page du coaché dans l'espace coach :
- * son dossier en trois blocs, chaque valeur avec sa date et son auteur, et un bouton « Modifier » par bloc qui ouvre les champs
+ * son dossier en quatre blocs, chaque valeur avec sa date et son auteur, et un bouton « Modifier » par bloc qui ouvre les champs
  * des gestes existants (aucune logique d'écriture ici). Rien n'est retiré de la page : la carte s'ajoute au-dessus.
  * essai : la page d'essai à données inventées (app/app/trame/identite) ; les champs restent éteints.
  */
@@ -82,6 +84,13 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
             <p className={c.sousTitre}>Son profil de coureur</p>
             <ProfilAthlete athleteId={athleteId} profil={profil} pointDuDimanche={pointDuDimanche} />
           </div>
+        </VoletModifier>
+      </Carte>
+
+      {/* Ce qu'il a dit de son parcours pour préparer l'appel : pour toi seul, jamais envoyé au moteur. */}
+      <Carte surtitre={QUESTIONS_COACHING.avantAppel.carte.titre}>
+        <VoletModifier essai={essai} lecture={<Lignes lignes={blocAvantAppel(dossier, profil)} />}>
+          <AvantAppelCoach athleteId={athleteId} profil={profil} />
         </VoletModifier>
       </Carte>
 

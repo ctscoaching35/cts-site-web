@@ -9,6 +9,9 @@ import { dateLongue } from './plan';
 import { listeDesPoints, pointsTrail, POINTS_TRAIL } from './pointsTrail';
 import { coteEnClair } from '../cote';
 import { CRITERES, estReponseCritere, titreReponse } from '../criteres';
+import { lireAvantAppel } from './avantAppel';
+import { enClair, QUESTIONS_COACHING } from './coachingRegles';
+import { EXPERIENCES } from './profilGratuit';
 
 export const A_REMPLIR = 'à remplir';
 export type LigneIdentite = { cle: string; libelle: string; valeur: string | null; modif: string; note?: string };
@@ -42,6 +45,8 @@ function texteDuDepart(profil: Record<string, string | string[]>): string | null
   if (!j.length || !profil.jour_sl || !profil.freq_hebdo) return null;
   return `${j.map((x) => JOURS_COURTS[x] ?? x).join(', ')} · sortie longue le ${profil.jour_sl} · ${profil.freq_hebdo} séances`;
 }
+
+const texteDe = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 // Bloc 1, « Qui il est » : lecture seule (la course vient de son plan en cours ; le nom se corrige à part).
 export function blocQui(d: DossierLu, course: CourseIdentite | null): LigneIdentite[] {
@@ -78,8 +83,30 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
     ligne('tapis', 'Tapis qui monte', profil.tapis === 'oui' ? 'Oui' : profil.cote_min ? 'Non' : null, m('profil.tapis')),
     ...CRITERES.map((q) => ligne(q.champ, q.fiche, estReponseCritere(profil[q.champ]) ? titreReponse(String(profil[q.champ])) : null, m(`profil.${q.champ}`))),
     ligne('depart', 'Semaine de départ', texteDuDepart(profil), laPlusRecente(d.dernieres, ['profil.jours_disponibles', 'profil.jour_sl', 'profil.freq_hebdo'])),
+    // Ce qu'il a déclaré, en durée (demande de coaching, 02/12/2026) : gardé dans le dossier, pas encore envoyé au moteur.
+    ligne('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volume, texteDe(profil.volume_hebdo_actuel), m('profil.volume_hebdo_actuel')),
+    ligne('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongue, texteDe(profil.sortie_longue_actuelle), m('profil.sortie_longue_actuelle')),
     ligne('trail_forts', 'Points forts en trail', touche ? forts || 'Aucun' : null, laPlusRecente(d.dernieres, cles)),
     ligne('trail_faibles', 'Points faibles en trail', touche ? faibles || 'Aucun' : null, laPlusRecente(d.dernieres, cles)),
+  ];
+}
+
+// Bloc « Avant l'appel » (demande de coaching, 02/12/2026) : ce que la personne a dit de son parcours (`profil.avant_appel`), pour le coach seul ; jamais envoyé au moteur.
+// Les huit lignes y sont toujours (« à remplir » si vide) : le coach les complète à l'appel.
+export function blocAvantAppel(d: DossierLu, profil: Record<string, unknown>): LigneIdentite[] {
+  const a = lireAvantAppel(profil.avant_appel);
+  const T = QUESTIONS_COACHING.avantAppel.carte;
+  const m = derniereModif(d.dernieres, 'profil.avant_appel');
+  const modif = m ?? derniereModif(d.dernieres, 'profil');
+  return [
+    ligne('aa_depuis', T.depuis, a.depuis ? enClair.depuis(a.depuis) : null, modif),
+    ligne('aa_experience_trail', T.experience, a.experience_trail ? EXPERIENCES.find((e) => e.cle === a.experience_trail)?.titre ?? a.experience_trail : null, modif),
+    ligne('aa_courses_marquantes', T.marquantes, a.courses_marquantes ?? null, modif),
+    ligne('aa_objectif_moyen', T.moyen, a.objectif_moyen ?? null, modif),
+    ligne('aa_objectif_long', T.long, a.objectif_long ?? null, modif),
+    ligne('aa_attentes', T.attentes, a.attentes ?? null, modif),
+    ligne('aa_naissance', T.naissance, a.naissance ?? null, modif),
+    ligne('aa_ville', T.ville, a.ville ?? null, modif),
   ];
 }
 
@@ -99,6 +126,8 @@ export function champsManquants(d: DossierLu, profil?: Record<string, string | s
     ...vide('tapis', 'Tapis qui monte', p.tapis === undefined && coteEnClair(p.cote_min) === null),
     ...CRITERES.flatMap((q) => vide(q.champ, `Critère ${q.fiche.toLowerCase()}`, !estReponseCritere(p[q.champ]))),
     ...vide('depart', 'Semaine de départ (jours, sortie longue, séances)', texteDuDepart(p) === null),
+    ...vide('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volumeManque, texteDe(p.volume_hebdo_actuel) === null),
+    ...vide('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongueManque, texteDe(p.sortie_longue_actuelle) === null),
     ...vide('dimanche', 'Dernière réponse du dimanche', texteDuDimanche(f.semaine_reponse) === null),
     ...(f.mode === 'plan' ? [] : vide('course', 'Course objectif', !course)),
   ];
