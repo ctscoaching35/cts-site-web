@@ -1,26 +1,26 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { LIEN } from '../Ui';
-import { CLASSES, type Classe, type ReponseCourseLibre } from '@/lib/app/courseLibre';
+import { CLASSES, NOM_CLASSE, phraseClasse, type Classe, type ReponseCourseLibre } from '@/lib/app/courseLibre';
 import { nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
 
 // Les deux blocs du dossier de course que le dossier du gratuit (DossierCourse) et le dossier de l'objectif d'un acheteur ou d'un
 // coaché (app/app/plan/course) partagent : le type de la course et l'effort du jour J. Leur texte est celui du moteur
 // (POST /v1/course-libre) ; ils rendent le CONTENU d'une partie (la carte et son titre sont ceux de l'appelant).
 
-// Les quatre classes et leurs seuils (doctrine du 18/11/2026 : roulant, vallonné, montagne, montagne raide).
+// Les quatre classes et leurs seuils (doctrine du 18/11/2026 ; noms affichés du 02/12/2026 : roulant, vallonné, raide, très raide).
 const ECHELLE: Record<Classe, { titre: string; seuil: string }> = {
-  roulant: { titre: 'Roulant', seuil: 'moins de 10 m/km' },
-  vallonne: { titre: 'Vallonné', seuil: '10 à 30 m/km' },
-  montagne: { titre: 'Montagne', seuil: '30 à 50 m/km' },
-  montagne_raide: { titre: 'Montagne raide', seuil: '50 m/km et plus' },
+  roulant: { titre: NOM_CLASSE.roulant, seuil: 'moins de 10 m/km' },
+  vallonne: { titre: NOM_CLASSE.vallonne, seuil: '10 à 30 m/km' },
+  montagne: { titre: NOM_CLASSE.montagne, seuil: '30 à 50 m/km' },
+  montagne_raide: { titre: NOM_CLASSE.montagne_raide, seuil: '50 m/km et plus' },
 };
 
-// Le type de la course : sa phrase est celle du moteur (AF.2), l'échelle les quatre seuils.
-export function TypeDeLaCourse({ classe, libelle }: { classe: Classe; libelle: string }) {
+// Le type de la course : sa phrase est écrite avec les noms de l'app (le moteur dit encore « montagne »), l'échelle les quatre seuils.
+export function TypeDeLaCourse({ classe }: { classe: Classe; libelle?: string }) {
   return (
     <>
-      <p className="font-bold text-indigo">{libelle}</p>
+      <p className="font-bold text-indigo">{phraseClasse(classe)}</p>
       <ol className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="Les quatre types de course">
         {CLASSES.map((k) => (
           <li key={k} aria-current={k === classe ? 'true' : undefined}

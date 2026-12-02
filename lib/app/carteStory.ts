@@ -7,7 +7,7 @@
  * Le bas d'une story est recouvert par l'interface d'Instagram (la barre de réponse) et le haut par le nom du compte : tout ce qui
  * compte tient entre 250 et 1620 px.
  */
-import type { Classe, ModeleCarte } from './courseLibre';
+import { COURTE_CLASSE, type Classe, type ModeleCarte } from './courseLibre';
 
 export const LARGEUR = 1080;
 export const HAUTEUR = 1920;
@@ -25,8 +25,8 @@ const TEAL = '#0C6E5F';
 const PENTES_SUR_SOMBRE: Record<string, string> = {
   descente_raide: '#2F2D4E', descente: '#3F3D6A', vallonne: CLAIR, montee: MENTHE, montee_raide: TEAL,
 };
-// « course roulante », « course vallonnée », « course de montagne », « course de montagne raide ».
-export const CLASSE_COURTE: Record<Classe, string> = { roulant: 'roulante', vallonne: 'vallonnée', montagne: 'de montagne', montagne_raide: 'de montagne raide' };
+// « course roulante », « course vallonnée », « course raide », « course très raide ».
+export const CLASSE_COURTE: Record<Classe, string> = COURTE_CLASSE;
 
 // « dimanche 14 mars 2027 »
 export const dateDeLaCarte = (iso: string) =>

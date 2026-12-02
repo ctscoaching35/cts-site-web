@@ -17,10 +17,19 @@ import { API_URL } from '@/lib/plan';
 export const ID_VISITEUR = 'ici';
 
 // LES QUATRE CLASSES DE COURSE (doctrine du 18/11/2026, consigne App du 21/11) : roulant (moins de 10 m de D+ par km),
-// vallonné (10 à 30), montagne (30 à 50), montagne raide (50 et plus), les mêmes noms partout (moteur, app, carte de
+// vallonné (10 à 30), montagne (30 à 50), montagne raide (50 et plus) pour le moteur ; l'app dit roulant, vallonné, raide, très raide (carte de
 // course, communication). Avant : roulante (moins de 20), vallonnée (20 à 40), montagne (plus de 40).
 export type Classe = 'roulant' | 'vallonne' | 'montagne' | 'montagne_raide';
 export const CLASSES: Classe[] = ['roulant', 'vallonne', 'montagne', 'montagne_raide'];
+// Les noms affichés (décision du coach, 02/12/2026 : on ne dit plus « montagne », une course peut être raide en Bretagne) : les
+// clés du moteur ne changent pas ; « montagne » s'affiche « raide » et « montagne_raide » « très raide ».
+export const NOM_CLASSE: Record<Classe, string> = { roulant: 'Roulant', vallonne: 'Vallonné', montagne: 'Raide', montagne_raide: 'Très raide' };
+export const COURTE_CLASSE: Record<Classe, string> = { roulant: 'roulante', vallonne: 'vallonnée', montagne: 'raide', montagne_raide: 'très raide' };
+export const SEUIL_CLASSE: Record<Classe, string> = {
+  roulant: 'moins de 10 m de D+ par km', vallonne: 'de 10 à 30 m de D+ par km', montagne: 'de 30 à 50 m de D+ par km', montagne_raide: '50 m de D+ par km et plus',
+};
+// La phrase du type de course, écrite par l'app avec ces noms (celle du moteur parle encore de « montagne »).
+export const phraseClasse = (c: Classe) => `Course ${COURTE_CLASSE[c]} : ${SEUIL_CLASSE[c]}`;
 export type CleZone = 'ef' | 'seuil1' | 'tempo' | 'seuil2' | 'vo2max';
 
 export type LigneZone = {
@@ -163,8 +172,8 @@ export function lireClasse(x: unknown): Classe | null {
   const k = x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s-]+/g, '_');
   if (k === 'roulant' || k === 'roulante') return 'roulant';
   if (k === 'vallonne' || k === 'vallonnee') return 'vallonne';
-  if (k === 'montagne') return 'montagne';
-  if (k === 'montagne_raide' || k === 'raide' || k === 'tres_raide') return 'montagne_raide';
+  if (k === 'montagne' || k === 'raide') return 'montagne';
+  if (k === 'montagne_raide' || k === 'tres_raide') return 'montagne_raide';
   return null;
 }
 export const estClasse = (x: unknown): x is Classe => CLASSES.includes(x as Classe);

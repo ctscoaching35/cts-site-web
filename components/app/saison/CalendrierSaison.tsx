@@ -13,6 +13,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import s from '../habillage/habillage.module.css';
 import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
+import { NOM_CLASSE } from '@/lib/app/courseLibre';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
 import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
@@ -22,7 +23,7 @@ import {
   passees, prochainePrincipale, resumeAVenir, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
 
-const TYPES: Record<string, string> = { roulant: 'Roulant', vallonne: 'Vallonné', montagne: 'Montagne', montagne_raide: 'Montagne raide' };
+const TYPES: Record<string, string> = NOM_CLASSE;
 
 // De quoi créer la fiche sur la page de la course (compte gratuit seulement). demonstration : l'adresse de la fiche d'exemple.
 export type CreationDeFiche = { profil: ProfilDeLaCourse | null; demonstration: string | null };
