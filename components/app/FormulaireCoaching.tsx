@@ -20,7 +20,6 @@ type Valeurs = {
   nom: string; naissance: string; ville: string;
   course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string; objectif_court: string; objectif_moyen: string; objectif_long: string;
   seances: string; volume: string; sortie: string;
-  montre: string; nolio: string;
   attentes: string;
   consentement_sante: boolean; sante: string;
   telephone: string; moments: string[];
@@ -34,7 +33,7 @@ function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | nu
     course_depuis: d?.course_depuis ?? '', experience_trail: d?.experience_trail ?? '', courses_marquantes: d?.courses_marquantes ?? '',
     objectif_court: d?.objectif_court ?? '', objectif_moyen: d?.objectif_moyen ?? '', objectif_long: d?.objectif_long ?? '',
     seances: d?.seances ?? '', volume: d?.volume_hebdo_actuel ?? '', sortie: d?.sortie_longue_actuelle ?? '',
-    montre: d?.montre ?? '', nolio: d?.nolio ?? '', attentes: d?.attentes ?? '',
+    attentes: d?.attentes ?? '',
     consentement_sante: extra.consentement, sante: extra.sante ?? '',
     telephone: extra.telephone, moments: extra.moments,
   };
@@ -123,7 +122,7 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
       nom: v.nom, naissance: v.naissance, ville: v.ville, course_depuis: v.course_depuis, experience_trail: v.experience_trail,
       courses_marquantes: v.courses_marquantes, objectif_court: v.objectif_court, objectif_moyen: v.objectif_moyen, objectif_long: v.objectif_long,
       seances: v.seances, volume_hebdo_actuel: v.volume, sortie_longue_actuelle: v.sortie,
-      montre: v.montre, nolio: v.nolio, attentes: v.attentes,
+      attentes: v.attentes,
       telephone: v.telephone, moments: v.moments, consentement_sante: v.consentement_sante, sante: v.consentement_sante ? v.sante : '',
     });
     setEnCours(false);
@@ -190,12 +189,7 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
         <Zone id="attentes" titre={Q.avantAppel.attentes} valeur={v.attentes} onChange={pose('attentes')} aideTexte={Q.avantAppel.attentesAide} />
       </Section>
 
-      <Section n="06" titre={Q.montre.titre}>
-        <Un nom="montre" titre={Q.montre.type} choix={Q.montre.typeChoix} valeur={v.montre} onChange={pose('montre')} />
-        <Un nom="nolio" titre={Q.montre.nolio} choix={Q.montre.nolioChoix} valeur={v.nolio} onChange={pose('nolio')} />
-      </Section>
-
-      <Section n="07" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
+      <Section n="06" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
         <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
           <input type="checkbox" className="mt-1 w-4 h-4 accent-teal shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
           <span>{Q.sante.consentement}</span>
@@ -205,7 +199,7 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
           : <p className={aide}>{Q.sante.sansCase}</p>}
       </Section>
 
-      <Section n="08" titre={Q.appel.titre}>
+      <Section n="07" titre={Q.appel.titre}>
         <Texte id="telephone" titre={Q.appel.telephone} valeur={v.telephone} onChange={pose('telephone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" required />
         <fieldset>
           <legend className={etiquette}>{Q.appel.moments}</legend>

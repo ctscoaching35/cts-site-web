@@ -18,7 +18,7 @@ export default function PageDemandeEssai() {
           seances: '4', volume_hebdo_actuel: '5h30', sortie_longue_actuelle: '2h30', terrain: ['tapis'], cote_min: '12',
           critere_intensite: 'regulier', critere_denivele: 'parfois', trail_montees: 'fort', trail_descentes: 'faible', trail_technique: 'neutre', trail_fin: 'faible',
           glucides_cible: '60',
-          montre: 'gps_fc', nolio: 'oui', attentes: 'Un cadre et un regard extérieur.',
+          attentes: 'Un cadre et un regard extérieur.',
         },
       }} />
   );

@@ -71,7 +71,7 @@ export const QUESTIONS_COACHING = {
     trail: TEXTES_TRAIL.ton,
   },
   // Les sections de la demande, dans l'ordre (02/12/2026) : 01 Qui tu es, 02 Ton expérience, 03 Ta semaine, 04 Tes objectifs, 05 Ce que tu attends du coaching,
-  // 06 Ta montre, 07 Ta santé, 08 Pour l'appel.
+  // 06 Ta santé, 07 Pour l'appel (la montre et Nolio ne sont plus demandés depuis le 02/12/2026 ; les textes restent pour lire une ancienne demande).
   sections: { qui: 'Qui tu es', experience: 'Ton expérience', attentes: 'Ce que tu attends du coaching' },
   // Avant l'appel : pour que je prépare notre appel ; rien de tout cela ne part au moteur.
   avantAppel: {
@@ -209,10 +209,9 @@ export type ReponsesCoaching = {
   objectif?: ObjectifDemande;
   // D'AVANT le 02/12/2026 (plus posées) : lues, jamais exigées.
   jours?: string[]; temps_seance?: string; jour_sl?: string;
-  montre: string; nolio: string;
   attentes: string;
   // D'AVANT le 02/12/2026.
-  heures?: number; longue?: string; dplus_pres?: string; montagne?: string; vise?: string; vise_autre?: string; mot?: string;
+  montre?: string; nolio?: string; heures?: number; longue?: string; dplus_pres?: string; montagne?: string; vise?: string; vise_autre?: string; mot?: string;
 } & Partial<ValeursTrail>;
 
 export type DemandeLue = {
@@ -286,8 +285,6 @@ export function lireDemande(
   const objectifCourt = paragraphes(o.objectif_court, 300);
   if (!objectifCourt) return manque('ton objectif à court terme');
 
-  if (!dans(Q.montre.typeChoix, o.montre)) return manque('ta montre');
-  if (!dans(Q.montre.nolioChoix, o.nolio)) return manque('ta réponse sur Nolio');
 
   const telephone = lireTelephone(o.telephone);
   if (!telephone) return { ok: false, message: 'Écris ton numéro de téléphone avec ses 10 chiffres, par exemple 06 12 34 56 78.' };
@@ -305,7 +302,6 @@ export function lireDemande(
         courses_marquantes: paragraphes(o.courses_marquantes, 400),
         objectif_court: objectifCourt, objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
         seances: o.seances, volume_hebdo_actuel: volume, sortie_longue_actuelle: sortie,
-        montre: o.montre, nolio: o.nolio,
         attentes: paragraphes(o.attentes, 800),
       },
       sante: sante || null, consentementSante: Boolean(sante), moments, telephone,
