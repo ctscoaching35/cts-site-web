@@ -65,6 +65,24 @@ export async function athleteDuPlan(service: Pick<SupabaseClient, 'from'>, planI
   } catch { return null; }
 }
 
+// Sa réponse du dimanche, rangée dans le dossier (`semaine_reponse`, tracée « dimanche », datée de `le`) : le seul endroit du code qui l'écrit pour un plan.
+// Rien n'est écrit sans une vraie réponse (la version seule n'en est pas une) ni pour un acheteur ; jamais une raison d'échec (l'erreur est journalisée).
+export async function garderLaReponseDuDimanche(service: Pick<SupabaseClient, 'from' | 'rpc'>, planId: string, le: string,
+  reponses: { version?: string; jours?: string[]; jour_sl?: string; nb_seances?: number; fatigue_oui?: boolean; arret?: string; semaines_arret?: number;
+    reprise_douleur?: string; feu_vert?: string } | null | undefined): Promise<void> {
+  if (!reponses || !Object.keys(reponses).some((k) => k !== 'version')) return;
+  try {
+    const athlete = await athleteDuPlan(service, planId);
+    if (!athlete) return;
+    const { error } = await modifierDossier(service, athlete, 'semaine_reponse', semaineReponse(le, {
+      jours: reponses.jours, jour_sl: reponses.jour_sl, nb_seances: reponses.nb_seances, fatigue: reponses.fatigue_oui, arret: reponses.arret,
+      semaines_arret: reponses.semaines_arret, reprise_douleur: reponses.reprise_douleur, feu_vert: reponses.feu_vert }), 'dimanche');
+    if (error) console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, error.message);
+  } catch (e) {
+    console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, e instanceof Error ? e.message : e);
+  }
+}
+
 /**
  * ÉTAPE 3 : LA CARTE D'IDENTITÉ DE L'ATHLÈTE (espace du coach). La fiche et, pour chaque champ, sa dernière modification (la vue
  * `dossier_dernieres` : qui, quand). Niveau A du coach (02/12/2026) : la date et l'auteur seulement, pas la liste des changements.

@@ -8,7 +8,7 @@
  * Une saison de fond encore en cours s'écrit par la v1 (C8) ; chaque semaine écrite la prolonge de quatre semaines (elle est sans fin), et une préparation qui prend la semaine l'arrête, comme sous la 8.x.
  */
 import { clientService } from './supabase';
-import { athleteDuPlan, modifierDossier, semaineReponse } from './dossier';
+import { garderLaReponseDuDimanche } from './dossier';
 import { appelNolio, listeNolio, refusNolio, SPORTS_COURSE } from './nolio';
 import { destinataire, envoyerSemaineCible, mettreAJourSemaineCible } from './coaching';
 import { lireLuAuDepart } from './luAuDepart';
@@ -143,20 +143,17 @@ async function contextePlan(planId: string): Promise<{ c: ContextePlan; o: Objec
       const texte = noteEnTexte(ecrite.note);
       if (texte && ecrite.lundi) await noteDeLaSemaine(o, numero, ecrite.lundi, texte);
     },
-    garderEcriture: async (ecrite, apres) => {
+    garderEcriture: async (ecrite, apres, reponses) => {
       await garderUneEcriture(service, planId, ecrite, apres);
       if (estUneSaisonDeFond(o.parametres) && ecrite.lundi) await prolongerLaSaison(planId, ecrite.lundi);
+      // Les réponses d'après lesquelles la semaine vient d'être écrite : aussi dans le dossier, comme à la passe du lundi.
+      await garderLaReponseDuDimanche(service, planId, aujourdhuiParis(), reponses);
     },
     garderEtat: (etatRendu) => garderLEtat(service, planId, etatRendu),
     garderReponsesLues: async (numero, reponses) => {
       await garderLesReponsesLues(service, planId, numero, reponses);
-      // Sa réponse du dimanche, aussi dans le dossier (`semaine_reponse`, tracée « dimanche », datée du jour de la lecture) ; jamais une raison d'échec.
-      const athlete = await athleteDuPlan(service, planId);
-      if (!athlete) return;
-      const { error } = await modifierDossier(service, athlete, 'semaine_reponse', semaineReponse(aujourdhuiParis(), {
-        jours: reponses.jours, jour_sl: reponses.jour_sl, nb_seances: reponses.nb_seances, fatigue: reponses.fatigue_oui, arret: reponses.arret,
-        semaines_arret: reponses.semaines_arret, reprise_douleur: reponses.reprise_douleur, feu_vert: reponses.feu_vert }), 'dimanche');
-      if (error) console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, error.message);
+      // Sa réponse du dimanche, aussi dans le dossier (datée du jour de la lecture).
+      await garderLaReponseDuDimanche(service, planId, aujourdhuiParis(), reponses);
     },
 
     // Le coach a retouché cette semaine dans Nolio : une de ses séances n'a plus la révision qu'elle avait à l'envoi, ou n'y est plus.

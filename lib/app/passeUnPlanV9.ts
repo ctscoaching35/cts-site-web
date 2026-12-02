@@ -44,7 +44,8 @@ export type ContextePlan = {
   questionnaireDe: (numero: number) => Promise<QuestionnairePoseV9 | null>;
   // depuis : le premier jour envoyé dans Nolio (un départ en milieu de semaine : les jours d'avant ne partent pas).
   envoyer: (ecrite: SemaineEcriteV9, options?: { depuis?: string }) => Promise<void>;
-  garderEcriture: (ecrite: SemaineEcriteV9, apres: EtatDuPlan) => Promise<void>;
+  // reponses : celles d'après lesquelles la semaine est écrite (null : sans réponse lue), rangées aussi dans le dossier.
+  garderEcriture: (ecrite: SemaineEcriteV9, apres: EtatDuPlan, reponses?: ReponsesDimanche | null) => Promise<void>;
   garderEtat: (etat: EtatDuPlan['courant']) => Promise<void>;
   garderReponsesLues: (numero: number, reponses: ReponsesDimanche) => Promise<void>;
   retouchee: (numero: number, lundi: string) => Promise<boolean>;
@@ -99,7 +100,7 @@ export async function ecrireOuReprendre(c: ContextePlan, lundi: string, options:
   const nolio = c.etat.ecrites.length ? await c.lireNolio(lundi, false) : c.coache ? await c.lireNolio(lundi, false, true) : null;
   const ecrite = await ecrireLaSemaine(c.ports, { parametres: c.parametres, lundi, etat: c.etat, nolio, reponses, trame });
   await c.envoyer(ecrite, options);
-  await c.garderEcriture(ecrite, etatApresEcriture(c.etat, ecrite));
+  await c.garderEcriture(ecrite, etatApresEcriture(c.etat, ecrite), reponses);
   return { statut: 'ecrite', numero };
 }
 
@@ -134,7 +135,7 @@ export async function passeDuLundiSurUnPlan(c: ContextePlan, lundi: string): Pro
     return { quoi: `S${derniere.numero} pas réécrite : retouchée dans Nolio` };
   }
   await c.envoyer(suite.ecrite);
-  await c.garderEcriture(suite.ecrite, suite.etat);
+  await c.garderEcriture(suite.ecrite, suite.etat, reponses);
   return { quoi: `S${derniere.numero} réécrite` };
 }
 
