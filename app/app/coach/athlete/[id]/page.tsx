@@ -13,7 +13,9 @@ import ObjectifsAVerifier, { type LigneObjectif } from '@/components/app/Objecti
 import { AjouterCourse } from '@/components/app/GestesEcriture';
 import type { CourseDePreparation } from '@/components/app/CoursesDePreparation';
 import VueDEnsemble from '@/components/app/VueDEnsemble';
-import { detailsDeLaCourse, ligneDeTemps, rangerSesCourses, vueDuCoureur } from '@/lib/app/sesCourses';
+import { detailsDeLaCourse, indiceDEndurance, ligneDeTemps, rangerSesCourses, vueDuCoureur } from '@/lib/app/sesCourses';
+import CarteIdentite from '@/components/app/CarteIdentite';
+import { lireDossier } from '@/lib/app/dossier';
 import { alertesDuCoach, lirePrerequisDuMoteur, prochainLundi } from '@/lib/app/alerteCoach';
 import { parametresDuPlanV9 } from '@/lib/app/passeUnPlanV9';
 import { lireLesSemainesRecentes } from '@/lib/app/stockageV9';
@@ -591,6 +593,10 @@ export default async function PageAthlete({ params, searchParams }: {
       {entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />}
     </>
   );
+  // La carte d'identité (dossier unique, étape 3) : le dossier de sa fiche et la dernière modification de chaque champ ; sa course objectif est lue de son plan en cours.
+  const dossier = await lireDossier(service, a.id);
+  const coursePrincipale = objectifsLus.find((o) => o.planId === prochain) ?? objectifsLus[0] ?? null;
+  const indice = indiceDEndurance(profilCoureur(profilZones));
   return (
     <CadreCoach actif="athletes" urgents={espace.urgents}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -630,6 +636,11 @@ export default async function PageAthlete({ params, searchParams }: {
           </div>
         </div>
       </div>
+
+      {dossier && (
+        <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
+          course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible } : null} />
+      )}
 
       {v9 ? (
         <>

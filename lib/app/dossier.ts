@@ -64,3 +64,88 @@ export async function athleteDuPlan(service: Pick<SupabaseClient, 'from'>, planI
     return data?.athlete_id ? String(data.athlete_id) : null;
   } catch { return null; }
 }
+
+/**
+ * ÉTAPE 3 : LA CARTE D'IDENTITÉ DE L'ATHLÈTE (espace du coach). La fiche et, pour chaque champ, sa dernière modification (la vue
+ * `dossier_dernieres` : qui, quand). Niveau A du coach (02/12/2026) : la date et l'auteur seulement, pas la liste des changements.
+ */
+export type DerniereModif = { par: ParDossier; le: string };
+export type DossierLu = {
+  fiche: {
+    id: string; nom: string; mode: 'coaching' | 'plan'; nolio_athlete_id: string | null; cree_le: string | null; profil: Record<string, string | string[]> | null;
+    fc_seuil1: number | null; fc_seuil2: number | null; vc_ms: number | null; d_prime_m: number | null; v_seuil1_ms: number | null;
+    reperes_sources: Record<string, { le: string; source: string }>; semaine_reponse: SemaineReponse | null;
+    // Les notes du coach : pour son seul écran. Ne jamais les mettre dans ce qu'une page de l'athlète lit ou envoie au navigateur.
+    notes_coach: string | null;
+  };
+  dernieres: Record<string, DerniereModif>;
+};
+
+// Les colonnes lues, nommées une à une : jamais `select('*')`, pour que les notes n'aillent nulle part sans qu'on l'ait voulu.
+const COLONNES_DU_DOSSIER = 'id, nom, mode, nolio_athlete_id, cree_le, profil, fc_seuil1, fc_seuil2, vc_ms, d_prime_m, v_seuil1_ms, reperes_sources, semaine_reponse, notes_coach';
+
+// Côté serveur seulement, avec le client de service. L'appelant a déjà vérifié que la fiche est au coach (ficheAthlete).
+// null si la lecture échoue (par exemple sans la migration du dossier).
+export async function lireDossier(service: Pick<SupabaseClient, 'from'>, athleteId: string): Promise<DossierLu | null> {
+  try {
+    const { data: a, error } = await service.from('athletes_coaches').select(COLONNES_DU_DOSSIER).eq('id', athleteId).maybeSingle();
+    if (error || !a) return null;
+    const { data: lignes } = await service.from('dossier_dernieres').select('champ, par, le').eq('athlete_id', athleteId);
+    const dernieres: Record<string, DerniereModif> = {};
+    for (const l of (lignes ?? []) as { champ: string; par: ParDossier; le: string }[]) dernieres[String(l.champ)] = { par: l.par, le: String(l.le) };
+    const f = a as unknown as Record<string, unknown>;
+    return {
+      fiche: {
+        id: String(f.id), nom: String(f.nom ?? ''), mode: f.mode === 'plan' ? 'plan' : 'coaching',
+        nolio_athlete_id: f.nolio_athlete_id ? String(f.nolio_athlete_id) : null, cree_le: f.cree_le ? String(f.cree_le) : null,
+        profil: (f.profil ?? null) as DossierLu['fiche']['profil'],
+        fc_seuil1: (f.fc_seuil1 ?? null) as number | null, fc_seuil2: (f.fc_seuil2 ?? null) as number | null,
+        vc_ms: (f.vc_ms ?? null) as number | null, d_prime_m: (f.d_prime_m ?? null) as number | null,
+        v_seuil1_ms: (f.v_seuil1_ms ?? null) as number | null,
+        reperes_sources: (f.reperes_sources ?? {}) as DossierLu['fiche']['reperes_sources'],
+        semaine_reponse: (f.semaine_reponse ?? null) as SemaineReponse | null,
+        notes_coach: typeof f.notes_coach === 'string' ? f.notes_coach : null,
+      },
+      dernieres,
+    };
+  } catch { return null; }
+}
+
+// La dernière modification d'un champ. Une clé du profil (« profil.cote_min ») : la plus récente entre le profil entier (« profil »,
+// écrit à chaque enregistrement) et sa propre ligne (« profil.cote_min », la reprise initiale). Jamais modifié : undefined.
+export function derniereModif(dernieres: Record<string, DerniereModif>, champ: string): DerniereModif | undefined {
+  const cles = champ.startsWith('profil.') ? ['profil', champ] : [champ];
+  return cles.map((c) => dernieres[c]).filter(Boolean).sort((x, y) => String(y.le).localeCompare(String(x.le)))[0];
+}
+
+const QUI: Record<ParDossier, string> = {
+  athlete: 'par lui', coach: 'par toi', dimanche: 'par son dimanche', nolio: 'lu dans Nolio', demande: 'par sa demande',
+  site: 'par le site', reprise: 'repris de l’ancienne fiche',
+};
+// « 03/12 », à Paris ; vide si la date ne se lit pas.
+export function jourMois(le: string): string {
+  const t = new Date(le);
+  if (!le || Number.isNaN(t.getTime())) return '';
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }).format(t);
+}
+// Le texte court sous une valeur : « modifié le 03/12 par lui », « lu dans Nolio le 03/12 », « repris de l’ancienne fiche le 03/12 ».
+export function etiquetteModif(m: { par: string; le: string } | null | undefined): string {
+  if (!m) return '';
+  const qui = QUI[m.par as ParDossier];
+  if (!qui) return '';
+  const jour = jourMois(m.le);
+  return m.par === 'nolio' || m.par === 'reprise' ? `${qui}${jour ? ` le ${jour}` : ''}` : `modifié${jour ? ` le ${jour}` : ''} ${qui}`;
+}
+
+// Les notes du coach (« Ce que tu décides »), enregistrées par le dossier. La fiche doit être à ce coach : sinon rien n'est écrit.
+// Texte libre, 4 000 signes au plus ; vide : les notes s'effacent.
+export const NOTES_MAX = 4000;
+export async function noterPourLeCoach(service: Pick<SupabaseClient, 'from' | 'rpc'>, coachId: string, athleteId: string, texte: string,
+  compteId?: string | null): Promise<{ ok: boolean; message: string }> {
+  const { data: fiche } = await service.from('athletes_coaches').select('id').eq('id', athleteId).eq('coach_id', coachId).maybeSingle();
+  if (!fiche) return { ok: false, message: 'Athlète introuvable.' };
+  const net = texte.trim();
+  if (net.length > NOTES_MAX) return { ok: false, message: `Tes notes sont trop longues : ${NOTES_MAX} signes au plus.` };
+  const { error } = await modifierDossier(service, athleteId, 'notes_coach', net === '' ? null : net, 'coach', compteId ?? coachId);
+  return error ? { ok: false, message: 'Les notes ne se sont pas enregistrées. Réessaie dans un moment.' } : { ok: true, message: 'Notes enregistrées.' };
+}

@@ -1,0 +1,29 @@
+/* La carte d'identité de l'athlète : la mise en page seulement (une grille libellé / valeur). Toutes les valeurs viennent des
+   jetons de la trame (habillage.module.css) ; aucune couleur, taille ou ombre en dur. */
+.lignes { display: grid; margin: 0; }
+.ligne { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 10px 0; border-top: 1px solid var(--bord); min-width: 0; }
+.ligne:first-child { border-top: 0; }
+.libelle { font-size: var(--t-note); font-weight: 700; color: var(--gris); }
+.valeur { margin: 0; font-size: var(--t-fort); font-weight: 700; color: var(--indigo); overflow-wrap: anywhere; }
+.pile { display: flex; flex-direction: column; gap: var(--pas); }
+.texteLibre { white-space: pre-wrap; font-weight: 500; }
+.vide { font-weight: 500; color: var(--gris); }
+.petit { display: block; font-size: var(--t-note); font-weight: 500; color: var(--gris); }
+.pied { display: flex; justify-content: flex-start; }
+.volet { display: flex; flex-direction: column; gap: var(--pas); padding-top: var(--pas); border-top: 1px solid var(--bord); }
+.volet fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sousTitre { font-size: var(--t-champ); font-weight: 800; color: var(--indigo); }
+.apercu { font-size: var(--t-note); color: var(--gris); }
+.notes { display: flex; flex-direction: column; gap: var(--pas); }
+.notes textarea { width: 100%; min-height: 8rem; padding: 12px; border: 1.5px solid var(--bord-champ); border-radius: var(--rayon-champ); background: var(--blanc); color: var(--encre); font: inherit; font-size: var(--t-champ); resize: vertical; }
+.notes textarea:focus { outline: 0; border-color: var(--vert); box-shadow: var(--halo); }
+.etat { margin: 0; font-size: var(--t-detail); font-weight: 600; color: var(--vert); }
+.etatErreur { color: var(--danger); }
+
+@media (min-width: 640px) {
+  .ligne { grid-template-columns: minmax(0, 13rem) 1fr; gap: 0 var(--pas); align-items: baseline; }
+}
+
+.manque { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.lien { font-size: var(--t-fort); font-weight: 700; color: var(--indigo); text-decoration: underline; text-underline-offset: 3px; }
+.ligne { scroll-margin-top: 80px; }

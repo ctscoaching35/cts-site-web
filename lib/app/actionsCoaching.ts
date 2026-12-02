@@ -20,7 +20,7 @@ import { lireNouveauCoache } from './messageAccord';
 import { messageAuCoach, pasEncoreSonAccordAuCoach, profilEnregistre, soucisAuCoach } from './erreursDuCoach';
 import { moteurEstV9 } from './moteurEnLigne';
 import { clientService } from './supabase';
-import { modifierDossier, modifierLesChamps } from './dossier';
+import { modifierDossier, modifierLesChamps, noterPourLeCoach } from './dossier';
 
 // avertissement : une ligne sous le résultat, quand ce qui s'enregistre sort de l'habituel (le test de vitesse critique).
 export type EtatCoach = { message: string; ok: boolean; avertissement?: string } | null;
@@ -405,4 +405,14 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
   const { allure } = await import('./zones');
   return { ok: true, message: `C’est enregistré : vitesse critique à ${allure(vc_ms)}/km. Ses prochaines semaines et ses zones la prennent en repère.${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}`,
     ...(vc.avertissement ? { avertissement: vc.avertissement } : {}) };
+}
+
+// Ses notes (carte d'identité, « Ce que tu décides ») : un texte libre que le coach seul lit, gardé dans le dossier de sa fiche
+// (champ `notes_coach`, « par toi »). Refusé si la fiche n'est pas à ce coach.
+export async function enregistrerNotesCoach(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
+  const coach = await coachConnecte();
+  if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
+  const r = await noterPourLeCoach(clientService(), coach.compteId, athleteId, String(form.get('notes') ?? ''), coach.compteId);
+  if (r.ok) revalidatePath(`/app/coach/athlete/${athleteId}`);
+  return r;
 }
