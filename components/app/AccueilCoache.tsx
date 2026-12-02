@@ -43,6 +43,9 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
   const nom = prenom(plan.athlete.nom);
   const suite = prochaine(courses, jour);
   const principale = prochainePrincipale(courses, jour);
+  // Revue de l'accueil (02/12/2026, le coach) : l'objectif principal en grand ; la course où elle ira avant, en une ligne.
+  const enTete = principale ?? suite;
+  const avant = principale && suite && suite.cle !== principale.cle ? suite : null;
   const restants = ctx.sansObjectif || plan.fond ? null : joursEntre(jour, plan.course.date);
   const compte = lien('/app/compte', ctx);
   const calendrier = lien('/app/courses', ctx);
@@ -63,7 +66,11 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
             <span className={s.eyebrow}>{dateLongue(jour)}</span>
             <h1>{nom ? `Bonjour ${nom}` : 'Bonjour'}</h1>
           </div>
-          {suite && <div className={s.zonePro}><ProchaineCourse c={suite} jour={jour} href={calendrier} /></div>}
+          {enTete && (
+            <div className={s.zonePro}>
+              <ProchaineCourse c={enTete} principale={Boolean(principale)} avant={avant} jour={jour} href={calendrier} />
+            </div>
+          )}
         </div>
 
         <div className={clsx(s.corps, s.colonnes)}>
@@ -96,8 +103,6 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
             </Link>
           )}
           {!ctx.sansObjectif && plan.fond && <CarteSaison plan={plan} ligne={null} jour={jour} href={lien('/app/plan', ctx)} reprise={false} />}
-
-          {principale && principale.cle !== suite?.cle && <Objectif c={principale} jour={jour} href={calendrier} />}
 
           <Link href={calendrier} className={clsx(s.carteSaison, s.press)}>
             <span className={s.pied}>
@@ -145,11 +150,17 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
   );
 }
 
-function ProchaineCourse({ c, jour, href }: { c: Course; jour: string; href: string }) {
+// Un seul format de compte à rebours, en jours (revue du 02/12/2026).
+const enJours = (j: number) => `${j} ${j > 1 ? 'jours' : 'jour'}`;
+
+function ProchaineCourse({ c, principale, avant, jour, href }: {
+  c: Course; principale: boolean; avant: Course | null; jour: string; href: string;
+}) {
   const j = joursAvant(c.date, jour);
+  const ouverture = principale ? texteOuverture(c) : null;
   return (
     <Link href={href} className={clsx(s.prochaine, s.press)}>
-      <span className={s.eyebrow}>Ta prochaine course</span>
+      <span className={s.eyebrow}>{principale ? 'Ton objectif principal' : 'Ta prochaine course'}</span>
       <span>
         <span className={s.h2}>{c.nom}</span>
         <span className={s.meta}>{formate(c.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {mesure(c)}</span>
@@ -162,26 +173,12 @@ function ProchaineCourse({ c, jour, href }: { c: Course; jour: string; href: str
           <span className={s.axe}><span>Départ</span><span>{c.km.toLocaleString('fr-FR')} km</span></span>
         </span>
       )}
-    </Link>
-  );
-}
-
-function Objectif({ c, jour, href }: { c: Course; jour: string; href: string }) {
-  const ouverture = texteOuverture(c);
-  const j = joursAvant(c.date, jour);
-  return (
-    <Link href={href} className={clsx(s.objectif, s.press)}>
-      <span className={s.haut}>
-        <span className={s.blocDate}><b>{formate(c.date, { day: '2-digit' })}</b><span>{formate(c.date, { month: 'short' }).replace('.', '')}</span></span>
-        <span className={s.txt}>
-          <span className={s.eyebrow}>Ton objectif principal</span>
-          <b>{c.nom}</b>
-          <span>{formate(c.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {mesure(c)}</span>
+      {avant && (
+        <span className={s.meta}>
+          Avant : {avant.nom}, {joursAvant(avant.date, jour) ? `dans ${enJours(joursAvant(avant.date, jour))}` : 'aujourd’hui'}.
         </span>
-        <span className={s.jm}>{j ? `J-${j}` : 'Jour J'}</span>
-      </span>
-      {c.profil && <Silhouette hauteurs={c.profil} w={340} h={46} clair />}
-      {ouverture && <span className={s.bas}><Ic p="agenda" /><span>Inscriptions : {ouverture}.</span></span>}
+      )}
+      {ouverture && <span className={s.meta}>Inscriptions : {ouverture}.</span>}
     </Link>
   );
 }
