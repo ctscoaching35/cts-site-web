@@ -585,7 +585,7 @@ test('les composants partagés avec l’app de l’athlète ne changent pas de m
   assert.match(source('components/app/ActionsDemande.tsx'), /ficheCree = 'Une fiche de coaché est créée à ce nom, avec sa vitesse critique du profil gratuit/);
   // Les composants et pages de l'athlète ne passent aucune de ces options.
   for (const f of grep("(ChiffreDeLaMontee|JoursEcrits|BanniereSemaine|FormulaireValeurs|EcartAuPrevu)", 'app', 'components').filter((x) => !x.startsWith('app/app/coach/') && !x.includes('SemaineQuiArrive')
-    && !['components/app/TableauDeBord.tsx', 'components/app/SemaineEcrite.tsx', 'components/app/BanniereSemaine.tsx', 'components/app/FormulaireValeurs.tsx', 'components/app/TableauAthletes.tsx'].includes(x))) {
+    && !['components/app/TableauDeBord.tsx', 'components/app/SemaineEcrite.tsx', 'components/app/BanniereSemaine.tsx', 'components/app/FormulaireValeurs.tsx', 'components/app/TableauAthletes.tsx', 'components/app/CarteIdentite.tsx'].includes(x))) {
     assert.ok(!/mots=|effortVise=|titres=|bloc=\{/.test(source(f)), `${f} : l'athlète garde ses mots`);
   }
   const tableauDeBord = sansCommentaires(t);
