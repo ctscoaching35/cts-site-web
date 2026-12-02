@@ -166,7 +166,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
           initial={achete ? { ...reponsesDe(achete.intake), ...reponsesDe(pm?.champs), nom: achete.nom || String(achete.intake.nom ?? '') }
             : aModifier ? { ...reponsesDe(aModifier.intake), ...reponsesDe(pm?.champs), ...suite?.profil, nom: suite?.athlete.nom ?? '' }
             : demande ? { ...demande.champs, ...suite?.profil, nom: suite?.athlete.nom ?? '' }
-              : deNolio ? { ...suite?.initial, ...semaineDeLObjectifEnCours, ...deNolio, ...(routeNolio ? { format: routeNolio } : {}) } : suite ? { ...suite.initial, ...semaineDeLObjectifEnCours, ...(deLaDemande ?? {}) } : undefined} />}
+              : deNolio ? { ...suite?.initial, ...semaineDeLObjectifEnCours, ...deNolio, ...(routeNolio ? { format: routeNolio } : {}) } : deLaDemande ? { ...suite?.initial, ...semaineDeLObjectifEnCours, ...deLaDemande } : suite ? { ...suite.initial, ...semaineDeLObjectifEnCours } : undefined} />}
       </div>
     </CadreCoach>
   );
