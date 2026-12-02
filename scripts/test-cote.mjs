@@ -263,16 +263,16 @@ test('fiche : le formulaire demande les minutes, pas les quatre cases', () => {
 
 const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: '',
-  seances: '4', heures: '5,5', longue: '2 h 30', terrain: ['chemins', 'escaliers'], dplus_pres: '300 m', montagne: 'quelques_we',
-  objectif: { kind: 'aucune' }, vise: 'chrono', vise_autre: '', jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc',
-  nolio: 'sais_pas', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], mot: '', consentement_sante: false, sante: '',
+  seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
+  objectif: { kind: 'aucune' }, jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc',
+  nolio: 'sais_pas', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '',
 });
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
 const demande = (changement) => regles.lireDemande({ ...ENVOI(), ...changement }, OPTIONS);
 
 test('coaching : « Montées de plus de 10 minutes » et « Côtes courtes » ne sont plus des cases ; la côte en minutes se lit', () => {
   const titres = regles.QUESTIONS_COACHING.terrain.presChoix.map((c) => c.titre);
-  assert.deepEqual(titres, ['Route ou plat', 'Chemins', 'Escaliers', 'Tapis de course avec pente'], 'la rubrique « Ton terrain » du coach (24/11/2026)');
+  assert.deepEqual(titres, ['Tapis de course avec pente'], 'la rubrique « Ton terrain » : seul le tapis reste une case (02/12/2026)');
   assert.equal(demande({ cote_min: '12' }).demande.reponses.cote_min, '12');
   assert.equal(demande({ cote_min: '12,5' }).demande.reponses.cote_min, '12.5');
   assert.equal(demande({ cote_min: 7 }).demande.reponses.cote_min, '7');
@@ -293,11 +293,11 @@ test('coaching : la côte est facultative, mais jamais devinée', () => {
 });
 
 test('coaching : les anciennes cases ne sont plus acceptées à l’envoi, mais une demande d’avant se relit sous leur titre', () => {
-  const r = demande({ terrain: ['chemins', 'montees_longues', 'cotes_courtes', 'escaliers'], cote_min: '12' });
-  assert.deepEqual(r.demande.reponses.terrain, ['chemins', 'escaliers']);
+  const r = demande({ terrain: ['chemins', 'montees_longues', 'cotes_courtes', 'escaliers', 'tapis'], cote_min: '12' });
+  assert.deepEqual(r.demande.reponses.terrain, ['tapis'], 'route, chemins et escaliers ne sont plus posés non plus (02/12/2026)');
   assert.equal(regles.enClair.terrain('montees_longues'), 'Montées de plus de 10 minutes');
   assert.equal(regles.enClair.terrain('cotes_courtes'), 'Côtes courtes', 'une demande déjà envoyée la garde en lecture');
-  assert.equal(regles.enClair.terrain('chemins'), 'Chemins');
+  assert.equal(regles.enClair.terrain('chemins'), 'Chemins', 'une demande d’avant se relit');
   assert.equal(regles.enClair.cote('12'), '12 min');
   assert.equal(regles.enClair.cote(undefined), null, 'une demande d’avant ne donne pas la côte');
 });

@@ -98,8 +98,8 @@ test('les deux listes se lisent pour SON compte ; une course du calendrier passe
   assert.deepEqual(lus.map((l) => l.slice(1)), [['compte_id', 'u1'], ['compte_id', 'u1']]);
   assert.deepEqual(liste.map((c) => c.id), ['d1', 's1']);
   const envoi = {
-    nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', seances: '4', heures: '5',
-    terrain: ['chemins'], montagne: 'quelques_we', vise: 'chrono', jours: ['mar'], temps_seance: '45_60', montre: 'gps_fc', nolio: 'sais_pas',
+    nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', seances: '4', volume_hebdo_actuel: '5h',
+    sortie_longue_actuelle: '2h', terrain: ['tapis'], critere_intensite: 'parfois', critere_denivele: 'jamais', jours: ['mar'], temps_seance: '45_60', montre: 'gps_fc', nolio: 'sais_pas',
     telephone: '06 12 34 56 78', moments: ['lun_soir'], objectif: { kind: 'app', course_id: 's1', nom: 'Faux nom' },
   };
   const options = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: liste };

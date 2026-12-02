@@ -61,20 +61,20 @@ const ROMAIN_COACH = { compteId: 'coach-romain', email: ROMAIN };
 // Une demande valide, telle que le navigateur l'envoie.
 const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: 'Trail de 42 km, 1 800 m D+, 5 h 40',
-  seances: '4', heures: '5,5', longue: '2 h 30', terrain: ['chemins', 'escaliers'], dplus_pres: '300 m', montagne: 'quelques_we',
-  objectif: { kind: 'libre', nom: 'Trail de la Côte sauvage', date: '2027-03-14', distance_km: '18', dplus_m: '540' }, vise: 'chrono', vise_autre: '',
+  seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
+  objectif: { kind: 'libre', nom: 'Trail de la Côte sauvage', date: '2027-03-14', distance_km: '18', dplus_m: '540' },
   jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc', nolio: 'sais_pas', attentes: 'Un cadre.',
-  telephone: '06 12 34 56 78', moments: ['lun_soir', 'mer_midi'], mot: '', consentement_sante: false, sante: 'Tendinite du genou en 2026',
+  telephone: '06 12 34 56 78', moments: ['lun_soir', 'mer_midi'], consentement_sante: false, sante: 'Tendinite du genou en 2026',
 });
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
 
 // ─── Le contrôle des réponses ────────────────────────────────────────────────────────────────────────────────────────
-test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les dix blocs du coach', () => {
+test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule constante, avec les neuf blocs du coach', () => {
   const q = regles.QUESTIONS_COACHING;
-  for (const bloc of ['toi', 'vecu', 'semaine', 'terrain', 'objectif', 'dispos', 'montre', 'attentes', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
+  for (const bloc of ['semaine', 'dispos', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'montre', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
   assert.equal(q.sante.consentement, 'J’accepte que City to Summit garde ces informations de santé pour préparer notre appel et mon coaching. Sans suite, elles sont effacées 3 mois après ma demande.');
   assert.equal(q.apres, 'C’est envoyé. Je t’appelle dans la semaine, à l’un des moments que tu as choisis.');
-  assert.deepEqual(q.vecu.depuisChoix.map((c) => c.titre), ['Moins d’un an', '1 à 3 ans', '3 à 5 ans', 'Plus de 5 ans']);
+  assert.deepEqual(q.avantAppel.depuisChoix.map((c) => c.titre), ['Moins d’un an', '1 à 3 ans', '3 à 5 ans', 'Plus de 5 ans']);
   assert.equal(regles.CLES_MOMENTS.length, 21);
 });
 
@@ -83,7 +83,7 @@ test('une demande complète est lue ; la santé sans la case n’est ni lue ni g
   assert.ok(r.ok, r.message);
   const d = r.demande;
   assert.equal(d.reponses.nom, 'Clara Test');
-  assert.equal(d.reponses.heures, 5.5);
+  assert.equal(d.reponses.volume_hebdo_actuel, '4h30');
   assert.equal(d.reponses.experience_trail, 'intermediaire');
   assert.deepEqual(d.reponses.objectif, { kind: 'libre', nom: 'Trail de la Côte sauvage', date: '2027-03-14', distance_km: 18, dplus_m: 540 });
   assert.equal(d.telephone, '0612345678');
@@ -122,7 +122,7 @@ test('les refus : nom, année, téléphone, moments, jours, course d’un autre 
   assert.equal(refus({ moments: [] }).ok, false);
   assert.equal(refus({ moments: ['dim_nuit'] }).ok, false);
   assert.equal(refus({ jours: [] }).ok, false);
-  assert.equal(refus({ montagne: 'toujours' }).ok, false);
+  assert.equal(refus({ critere_intensite: 'toujours' }).ok, false);
   assert.equal(refus({ objectif: {} }).ok, false);
   assert.equal(refus({ objectif: { kind: 'libre', nom: '' } }).ok, false);
   assert.equal(refus({ objectif: { kind: 'libre', nom: 'X', date: '2027-02-30' } }).ok, false);
@@ -572,7 +572,7 @@ test('les textes validés : la voix « je », City to Summit en toutes lettres',
   const regles = readFileSync(`${RACINE}lib/app/coachingRegles.ts`, 'utf8');
   const plusLoin = readFileSync(`${RACINE}app/app/aller-plus-loin/page.tsx`, 'utf8');
   assert.match(regles, /pour que je comprenne où tu en es, puis je t’appelle/);
-  assert.match(regles, /mot: 'Un mot pour moi'/);
+  assert.match(regles, /attentes: 'Ce que tu attends d’un coach'/);
   for (const source of [regles, plusLoin]) assert.doesNotMatch(source, /vous pouvez travailler|le coach comprenne|Un mot pour le coach/);
   for (const f of ['lib/app/actionsGratuit.ts', 'lib/app/actionsZones.ts'])
     assert.doesNotMatch(readFileSync(`${RACINE}${f}`, 'utf8'), /pour que CTS garde/, f);

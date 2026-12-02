@@ -78,9 +78,10 @@ test('un profil existant garde toutes ses autres clés', () => {
   assert.deepEqual(ancien.jours_disponibles, ['lundi'], 'l’ancien n’est pas modifié');
 });
 
-test('ne reprend ni la santé, ni le téléphone, ni la montre, ni Nolio, ni le niveau', () => {
+test('ne reprend ni la santé, ni le téléphone, ni la montre, ni Nolio, ni le niveau ; ce qu’il attend, la naissance et la ville vont dans « Avant l’appel » seulement', () => {
   const p = profilDepuisLaDemande({ ...DEMANDE, montre: 'gps_fc', nolio: 'oui', attentes: 'x', mot: 'y', naissance: 1990, ville: 'Rennes', temps_seance: '45_60' }, APRES);
-  assert.deepEqual(Object.keys(p).sort(), ['cote_min', 'freq_hebdo', 'jour_sl', 'jours_disponibles', 'tapis', 'terrain']);
+  assert.deepEqual(Object.keys(p).sort(), ['avant_appel', 'cote_min', 'freq_hebdo', 'jour_sl', 'jours_disponibles', 'tapis', 'terrain']);
+  assert.deepEqual(p.avant_appel, { attentes: 'x', naissance: '1990', ville: 'Rennes' }, 'ni le mot, ni la montre, ni Nolio');
 });
 
 test('une demande qui n’apporte rien : pas de profil', () => {

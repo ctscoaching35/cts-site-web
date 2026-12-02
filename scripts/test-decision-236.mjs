@@ -113,9 +113,9 @@ test('S49 : « dis-le-moi : j’adapte ta préparation avec toi », sans « lui 
 
 const ENVOI = () => ({
   nom: 'Clara Test', naissance: '1988', ville: 'Rennes', course_depuis: '3_5', experience_trail: 'intermediaire', courses_marquantes: '',
-  seances: '4', heures: '5,5', longue: '2 h 30', terrain: ['chemins', 'escaliers'], dplus_pres: '300 m', montagne: 'quelques_we',
-  objectif: { kind: 'aucune' }, vise: 'chrono', vise_autre: '', jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc',
-  nolio: 'sais_pas', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], mot: '', consentement_sante: false, sante: '',
+  seances: '4', volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2 h 30', terrain: ['tapis'], critere_intensite: 'regulier', critere_denivele: 'parfois',
+  objectif: { kind: 'aucune' }, jours: ['mar', 'jeu', 'sam'], temps_seance: '45_60', jour_sl: 'sam', montre: 'gps_fc',
+  nolio: 'sais_pas', attentes: '', telephone: '06 12 34 56 78', moments: ['lun_soir'], consentement_sante: false, sante: '',
 });
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026, coursesDuCompte: [] };
 const demande = (changement) => regles.lireDemande({ ...ENVOI(), ...changement }, OPTIONS);
@@ -126,8 +126,9 @@ test('S12 à S16 : chaque message dit quoi écrire, sans « ne se lit pas », «
   assert.equal(demande(libre({})).ok, true, 'la course libre de départ est bonne');
   const cas = [
     ['S12', { naissance: 'abc' }, 'Écris ton année de naissance en quatre chiffres, par exemple 1988.'],
-    ['S13', { heures: 'beaucoup' }, 'Écris tes heures par semaine en nombre, par exemple 5 ou 5,5.'],
-    ['S13', { heures: '55' }, 'Écris tes heures par semaine en nombre, par exemple 5 ou 5,5.'],
+    ['S13', { volume_hebdo_actuel: 'beaucoup' }, 'Écris ton volume par semaine en durée, par exemple 4 h ou 4 h 30.'],
+    ['S13', { volume_hebdo_actuel: '55h' }, 'Écris ton volume par semaine en durée, par exemple 4 h ou 4 h 30.'],
+    ['S13', { sortie_longue_actuelle: 'longue' }, 'Écris ta plus longue sortie en durée, par exemple 1 h 30 ou 90 min.'],
     ['S14', libre({ date: 'demain' }), 'Choisis la date de ta course dans le calendrier.'],
     ['S15', libre({ distance_km: '-5' }), 'Écris la distance de ta course en km et son D+ en mètres, avec des chiffres.'],
     ['S15', libre({ dplus_m: '999999' }), 'Écris la distance de ta course en km et son D+ en mètres, avec des chiffres.'],
