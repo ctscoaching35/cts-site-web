@@ -92,10 +92,10 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
   ] : [
     profil
       ? { fait: true, titre: 'Ton profil de coureur est rempli' }
-      // Validé par le coach le 08/11/2026 (avant : « Ton niveau et ta semaine habituelle, une seule fois : tes objectifs
-      // partent de lui. »).
+      // Revue de l'accueil du 03/12/2026 (avant : « Ton terrain et ta semaine habituelle : un mémo pour ton coach, pas un
+      // engagement. Tu peux le modifier quand tu veux. ») : depuis l'étape 7, le coaché y remplit ce que le moteur attend.
       : { fait: false, titre: 'Remplis ton profil de coureur', texte: (
-        <>Ton terrain et ta semaine habituelle : un mémo pour ton coach, pas un engagement. Tu peux le modifier quand tu veux.{' '}
+        <>Ton terrain, ta semaine habituelle et tes deux critères : ta préparation part de là. Tu peux les modifier quand tu veux.{' '}
           <Link href={lienProfil} className="font-bold text-teal whitespace-nowrap">Le remplir ›</Link></>
       ) },
     accord
@@ -121,8 +121,9 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
         <strong className="text-indigo">Nolio</strong> : tes séances, au jour le jour, jusqu’à ta montre.{' '}
         <strong className="text-indigo">L’app CTS</strong> : ta course, ta préparation, tes données et tes fiches.
       </p>
-      {/* Validé par le coach le 08/11/2026, dans les deux versions (coaché et acheteur). */}
-      {adapte && (
+      {/* Validé par le coach le 08/11/2026. Retiré pour le coaché (revue du 03/12/2026) : le point du dimanche est déjà dit
+          plus bas dans ce bloc et dans « Une seule chose à faire ». */}
+      {adapte && acheteur && (
         <p className="text-t-detail text-gris leading-relaxed">
           {motsDuQuestionnaire('sAdapte', pointDuDimanche, !acheteur)}
         </p>
