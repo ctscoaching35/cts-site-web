@@ -24,9 +24,7 @@ export default async function NouveauCoachePage() {
   const prenom = String(compte?.nom ?? '').trim().split(/\s+/)[0];
   return (
     <CadreCoach actif="athletes" titre="Nouveau coaché" retour={{ href: '/app/coach', libelle: 'Mes athlètes' }}>
-      <div className="max-w-2xl space-y-5">
-        <NouveauCoache nolio={choix} message={messageDAccord(prenom)} />
-      </div>
+      <NouveauCoache nolio={choix} message={messageDAccord(prenom)} />
     </CadreCoach>
   );
 }
