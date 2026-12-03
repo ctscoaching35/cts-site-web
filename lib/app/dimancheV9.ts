@@ -178,7 +178,8 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
     if (accord && reprise) {
       if (reprise.douleur) items.push(choixUnique(QUESTION_REPRISE, CHOIX_REPRISE, false));
     }
-    if (cles.length) items.push({ question: QUESTION_CLES, type: 'multiple_choices', is_mandatory: false, choices: { choices: cles.map((c) => c.libelle) } });
+    // 361 : sans séance remontée, aucune n'est faite : la question des séances clés n'a pas de sens (une séance absente de Nolio est manquée, 261).
+    if (cles.length && version !== 'aucune_seance_vue') items.push({ question: QUESTION_CLES, type: 'multiple_choices', is_mandatory: false, choices: { choices: cles.map((c) => c.libelle) } });
   }
   items.push({ question: QUESTION_JOURS, type: 'multiple_choices', is_mandatory: true, choices: { choices: LIBELLES_JOURS } });
   items.push({ question: QUESTION_SEANCES, type: 'number', is_mandatory: true, unit: 'séances' });
