@@ -180,6 +180,46 @@ export default function Trame() {
           <Texte>La photo de détail : une par page au plus, entre deux sections. Entière sur téléphone, en bande sur ordinateur. Un détail, jamais un visage coupé.</Texte>
         </Section>
 
+        {/* Familles 3 et 4 (03/12/2026) : l'espace du coach, les pages de l'acheteur d'un plan. */}
+        <Section id="devant" titre="Ce qui est à faire passe devant" texte="Ce qui est à faire s’écrit en premier : en tête sur téléphone, au-dessus du contenu sur ordinateur. La colonne étroite s’écrit ensuite : elle suit sur téléphone, et tient la droite de l’écran sur ordinateur.">
+          <div className={clsx(s.avecCote, s.coteDevant, s.suit)}>
+            <div className={s.avant}>
+              <Carte surtitre="À faire" titre="Une question, deux réponses">
+                <p className={s.cP}>Le seul bouton vert de l’écran est ici. Répondu ou masqué, ce bloc ne prend plus aucune place.</p>
+                <div className={s.actions}><Bouton>Oui</Bouton><Bouton ton="contour">Non, je corrige</Bouton></div>
+              </Carte>
+            </div>
+            <aside className={s.cote}>
+              <section className={clsx(s.carte, s.nuit)}>
+                <span className={s.cT}>La colonne écrite devant</span>
+                <h3 className={s.cH}>L’objectif, la montagne, les chiffres</h3>
+                <p className={s.cP}>Sur l’indigo, le bouton est clair : le vert reste à ce qui est à faire.</p>
+                <Bouton ton="clair" href="/app/trame">Voir ma préparation</Bouton>
+              </section>
+            </aside>
+            <div className={s.principal}>
+              <TitreSection titre="Ta semaine" droite={<span className={s.mq}>Semaine de charge</span>} />
+              <Carte>
+                <p className={s.cP}>Le titre de la section porte une étiquette au bout ; la carte ne redit pas son titre.</p>
+                <BlocSauge><p>Dans la carte, la note ou le détail d’une ligne ouverte est un bloc sauge.</p></BlocSauge>
+              </Carte>
+              <a href="/app/trame" className={clsx(s.rang, s.fine, s.press)}><span>Une rangée fine : un lien d’une ligne <span className={s.compte}>3</span></span><Ic p="chevron" /></a>
+            </div>
+          </div>
+        </Section>
+
+        <Section id="coach" titre="L’espace du coach" texte="Son menu vit dans le bandeau, avec le titre de la page et son action côte à côte. Plus de menu à gauche : le contenu prend toute la largeur.">
+          <section className={clsx(s.carte, s.nuit)}>
+            <nav className={s.menuCoach} aria-label="Exemple du menu du coach">
+              <a href="/app/trame" aria-current="page">Mes athlètes <span className={s.compte}>12</span></a><a href="/app/trame">Chiffres</a><a href="/app/trame">Demandes</a>
+            </nav>
+            <div className={s.teteCoach}>
+              <div><span className={s.cT}>Espace coach</span><h3 className={s.cH}>Le titre de la page</h3></div>
+              <div className={s.teteAction}><Bouton ton="clair" court>+ Ajouter un athlète</Bouton></div>
+            </div>
+          </section>
+        </Section>
+
         <PhotoTexte titre="Une photo, et son texte" photo={<Photo fichier="vallee" alt="Deux personnes au bord d’une falaise boisée, au-dessus d’un canal" />}>
           <Texte>Les photos sont les vôtres, jamais des images de banque. Le sujet reste entier : la tête dégagée, les pieds dans le cadre.</Texte>
           <Texte>Sur ordinateur, la photo se range à côté du texte. Sur téléphone, elle passe au-dessus.</Texte>
