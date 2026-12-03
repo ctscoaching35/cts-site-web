@@ -37,12 +37,13 @@ test('chaque page de l’espace coach donne son titre au bandeau, et n’écrit 
   }
 });
 
-test('la page d’un athlète : sous la 9.x, ce qui se fait à gauche et sa carte d’identité à droite ; un seul bouton vert', () => {
+test('la page d’un athlète : sous la 9.x, une seule colonne (page épurée, 03/12/2026 : la carte d’identité a fondu dans la page) ; un seul bouton vert', () => {
   const p = lire('app/app/coach/athlete/[id]/page.tsx');
-  assert.match(p, /<div className=\{clsx\(h\.avecCote, h\.coteDevant\)\}>\s*\{identite && <aside className=\{h\.cote\}>\{identite\}<\/aside>\}\s*<div className=\{h\.principal\}>/);
+  assert.match(p, /\{v9 \? \(\s*<>\s*<div className=\{h\.principal\}>/);
+  assert.ok(!p.includes('<aside className={h.cote}>'));
   assert.match(p, /\{!v9 && identite\}/, 'sous la 8.x, la carte reste en tête');
   for (const [f, titre] of [['VueDEnsemble', 'titre={t.vueDEnsemble}'], ['PointsPourLui', 'titre={t.aFaire}'], ['SonPointDuDimanche', 'titre="Son point du dimanche"'],
-    ['CarteSavoir', 'titre={t.titre}'], ['SemaineQuiArrive', 'titre="Sa semaine qui arrive"']]) {
+    ['CarteSavoir', 'titre={titre}'], ['SemaineQuiArrive', 'titre="Sa semaine qui arrive"']]) {
     assert.ok(lire(`components/app/${f}.tsx`).includes(`<TitreSection ${titre}`), f);
   }
   assert.ok(!lire('components/app/CarteSavoir.tsx').includes("const SURLIGNE = 'rounded-champ bg-ambre-fond"), 'un champ qui manque n’est plus une zone ambre');

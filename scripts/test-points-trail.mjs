@@ -79,7 +79,9 @@ test('la vue d’ensemble : l’indice et les deux listes après les repères, �
   ]);
   assert.deepEqual(S.vueDuCoureur({ ...v, ...SANS }, [], null).slice(4).map(([, x]) => x), ['—', '—', '—']);
   assert.equal(S.vueDuCoureur(v, []).length, 4);
-  assert.match(source('app/app/coach/athlete/[id]/page.tsx'), /vueDuCoureur\(carte\.savoir\.valeurs, reperes, profilCoureur\(profilZones\)\)/);
+  // Page épurée (03/12/2026) : la vue d'ensemble a quitté la page ; ses points forts et faibles sont dans « Ce qui fait tourner le moteur » (lib/app/identiteAthlete.ts, blocMoteur).
+  assert.ok(!/VueDEnsemble|vueDuCoureur/.test(source('app/app/coach/athlete/[id]/page.tsx')));
+  assert.match(source('lib/app/identiteAthlete.ts'), /const coureur = blocPeuChange\(d, profil, indice, titres\)\.filter/);
 });
 
 test('la carte du coach : les points se lisent sur sa fiche, s’enregistrent, « Neutre » compris ; un point non touché ne s’efface pas', () => {

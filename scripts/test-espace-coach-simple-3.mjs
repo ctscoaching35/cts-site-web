@@ -336,9 +336,10 @@ test('la saison de fond : ni son lien ni sa date de fin sous la 9.x (ses mots se
   assert.ok(!/saison9|saisonEnCours/.test(sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx').split('{v9 ? (')[1].split('      ) : (')[0])), 'la branche 9.x non plus');
   assert.ok(athlete.includes('{saisonEnCours && ('), 'la 8.x garde son lien');
   assert.ok(athlete.includes('<span className="block text-t-fort font-bold">{saisonEnCours.course_nom} · en cours</span>'));
-  // Les points : la v1 écrit les saisons, « Saison de fond refusée » et « Profil à remplir » sont dits ; la carte « Ce que j'ai besoin de savoir » dit ce qui manque de lui.
+  // Les points : la v1 écrit les saisons, « Saison de fond refusée » et « Profil à remplir » sont dits. Page épurée (03/12/2026) : sans objectif, ce qui manque de lui (le repère de sa carte)
+  // est dit dans « À compléter », la seule zone ambre ; avec un objectif, dans « Ses objectifs ».
   assert.ok(!('saison' in GENRES_CACHES_9X) && !('profil' in GENRES_CACHES_9X));
-  assert.ok(source('components/app/CarteSavoir.tsx').includes('<span>{repere}</span>') && source(ATHLETE).includes('const etatCarte = etatDeLaCarte('));
+  assert.ok(source(ATHLETE).includes('const etatCarte = etatDeLaCarte(') && source(ATHLETE).includes("libelle: carte.savoir.repere"));
   // Ses 7 jours, rien de lu : la phrase de la 9.x est celle de la 8.x sans « ou une saison » (étape 5 : et sans « Hooper », « sa fatigue déclarée » à la place).
   assert.equal(TEXTES_CACHES.septJoursVide, 'Rien de lu pour l’instant. Ses séances et sa fatigue déclarée des 7 derniers jours se lisent dans Nolio chaque soir, dès qu’un objectif a démarré. « Relire maintenant » les lit tout de suite.');
   assert.ok(athlete.includes('Rien de lu pour l’instant. Ses séances et son Hooper des 7 derniers jours se lisent dans Nolio chaque soir, dès qu’un objectif ou une saison a démarré. « Relire maintenant » les lit tout de suite.'), 'la phrase de la 8.x : mot pour mot, avec « ou une saison »');

@@ -198,7 +198,9 @@ test('la page d’un athlète : « Sa semaine passée » et sa revue ne se rende
   assert.match(page, /const septJoursAffiches = Boolean\(accord && a\.nolio_athlete_id && septJoursVisibles\);/);
   assert.ok(page.includes('{(aUneSemaine || septJoursAffiches) && <section id="sa-semaine-passee" className="py-4 scroll-mt-6">{contenuSemainePassee}</section>}'));
   // La revue : sans réalisé (9.x), pas de « Sa semaine passée : rien de lu » ni de lien vers une section qui n'existe pas.
-  assert.ok(page.includes("].filter((x) => aUneSemaine || x.ancre !== '#sa-semaine-passee');"));
+  assert.ok(page.includes("].filter((x) => aUneSemaine || x.ancre !== '#sa-semaine-passee')"));
+  // Page épurée (03/12/2026) : sous la 9.x, plus de « Sa semaine qui arrive » sur la page, donc pas de lien vers elle dans la revue.
+  assert.ok(page.includes(".filter((x) => !v9 || x.ancre !== '#semaine-qui-arrive');"));
   // Sous la 8.x : la carte d'avant, sans condition, avec son contenu.
   assert.match(page, /<Carte id="sa-semaine-passee" className="!p-5 scroll-mt-6">\s*\{contenuSemainePassee\}\s*<\/Carte>/);
   // « Réglages » ne promet plus « sa semaine passée » dans sa ligne d'aide (elle n'y est que s'il y a un réalisé).

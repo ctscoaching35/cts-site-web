@@ -59,9 +59,11 @@ test('une ligne attend le coach tant que son mot est un geste, « Il manque » c
   for (const x of [{}, { aLaMain: true }, { objectif: { ...BASE.objectif, partie: null } }]) assert.equal(attend(x), false, JSON.stringify(x));
 });
 
-test('sur sa page, « Rien à faire pour lui » ne s’affiche plus quand sa ligne attend un geste', () => {
-  assert.match(source('components/app/PointsPourLui.tsx'), /if \(n === 0 && attend\) return null;/);
-  assert.ok(source('app/app/coach/athlete/[id]/page.tsx').includes('attend={espace.mots.some((m) => m.id === a.id && attendLeCoach(m.un))}'));
+test('sur sa page, « Rien à faire pour lui » ne s’affiche plus : sans point, ni contact, ni manque, la zone ne se rend pas (page épurée, 03/12/2026)', () => {
+  const p = source('components/app/PointsPourLui.tsx');
+  assert.match(p, /if \(n \+ contacter\.length \+ manques\.length === 0\) return null;/);
+  assert.ok(!p.includes('{t.rienAFaire}'));
+  assert.ok(source('app/app/coach/athlete/[id]/page.tsx').includes('<PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} contacter={contacter} manques={manquesDuDossier} />'));
 });
 
 test('sous la v1, le style de coureur dit ce que le moteur en fait : tour à tour le point faible et le point fort loin de la course, la course près d’elle', () => {

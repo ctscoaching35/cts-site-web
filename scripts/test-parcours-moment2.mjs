@@ -241,7 +241,8 @@ test('les textes de la carte : pour le coach, apostrophe typographique, sans mot
     assert.ok(!/moteur|Hooper|\bRPE\b|trame|\bD\+/i.test(t), `${cle} : « ${t} »`);
     assert.equal(t, t.trim(), cle);
   }
-  assert.equal(C.TEXTES_CARTE.titre, 'Ce que j’ai besoin de savoir');
+  // Page épurée (03/12/2026) : le titre de la carte, choisi par le coach, « Ce qui fait tourner le moteur », vit dans les textes de sa page (lib/app/pageAthleteSimple.ts), pas ici.
+  assert.ok(!('titre' in C.TEXTES_CARTE));
 });
 
 test('une vitesse critique connue d’un test passé s’écrit dans la carte, en allure ; inchangée, elle garde sa valeur exacte', () => {

@@ -96,16 +96,17 @@ test('rien ne disparaît : chaque bloc d’avant a sa place sous la 9.x, en haut
 });
 
 test('la page 9.x suit cet ordre : (a), (b), (c), (d), puis « Réglages » ; rien d’autre en tête', () => {
-  // « La vue d'ensemble » (241) en tête, en lecture ; « Ses courses » sont dans la carte (ObjectifsAVerifier en `plat`), puis « Lancer sa préparation ».
-  const ordre = [...branche9.matchAll(/<(VueDEnsemble|PointsPourLui|CarteSavoir|LancerSaPreparation|ObjectifsAVerifier)\b|\{(semaine)\}/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(ordre, ['VueDEnsemble', 'PointsPourLui', 'CarteSavoir', 'ObjectifsAVerifier', 'LancerSaPreparation', 'semaine']);
+  // Page épurée (03/12/2026, « Oui, avec A ») : « À faire pour lui », « Ce qui fait tourner le moteur » et « Lancer sa préparation », « Ses objectifs », « Ses notes ». Plus de vue
+  // d'ensemble, de point du dimanche ni de semaine qui arrive.
+  const ordre = [...branche9.matchAll(/<(VueDEnsemble|PointsPourLui|CarteSavoir|LancerSaPreparation|ObjectifsAVerifier|BlocNotes)\b|\{(semaine)\}/g)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(ordre, ['PointsPourLui', 'CarteSavoir', 'LancerSaPreparation', 'ObjectifsAVerifier', 'BlocNotes']);
   // La carte et son bouton « Lancer sa préparation » sont un seul bloc.
-  const sesNoms = { PointsPourLui: 'a_faire', CarteSavoir: 'carte', LancerSaPreparation: 'carte', ObjectifsAVerifier: 'objectifs', semaine: 'semaine_qui_arrive' };
-  assert.deepEqual([...new Set(ordre.filter((o) => o !== 'VueDEnsemble').map((o) => sesNoms[o]))], ORDRE_9X.slice(0, 4));
+  const sesNoms = { PointsPourLui: 'a_faire', CarteSavoir: 'carte', LancerSaPreparation: 'carte', ObjectifsAVerifier: 'objectifs' };
+  assert.deepEqual([...new Set(ordre.filter((o) => o !== 'BlocNotes').map((o) => sesNoms[o]))], ORDRE_9X.slice(0, 3));
   // Aucun autre bloc dans la branche : pas de carte à part, pas de revue, pas de semaine passée, pas d'entrée.
-  assert.deepEqual([...branche9.matchAll(/<([A-Z][A-Za-z]*)\b/g)].map((m) => m[1]), ['VueDEnsemble', 'PointsPourLui', 'SonPointDuDimanche', 'CarteSavoir', 'ObjectifsAVerifier', 'Carte', 'LancerSaPreparation']);
-  // Son point du dimanche, en automatique comme à la main (26/11/2026), d'un coaché relié à Nolio.
-  assert.ok(branche9.includes('{sonPoint !== undefined && <SonPointDuDimanche point={sonPoint}'));
+  assert.deepEqual([...branche9.matchAll(/<([A-Z][A-Za-z]*)\b/g)].map((m) => m[1]),
+    ['PointsPourLui', 'CarteSavoir', 'Lignes', 'LancerSaPreparation', 'TitreSection', 'Carte', 'ObjectifsAVerifier', 'Carte', 'TitreSection', 'BlocNotes']);
+  for (const parti of ['VueDEnsemble', 'SonPointDuDimanche', 'sonPoint', '{semaine}', 'CarteIdentite', 'identite']) assert.ok(!branche9.includes(parti), `${parti} a quitté la page 9.x`);
   // La seule carte ajoutée en tête : ses courses dans Nolio, quand il y en a à reprendre.
   assert.ok(branche9.includes('{coursesNolio.length > 0 && <Carte id="courses-nolio"'));
   for (const interdit of ['CarteEntree', 'TableauZones', 'StyleCoureur', 'ProfilAthlete', 'contenuRevue', 'contenuSemainePassee']) {
@@ -115,10 +116,13 @@ test('la page 9.x suit cet ordre : (a), (b), (c), (d), puis « Réglages » ; ri
   assert.ok(avantLeCorps.includes('titre={a.nom}'));
   assert.ok(page.indexOf('<details id="reglages"') > i8);
   assert.ok(page.indexOf('aria-label="Athlète suivant"') > page.indexOf('<details id="reglages"'));
-  // Un seul formulaire, celui de la carte : aucun des trois formulaires d'avant n'y est ; ses zones et son style y sont repliés.
-  assert.match(branche9, /\{carte && <CarteSavoir key=\{`\$\{a\.id\}:\$\{carte\.lancer\.planId\}`\} \{\.\.\.carte\.savoir\} zonesEtStyle=\{zonesEtStyle\}\n\s+courses=\{<ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/>\} \/>\}/);
+  // Le formulaire de la carte, derrière son seul « Modifier » ; ses quatre repères (allure au seuil 1 comprise, que la carte ne modifie pas) dans le même volet. Ses zones et son style
+  // sont dans « Réglages », ses courses dans « Ses objectifs ».
+  assert.match(branche9, /\{carte && <CarteSavoir key=\{`\$\{a\.id\}:\$\{carte\.lancer\.planId\}`\} \{\.\.\.carte\.savoir\} lecture=\{<Lignes lignes=\{lignesDuMoteur\} \/>\}\n\s+plusDeReperes=\{contenuReperes\} \/>\}/);
   assert.match(branche9, /\{carte && <LancerSaPreparation \{\.\.\.carte\.lancer\} \/>\}/);
-  assert.ok(!/contenuProfil|contenuTest|contenuReperes/.test(branche9));
+  assert.match(branche9, /<ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/>/);
+  assert.ok(!/contenuProfil|contenuTest|zonesEtStyle/.test(branche9));
+  assert.equal((branche9.match(/contenuReperes/g) ?? []).length, 1, 'ses repères, une fois, dans le volet de la carte');
 });
 
 test('« Réglages » sous la 9.x : les sections dans l’ordre de ORDRE_DES_REGLAGES_9X, « Retirer cet athlète » en dernier', () => {
@@ -356,9 +360,13 @@ test('la carte : un seul formulaire, un seul bouton ; chaque manque surligné da
   const c = source('components/app/CarteSavoir.tsx');
   assert.equal((c.match(/<form\b/g) ?? []).length, 1);
   assert.equal((c.match(/type="submit"/g) ?? []).length, 1);
-  assert.match(c, /<TitreSection titre=\{t\.titre\} \/>/);
-  assert.match(c, /<span>\{repere\}<\/span>/, 'le repère est en tête');
-  assert.ok(c.indexOf('<span>{repere}</span>') < c.indexOf('<form'));
+  assert.match(c, /<TitreSection titre=\{titre\} \/>/);
+  assert.ok(page.includes('titre: TEXTES_PAGE_ATHLETE.moteur,') && !/from '[^']*pageAthleteSimple'/.test(c), 'le titre vient de la page : la carte, du navigateur, ne lit pas ce fichier');
+  assert.equal(TEXTES_PAGE_ATHLETE.moteur, 'Ce qui fait tourner le moteur');
+  // Page épurée (03/12/2026) : la lecture en tête, puis un seul « Modifier » qui ouvre le formulaire ; plus de repère ambre (la seule zone ambre est « À faire pour lui »).
+  assert.ok(!c.includes('<span>{repere}</span>') && !c.includes('bg-ambre-fond'));
+  assert.ok(c.indexOf('{lecture}') < c.indexOf('<details open={ouverte}') && c.indexOf('<details open={ouverte}') < c.indexOf('<form'));
+  assert.match(c, /\{ouverte \? t\.fermer : t\.modifier\}<\/summary>/);
   for (const cle of ['cote', 'tapis', 'gpx', 'semaine']) assert.ok(c.includes(`manque('${cle}')`), cle);
   assert.ok(c.includes("manque(q.champ === 'critere_intensite' ? 'intensite' : 'mecanique')"));
   assert.match(c, /const manque = \(cle: string\) => manquants\.includes\(cle\) && SURLIGNE;/);
@@ -368,8 +376,9 @@ test('la carte : un seul formulaire, un seul bouton ; chaque manque surligné da
   assert.ok(entre('geste-profil', 'geste-test-vc').includes("maj('cote_min'"));
   assert.ok(entre('geste-test-vc', 'geste-reperes').includes('{effort(1, t.effortCourt'));
   assert.ok(entre('geste-reperes').includes("{frequence('fc_seuil1', fc1)}"));
-  assert.match(c, /<details className="pt-3 border-t border-indigo\/\[0\.07\]">\s*<summary[^>]*>\{titreDesZones\}<\/summary>/);
-  assert.match(page, /titreDesZones: TEXTES_PAGE_ATHLETE\.ceQuIlLit/);
+  // Ses zones et son style : dans « Réglages » (« Ce qu'il lit dans son app »), plus dans la carte.
+  assert.ok(!c.includes('zonesEtStyle') && !c.includes('titreDesZones'));
+  assert.match(page, /\{zonesEtStyle && \(\s*<section id="ce-qu-il-lit"[^>]*>\s*<h3 className="text-sm font-bold">\{TEXTES_PAGE_ATHLETE\.ceQuIlLit\}<\/h3>/);
 });
 
 test('la carte reçoit les trois repères de la page ; la 8.x garde ses formulaires et ses lignes du coach (lignesDuProfil)', () => {
@@ -503,7 +512,7 @@ test('les textes nouveaux : apostrophe typographique, phrases courtes, mots simp
     assert.equal(t, t.trim());
   }
   assert.deepEqual(textes.map(([cle]) => cle), [
-    'aFaire', 'rienAFaire', 'nolio', 'accord', 'accordSous', 'depart', 'boutonAccord', 'ilManque', 'manqueObjectif', 'lancer', 'departAuPlusTot', 'pourquoiCarte', 'modifierProfil',
+    'aFaire', 'rienAFaire', 'aContacter', 'aRemplir', 'moteur', 'notes', 'nolio', 'accord', 'accordSous', 'depart', 'boutonAccord', 'ilManque', 'manqueObjectif', 'lancer', 'departAuPlusTot', 'pourquoiCarte', 'modifierProfil',
     'saisirTest', 'modifierReperes', 'ceQuIlLit', 'objectifs', 'aucunObjectif', 'complet', 'envoyeEnEntier', 'manqueCote', 'manqueIntensite', 'manqueMecanique', 'manqueTapis', 'manqueGpx', 'manqueSemaine', 'gesteTrace', 'gesteObjectif',
     'titreCote', 'titreIntensite', 'titreMecanique', 'titreTapis', 'titreGpx', 'titreSemaine', 'coursesDePreparation', 'aucuneCourse', 'ajouterUneCourse', 'traceDonnee', 'sansValeur', 'reglagesSous', 'ouEnEstIl', 'aVenir', 'anciensObjectifs',
   ]);
