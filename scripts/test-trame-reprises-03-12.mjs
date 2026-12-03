@@ -34,3 +34,10 @@ test('« Mes athlètes » sur téléphone : la ligne passe à la ligne, le nom g
   assert.ok(l.includes('<Link href={page} className="min-w-0 flex-auto min-h-11 flex items-center">{nom}</Link>'));
   assert.ok(l.includes('<span className="min-w-0 flex-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-t-fort font-bold text-indigo">'));
 });
+
+test('les tests de l\'app gratuite : le badge « à faire » a son propre style, le point ambre reste seul à s\'appeler aFaire', () => {
+  const css = readFileSync('components/app/habillage/habillage.module.css', 'utf8');
+  assert.equal(css.split('\n').filter((l) => /^\.aFaire \{/.test(l)).length, 1);
+  assert.match(css, /^\.etatTest \{[^}]*white-space: nowrap/m);
+  assert.match(readFileSync('components/app/ProfilGratuit.tsx', 'utf8'), /className=\{s\.etatTest\}>\{etat\}/);
+});
