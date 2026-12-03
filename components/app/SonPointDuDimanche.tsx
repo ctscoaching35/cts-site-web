@@ -1,5 +1,7 @@
 import clsx from 'clsx';
 import { Carte } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
 import { lienNolioAthlete } from '@/lib/app/liensNolio';
 import type { PointLu } from '@/lib/app/lectureDuPoint';
 import { dateLongue } from '@/lib/app/plan';
@@ -10,8 +12,13 @@ const CAUSE = { blessure: 'blessure', maladie: 'maladie', autre: 'autre raison' 
 const FEU = { oui: 'oui', pas_encore: 'pas encore' } as const;
 const REPRISE = { aucune: 'aucune douleur', un_peu: 'encore un peu de douleur', trop: 'trop de douleur, ne court pas' } as const;
 
-export default function SonPointDuDimanche({ point, usr }: { point: PointLu | null | 'illisible'; usr: string }) {
-  const titre = <h2 className="text-t-detail font-extrabold tracking-[0.1em] uppercase text-vert">Son point du dimanche</h2>;
+export default function SonPointDuDimanche(props: { point: PointLu | null | 'illisible'; usr: string }) {
+  // Trame, famille 3 : le titre de la section au-dessus de la carte, à tiret menthe.
+  return <section className={h.groupe}><TitreSection titre="Son point du dimanche" /><LePoint {...props} /></section>;
+}
+
+function LePoint({ point, usr }: { point: PointLu | null | 'illisible'; usr: string }) {
+  const titre = null;
   if (point === 'illisible') return <Carte id="point-du-dimanche" className="!p-5 space-y-1 scroll-mt-6">{titre}<p className="text-sm text-gris">Nolio ne répond pas : recharge la page dans un instant.</p></Carte>;
   if (!point) return <Carte id="point-du-dimanche" className="!p-5 space-y-1 scroll-mt-6">{titre}<p className="text-sm text-gris">Pas de réponse ces 10 derniers jours.</p></Carte>;
   const r = point.reponses;

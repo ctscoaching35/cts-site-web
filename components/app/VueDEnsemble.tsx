@@ -1,4 +1,6 @@
-import { Carte, Surtitre } from './Ui';
+import { Carte } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
 import { TEXTES_COURSES, type Evenement } from '@/lib/app/sesCourses';
 import { dateAbregee } from '@/lib/app/plan';
 
@@ -7,8 +9,9 @@ import { dateAbregee } from '@/lib/app/plan';
 export default function VueDEnsemble({ coureur, courses }: { coureur: [string, string][]; courses: Evenement[] }) {
   const t = TEXTES_COURSES;
   return (
+    <section className={h.groupe}>
+    <TitreSection titre={t.vueDEnsemble} />
     <Carte className="!p-5 space-y-3">
-      <Surtitre>{t.vueDEnsemble}</Surtitre>
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2">
         {coureur.map(([titre, valeur]) => (
           <div key={titre}>
@@ -29,5 +32,6 @@ export default function VueDEnsemble({ coureur, courses }: { coureur: [string, s
         </ol>
       )}
     </Carte>
+    </section>
   );
 }

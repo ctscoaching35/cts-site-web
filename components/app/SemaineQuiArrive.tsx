@@ -7,6 +7,8 @@ import SuiteDeLObjectif from './SuiteDeLObjectif';
 import { AppliquerLaSemaineDuLundi, ReessayerSemaine } from './GestesEcriture';
 import { JoursEcrits, NoteDeLaSemaine } from './SemaineEcrite';
 import { Carte, Surtitre } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
 import type { Pourquoi, Realise, Revue } from '@/lib/app/ecriture';
 import { demandeEnClair, ligneDe } from '@/lib/app/passeDuLundi';
 import { sesJoursEnClair, type SesJours } from '@/lib/app/questionnaireSamedi';
@@ -240,14 +242,17 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
   const mots = motsDuCoach(v9);
   if (!semaines.length) {
     return aLaMain ? (
-      <Carte id="semaine-qui-arrive" className="!p-5 space-y-2 scroll-mt-6">
-        <Surtitre>Sa semaine qui arrive</Surtitre>
-        <p className="text-sm text-gris">Programmé à la main : le moteur n’écrit rien.</p>
-      </Carte>
+      <section className={h.groupe}>
+        <TitreSection titre="Sa semaine qui arrive" />
+        <Carte id="semaine-qui-arrive" className="!p-5 space-y-2 scroll-mt-6">
+          <p className="text-sm text-gris">Programmé à la main : le moteur n’écrit rien.</p>
+        </Carte>
+      </section>
     ) : null;
   }
   return (
-    <div id="semaine-qui-arrive" className="space-y-3 scroll-mt-6">
+    <div id="semaine-qui-arrive" className={clsx(h.groupe, 'scroll-mt-6')}>
+      <TitreSection titre="Sa semaine qui arrive" />
       {semaines.map((s) => {
         const versDe = s.fond ? vers : null;
         // Sous la 9.x, l'aperçu du dimanche n'est pas porté : ni « Ouvrir l'aperçu complet » ni « Voir ce que le moteur écrirait » (lib/app/cacherSousLaV1.ts).
@@ -267,7 +272,6 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
             <section key={s.planId} className="space-y-3">
               <Carte className="!p-5 space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Surtitre>Sa semaine qui arrive</Surtitre>
                   <span className={`${pastille} bg-sauge text-vert-fonce`}>Partie dans Nolio</span>
                   <span className="text-xs text-gris">{heureDuPassage(l.ecrite_le)}</span>
                   {retouchee && <span className={`${pastille} ${PAR_TOI}`}>Retouchée par toi</span>}
@@ -304,7 +308,6 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
           return (
             <Carte key={s.planId} className="!p-5 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <Surtitre>Sa semaine qui arrive</Surtitre>
                 {!s.laissee && <span className={`${pastille} bg-[#F6E1DD] text-danger`}>Pas encore partie</span>}
               </div>
               {s.laissee ? (
@@ -326,7 +329,6 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
         return (
           <section key={s.planId} className="space-y-3">
             <Carte className="!p-5 space-y-3">
-              <Surtitre>Sa semaine qui arrive</Surtitre>
               {!a && !s.erreur && (
                 <>
                   {/* La phrase de « Dimanche » (Q1) : ce que le moteur prévoit d'après ses signaux du soir. */}

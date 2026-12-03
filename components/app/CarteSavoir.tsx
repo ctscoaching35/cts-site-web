@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { startTransition, useState } from 'react';
 import clsx from 'clsx';
-import { Carte, Surtitre } from './Ui';
+import { Carte } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
 import ChoixPointsTrail from './ChoixPointsTrail';
 import { TEXTES_TRAIL } from '@/lib/app/pointsTrail';
 import { enregistrerLeCoureur, enregistrerTestVc, enregistrerValeurs, type EtatCoach } from '@/lib/app/actionsCoaching';
@@ -34,7 +36,7 @@ type Cle = keyof ValeursDeLaCarte;
 const CHAMP = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-blanc disabled:bg-creme disabled:text-gris';
 const LIBELLE = 'block text-xs font-semibold text-indigo';
 const AIDE = 'text-t-note leading-relaxed text-gris';
-const SURLIGNE = 'rounded-champ bg-ambre-fond ring-1 ring-ambre p-2.5';
+const SURLIGNE = 'rounded-champ bg-sauge-clair ring-1 ring-ambre-bord p-2.5';
 const PUCE = 'inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-champ border border-indigo/20 bg-blanc text-t-detail text-indigo has-[:checked]:bg-vert has-[:checked]:text-blanc has-[:checked]:border-vert';
 const SECTION = 'text-sm font-extrabold text-indigo';
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -229,8 +231,9 @@ export default function CarteSavoir({
 
   return (
     // « son-profil » : l'adresse que prennent « Son profil › » et la revue du dimanche.
+    <section className={h.groupe}>
+    <TitreSection titre={t.titre} />
     <Carte id="son-profil" className="!p-5 space-y-4 scroll-mt-6">
-      <Surtitre>{t.titre}</Surtitre>
       <p className={clsx('flex gap-2 items-start rounded-champ p-3 text-sm font-bold', complet ? 'bg-sauge text-vert-fonce' : 'bg-ambre-fond text-ambre-texte')}>
         <span aria-hidden>{complet ? '✓' : '!'}</span>
         <span>{repere}</span>
@@ -368,5 +371,6 @@ export default function CarteSavoir({
         </div>
       </details>
     </Carte>
+    </section>
   );
 }

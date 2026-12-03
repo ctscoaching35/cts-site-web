@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Carte } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
 import { BOUTON_POINT, Geste, Regle } from './PointsCoach';
 import type { Point } from '@/lib/app/espaceParAthlete';
 import { TEXTES_PAGE_ATHLETE, type LigneAFaire } from '@/lib/app/pageAthleteSimple';
@@ -21,10 +23,12 @@ export default function PointsPourLui({ lignes, accordRecu, attend = false }: { 
   const geste = `${BOUTON_POINT} bg-blanc text-indigo border border-indigo/20 hover:bg-creme`;
   if (n === 0 && attend) return null;
   return (
-    <Carte id="a-faire" className="!p-5 scroll-mt-6">
-      <h2 className={clsx('text-t-detail font-extrabold tracking-[0.1em] uppercase', n > 0 ? 'text-danger' : 'text-vert')}>{t.aFaire}{n > 0 ? ` · ${n}` : ''}</h2>
-      {n === 0 ? <p className="mt-2 text-sm text-vert font-semibold">{t.rienAFaire}</p> : (
-        <ul className="mt-1">
+    <section className={h.groupe}>
+    {/* Trame, famille 3 : le titre de la section porte le nombre de points ; la carte ne le redit pas. */}
+    <TitreSection titre={t.aFaire} droite={n > 0 ? <span className={h.mq}>{n}</span> : null} />
+    <Carte id="a-faire" className="!p-5 !py-2 scroll-mt-6">
+      {n === 0 ? <p className="py-2 text-sm text-vert font-semibold">{t.rienAFaire}</p> : (
+        <ul>
           {lignes.map((l) => (l.type === 'point' ? (
             <li key={l.point.cle} className={ligne}>
               <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
@@ -71,6 +75,7 @@ export default function PointsPourLui({ lignes, accordRecu, attend = false }: { 
         </ul>
       )}
     </Carte>
+    </section>
   );
 }
 
