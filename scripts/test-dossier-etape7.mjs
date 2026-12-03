@@ -69,7 +69,7 @@ test('modifierMonProfil : le profil lu pour « ton », critères compris, part a
   const a = lire('lib/app/actionsObjectifs.ts');
   const corps = a.slice(a.indexOf('export async function modifierMonProfil'));
   assert.match(corps, /lireProfil\(form, 'ton'/);
-  assert.match(corps, /modifierDossier\(clientService\(\), fiche\.id, 'profil', lu\.profil, 'athlete'\)/);
+  assert.match(corps, /modifierDossier\(clientService\(\), fiche\.id, 'profil', lu\.profil, 'athlete', fiche\.compteId\)/);
   // L'appel tel qu'il part : le profil entier, critères compris, « athlete ».
   const appels = [];
   const faux = { rpc: async (nom, args) => { appels.push({ nom, ...args }); return { error: null }; } };
