@@ -125,6 +125,12 @@ export function BlocSauge({ titre, aFaire = false, droite = null, className, chi
   );
 }
 
+// Deux colonnes sur ordinateur (« Le corps des pages », §5) : ce qui se fait à gauche, ce qui accompagne (colonne) à droite, qui reste à
+// l'écran. Sur téléphone, l'un sous l'autre. Les mêmes classes que <Corps className={s.avecCote}>, pour un composant du navigateur.
+export function DeuxColonnes({ colonne, children }: { colonne: React.ReactNode; children: React.ReactNode }) {
+  return <div className={s.avecCote}><div className={s.principal}>{children}</div><aside className={s.cote}>{colonne}</aside></div>;
+}
+
 // Un champ de formulaire : son libellé au-dessus, l'erreur dessous. L'enfant est un input, un select ou le SelecteurDate.
 export function Champ({ libelle, erreur, children }: { libelle: string; erreur?: string | null; children: React.ReactNode }) {
   return <label className={s.champ}>{libelle}{children}{erreur && <span className={s.err}>{erreur}</span>}</label>;
