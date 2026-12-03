@@ -822,3 +822,42 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .profilACompleter > .corps > .aCompleter { grid-column: 1; grid-row: 1 / span 12; position: sticky; top: 92px; }
   .profilACompleter .aCompleter ul { grid-template-columns: 1fr; }
 }
+
+/* ---------- Le corps des pages, famille 1 (03/12/2026) : calendrier, page et fiche d'une course, calculateurs ---------- */
+/* Deux colonnes sur ordinateur : le contenu (.principal) et une colonne étroite qui reste à l'écran (.cote). Sur téléphone, l'un sous l'autre. */
+.principal, .cote, .groupe, .avecCote { display: flex; flex-direction: column; gap: var(--pas); min-width: 0; }
+/* Un groupe : un titre de section et ses cartes, jamais séparés par un saut de colonne. */
+.groupe { break-inside: avoid; }
+/* Le contenu d'un bloc sauge ou d'une carte : des lignes espacées, sous le petit titre. */
+.blocCorps { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: var(--t-texte); line-height: 1.55; color: var(--gris); }
+/* Le résumé d'une fiche : trois blocs sauge (parcours, effort, nutrition), côte à côte sur ordinateur. */
+.resumeBlocs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Le petit titre d'un bloc qui n'est pas un groupe de formulaire : sans flottement, une icône ou une étiquette à côté. */
+:is(h4, span).blocTitre { float: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.resumeBlocs b { display: block; font-size: var(--t-fort); font-weight: 800; line-height: 1.3; color: var(--indigo); }
+.resumeBlocs small { display: block; margin-top: 3px; font-size: var(--t-note); line-height: 1.45; color: var(--gris); }
+/* Deux boutons d'une carte : côte à côte dès que la place le permet, l'un sous l'autre sinon. */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions > * { flex: 1 1 200px; width: auto; }
+/* L'état d'une inscription dans sa carte : un bloc sauge, ses champs restent blancs. */
+.etatCorps.blocSauge { border: 0; background: var(--sauge-clair); }
+/* Une étiquette au bout d'un titre de section, sur le fond crème. */
+.titreS .mq, .titreS .pill { flex: none; background: var(--blanc); border: 1px solid var(--bord); }
+.blocTitre .mq { text-transform: none; letter-spacing: 0; }
+.blocTitre .aFaire { margin-left: 0; }
+/* Un second groupe dans une carte, sous son surtitre : un filet le sépare du premier. */
+.carte > .blocCorps + .cT { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--sauge); }
+/* Une liste de liens posée seule sous son titre de section (elle est sa propre carte). */
+.liste.seule { padding-block: 6px; }
+@media (min-width: 1024px) {
+  .avecCote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 384px); column-gap: 24px; align-items: start; }
+  .principal > .titreS:first-child, .cote > .titreS:first-child, .groupe > .titreS:first-child { margin-top: 4px; }
+  .resumeBlocs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Sans colonne de droite (une course du coaching, qui se lit) : le contenu ne s'étire pas sur toute la largeur. */
+  .principal:only-child { max-width: 760px; }
+  .volet > .groupe { margin-bottom: 0; }
+}
+/* La colonne étroite ne suit le défilement que si l'écran est assez haut pour la montrer en entier. */
+@media (min-width: 1024px) and (min-height: 860px) {
+  .avecCote > .cote { position: sticky; top: 92px; }
+}

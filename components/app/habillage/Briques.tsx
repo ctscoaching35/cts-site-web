@@ -112,6 +112,19 @@ export function Carte({ surtitre, titre, attention = false, id, children }: { su
   );
 }
 
+// Le bloc sauge : un groupe de lignes ou de questions dans une carte blanche, avec son petit titre vert (« Le corps des pages », §5).
+// aFaire : le point ambre d'un groupe qu'il reste à remplir. droite : une étiquette après le titre (« facultative »).
+export function BlocSauge({ titre, aFaire = false, droite = null, className, children }: {
+  titre?: React.ReactNode; aFaire?: boolean; droite?: React.ReactNode; className?: string; children: React.ReactNode;
+}) {
+  return (
+    <div className={clsx(s.blocSauge, className)}>
+      {titre && <h4 className={s.blocTitre}>{titre}{droite}{aFaire && <i className={s.aFaire} aria-label="à compléter" role="img" />}</h4>}
+      <div className={s.blocCorps}>{children}</div>
+    </div>
+  );
+}
+
 // Un champ de formulaire : son libellé au-dessus, l'erreur dessous. L'enfant est un input, un select ou le SelecteurDate.
 export function Champ({ libelle, erreur, children }: { libelle: string; erreur?: string | null; children: React.ReactNode }) {
   return <label className={s.champ}>{libelle}{children}{erreur && <span className={s.err}>{erreur}</span>}</label>;
