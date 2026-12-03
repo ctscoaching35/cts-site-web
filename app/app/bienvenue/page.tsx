@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Installation from '@/components/app/Installation';
-import { BOUTON, Carte, Surtitre } from '@/components/app/Ui';
+import { BOUTON, Carte } from '@/components/app/Ui';
+import { Avertissement } from '@/components/app/Texte';
+import { BlocSauge } from '@/components/app/habillage/Briques';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import s from '@/components/app/habillage/habillage.module.css';
 import { entrerDansLePlan } from '@/lib/app/actionsBienvenue';
@@ -64,13 +66,16 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
         <p className="mt-1 text-t-detail text-gris">{c.rendez_vous}</p>
       </Carte>
 
-      <Carte className="text-t-detail text-gris leading-relaxed space-y-1">
-        <p><strong className="text-indigo">Nolio</strong> : tes séances, au jour le jour, jusqu’à ta montre.</p>
-        <p><strong className="text-indigo">L’app CTS</strong> : ta course, ta préparation, tes données et tes fiches.</p>
+      {/* Le corps des pages (trame, §5) : Nolio et l'app, chacun dans son bloc sauge, côte à côte dès que la place le permet. */}
+      <Carte className="text-t-detail text-gris leading-relaxed space-y-2.5">
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <BlocSauge titre="Nolio"><p>Tes séances, au jour le jour, jusqu’à ta montre.</p></BlocSauge>
+          <BlocSauge titre="L’app CTS"><p>Ta course, ta préparation, tes données et tes fiches.</p></BlocSauge>
+        </div>
         {/* B-PL-45 : l'invitation à accepter, dite dès la première ouverture ; une semaine avant le départ pour une
             préparation lointaine. */}
         {nolio !== 'actif' && nolio !== 'sorti' && nolio !== 'arrete' && nolio !== 'coaching' && (
-          <p className="pt-1">
+          <p>
             {/* Validé par le coach le 05/11/2026 (1A ; « Nolio t'a écrit »). */}
             {inviteLe ? `Nolio t’écrira le ${dateLongue(inviteLe)}, une semaine avant ta première semaine`
               : nolio === 'invite' || nolio === 'refuse' ? 'Nolio t’a écrit' : 'Nolio t’écrit dans quelques minutes'} :
@@ -85,15 +90,11 @@ export default async function Bienvenue({ searchParams }: { searchParams: Recher
         <Installation />
       </Carte>
 
-      <Carte className="space-y-2.5">
-        <Surtitre>{plan.avertissement.surtitre}</Surtitre>
-        {plan.avertissement.paragraphes.map((p, i) => (
-          <p key={i} className="text-t-detail text-gris leading-relaxed">{p}</p>
-        ))}
-      </Carte>
+      {/* L'avertissement santé : l'encadré d'attention de la trame, la seule zone ambre de la page (le même qu'au compte). */}
+      <Avertissement avertissement={plan.avertissement} />
 
-      <form action={entrer}>
-        {/* Q4 : le bouton de l'app ; « Entrer » reste après l'avertissement santé, qui doit être lu (CGV). */}
+      {/* Q4 : le bouton de l'app ; « Entrer » reste après l'avertissement santé, qui doit être lu (CGV). Dans sa carte : rien sur le vide. */}
+      <form action={entrer} className={s.carte}>
         <button type="submit" className={`${BOUTON} w-full`}>Entrer</button>
       </form>
       </Corps>
