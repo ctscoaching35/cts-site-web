@@ -2,6 +2,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { notFound } from 'next/navigation';
 import CadreCoach from '@/components/app/CadreCoach';
+import { TitreSection } from '@/components/app/habillage/Briques';
 import { chiffresParSemaine } from '@/lib/app/mesure';
 import { acheteursDesPlans, ventesDesPlans } from '@/lib/app/acheteurs';
 import { euros, moisDe, moisPrecedent, nomDuMois, parMois, periodeDe, total, ventesDe, type Vente } from '@/lib/app/comptabilite';
@@ -83,7 +84,7 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
   return (
     <CadreCoach actif="chiffres" titre="Chiffres" phrase="Ta comptabilité : ce que les plans et les coachings ont encaissé.">
       {/* Maquette validée par le coach le 08/11/2026 */}
-      <nav aria-label="Période" className="inline-flex p-1 gap-1 rounded-bouton bg-sauge">
+      <nav aria-label="Période" className="self-start inline-flex flex-wrap p-1 gap-1 rounded-bouton bg-sauge">
         {periodes.map(([cle, titre, href]) => (
           <Link key={cle} href={href} aria-current={cle === periode ? 'page' : undefined}
             className={clsx('inline-flex items-center min-h-11 px-4 rounded-champ text-sm',
@@ -94,18 +95,18 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
       </nav>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-        <div className="bg-blanc rounded-bouton border border-indigo/[0.08] p-4">
+        <div className="bg-blanc rounded-carte border border-bord shadow-relief p-4">
           <div className="text-t-page font-extrabold">{euros(t.centimes)}</div>
           <div className="text-t-note text-gris">plans · {t.ventes} vente{t.ventes > 1 ? 's' : ''} {enMots}</div>
         </div>
-        <div className="bg-blanc rounded-bouton border border-indigo/[0.08] p-4">
+        <div className="bg-blanc rounded-carte border border-bord shadow-relief p-4">
           <div className="text-t-page font-extrabold text-gris">—</div>
           <div className="text-t-note text-gris">{mots.chiffres.coachingsSous}</div>
         </div>
       </div>
 
-      <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-3">
-        <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Par mois</h2>
+      <TitreSection titre="Par mois" />
+      <section className="bg-blanc rounded-carte border border-bord shadow-relief p-5 space-y-3">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-sm">
             <thead>
@@ -135,18 +136,16 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
 
       <PartiePlans ventes={choisies} autres={autresMois.map((m) => [m, ventesDe(ventes, m)] as const)} jour={jour} />
 
-      <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Les coachings</h2>
-          <span className="text-xs text-gris">payés par tes coachés par Stripe, via Nolio</span>
-        </div>
+      <TitreSection titre="Les coachings" />
+      <section className="bg-blanc rounded-carte border border-bord shadow-relief p-5 space-y-2">
+        <p className="text-xs text-gris">payés par tes coachés par Stripe, via Nolio</p>
         <p className="text-sm text-gris leading-relaxed">
           {mots.chiffres.coachingsDetail(coachings.etat)}
         </p>
       </section>
 
       {/* La boussole des améliorations du moteur, repliée en bas (Q13 ; venue de l'onglet « Coaching individualisé »). */}
-      <details className="group bg-blanc rounded-bloc border border-indigo/[0.08]">
+      <details className="group bg-blanc rounded-carte border border-bord shadow-relief">
         <summary className="cursor-pointer list-none min-h-14 px-5 flex items-center justify-between gap-3">
           <span className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Tes retouches dans Nolio</span>
           <span className="text-xs text-gris">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
@@ -305,11 +304,10 @@ async function PartiePlans({ ventes, autres, jour }: { ventes: Vente[]; autres: 
   const semaines = await chiffresParSemaine();
   const acheteurs = await acheteursDesPlans().catch(() => []);
   return (
-    <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Les plans</h2>
-        <span className="text-xs text-gris">vendus sur le site, encaissés sur ton Stripe</span>
-      </div>
+    <>
+    <TitreSection titre="Les plans" />
+    <section className="bg-blanc rounded-carte border border-bord shadow-relief p-5 space-y-2">
+      <p className="text-xs text-gris">vendus sur le site, encaissés sur ton Stripe</p>
       {ventes.length === 0 ? <p className="py-1 text-sm text-gris">Aucune vente sur cette période.</p> : (
         <ul className="divide-y divide-indigo/[0.06]">{ventes.map((v) => <LigneVente key={v.id} v={v} />)}</ul>
       )}
@@ -408,5 +406,6 @@ async function PartiePlans({ ventes, autres, jour }: { ventes: Vente[]; autres: 
         )}
       </Replie>
     </section>
+    </>
   );
 }
