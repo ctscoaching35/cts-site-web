@@ -35,7 +35,7 @@ import { accordRecu, relireMaintenant, retirerAccord } from '@/lib/app/actionsSu
 import { adresseDuCompte } from '@/lib/app/espaceAthlete';
 import { ficheAthlete } from '@/lib/app/coaching';
 import { demandeDeLAthlete } from '@/lib/app/demandesCoaching';
-import { initiales } from '@/lib/app/contexte';
+import h from '@/components/app/habillage/habillage.module.css';
 import { entreeDe } from '@/lib/app/entree';
 import {
   aFairePourLui, auPlusTot, departagerLesObjectifs, entreeDansLesReglages, estUneCourseSurRoute, etatDeLaCarte, etatDuLancement, pointsAVenir, profilEstRempli, TEXTES_PAGE_ATHLETE, verifierObjectif, type LigneAlerte, type LigneTest,
@@ -597,66 +597,63 @@ export default async function PageAthlete({ params, searchParams }: {
   const dossier = await lireDossier(service, a.id);
   const coursePrincipale = objectifsLus.find((o) => o.planId === prochain) ?? objectifsLus[0] ?? null;
   const indice = indiceDEndurance(profilCoureur(profilZones));
+  // Trame visuelle, famille 3 : sous la 9.x, sur ordinateur, sa carte d'identité accompagne à droite ce qui se fait à gauche ; sur téléphone et sous la 8.x, elle reste en tête.
+  const identite = dossier && (
+    <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
+      course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible,
+        modifiee: (coursePrincipale.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null} />
+  );
   return (
-    <CadreCoach actif="athletes" urgents={espace.urgents}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/app/coach" className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">‹ Mes athlètes</Link>
-        {suite && (
-          <div className="flex items-center gap-3">
-            <span className="text-t-note font-semibold text-gris">{suite.rang} sur {suite.total}</span>
-            {suite.suivant && (
-              <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap">
-                <span className="hidden sm:inline">Athlète suivant : {suite.suivant.nom} ›</span><span className="sm:hidden">Suivant ›</span>
-              </Link>
-            )}
-          </div>
+    <CadreCoach actif="athletes" urgents={espace.urgents} titre={a.nom} surtitre={sousLeNom || 'Athlète'} retour={{ href: '/app/coach', libelle: 'Mes athlètes' }}
+      sous={<>
+        {etat && (
+          <span className={clsx('inline-flex items-center gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-full', PASTILLE_COULEUR[couleur])}>
+            <span aria-hidden className={clsx('w-2 h-2 rounded-full', POINT_COULEUR[couleur])} />{etat.raison}
+          </span>
         )}
-      </div>
-      <div className="flex flex-wrap items-center gap-4 !mt-2">
-        <span className="w-14 h-14 rounded-full bg-sauge text-vert-fonce flex items-center justify-center text-lg font-extrabold">{initiales(a.nom)}</span>
-        <div className="flex-[1_1_240px]">
-          <h1 className="text-t-page font-extrabold tracking-tight">{a.nom}</h1>
-          <details className="mt-0.5">
-            <summary className="inline-flex items-center min-h-8 cursor-pointer text-t-note font-bold text-vert list-none">Corriger son nom</summary>
-            <form action={renommerAthlete.bind(null, a.id)} className="mt-1 flex flex-wrap items-center gap-2">
-              <input name="nom" key={a.nom} defaultValue={a.nom} maxLength={80} required aria-label="Son prénom puis son nom"
-                className="min-h-10 flex-[1_1_200px] rounded-champ border border-indigo/20 bg-blanc px-3 text-sm text-indigo" />
-              <button type="submit" className="min-h-10 rounded-champ bg-vert px-4 text-t-detail font-bold text-blanc">Enregistrer</button>
-              <p className="basis-full text-t-note text-gris">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
-            </form>
-          </details>
-          {sousLeNom && <p className="mt-0.5 text-sm text-gris">{sousLeNom}</p>}
-          <div className="mt-2 flex flex-wrap gap-2">
-            {etat && (
-              <span className={clsx('inline-flex items-center gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ', PASTILLE_COULEUR[couleur])}>
-                <span aria-hidden className={clsx('w-2 h-2 rounded-full', POINT_COULEUR[couleur])} />{etat.raison}
-              </span>
-            )}
-            {!v9 && lesPastilles}
-          </div>
-        </div>
-      </div>
+        {!v9 && lesPastilles}
+        <details className="basis-full">
+          <summary className="inline-flex items-center min-h-11 cursor-pointer text-t-note font-bold text-menthe list-none">Corriger son nom</summary>
+          <form action={renommerAthlete.bind(null, a.id)} className="mt-1 max-w-xl flex flex-wrap items-center gap-2 p-3 rounded-bloc bg-blanc">
+            <input name="nom" key={a.nom} defaultValue={a.nom} maxLength={80} required aria-label="Son prénom puis son nom"
+              className="min-h-11 flex-[1_1_200px] rounded-champ border border-bord-champ bg-blanc px-3 text-t-champ text-indigo" />
+            <button type="submit" className="min-h-11 rounded-bouton border border-indigo px-4 text-t-detail font-bold text-indigo">Enregistrer</button>
+            <p className="basis-full text-t-note text-gris">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
+          </form>
+        </details>
+      </>}
+      action={suite && (
+        <>
+          <span className="text-t-note font-semibold text-sur-indigo-discret">{suite.rang} sur {suite.total}</span>
+          {suite.suivant && (
+            <Link href={`/app/coach/athlete/${suite.suivant.id}`} className={clsx(h.lienClair, h.press, 'whitespace-nowrap')}>
+              <span className="hidden sm:inline">Athlète suivant : {suite.suivant.nom} ›</span><span className="sm:hidden">Suivant ›</span>
+            </Link>
+          )}
+        </>
+      )}>
 
-      {dossier && (
-        <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
-          course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible,
-            modifiee: (coursePrincipale.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null} />
-      )}
+      {!v9 && identite}
 
       {v9 ? (
         <>
-          {/* (a) Ses alertes et ce qui est à faire pour lui ; (b) « Ce que j'ai besoin de savoir » et « Lancer sa préparation » ; (c) ses objectifs, de quoi vérifier que tout est rempli ; (d) sa
-              semaine qui arrive. Le reste est dans « Réglages » (lib/app/pageAthleteSimple.ts : ORDRE_9X). */}
-          {/* La vue d'ensemble, en lecture (241) : son profil et ses courses sur une ligne de temps. */}
-          {carte && <VueDEnsemble coureur={vueDuCoureur(carte.savoir.valeurs, reperes, profilCoureur(profilZones))} courses={ligneDeTemps(objectifsLus, jour)} />}
-          <PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} attend={espace.mots.some((m) => m.id === a.id && attendLeCoach(m.un))} />
-          {sonPoint !== undefined && <SonPointDuDimanche point={sonPoint} usr={String(a.nolio_athlete_id)} />}
-          {carte && <CarteSavoir key={`${a.id}:${carte.lancer.planId}`} {...carte.savoir} zonesEtStyle={zonesEtStyle}
-            courses={<ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat />} />}
-          {/* Ses courses dans Nolio, sous ses objectifs, bien en vue (le coach, 27/11/2026). */}
-          {coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
-          {carte && <LancerSaPreparation {...carte.lancer} />}
-          {semaine}
+        <div className={clsx(h.avecCote, h.coteDevant)}>
+          {identite && <aside className={h.cote}>{identite}</aside>}
+          <div className={h.principal}>
+              {/* (a) Ses alertes et ce qui est à faire pour lui ; (b) « Ce que j'ai besoin de savoir » et « Lancer sa préparation » ; (c) ses objectifs, de quoi vérifier que tout est rempli ; (d) sa
+                  semaine qui arrive. Le reste est dans « Réglages » (lib/app/pageAthleteSimple.ts : ORDRE_9X). */}
+              {/* La vue d'ensemble, en lecture (241) : son profil et ses courses sur une ligne de temps. */}
+              {carte && <VueDEnsemble coureur={vueDuCoureur(carte.savoir.valeurs, reperes, profilCoureur(profilZones))} courses={ligneDeTemps(objectifsLus, jour)} />}
+              <PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} attend={espace.mots.some((m) => m.id === a.id && attendLeCoach(m.un))} />
+              {sonPoint !== undefined && <SonPointDuDimanche point={sonPoint} usr={String(a.nolio_athlete_id)} />}
+              {carte && <CarteSavoir key={`${a.id}:${carte.lancer.planId}`} {...carte.savoir} zonesEtStyle={zonesEtStyle}
+                courses={<ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat />} />}
+              {/* Ses courses dans Nolio, sous ses objectifs, bien en vue (le coach, 27/11/2026). */}
+              {coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
+              {carte && <LancerSaPreparation {...carte.lancer} />}
+              {semaine}
+          </div>
+        </div>
         </>
       ) : (
         <>
@@ -933,7 +930,7 @@ export default async function PageAthlete({ params, searchParams }: {
                     L’app ne lira plus ses séances, et ce qu’elle en a gardé s’efface : ses repères (FC, allures), les résumés de ses
                     semaines, ses signaux et ses badges. Rien ne se récupère.
                   </p>
-                  <button type="submit" className="min-h-10 px-3 rounded-champ border border-[#8A3326]/40 bg-blanc text-danger font-bold">
+                  <button type="submit" className="min-h-10 px-3 rounded-champ border border-danger bg-blanc text-danger font-bold">
                     Retirer l’accord {v9 ? deQui(a.nom) : `de ${a.nom}`}
                   </button>
                 </form>
@@ -957,7 +954,7 @@ export default async function PageAthlete({ params, searchParams }: {
       {/* « Athlète suivant », dans l'ordre de « Mes athlètes » (Q2) : en bas de la page sur ordinateur, collé au bas de
           l'écran sur téléphone (maquette du 08/11/2026). */}
       {suite && (
-        <nav aria-label="Athlète suivant" className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 lg:mx-0 px-4 sm:px-8 lg:px-0 py-2.5 lg:py-0 bg-blanc lg:bg-transparent border-t lg:border-t-0 border-indigo/[0.12] shadow-[0_-6px_18px_rgba(31,29,56,0.08)] lg:shadow-none lg:static flex items-center justify-between gap-2">
+        <nav aria-label="Athlète suivant" className="sticky bottom-0 z-20 -mx-4 lg:mx-0 px-4 lg:px-0 py-2.5 lg:py-0 bg-blanc lg:bg-transparent border-t lg:border-t-0 border-indigo/[0.12] shadow-[0_-6px_18px_rgba(31,29,56,0.08)] lg:shadow-none lg:static flex items-center justify-between gap-2">
           {suite.precedent ? (
             <Link href={`/app/coach/athlete/${suite.precedent.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ border border-indigo/25 bg-blanc text-indigo text-t-detail lg:text-sm font-bold whitespace-nowrap">
               <span className="lg:hidden">‹ {prenomDe(suite.precedent.nom)}</span><span className="hidden lg:inline">‹ {suite.precedent.nom}</span>
@@ -965,11 +962,11 @@ export default async function PageAthlete({ params, searchParams }: {
           ) : <span />}
           <span className="text-t-note font-semibold text-gris whitespace-nowrap">{suite.rang} sur {suite.total}</span>
           {suite.suivant ? (
-            <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-vert text-blanc text-t-detail lg:text-sm font-bold text-center">
+            <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-indigo text-blanc text-t-detail lg:text-sm font-bold text-center">
               <span className="lg:hidden">{suite.suivant.nom} ›</span><span className="hidden lg:inline">Athlète suivant : {suite.suivant.nom} ›</span>
             </Link>
           ) : (
-            <Link href="/app/coach" className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-vert text-blanc text-t-detail lg:text-sm font-bold whitespace-nowrap">Mes athlètes ›</Link>
+            <Link href="/app/coach" className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-indigo text-blanc text-t-detail lg:text-sm font-bold whitespace-nowrap">Mes athlètes ›</Link>
           )}
         </nav>
       )}
