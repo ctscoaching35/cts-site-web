@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CarteNouveauBadge } from './Badges';
 import ConfirmationCharge from './ConfirmationCharge';
 import { Demonstration } from './EnTeteApp';
+import clsx from 'clsx';
 import { Bandeau, Corps, Page, Titre } from './habillage/Bandeau';
 import { Pastille } from './habillage/Pieces';
 import s from './habillage/habillage.module.css';
@@ -184,9 +185,10 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
     );
   }
   const prix = recupAcheteur !== null || (!ctx.coache && etape === 'apres') ? await prixLePlusBas() : null;
-  return (
-    <Cadre ctx={ctx} nom={nom}>
-
+  // Le corps des pages (trame, §5, famille 4) : ce qui est à faire passe devant, l'objectif et sa montagne tiennent la colonne de
+  // droite sur ordinateur (en tête sur téléphone, comme avant), sa semaine et ce qui l'accompagne à gauche.
+  const aFaire = (
+    <>
         {confirmation && (
           <ConfirmationCharge planId={confirmation.planId} achat={confirmation.achat} reponse={confirmation.reponse}
             dimanche={dateLongue(confirmation.dimanche)} demonstration={ctx.demonstration} heureLimite={v9 ? '21 h' : '18 h'} />
@@ -197,6 +199,10 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             profil={profil} lienProfil={lienProfil} seanceFaite={d.realises.some((r) => r.seances_faites > 0)} montre={montre}
             inviteLe={inviteLe ? dateLongue(inviteLe) : null} confirmer={confirmer} demonstration={ctx.demonstration} adapte={!ctx.aLaMain} planId={ctx.cle} pointDuDimanche={v9} />
         )}
+    </>
+  );
+  const objectif = (
+    <>
         {/* AT4 : la récupération du coaché, même quand son objectif suivant est déjà là (Q12 : la même carte que l'acheteur). */}
         {recup && (
           <ApresTaCourse nom={recup.course} recup={recup} ctx={ctx}>
@@ -219,6 +225,10 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             bouton={ctx.aLaMain ? { texte: 'Ta fiche de course', href: fiche } : null}
             coache={Boolean(ctx.coache)} jour={jour} debut={depuis ?? d.trame.find((l) => l.lundi)?.lundi ?? null} bloc={bloc} />
         )}
+    </>
+  );
+  return (
+    <Cadre ctx={ctx} nom={nom} avant={aFaire} cote={objectif}>
         {/* Q12 (décision coach du 05/11/2026 au soir, « A ») : après sa course, la carte « Après ta course », la même que
             celle du coaché ; C20 : la carte « terminée dans Nolio » y trouve enfin sa place. */}
         {etape === 'apres' && !ctx.coache && (
@@ -279,14 +289,24 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
 }
 
 // Le cadre de l'accueil (trame visuelle, lot 3) : le bandeau indigo (la date, « Bonjour », le compte), puis les cartes.
-function Cadre({ ctx, nom, children }: { ctx: Contexte; nom: string; children: React.ReactNode }) {
+// cote : l'objectif et sa montagne, la colonne de droite sur ordinateur ; avant : ce qui est à faire, au-dessus de tout. Sans eux, une
+// colonne lisible.
+function Cadre({ ctx, nom, avant = null, cote = null, children }: {
+  ctx: Contexte; nom: string; avant?: React.ReactNode; cote?: React.ReactNode; children: React.ReactNode;
+}) {
   return (
-    <Page className={s.etroite}>
+    <Page className={cote ? undefined : s.etroite}>
       <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
         <Titre surtitre={dateLongue(ctx.jour)} titre={nom ? `Bonjour ${nom}` : 'Bonjour'} />
       </Bandeau>
       {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
-      <Corps>{children}</Corps>
+      {cote ? (
+        <Corps className={clsx(s.avecCote, s.coteDevant, s.suit)}>
+          <div className={s.avant}>{avant}</div>
+          <aside className={s.cote}>{cote}</aside>
+          <div className={s.principal}>{children}</div>
+        </Corps>
+      ) : <Corps>{children}</Corps>}
     </Page>
   );
 }

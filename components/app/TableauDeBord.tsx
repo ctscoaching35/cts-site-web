@@ -10,7 +10,9 @@ import type { JourLu, SemaineLue } from '@/lib/app/semaineLue';
 import { calculDeLaMontee, enHeures, estRoute, libelleDeLaMontee, pourcentDeLaMontee, texteDeLaMontee, type Fiche, type Jauge,
   type Montee } from '@/lib/app/tableau';
 import type { CourseSecondaire, EtatNolio, RaisonNolio, SeanceNolio } from '@/lib/app/tableauDuPlan';
-import { BOUTON, Carte, CarteSombre, EcrisNous, LIEN, PastilleDate, Surtitre } from './Ui';
+import { Bouton, Rangee, TitreSection } from './habillage/Briques';
+import s from './habillage/habillage.module.css';
+import { Carte, CarteSombre, EcrisNous, LIEN, PastilleDate, Surtitre } from './Ui';
 
 // Les pièces de l'accueil (CTS_NOLIO_CADRAGE.md, T1, T4, AP1, AP2 ; maquettes validées par le coach le 19/10/2026) :
 // l'objectif et sa montagne, les piliers, les courses de préparation, la semaine, la fiche du moment. Jamais le mot
@@ -61,9 +63,9 @@ export function CarteNolio({ etat, inviteLe = null, confirmer = false, avantCour
     <Carte className="space-y-2">
       <div className="flex items-center gap-2">
         <span className="w-2.5 h-2.5 rounded-full bg-ambre" aria-hidden />
-        <h2 className="font-bold text-indigo">{t.titre}</h2>
+        <h2 className="text-t-fort font-bold text-indigo">{t.titre}</h2>
       </div>
-      <p className="text-sm text-gris leading-relaxed">{t.texte}</p>
+      <p className="text-t-texte text-gris leading-relaxed">{t.texte}</p>
       {t.ecrire && <EcrisNous />}
     </Carte>
   );
@@ -278,7 +280,8 @@ export function CarteObjectif({ plan, restants, jauge, etape, href, surtitre = '
       ) : (
         <p className="text-base font-bold">Ta préparation est lancée</p>
       )}
-      <Link href={action.href} className={BOUTON}>{action.texte}</Link>
+      {/* Sur l'indigo, le bouton est clair (trame, « Boutons ») : le vert reste à ce qui est à faire. */}
+      <Bouton ton="clair" href={action.href}>{action.texte}</Bouton>
       {ajouter && (
         <Link href={ajouter} className="-mt-2 flex w-fit items-center min-h-11 text-t-detail font-bold text-sur-indigo-discret">
           Ajouter une course ›
@@ -348,8 +351,9 @@ export function Piliers({ jauge }: { jauge: Jauge }) {
 export function CoursesPreparation({ courses, ajout }: { courses: CourseSecondaire[]; ajout: string | null }) {
   if (!courses.length) return null;
   return (
+    <div className={s.groupe}>
+    <TitreSection titre="Tes courses de préparation" />
     <Carte className="space-y-3">
-      <Surtitre>Tes courses de préparation</Surtitre>
       {courses.map((c) => (
         <div key={`${c.date}-${c.nom}`} className="flex items-center gap-3">
           <PastilleDate iso={c.date} />
@@ -361,12 +365,9 @@ export function CoursesPreparation({ courses, ajout }: { courses: CourseSecondai
           </span>
         </div>
       ))}
-      {ajout && (
-        <Link href={ajout} className="flex items-center justify-center min-h-11 rounded-bouton border-[1.5px] border-dashed border-vert/45 text-t-detail font-bold text-vert">
-          + Ajouter une course
-        </Link>
-      )}
+      {ajout && <Bouton ton="contour" href={ajout}>+ Ajouter une course</Bouton>}
     </Carte>
+    </div>
   );
 }
 
@@ -476,11 +477,10 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
     : ligne ? ligne.seances_cles.map((c) => c.nom ?? c.seance) : [];
   const lexique = motsDeLaSemaine(affichees);
   return (
+    <div className={s.groupe}>
+    {/* Trame, §5 : « Ta semaine » est un titre de section, le type de la semaine en étiquette au bout ; la carte ne le redit pas. */}
+    <TitreSection titre="Ta semaine" droite={etiquette && <span className={s.mq} style={{ color: etiquette.couleur }}>{etiquette.texte}</span>} />
     <Carte className="space-y-1">
-      <div className="flex justify-between items-baseline gap-3 mb-2">
-        <Surtitre>Ta semaine</Surtitre>
-        {etiquette && <span className="text-xs font-semibold" style={{ color: etiquette.couleur }}>{etiquette.texte}</span>}
-      </div>
       {/* Q7 : la phrase « Ajustée d'après ta semaine passée : le pourquoi est dans la note de ta semaine, dans Nolio. » est
           retirée (décision 20 du coach du 10/11/2026 : l'app de l'athlète montre sa semaine, c'est tout ; le pourquoi reste
           dans la note de sa semaine, dans Nolio). */}
@@ -545,6 +545,7 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
         </details>
       )}
     </Carte>
+    </div>
   );
 }
 
@@ -553,21 +554,11 @@ export function CetteSemaine({ semaine, ligne, nolio = null, arrivee = null, dep
 export function FichesDeLaSemaine({ fiches, ctx }: { fiches: Fiche[]; ctx: Contexte }) {
   if (!fiches.length) return null;
   const href = (f: Fiche) => (f.cle === 'course' ? lien('/app/plan/course', ctx) : lien(`/app/bibliotheque/${f.url ? slugFiche(f.url) : f.cle}`, ctx));
+  // Trame, §5 : un titre de section, une rangée par fiche (avant : une carte au surtitre ambre, l'ambre ne dit plus que l'attention).
   return (
-    <Carte className="space-y-1">
-      <Surtitre ton="ocre">{fiches.length > 1 ? 'Les fiches de la semaine' : 'La fiche de la semaine'}</Surtitre>
-      <ul>
-        {fiches.map((f) => (
-          <li key={f.cle} className="border-b border-bord last:border-b-0">
-            <Link href={href(f)} className="block py-2.5 min-h-11">
-              <span className="block text-t-fort font-bold text-indigo leading-snug">{f.titre}</span>
-              <span className="block mt-0.5 text-t-detail text-gris leading-relaxed">
-                {f.pourquoi} <span className="font-bold text-ambre-texte">›</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Carte>
+    <div className={s.groupe}>
+      <TitreSection titre={fiches.length > 1 ? 'Les fiches de la semaine' : 'La fiche de la semaine'} />
+      {fiches.map((f) => <Rangee key={f.cle} href={href(f)} picto="livre" ton="m" titre={f.titre} detail={f.pourquoi} />)}
+    </div>
   );
 }
