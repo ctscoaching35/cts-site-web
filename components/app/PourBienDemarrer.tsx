@@ -57,7 +57,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
   // sur une ligne).
   const lienExterne = (href: string, texte: string) => (
     <a key={href} href={href} target="_blank" rel="noopener"
-      className="flex items-center justify-between min-h-11 border-t border-sauge first:border-t-0 font-bold text-teal">
+      className="flex items-center justify-between min-h-11 border-t border-sauge first:border-t-0 font-bold text-vert">
       <span>{texte}</span><span aria-hidden>›</span>
     </a>
   );
@@ -96,7 +96,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
       // engagement. Tu peux le modifier quand tu veux. ») : depuis l'étape 7, le coaché y remplit ce que le moteur attend.
       : { fait: false, titre: 'Remplis ton profil de coureur', texte: (
         <>Ton terrain, ta semaine habituelle et tes deux critères : ta préparation part de là. Tu peux les modifier quand tu veux.{' '}
-          <Link href={lienProfil} className="font-bold text-teal whitespace-nowrap">Le remplir ›</Link></>
+          <Link href={lienProfil} className="font-bold text-vert whitespace-nowrap">Le remplir ›</Link></>
       ) },
     accord
       ? { fait: true, titre: 'Tu m’as donné ton accord pour suivre tes séances dans Nolio' }
@@ -106,7 +106,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
 
   const rond = (fait: boolean) => (
     <span aria-hidden className={fait
-      ? 'w-[18px] h-[18px] rounded-full bg-teal flex items-center justify-center'
+      ? 'w-[18px] h-[18px] rounded-full bg-vert flex items-center justify-center'
       : 'block w-[18px] h-[18px] rounded-full border-2 border-indigo/25'}>
       {fait && (
         <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 10 17 19 7" /></svg>
@@ -134,7 +134,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
             {e.cocher ? (
               // Une zone d'appui de 44 px centrée sur le rond, sans déplacer la ligne.
               <button type="button" role="checkbox" aria-checked={e.fait} aria-label={e.libelle} onClick={e.cocher}
-                className="-ml-[13px] -mt-[11px] w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal">
+                className="-ml-[13px] -mt-[11px] w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-vert">
                 {rond(e.fait)}
               </button>
             ) : <span aria-hidden className="mt-0.5">{rond(e.fait)}</span>}
@@ -148,7 +148,7 @@ export default function PourBienDemarrer({ acheteur, nolio, accord, questionnair
         ))}
       </ol>
       {questionnaire && (
-        <p className="p-3 rounded-xl bg-sand text-xs text-gris leading-relaxed">
+        <p className="p-3 rounded-bloc bg-sauge-clair text-t-note text-gris leading-relaxed">
           {motsDuQuestionnaire('pourBienDemarrer', pointDuDimanche, !acheteur)}
         </p>
       )}
