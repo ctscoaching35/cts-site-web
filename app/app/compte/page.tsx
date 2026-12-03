@@ -78,7 +78,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
           </div>
           <div className={s.cote}>
             <TitreSection titre="Ta connexion" />
-            <Deconnexion contour />
+            <Carte><Deconnexion contour /></Carte>
             <Suppression />
           </div>
         </Corps>
@@ -216,7 +216,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         {/* En démonstration aussi : leurs actions n'y font rien (lib/app/actionsCompte.ts). */}
         <div className={s.cote}>
           <TitreSection titre="Ta connexion" />
-          <Deconnexion contour />
+          <Carte><Deconnexion contour /></Carte>
           <Suppression acheteur={!ctx.coache} />
         </div>
       </Corps>
