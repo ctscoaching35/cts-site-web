@@ -29,7 +29,7 @@ test('le compte : des sections à tiret menthe, deux colonnes, les réglages en 
   assert.ok(!p.includes('s.colonnes') && !p.includes('CarteSombre'), 'plus de pile de cartes en deux colonnes égales');
   assert.match(p, /<BlocSauge titre="Tes données" aFaire=\{!d\.accord\}>/, 'sans accord : le point ambre');
   // Se déconnecter est secondaire (contour) ; aucun bouton vert sur cette page de réglages.
-  assert.equal(compter(p, /<Deconnexion contour \/>/g), 2);
+  assert.equal(compter(p, /<Carte><Deconnexion contour \/><\/Carte>/g), 2);
   const r = lire('components/app/ReglagesGratuit.tsx');
   assert.equal(compter(r, /<BlocSauge titre=/g), 3, 'les e-mails, la demande, la demande effacée');
   assert.ok(!r.includes('<Carte'), 'les réglages ne portent plus leur carte : la page les range dans une seule');
