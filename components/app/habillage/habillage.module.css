@@ -895,3 +895,9 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .corps.outil { padding-top: 22px; }
 }
 .teteCoach .heroTxt p::first-letter { text-transform: uppercase; }
+/* La colonne étroite écrite avant le contenu (la carte d'identité d'un athlète) : en tête sur téléphone, à droite sur ordinateur, sans rester à l'écran (elle est longue). */
+@media (min-width: 1024px) {
+  .avecCote.coteDevant > .cote { grid-column: 2; grid-row: 1; position: static; }
+  .avecCote.coteDevant > .principal { grid-column: 1; grid-row: 1; }
+}
+@media (min-width: 1024px) { .avecCote.coteDevant > .cote > * > .titreS:first-child { margin-top: 4px; } }
