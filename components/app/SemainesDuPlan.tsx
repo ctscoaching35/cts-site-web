@@ -6,7 +6,9 @@ import { ajouterJours } from '@/lib/app/plan';
 import { detailDeLaSemaine, enHeures, environ, ligneTroisJours } from '@/lib/app/tableau';
 import type { SemaineDetaillee } from '@/lib/app/tableauDuPlan';
 import { contientLaCourse, typeEnClair } from './TableauDeBord';
-import { Carte, Surtitre } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
+import { Carte } from './Ui';
 
 // S16 (décision coach du 05/11/2026, « A » ; audit G-21, E6) : la trame promise par les CGV, dans « Ta préparation » : une
 // liste de ses semaines. Revue après les audits du 05/11/2026 :
@@ -56,7 +58,7 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
         {s.seances.map((x) => (
           <li key={x.cle}>
             <span className="font-semibold text-indigo">{x.date ? jourDeLaDate(x.date) : JOUR(x.jour)}</span> · {nomPourLAthlete(x.nom)}
-            {x.minutes ? <span className="text-[#5E5C78]"> · {enHeures(x.minutes)}</span> : null}
+            {x.minutes ? <span className="text-gris"> · {enHeures(x.minutes)}</span> : null}
           </li>
         ))}
       </ul>
@@ -85,7 +87,7 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
         {!l.week_end_choc && sl.length > 0 && (
           <p><span className="font-semibold text-indigo">{JOUR(sl[0].jour)}</span> · {nomPourLAthlete(sl[0].nom ?? sl[0].seance)}</p>
         )}
-        {l.sl_min ? <p className="text-xs text-[#5E5C78]">Sortie longue : {enHeures(l.sl_min)}{l.week_end_choc ? ` au plus long des ${trois ? 'trois' : 'deux'} jours` : ''}.</p> : null}
+        {l.sl_min ? <p className="text-xs text-gris">Sortie longue : {enHeures(l.sl_min)}{l.week_end_choc ? ` au plus long des ${trois ? 'trois' : 'deux'} jours` : ''}.</p> : null}
       </>
     );
   };
@@ -97,7 +99,7 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
           : `${pluriel(r.seances_faites, 'séance')} faite${r.seances_faites > 1 ? 's' : ''}`}
         {r.duree_faite_min > 0 ? ` · ${enHeures(r.duree_faite_min)} de course` : ''}
       </p>
-      {r.sl_faite_min ? <p className="text-xs text-[#5E5C78]">Sortie longue : {enHeures(r.sl_faite_min)}.</p> : null}
+      {r.sl_faite_min ? <p className="text-xs text-gris">Sortie longue : {enHeures(r.sl_faite_min)}.</p> : null}
     </>
   );
 
@@ -118,16 +120,16 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
         <>
           {detail === 'suivante' && !lue && (
             // La mention de la semaine suivante, mot pour mot celle de la décision coach du 07/11/2026 (à valider).
-            <p className="text-xs font-semibold text-[#8A5E10]">{coache ? 'Prévue : je la prépare dimanche d’après ton questionnaire.' : 'Prévue : elle est préparée dimanche d’après ton questionnaire.'}</p>
+            <p className="text-xs font-semibold text-ambre-texte">{coache ? 'Prévue : je la prépare dimanche d’après ton questionnaire.' : 'Prévue : elle est préparée dimanche d’après ton questionnaire.'}</p>
           )}
-          <p className="text-xs text-[#5E5C78]">{l.bloc}</p>
+          <p className="text-xs text-gris">{l.bloc}</p>
           {lue ? seances(lue) : prevue(l)}
         </>
       );
     const titre = (
       <span className="min-w-0 flex-1 flex items-start gap-2">
         {detail === 'faite' && (
-          <svg viewBox="0 0 24 24" className="mt-0.5 w-4 h-4 shrink-0" fill="none" stroke="#0C6E5F" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg viewBox="0 0 24 24" className="mt-0.5 w-4 h-4 shrink-0 text-vert" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12.5 10 17 19 7" />
           </svg>
         )}
@@ -136,8 +138,8 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
             Semaine {numeroAffiche.get(l.numero)}<span className="sr-only">{detail === 'faite' ? ', faite' : detail === 'encours' ? ', en cours' : ''}</span>
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-xs text-[#5E5C78]">{jourEtMois(l.lundi)} – {jourEtMois(ajouterJours(l.lundi, 6))}</span>
-            {detail === 'encours' && <span className="text-[0.6875rem] font-bold text-white bg-teal-dark rounded-full px-2 py-0.5 whitespace-nowrap">en cours</span>}
+            <span className="text-xs text-gris">{jourEtMois(l.lundi)} – {jourEtMois(ajouterJours(l.lundi, 6))}</span>
+            {detail === 'encours' && <span className="text-t-sur font-bold text-white bg-vert-fonce rounded-full px-2 py-0.5 whitespace-nowrap">en cours</span>}
           </span>
         </span>
       </span>
@@ -151,29 +153,29 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
             · {volume}{deCourse && detail !== 'faite' ? ' + ta course' : ''}
           </span>
         )}
-        {corps && <span aria-hidden className="text-[#5E5C78] inline-block group-open:rotate-90">›</span>}
+        {corps && <span aria-hidden className="text-gris inline-block group-open:rotate-90">›</span>}
       </span>
     );
     // D3 (lib/app/tableau.ts, ligneTroisJours) : visible sans déplier, tant que la semaine n'est pas faite.
     const troisJours = detail !== 'faite' ? ligneTroisJours(l) : null;
     return (
-      <li key={l.numero} className="border-t border-indigo/[0.06] first:border-t-0">
+      <li key={l.numero} className="border-t border-bord first:border-t-0">
         {corps ? (
           <details open={detail === 'encours'} className="group">
             <summary className="cursor-pointer list-none min-h-11 py-2.5 flex items-center justify-between gap-3">{titre}{droite}</summary>
-            <div className="pb-3 pl-0.5 space-y-1.5 text-[0.8125rem] text-[#3B3957] leading-snug">{corps}</div>
+            <div className="mb-3 p-3 rounded-bloc bg-sauge-clair space-y-1.5 text-t-detail text-gris leading-snug">{corps}</div>
           </details>
         ) : (
           <div className="min-h-11 py-2.5 flex items-center justify-between gap-3">{titre}{droite}</div>
         )}
-        {troisJours && <p className="-mt-1 pb-2.5 pl-0.5 text-xs font-semibold text-[#8A5E10] leading-snug">{troisJours}</p>}
+        {troisJours && <p className="-mt-1 pb-2.5 pl-0.5 text-xs font-semibold text-ambre-texte leading-snug">{troisJours}</p>}
       </li>
     );
   };
   const repliees = (liste: LigneTrame[], titre: string) => (
-    <li className="border-t border-indigo/[0.06] first:border-t-0">
+    <li className="border-t border-bord first:border-t-0">
       <details className="group/faites">
-        <summary className="cursor-pointer list-none min-h-11 py-2.5 flex items-center justify-between gap-3 text-sm font-bold text-teal">
+        <summary className="cursor-pointer list-none min-h-11 py-2.5 flex items-center justify-between gap-3 text-sm font-bold text-vert">
           <span>{titre}</span><span aria-hidden className="inline-block group-open/faites:rotate-90">›</span>
         </summary>
         <ul className="pb-1">{liste.map(ligne)}</ul>
@@ -181,9 +183,11 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
     </li>
   );
   return (
-    <Carte className="!pb-2">
-      <Surtitre>Tes semaines, une à une</Surtitre>
-      <ul className={clsx('mt-1', apresLaCourse && 'pb-1')}>
+    <div className={h.groupe}>
+    {/* Trame, §5 : un titre de section, la carte ne le redit pas ; le détail d'une semaine ouverte est un bloc sauge. */}
+    <TitreSection titre="Tes semaines, une à une" />
+    <Carte className="!py-1.5">
+      <ul className={clsx(apresLaCourse && 'pb-1')}>
         {/* Validé par le coach le 05/11/2026 (1A ; les deux lignes repliées). */}
         {apresLaCourse ? repliees(semaines, `Revoir tes ${semaines.length} semaines`) : (
           <>
@@ -194,11 +198,12 @@ export default function SemainesDuPlan({ trame, jour, course, realises = [], enc
       </ul>
       {/* La phrase sous la liste, mot pour mot celle de la décision coach du 07/11/2026 (à valider). */}
       {suite.some((l) => detailDeLaSemaine(l.lundi, jour) !== 'encours') && (
-        <p className="mt-1 mb-1 text-xs text-[#5E5C78] leading-relaxed">
+        <p className="mt-1 mb-2 p-3 rounded-bloc bg-sauge-clair text-t-note text-gris leading-relaxed">
           {coache ? 'Je prépare les semaines à venir chaque dimanche d’après tes réponses : leur contenu peut changer.'
             : 'Les semaines à venir sont préparées chaque dimanche d’après tes réponses : leur contenu peut changer.'}
         </p>
       )}
     </Carte>
+    </div>
   );
 }
