@@ -33,8 +33,8 @@ const moteurV9 = await import(pathToFileURL(`${RACINE}lib/app/moteurV9.ts`).href
 const lire = (chemin) => readFileSync(`${RACINE}${chemin}`, 'utf8');
 
 test('version : une 9.x se reconnaît, une 8.x et le reste non ; moteurV9 rend la même fonction', () => {
-  for (const v of ['9.0', '9.1', '9', ' 9.0 ']) assert.equal(version.estMoteurV9(v), true, v);
-  for (const v of ['8.474', '8.9', '19.0', '', null, undefined, 9, '90.1']) assert.equal(version.estMoteurV9(v), false, String(v));
+  for (const v of ['9.0', '9.1', '9', ' 9.0 ', '10.0', '10', '10.2']) assert.equal(version.estMoteurV9(v), true, v);
+  for (const v of ['8.474', '8.9', '19.0', '11.0', '100.1', '', null, undefined, 9, 10, '90.1']) assert.equal(version.estMoteurV9(v), false, String(v));
   assert.equal(moteurV9.estMoteurV9, version.estMoteurV9);
 });
 

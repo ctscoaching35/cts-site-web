@@ -26,8 +26,8 @@ registerHooks({
 const m = await import(pathToFileURL(`${RACINE}lib/app/moteurV9.ts`).href);
 
 test('version : une 9.x se reconnaît, une 8.x et le reste non', () => {
-  for (const v of ['9.0', '9.1', '9', ' 9.0 ']) assert.equal(m.estMoteurV9(v), true, v);
-  for (const v of ['8.474', '8.9', '19.0', '', null, undefined, 9, '90.1']) assert.equal(m.estMoteurV9(v), false, String(v));
+  for (const v of ['9.0', '9.1', '9', ' 9.0 ', '10.0', '10', '10.2']) assert.equal(m.estMoteurV9(v), true, v);
+  for (const v of ['8.474', '8.9', '19.0', '11.0', '100.1', '', null, undefined, 9, 10, '90.1']) assert.equal(m.estMoteurV9(v), false, String(v));
 });
 
 test('numéro de semaine : le rang de la trame (1 à N), écrit « S9 », 9 ou « 9 »', () => {
@@ -191,4 +191,12 @@ test('branché seulement derrière la garde de version : seules les pièces de l
   const CHAINE = ['lib/app/nolioV9.ts', 'lib/app/etatMoteur.ts', 'lib/app/ecritureV9.ts', 'lib/app/stockageV9.ts', 'lib/app/passeUnPlanV9.ts', 'lib/app/passagesV9.ts',
     'lib/app/coaching.ts', 'lib/app/ecriture.ts', 'app/plan/prerequis/route.ts'];
   assert.deepEqual(lecteurs.filter((f) => !CHAINE.includes(f)), []);
+});
+
+// Le moteur des étages (10.x, décision 359 du 03/12/2026) : son état est gardé comme celui d'une 9.x (palier, remontée), pas celui d'une 11.x.
+test('l’état d’un moteur 10.x est gardé, celui d’une 8.x ou d’une 11.x non', () => {
+  assert.equal(m.etatV9({ version: '10.0', semaines: [{ numero: 1 }] }), true);
+  assert.equal(m.etatV9({ version: '9.1', semaines: [] }), true);
+  assert.equal(m.etatV9({ version: '11.0', semaines: [] }), false);
+  assert.equal(m.etatV9({ version: '8.474', semaines: [] }), false);
 });
