@@ -64,7 +64,7 @@ export default async function ApercuDimanche({ params }: { params: Promise<{ id:
           {a ? `La semaine du ${dateLongue(a.lundi, true)}, ` : ''}calculée maintenant comme dimanche soir, avec ce qui est
           remonté dans Nolio. Rien n’est envoyé. Ce qui sera couru ou rempli d’ici dimanche peut encore la changer.
       </>}>
-      {erreur && <Carte className="!p-5"><p className="text-sm text-[#8A3326] font-semibold">{erreur}</p></Carte>}
+      {erreur && <Carte className="!p-5"><p className="text-sm text-danger font-semibold">{erreur}</p></Carte>}
       {/* L'objectif couru, sa récupération finie (décision coach du 08/11/2026) : sa suite, en lien vers sa page. */}
       {a && !sortie && <Carte className="!p-5"><p className="text-sm font-semibold">{a.suite !== undefined ? <SuiteDeLObjectif suite={a.suite} /> : a.quoi}</p></Carte>}
       {sortie && (
@@ -72,14 +72,14 @@ export default async function ApercuDimanche({ params }: { params: Promise<{ id:
           <Carte className="!p-5 space-y-2">
             <Surtitre>Ce que le moteur change</Surtitre>
             {sortie.journal.length ? (
-              <ul className="space-y-1.5 text-sm leading-relaxed text-[#3B3957] list-disc pl-5">
+              <ul className="space-y-1.5 text-sm leading-relaxed text-indigo list-disc pl-5">
                 {sortie.journal.flatMap((e, i) => enClair(e, seancesSemaine, r, nomDe).map((t, k) => <li key={`${i}-${k}`}>{t}</li>))}
               </ul>
-            ) : <p className="text-sm text-[#3B3957]">Rien : la semaine suit le plan.</p>}
+            ) : <p className="text-sm text-indigo">Rien : la semaine suit le plan.</p>}
             {textes.length > 0 && (
               <div className="pt-2">
-                <p className="text-[0.8125rem] font-bold">La note « Ta semaine » qu’il lira</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#3B3957] whitespace-pre-line">{textes.join(' ')}</p>
+                <p className="text-t-detail font-bold">La note « Ta semaine » qu’il lira</p>
+                <p className="mt-1 text-sm leading-relaxed text-indigo whitespace-pre-line">{textes.join(' ')}</p>
               </div>
             )}
           </Carte>
@@ -87,7 +87,7 @@ export default async function ApercuDimanche({ params }: { params: Promise<{ id:
             <Surtitre>{a?.quoi === 'Semaine' ? 'La semaine qui partira' : a?.quoi}</Surtitre>
             <BanniereSemaine semaine={sortie.semaine} course={o.plan.fond ? prochain?.course_date : o.plan.course.date}
               vers={o.plan.fond ? prochain?.course_nom : undefined} />
-            <ul className="bg-white divide-y divide-indigo/10 text-sm">
+            <ul className="bg-blanc divide-y divide-indigo/10 text-sm">
               {sortie.semaine.jours.map((j) => (
                 <li key={j.id} className="flex gap-3 px-1 py-2">
                   <span className="w-[4.6rem] shrink-0 text-xs text-indigo/55 pt-0.5">{j.date}</span>

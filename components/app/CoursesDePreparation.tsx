@@ -14,8 +14,8 @@ export default function CoursesDePreparation({ planId, courses, jour }: { planId
   const t = TEXTES_PAGE_ATHLETE;
   const rangees = [...courses].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <details id={`courses-${planId}`} className="mx-3.5 mb-3.5 rounded-xl border border-bord bg-sauge-clair text-indigo">
-      <summary className="cursor-pointer min-h-11 px-3.5 flex items-center text-t-detail font-bold text-teal">
+    <details id={`courses-${planId}`} className="mx-3.5 mb-3.5 rounded-champ border border-bord bg-sauge-clair text-indigo">
+      <summary className="cursor-pointer min-h-11 px-3.5 flex items-center text-t-detail font-bold text-vert">
         {t.coursesDePreparation}{rangees.length > 0 ? ` · ${rangees.length}` : ''}
       </summary>
       <div className="px-3.5 pb-3.5 space-y-3">
@@ -38,7 +38,7 @@ export default function CoursesDePreparation({ planId, courses, jour }: { planId
           </div>
         ))}
         <details className="text-sm">
-          <summary className="cursor-pointer inline-flex items-center min-h-11 px-4 rounded-xl border border-teal bg-white text-teal text-t-detail font-bold">{t.ajouterUneCourse}</summary>
+          <summary className="cursor-pointer inline-flex items-center min-h-11 px-4 rounded-champ border border-vert bg-blanc text-vert text-t-detail font-bold">{t.ajouterUneCourse}</summary>
           <div className="pt-3"><AjouterCourse planId={planId} sansMode /></div>
         </details>
       </div>

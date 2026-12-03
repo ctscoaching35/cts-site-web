@@ -30,7 +30,7 @@ export default function CarteEntree({ entree, accordRecu, plat = false }: { entr
         {entree.etapes.map((e) => (
           <li key={e.cle} className="grid grid-cols-[22px_1fr_auto] items-start gap-x-2.5 py-2.5 border-t border-sauge first:border-t-0">
             <span aria-hidden className={e.fait
-              ? 'mt-0.5 w-[18px] h-[18px] rounded-full bg-teal flex items-center justify-center'
+              ? 'mt-0.5 w-[18px] h-[18px] rounded-full bg-vert flex items-center justify-center'
               : 'mt-0.5 w-[18px] h-[18px] rounded-full border-2 border-indigo/25'}>
               {e.fait && (
                 <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 10 17 19 7" /></svg>
@@ -44,19 +44,19 @@ export default function CarteEntree({ entree, accordRecu, plat = false }: { entr
             </span>
             {e.cle === 'accord' && !e.fait && accordRecu ? (
               <form action={accordRecu}>
-                <button type="submit" className="inline-flex items-center min-h-10 px-3 rounded-champ border border-teal text-teal text-t-detail font-bold whitespace-nowrap">
+                <button type="submit" className="inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap">
                   Accord reçu
                 </button>
               </form>
             ) : e.action && (
-              <Link href={e.action.href} className="inline-flex items-center min-h-10 px-3 rounded-champ border border-teal text-teal text-t-detail font-bold whitespace-nowrap">
+              <Link href={e.action.href} className="inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap">
                 {e.action.texte}
               </Link>
             )}
           </li>
         ))}
       </ol>
-      {!entree.complete && <p className="p-3 rounded-xl bg-sand text-xs text-gris leading-relaxed">{NOTE_AVANT_DE_DEMARRER}</p>}
+      {!entree.complete && <p className="p-3 rounded-champ bg-creme text-xs text-gris leading-relaxed">{NOTE_AVANT_DE_DEMARRER}</p>}
     </Cadre>
   );
 }

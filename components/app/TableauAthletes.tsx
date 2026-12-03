@@ -15,8 +15,8 @@ import { colonnePasseeVisible, legendeSansLaColonnePassee } from '@/lib/app/sema
 // Les pastilles et les étiquettes de chaque ligne (maquette validée par le coach le 24/10/2026, puis l'espace par athlète,
 // maquette validée le 08/11/2026).
 export const PASTILLE = {
-  ok: 'bg-[#E3EFE9] text-[#22604F]', warn: 'bg-[#F6ECD8] text-[#6E4A0C]', ko: 'bg-[#F6E1DD] text-[#8A3326]',
-  neutre: 'bg-[#ECEBF2] text-[#4A4866]',
+  ok: 'bg-sauge text-vert-fonce', warn: 'bg-ambre-fond text-ambre-texte', ko: 'bg-[#F6E1DD] text-danger',
+  neutre: 'bg-[#ECEBF2] text-gris',
 } as const;
 // L'écart au prévu, pour le coach seul (décision coach du 13/11/2026, « tout A ») : la charge réalisée et la prévue à ce
 // jour, en mots neutres, et sa pastille, « conforme au plan » ou « en dessous du prévu ». L'athlète ne voit que sa part
@@ -27,16 +27,16 @@ export function EcartAuPrevu({ montee, sombre = false, v9 = false, aide = false 
   const mots = motsDuCoach(v9).montee;
   return (
     <span className="mt-0.5 flex flex-col items-start gap-1">
-      <span className={clsx('text-[0.72rem] leading-snug tabular-nums', sombre ? 'text-[#D6D5E6]' : 'text-[#5E5C78]')}>{mots.court(montee)}</span>
-      <span className={clsx('inline-block text-[0.66rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap',
+      <span className={clsx('text-t-note leading-snug tabular-nums', sombre ? 'text-sur-indigo-discret' : 'text-gris')}>{mots.court(montee)}</span>
+      <span className={clsx('inline-block text-t-sur font-bold px-2 py-0.5 rounded-full whitespace-nowrap',
         montee.dansLesTemps ? PASTILLE.ok : PASTILLE.warn)}>{ecartDeLaMontee(montee)}</span>
-      {aide && mots.sous && <span className={clsx('text-[0.72rem] leading-snug', sombre ? 'text-[#D6D5E6]' : 'text-[#5E5C78]')}>{mots.sous}</span>}
+      {aide && mots.sous && <span className={clsx('text-t-note leading-snug', sombre ? 'text-sur-indigo-discret' : 'text-gris')}>{mots.sous}</span>}
     </span>
   );
 }
 // Le point de couleur de « Dimanche » (Q1) : rouge, le moteur changera sa semaine ; orange, proche d'un seuil ; vert, elle
 // suit le plan ; gris, rien de lu.
-export const POINT: Record<Couleur, string> = { rouge: 'bg-[#B4513F]', orange: 'bg-[#C8952E]', vert: 'bg-[#0C6E5F]', rien: 'bg-[#A9A8BC]' };
+export const POINT: Record<Couleur, string> = { rouge: 'bg-[#B4513F]', orange: 'bg-ambre', vert: 'bg-vert', rien: 'bg-gris' };
 // La légende des quatre couleurs est dans lib/app/motsDuCoach.ts (la 8.x : « le moteur changera sa semaine », « proche d'un seuil » ; la 9.x : les mots du coach, et sa phrase).
 const TENDANCE = { hausse: 'en hausse', baisse: 'en baisse', stable: 'stable' } as const;
 const COLONNES = 'grid-cols-[1.45fr_1.2fr_1.05fr_1.05fr_2.05fr_16px]';
@@ -85,31 +85,31 @@ export default function TableauAthletes({ lignes: toutes, jour, passee, filtre, 
         <nav aria-label="Filtrer" className="flex flex-wrap gap-1.5">
           {FILTRES.map(([cle, titre]) => (
             <Link key={cle} href={cle === 'tous' ? base : `${base}?filtre=${cle}`} aria-current={cle === filtre ? 'true' : undefined}
-              className={clsx('inline-flex items-center min-h-10 px-3 rounded-full text-[0.8125rem] border',
-                cle === filtre ? 'bg-indigo text-white border-indigo font-bold' : 'bg-white text-[#4A4866] border-indigo/15 font-semibold hover:border-indigo/30')}>
+              className={clsx('inline-flex items-center min-h-10 px-3 rounded-full text-t-detail border',
+                cle === filtre ? 'bg-indigo text-blanc border-indigo font-bold' : 'bg-blanc text-gris border-indigo/15 font-semibold hover:border-indigo/30')}>
               {titre} ({parCategorie(cle)})
             </Link>
           ))}
         </nav>
       </div>
       {toutes.length === 0 ? (
-        <p className="mt-3 pb-3 text-sm text-[#4A4866]">Aucun pour l’instant : ajoute ton premier athlète.</p>
+        <p className="mt-3 pb-3 text-sm text-gris">Aucun pour l’instant : ajoute ton premier athlète.</p>
       ) : lignes.length === 0 ? (
-        <p className="mt-3 pb-3 text-sm text-[#4A4866]">Personne dans ce filtre.</p>
+        <p className="mt-3 pb-3 text-sm text-gris">Personne dans ce filtre.</p>
       ) : (
         <div className="mt-2 overflow-x-auto">
           <div className="min-w-[940px]">
-            <div className={clsx('grid gap-x-3.5 py-2.5 text-[0.656rem] font-bold tracking-[0.08em] uppercase text-[#5E5C78] border-b border-indigo/10', avecPassee ? COLONNES : COLONNES_SANS_PASSEE)}>
+            <div className={clsx('grid gap-x-3.5 py-2.5 text-t-sur font-bold tracking-[0.08em] uppercase text-gris border-b border-indigo/10', avecPassee ? COLONNES : COLONNES_SANS_PASSEE)}>
               <span>Athlète</span><span>Objectif</span><span>Sa semaine</span>{avecPassee && <span>Semaine passée</span>}<span>Ce qui l’attend</span><span />
             </div>
             {/* Validé par le coach le 06/11/2026 (1A) */}
             {avecPassee && (
-              <p className="py-1.5 text-[0.72rem] text-[#5E5C78] border-b border-indigo/[0.06]">
+              <p className="py-1.5 text-t-note text-gris border-b border-indigo/[0.06]">
                 {mots.entetePassee(dateAbregee(passee), dimanche)}
               </p>
             )}
             {mots.legendeDesChiffres.length > 0 && (
-              <ul className="py-1.5 space-y-0.5 text-[0.72rem] text-[#5E5C78] border-b border-indigo/[0.06]">
+              <ul className="py-1.5 space-y-0.5 text-t-note text-gris border-b border-indigo/[0.06]">
                 {legendeDesChiffres.map((t) => <li key={t}>{t}</li>)}
               </ul>
             )}
@@ -118,7 +118,7 @@ export default function TableauAthletes({ lignes: toutes, jour, passee, filtre, 
         </div>
       )}
       {toutes.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.72rem] text-[#5E5C78]">
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-t-note text-gris">
           {mots.legende.map(([c, texte]) => (
             <span key={c} className="inline-flex items-center gap-1.5"><span aria-hidden className={clsx('w-2.5 h-2.5 rounded-full', POINT[c])} />{texte}</span>
           ))}
@@ -133,15 +133,15 @@ export default function TableauAthletes({ lignes: toutes, jour, passee, filtre, 
 export function EtiquetteAthlete({ e }: { e: Etiquette }) {
   return (
     <span className="block min-w-0">
-      <span className={clsx('inline-block text-[0.75rem] font-bold px-2.5 py-0.5 rounded-full', PASTILLE[e.ton])}>{e.texte}</span>
-      {e.detail && <span className="block mt-0.5 max-w-[250px] text-[0.72rem] leading-snug text-[#5E5C78] line-clamp-2">{e.detail}</span>}
+      <span className={clsx('inline-block text-t-note font-bold px-2.5 py-0.5 rounded-full', PASTILLE[e.ton])}>{e.texte}</span>
+      {e.detail && <span className="block mt-0.5 max-w-[250px] text-t-note leading-snug text-gris line-clamp-2">{e.detail}</span>}
     </span>
   );
 }
 
 // « Partie » / « Pas partie » (Q1 : à part de la couleur).
 const Partie = ({ partie }: { partie: boolean }) => (
-  <span className={clsx('inline-block text-[0.66rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap', partie ? PASTILLE.ok : PASTILLE.ko)}>
+  <span className={clsx('inline-block text-t-sur font-bold px-2 py-0.5 rounded-full whitespace-nowrap', partie ? PASTILLE.ok : PASTILLE.ko)}>
     {partie ? 'Partie' : 'Pas partie'}
   </span>
 );
@@ -158,7 +158,7 @@ export function SaSemaine({ e, jour, v9 = false }: { e: EtatAthlete; jour: strin
   const avenir = Boolean(o && o.course_date >= jour);
   const cours = o?.suivante ?? o?.cours ?? null;
   const partie = o?.suivante ? o.suivante.partie : o?.partie ?? null;
-  const sous = 'block text-[0.72rem] text-[#5E5C78] mt-0.5';
+  const sous = 'block text-t-note text-gris mt-0.5';
   const [semaine, bloc] = o?.fond && avenir ? [cours?.reprise ? SEMAINE_DE_REPRISE : cours?.type === 'Assimilation' ? 'Semaine allégée'
       : o.fond.theme ? `Bloc ${o.fond.theme}` : 'Saison de fond',
       o.fond.tests_dans ? `tests dans ${o.fond.tests_dans} sem.` : 'semaine de tests']
@@ -185,12 +185,12 @@ function Ligne({ e, jour, v9 }: { e: EtatAthlete & { avecPassee: boolean }; jour
   const a = e.a;
   const o = objectifSansSaison(a.objectif, v9);
   const avenir = Boolean(o && o.course_date >= jour);
-  const sous = 'block text-[0.72rem] text-[#5E5C78] mt-0.5';
-  const pastille = 'inline-block text-[0.66rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
+  const sous = 'block text-t-note text-gris mt-0.5';
+  const pastille = 'inline-block text-t-sur font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
   // Ce qui lui manque (« app à inviter » reste sur sa page, décision coach du 04/11/2026).
   const manque = manqueDeLaLigne(a, e.points, v9);
   return (
-    <div className={clsx('relative grid gap-x-3.5 items-start min-h-16 py-3 text-[0.84rem] border-b last:border-b-0 border-indigo/[0.06] hover:bg-sand/50', e.avecPassee ? COLONNES : COLONNES_SANS_PASSEE)}>
+    <div className={clsx('relative grid gap-x-3.5 items-start min-h-16 py-3 text-t-detail border-b last:border-b-0 border-indigo/[0.06] hover:bg-sand/50', e.avecPassee ? COLONNES : COLONNES_SANS_PASSEE)}>
       <span className="min-w-0 flex gap-2.5">
         <span aria-hidden className={clsx('mt-[5px] w-2.5 h-2.5 rounded-full shrink-0', POINT[e.prevision.niveau])} />
         <span className="min-w-0">
@@ -205,7 +205,7 @@ function Ligne({ e, jour, v9 }: { e: EtatAthlete & { avecPassee: boolean }; jour
           )}
         </span>
       </span>
-      <span className={o ? '' : 'text-[#5E5C78]'}>
+      <span className={o ? '' : 'text-gris'}>
         {o ? o.course_nom : 'Aucun objectif'}
         {o && <span className={sous}>{o.fond ? `jusqu’au ${dateCourte(o.course_date, jour)}`
           : `${dateCourte(o.course_date, jour)}${avenir ? ` · ${jMoins(jour, o.course_date)}` : ' · couru'}`}</span>}
@@ -217,9 +217,9 @@ function Ligne({ e, jour, v9 }: { e: EtatAthlete & { avecPassee: boolean }; jour
       {e.avecPassee && <SemainePassee a={a} v9={v9} />}
       <span className="min-w-0 flex flex-col gap-2">
         {e.etiquettes.map((x) => <EtiquetteAthlete key={x.texte} e={x} />)}
-        {e.etiquettes.length === 0 && <span className="text-[#5E5C78]">—</span>}
+        {e.etiquettes.length === 0 && <span className="text-gris">—</span>}
       </span>
-      <span aria-hidden className="text-[#5E5C78]">›</span>
+      <span aria-hidden className="text-gris">›</span>
     </div>
   );
 }
@@ -230,22 +230,22 @@ function Ligne({ e, jour, v9 }: { e: EtatAthlete & { avecPassee: boolean }; jour
 function SemainePassee({ a, v9 }: { a: EtatAthlete['a']; v9: boolean }) {
   const mots = motsDuCoach(v9).passee;
   const s = a.semaine;
-  if (!s && !a.hooper) return <span className="text-[#5E5C78]">—</span>;
+  if (!s && !a.hooper) return <span className="text-gris">—</span>;
   return (
     <span className="flex flex-col gap-0.5">
       <span>{s ? `${s.faites} / ${s.prevues}` : '—'}</span>
-      <span className="inline-flex items-center gap-2 text-[0.78rem]">
-        {s?.sansRpe ? <span className="text-[#5E5C78]">{mots.sansEffort}</span> : s && s.tenue !== null ? (
+      <span className="inline-flex items-center gap-2 text-t-note">
+        {s?.sansRpe ? <span className="text-gris">{mots.sansEffort}</span> : s && s.tenue !== null ? (
           <>
             <span aria-hidden className="w-12 h-1.5 rounded-full bg-indigo/10 overflow-hidden">
-              <span className={clsx('block h-full rounded-full', s.tenue >= 85 ? 'bg-teal' : s.tenue >= 65 ? 'bg-[#C8952E]' : 'bg-[#B4513F]')}
+              <span className={clsx('block h-full rounded-full', s.tenue >= 85 ? 'bg-vert' : s.tenue >= 65 ? 'bg-ambre' : 'bg-[#B4513F]')}
                 style={{ width: `${Math.min(100, s.tenue)}%` }} />
             </span>
-            {s.tenue} %{mots.tenueSous && <span className="text-[#5E5C78]"> {mots.tenueSous}</span>}
+            {s.tenue} %{mots.tenueSous && <span className="text-gris"> {mots.tenueSous}</span>}
           </>
         ) : null}
       </span>
-      {a.hooper && <span className="text-[0.78rem] text-[#4A4866]">{mots.fatigue(a.hooper.valeur, a.hooper.tendance ? TENDANCE[a.hooper.tendance] : null)}</span>}
+      {a.hooper && <span className="text-t-note text-gris">{mots.fatigue(a.hooper.valeur, a.hooper.tendance ? TENDANCE[a.hooper.tendance] : null)}</span>}
     </span>
   );
 }

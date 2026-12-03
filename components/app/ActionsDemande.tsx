@@ -30,13 +30,13 @@ export default function ActionsDemande({ demandeId, nom, ficheCree = 'Une fiche 
     return (
       <Carte className="space-y-3 border-teal/40">
         <p className="text-sm font-bold text-indigo">Accepter la demande {deQui(nom)} ?</p>
-        <ul className="list-disc pl-5 space-y-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">
+        <ul className="list-disc pl-5 space-y-1 text-t-detail text-gris leading-relaxed">
           <li>{ficheCree}</li>
           <li>Son espace s’ouvre : la personne reçoit l’e-mail d’invitation à l’app, et s’y connecte avec le même e-mail.</li>
           <li>La demande passe en « acceptée » et reste lisible sur la fiche.</li>
           <li>Rien n’est écrit dans Nolio. Tu arrives sur sa page, où « Son entrée » montre la suite (Nolio, objectif).</li>
         </ul>
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <div className="flex flex-wrap gap-2.5">
           <button type="button" disabled={enCours} onClick={() => lancer(accepterDemande)} className={BOUTON}>Oui, accepter</button>
           <button type="button" disabled={enCours} onClick={() => { setEtape('vue'); setMessage(''); }} className={BOUTON_SECONDAIRE}>Annuler</button>
@@ -48,10 +48,10 @@ export default function ActionsDemande({ demandeId, nom, ficheCree = 'Une fiche 
     return (
       <Carte className="space-y-3 border-[#9A3B2C]/30">
         <p className="text-sm font-bold text-indigo">Classer la demande {deQui(nom)} sans suite ?</p>
-        <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+        <p className="text-t-detail text-gris leading-relaxed">
           La demande est effacée tout de suite, sans retour possible. Aucun e-mail ne part : tu l’as dit à la personne à l’appel.
         </p>
-        {message && <p role="alert" className="text-sm text-[#9A3B2C]">{message}</p>}
+        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <div className="flex flex-wrap gap-2.5">
           <button type="button" disabled={enCours} onClick={() => lancer(demandeSansSuite)} className={BOUTON_DANGER}>Oui, effacer la demande</button>
           <button type="button" disabled={enCours} onClick={() => { setEtape('vue'); setMessage(''); }} className={BOUTON_SECONDAIRE}>Annuler</button>

@@ -35,9 +35,9 @@ import { motsDuCoach, type MotsDuCoach } from '@/lib/app/motsDuCoach';
 // retouches », « La note « Ta semaine » qu’il a lue », « Manque : … », la phrase de Nolio muet.
 type Vers = { date: string; nom: string } | null;
 
-const pastille = 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
-const PAR_TOI = 'bg-[#F6ECD8] text-[#6E4A0C]';
-const SANS_AUTEUR = 'bg-[#ECEBF2] text-[#4A4866]';
+const pastille = 'text-t-sur font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
+const PAR_TOI = 'bg-ambre-fond text-ambre-texte';
+const SANS_AUTEUR = 'bg-[#ECEBF2] text-gris';
 
 // Le jour d'une ligne, « Lun. 16/11 » : celui de la semaine écrite, sinon calculé.
 function etiquetteDuJour(semaine: SemaineLue, iso: string) {
@@ -68,7 +68,7 @@ function LigneDeNolio({ l, mots }: { l: LigneNolio; mots: MotsDuCoach }) {
         ))}
       </span>
       {l.marques.filter((m) => m.avant).map((m) => (
-        <span key={`${m.quoi}-avant`} className="block mt-0.5 text-xs text-[#5E5C78]">{m.avant}</span>
+        <span key={`${m.quoi}-avant`} className="block mt-0.5 text-xs text-gris">{m.avant}</span>
       ))}
     </span>
   );
@@ -84,7 +84,7 @@ function JoursNolio({ semaine, comparee, mots }: { semaine: SemaineLue; comparee
         const du = comparee.lignes.filter((l) => l.date === iso);
         const touche = du.some((l) => l.marques.length > 0);
         return (
-          <li key={iso} className={clsx('flex gap-3 px-1 py-2 border-t first:border-t-0 border-indigo/10', touche && 'bg-[#FFFBF2]')}>
+          <li key={iso} className={clsx('flex gap-3 px-1 py-2 border-t first:border-t-0 border-indigo/10', touche && 'bg-ambre-fond')}>
             <span className="w-[4.6rem] shrink-0 text-xs text-indigo/55 pt-0.5">{etiquetteDuJour(semaine, iso)}</span>
             <span className="min-w-0 flex-1 space-y-1">
               {du.length ? du.map((l) => <LigneDeNolio key={l.cle} l={l} mots={mots} />) : <span className="text-indigo/40">Repos</span>}
@@ -105,23 +105,23 @@ function SeptReponses({ reponses, sousTitre, mots }: { reponses: Reponse[]; sous
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <Surtitre as="h3">Pourquoi cette semaine</Surtitre>
-        {sousTitre && <span className="text-xs text-[#5E5C78]">{sousTitre}</span>}
+        {sousTitre && <span className="text-xs text-gris">{sousTitre}</span>}
       </div>
       <ol>
         {reponses.map((r, i) => {
           const donc = tons[i] === 'conclusion';
           const alerte = tons[i] === 'alerte';
           return (
-            <li key={`${r.n}-${r.libelle}`} className={clsx('grid grid-cols-[22px_minmax(0,1fr)] xl:grid-cols-[22px_96px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 items-start text-[0.85rem] leading-relaxed text-[#3B3957]',
-              donc ? 'my-1 rounded-xl bg-[#E1EFEA] p-2.5 pl-2' : alerte ? 'my-1 rounded-xl bg-[#FFF6E5] p-2.5 pl-2' : 'py-2 border-t first:border-t-0 border-indigo/10')}>
-              <span aria-hidden className={clsx('w-[22px] h-[22px] rounded-full flex items-center justify-center text-[0.6875rem] font-extrabold',
-                donc ? 'bg-teal text-white' : alerte ? 'bg-[#C8952E] text-white' : 'bg-[#E4E3EE] text-indigo')}>{r.n}</span>
+            <li key={`${r.n}-${r.libelle}`} className={clsx('grid grid-cols-[22px_minmax(0,1fr)] xl:grid-cols-[22px_96px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 items-start text-t-detail leading-relaxed text-indigo',
+              donc ? 'my-1 rounded-champ bg-sauge p-2.5 pl-2' : alerte ? 'my-1 rounded-champ bg-ambre-fond p-2.5 pl-2' : 'py-2 border-t first:border-t-0 border-indigo/10')}>
+              <span aria-hidden className={clsx('w-[22px] h-[22px] rounded-full flex items-center justify-center text-t-sur font-extrabold',
+                donc ? 'bg-vert text-blanc' : alerte ? 'bg-ambre text-blanc' : 'bg-[#E4E3EE] text-indigo')}>{r.n}</span>
               <span className="font-bold text-indigo"><span className="sr-only">{r.n}. </span>{mots.reponse.libelle(r.libelle)}</span>
-              <span className={clsx('col-start-2 xl:col-start-3 xl:row-start-1', donc && 'text-[#0B4A40] font-semibold', alerte && 'text-[#7A520D] font-semibold')}>
+              <span className={clsx('col-start-2 xl:col-start-3 xl:row-start-1', donc && 'text-vert-fonce font-semibold', alerte && 'text-ambre-texte font-semibold')}>
                 {mots.reponse.texte(r.texte)}
                 {r.manque.map((m) => (
-                  <span key={m} className="mt-1.5 flex gap-2 items-start rounded-[10px] bg-[#FFF6E5] px-2.5 py-1.5 text-[0.8rem] font-semibold leading-snug text-[#7A520D]">
-                    <span aria-hidden className="mt-px w-[18px] h-[18px] shrink-0 rounded-full bg-[#C8952E] text-white text-[0.6875rem] font-extrabold flex items-center justify-center">!</span>
+                  <span key={m} className="mt-1.5 flex gap-2 items-start rounded-champ bg-ambre-fond px-2.5 py-1.5 text-t-detail font-semibold leading-snug text-ambre-texte">
+                    <span aria-hidden className="mt-px w-[18px] h-[18px] shrink-0 rounded-full bg-ambre text-blanc text-t-sur font-extrabold flex items-center justify-center">!</span>
                     <span>{mots.reponse.texte(m)}</span>
                   </span>
                 ))}
@@ -151,18 +151,18 @@ function LaSemaine({ semaine, course, fond, vers, lue = null, erreur = null, ecr
         <BanniereSemaine semaine={semaine} course={jMoinsVers} vers={fond && jMoinsVers ? vers?.nom : undefined}
           volume={c ? enHeures(c.volume_min) : undefined} seances={c ? c.seances_texte : undefined} bloc={mots.bloc} />
         {c && marquee && ecriteLe && (
-          <p className="text-xs text-[#5E5C78]">
+          <p className="text-xs text-gris">
             {c.retouchee ? 'Dans Nolio, tes retouches comprises' : 'Dans Nolio'} · écrite {jourDeLInstant(ecriteLe)} : {semaine.volume}, {semaine.seances}
           </p>
         )}
         {c ? <JoursNolio semaine={semaine} comparee={c} mots={mots} /> : <JoursEcrits semaine={semaine} effortVise={mots.effortVise} />}
         {lue && (
-          <p className="rounded-xl bg-sand px-3 py-2.5 text-[0.78rem] leading-relaxed text-[#4A4866]">
+          <p className="rounded-champ bg-creme px-3 py-2.5 text-t-note leading-relaxed text-gris">
             Lue dans Nolio à {heureDe(lue.lue_le)}. Dimanche, tes retouches comptent comme les séances du moteur : chaque séance
             est lue par son contenu, quel que soit son nom{c && c.retirees > 0 ? ', et une séance retirée compte comme non faite' : ''}.
           </p>
         )}
-        {erreur && <p className="text-[0.78rem] text-[#8A3326] font-semibold">{erreur}</p>}
+        {erreur && <p className="text-t-note text-danger font-semibold">{erreur}</p>}
       </div>
       {reponses && (
         <div className="flex-[1_1_300px] min-w-0">
@@ -183,33 +183,33 @@ function DemandeEcrit({ planId, numero, revue, sesJours, v9 = false }: { planId:
   const lundi = revue?.lundi && (passeDuLundiVisible(v9) || revue.lundi.etat !== 'non_reecrite') ? revue.lundi : undefined;
   if (!c.demande && !c.ecrit && !sesJours && !lundi) return null;
   return (
-    <div className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-2">
+    <div className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
       <Surtitre as="div">Demandé et écrit</Surtitre>
-      {sesJours && <p className="text-sm text-[#3B3957]">Ses jours : {sesJoursEnClair(sesJours)}</p>}
-      {c.demande && <p className="text-sm text-[#3B3957]">{c.demande}</p>}
-      {c.ecrit && <p className="text-sm text-[#3B3957]">{c.ecrit}</p>}
+      {sesJours && <p className="text-sm text-indigo">Ses jours : {sesJoursEnClair(sesJours)}</p>}
+      {c.demande && <p className="text-sm text-indigo">{c.demande}</p>}
+      {c.ecrit && <p className="text-sm text-indigo">{c.ecrit}</p>}
       {c.ecarts.length > 0 && (
-        <ul className="text-sm text-[#3B3957] list-disc pl-5 space-y-0.5">
+        <ul className="text-sm text-indigo list-disc pl-5 space-y-0.5">
           {c.ecarts.map((e) => (
-            <li key={e.texte}>{e.texte}{e.sansPhrase && <span className="text-[#8A3326] font-semibold"> (la note ne le dit pas)</span>}</li>
+            <li key={e.texte}>{e.texte}{e.sansPhrase && <span className="text-danger font-semibold"> (la note ne le dit pas)</span>}</li>
           ))}
         </ul>
       )}
       {lundi?.etat === 'reecrite' && (
-        <p className="text-sm text-[#3B3957] font-semibold">
+        <p className="text-sm text-indigo font-semibold">
           Semaine réécrite le lundi matin{lundi.reponse_tardive ? ' : sa réponse arrivée après l’écriture' : ''}.
         </p>
       )}
       {lundi?.etat === 'non_reecrite' && (
-        <div className="space-y-1.5 rounded-xl bg-[#FFF6E5] px-3 py-2.5">
-          <p className="text-sm font-semibold text-[#7A520D]">
+        <div className="space-y-1.5 rounded-champ bg-ambre-fond px-3 py-2.5">
+          <p className="text-sm font-semibold text-ambre-texte">
             La passe du lundi n’a pas réécrit la semaine{lundi.raison ? ` (${lundi.raison})` : ''}. Ce qui aurait changé :
           </p>
-          <ul className="text-sm text-[#3B3957] list-disc pl-5 space-y-0.5">
+          <ul className="text-sm text-indigo list-disc pl-5 space-y-0.5">
             {(lundi.changements ?? []).map((x, i) => <li key={`${i}-${ligneDe(x)}`}>{ligneDe(x)}</li>)}
           </ul>
           {(lundi.retouches ?? []).length > 0 && (
-            <p className="text-[0.8125rem] text-[#5E5C78]">Pourquoi pas : {(lundi.retouches ?? []).map(ligneDe).filter(Boolean).join(' ; ')}.</p>
+            <p className="text-t-detail text-gris">Pourquoi pas : {(lundi.retouches ?? []).map(ligneDe).filter(Boolean).join(' ; ')}.</p>
           )}
           <AppliquerLaSemaineDuLundi planId={planId} numero={numero} />
         </div>
@@ -242,7 +242,7 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
     return aLaMain ? (
       <Carte id="semaine-qui-arrive" className="!p-5 space-y-2 scroll-mt-6">
         <Surtitre>Sa semaine qui arrive</Surtitre>
-        <p className="text-sm text-[#4A4866]">Programmé à la main : le moteur n’écrit rien.</p>
+        <p className="text-sm text-gris">Programmé à la main : le moteur n’écrit rien.</p>
       </Carte>
     ) : null;
   }
@@ -252,7 +252,7 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
         const versDe = s.fond ? vers : null;
         // Sous la 9.x, l'aperçu du dimanche n'est pas porté : ni « Ouvrir l'aperçu complet » ni « Voir ce que le moteur écrirait » (lib/app/cacherSousLaV1.ts).
         const apercuComplet = apercuDisponible(v9) ? (
-          <Link href={`/app/coach/plan/${s.planId}/apercu`} className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">Ouvrir l’aperçu complet ›</Link>
+          <Link href={`/app/coach/plan/${s.planId}/apercu`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Ouvrir l’aperçu complet ›</Link>
         ) : null;
         if (s.etat === 'ecrite') {
           const l = s.ligne;
@@ -268,8 +268,8 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
               <Carte className="!p-5 space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Surtitre>Sa semaine qui arrive</Surtitre>
-                  <span className={`${pastille} bg-[#E3EFE9] text-[#22604F]`}>Partie dans Nolio</span>
-                  <span className="text-xs text-[#5E5C78]">{heureDuPassage(l.ecrite_le)}</span>
+                  <span className={`${pastille} bg-sauge text-vert-fonce`}>Partie dans Nolio</span>
+                  <span className="text-xs text-gris">{heureDuPassage(l.ecrite_le)}</span>
                   {retouchee && <span className={`${pastille} ${PAR_TOI}`}>Retouchée par toi</span>}
                 </div>
                 <LaSemaine semaine={l.donnees} course={s.course} fond={s.fond} vers={versDe} lue={lue}
@@ -287,7 +287,7 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
               ) : (
                 <>
                   {(s.revueGardee || montrerLInfra(v9, 'Son « pourquoi » et ce qu’il a lu ne sont pas gardés au passage : la migration du 08/11/2026 est à passer dans Supabase.')) && (
-                    <p className="text-[0.8125rem] text-[#5E5C78]">
+                    <p className="text-t-detail text-gris">
                       {s.revueGardee
                         ? 'Son « pourquoi » et ce qu’il a lu n’ont pas été gardés pour cette semaine : ils le sont à partir du prochain passage du dimanche.'
                         : 'Son « pourquoi » et ce qu’il a lu ne sont pas encore gardés au passage : la migration du 08/11/2026 est à passer.'}
@@ -305,12 +305,12 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
             <Carte key={s.planId} className="!p-5 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Surtitre>Sa semaine qui arrive</Surtitre>
-                {!s.laissee && <span className={`${pastille} bg-[#F6E1DD] text-[#8A3326]`}>Pas encore partie</span>}
+                {!s.laissee && <span className={`${pastille} bg-[#F6E1DD] text-danger`}>Pas encore partie</span>}
               </div>
               {s.laissee ? (
-                <p className="text-sm text-[#4A4866]">Semaine laissée : tu as déjà posé des séances cette semaine-là, elles restent les tiennes.</p>
+                <p className="text-sm text-gris">Semaine laissée : tu as déjà posé des séances cette semaine-là, elles restent les tiennes.</p>
               ) : v9 && dansSesPoints.includes(s.planId) ? null : s.ceSoir ? (
-                <p className="text-sm text-[#4A4866]">{v9 ? TEXTES_A_FAIRE.pasPartieCarte : 'Ce soir, elle se refait aux reprises de 20 h et 22 h ; lundi, ce qui manque encore est dans « Urgent », avec « Réessayer ».'}</p>
+                <p className="text-sm text-gris">{v9 ? TEXTES_A_FAIRE.pasPartieCarte : 'Ce soir, elle se refait aux reprises de 20 h et 22 h ; lundi, ce qui manque encore est dans « Urgent », avec « Réessayer ».'}</p>
               ) : (
                 <ReessayerSemaine planId={s.planId} />
               )}
@@ -331,21 +331,21 @@ export default function SemainesQuiArrivent({ semaines, prevision, vers, aLaMain
                 <>
                   {/* La phrase de « Dimanche » (Q1) : ce que le moteur prévoit d'après ses signaux du soir. */}
                   {prevision.prevoit && (
-                    <p className="text-sm text-[#4A4866]">{prevision.prevoit}{prevision.pourquoi ? ` (${prevision.pourquoi})` : ''}.</p>
+                    <p className="text-sm text-gris">{prevision.prevoit}{prevision.pourquoi ? ` (${prevision.pourquoi})` : ''}.</p>
                   )}
                   {apercuDisponible(v9) && (
                     <Link href={`?apercu=${s.planId}#semaine-qui-arrive`} scroll={false}
-                      className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-teal text-teal text-[0.8125rem] font-bold">
+                      className="inline-flex items-center justify-center min-h-11 px-4 rounded-champ border border-vert text-vert text-t-detail font-bold">
                       Voir ce que le moteur écrirait
                     </Link>
                   )}
                 </>
               )}
-              {s.erreur && <p className="text-sm text-[#8A3326] font-semibold">{s.erreur}</p>}
+              {s.erreur && <p className="text-sm text-danger font-semibold">{s.erreur}</p>}
               {a && !sortie && <p className="text-sm font-semibold">{a.suite !== undefined ? <SuiteDeLObjectif suite={a.suite} /> : a.quoi}</p>}
               {a && sortie && (
                 <>
-                  <p className="text-sm text-[#5E5C78]">Calculée maintenant comme dimanche soir, avec ce qui est remonté dans Nolio. Rien n’est envoyé.</p>
+                  <p className="text-sm text-gris">Calculée maintenant comme dimanche soir, avec ce qui est remonté dans Nolio. Rien n’est envoyé.</p>
                   <LaSemaine semaine={sortie.semaine} course={s.course} fond={s.fond} vers={versDe} reponses={reponses} mots={mots} />
                 </>
               )}

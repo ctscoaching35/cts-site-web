@@ -17,7 +17,7 @@ function Ligne({ titre, valeur }: { titre: string; valeur: React.ReactNode }) {
   if (valeur === null || valeur === undefined || valeur === '') return null;
   return (
     <div className="grid grid-cols-[minmax(0,10rem)_1fr] gap-x-4 gap-y-0.5 py-2 border-t first:border-t-0 border-indigo/[0.07] text-sm">
-      <dt className="text-[#5E5C78] font-semibold">{titre}</dt>
+      <dt className="text-gris font-semibold">{titre}</dt>
       <dd className="text-indigo whitespace-pre-line break-words">{valeur}</dd>
     </div>
   );
@@ -38,7 +38,7 @@ export default function DemandeLue({ d, jointes, v9 = false }: { d: LigneDemande
   return (
     <>
       <Bloc titre="Pour l’appeler">
-        <Ligne titre="Téléphone" valeur={d.telephone ? <a href={`tel:${d.telephone}`} className="font-bold text-teal">{telephoneEnClair(d.telephone)}</a> : null} />
+        <Ligne titre="Téléphone" valeur={d.telephone ? <a href={`tel:${d.telephone}`} className="font-bold text-vert">{telephoneEnClair(d.telephone)}</a> : null} />
         <Ligne titre="Moments possibles" valeur={momentsEnClair(d.moments)} />
         <Ligne titre="Un mot" valeur={r.mot} />
       </Bloc>

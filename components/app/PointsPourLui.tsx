@@ -18,12 +18,12 @@ export default function PointsPourLui({ lignes, accordRecu, attend = false }: { 
   const enMots = motsDuCoach(true).enMots;
   const n = lignes.length;
   const ligne = 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07] scroll-mt-6';
-  const geste = `${BOUTON_POINT} bg-white text-indigo border border-indigo/20 hover:bg-sand`;
+  const geste = `${BOUTON_POINT} bg-blanc text-indigo border border-indigo/20 hover:bg-creme`;
   if (n === 0 && attend) return null;
   return (
     <Carte id="a-faire" className="!p-5 scroll-mt-6">
-      <h2 className={clsx('text-t-detail font-extrabold tracking-[0.1em] uppercase', n > 0 ? 'text-danger' : 'text-teal')}>{t.aFaire}{n > 0 ? ` · ${n}` : ''}</h2>
-      {n === 0 ? <p className="mt-2 text-sm text-teal font-semibold">{t.rienAFaire}</p> : (
+      <h2 className={clsx('text-t-detail font-extrabold tracking-[0.1em] uppercase', n > 0 ? 'text-danger' : 'text-vert')}>{t.aFaire}{n > 0 ? ` · ${n}` : ''}</h2>
+      {n === 0 ? <p className="mt-2 text-sm text-vert font-semibold">{t.rienAFaire}</p> : (
         <ul className="mt-1">
           {lignes.map((l) => (l.type === 'point' ? (
             <li key={l.point.cle} className={ligne}>

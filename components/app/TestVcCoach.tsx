@@ -9,7 +9,7 @@ import { enregistrerTestVc, type EtatCoach } from '@/lib/app/actionsCoaching';
 // ligne d'avertissement suit le résultat d'un test hors des bornes habituelles (rien ne bloque avant l'action).
 export default function TestVcCoach({ athleteId, aujourdhui }: { athleteId: string; aujourdhui: string }) {
   const [etat, action, enCours] = useActionState<EtatCoach, FormData>(enregistrerTestVc.bind(null, athleteId), null);
-  const champ = 'mt-1.5 w-full min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
+  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-blanc';
   return (
     <form action={action} className="space-y-3">
       <label className="block text-xs font-semibold text-indigo">Date du test
@@ -26,14 +26,14 @@ export default function TestVcCoach({ athleteId, aujourdhui }: { athleteId: stri
           </label>
         </fieldset>
       ))}
-      <p className="text-[0.72rem] text-[#5E5C78] leading-relaxed">
+      <p className="text-t-note text-gris leading-relaxed">
         D’autres durées marchent aussi, de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.
       </p>
-      <button type="submit" disabled={enCours} className="min-h-11 px-4 rounded-[10px] bg-teal text-white text-sm font-bold disabled:opacity-50">
+      <button type="submit" disabled={enCours} className="min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold disabled:opacity-50">
         {enCours ? 'Calcul…' : 'Enregistrer le test'}
       </button>
-      {etat?.message && <p className={etat.ok ? 'text-sm text-teal font-semibold' : 'text-sm text-indigo'} role="status">{etat.message}</p>}
-      {etat?.ok && etat.avertissement && <p className="text-[0.8125rem] text-[#8A5E10] leading-relaxed">{etat.avertissement}</p>}
+      {etat?.message && <p className={etat.ok ? 'text-sm text-vert font-semibold' : 'text-sm text-indigo'} role="status">{etat.message}</p>}
+      {etat?.ok && etat.avertissement && <p className="text-t-detail text-ambre-texte leading-relaxed">{etat.avertissement}</p>}
     </form>
   );
 }

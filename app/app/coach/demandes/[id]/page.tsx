@@ -38,8 +38,8 @@ export default async function Demande({ params }: { params: Promise<{ id: string
 
       {d.statut === 'acceptee' ? (
         <Carte className="!p-5 space-y-1.5">
-          <p className="text-sm font-bold text-teal">Demande acceptée.</p>
-          {d.athlete_id && <Link href={`/app/coach/athlete/${d.athlete_id}`} className="inline-flex items-center min-h-11 text-sm font-bold text-teal">Ouvrir sa fiche ›</Link>}
+          <p className="text-sm font-bold text-vert">Demande acceptée.</p>
+          {d.athlete_id && <Link href={`/app/coach/athlete/${d.athlete_id}`} className="inline-flex items-center min-h-11 text-sm font-bold text-vert">Ouvrir sa fiche ›</Link>}
         </Carte>
       ) : (
         <ActionsDemande demandeId={d.id} nom={nom} ficheCree={mots.demandes.ficheCree} />

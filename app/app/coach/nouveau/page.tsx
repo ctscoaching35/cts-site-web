@@ -86,11 +86,11 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
   return (
     <CadreCoach actif="athletes">
       <div className="max-w-3xl">
-        <Link href={achete ? '/app/coach/chiffres?partie=plans' : aModifier ? `/app/coach/plan/${aModifier.id}` : suite ? `/app/coach/athlete/${suite.athlete.id}` : '/app/coach'} className="inline-flex items-center min-h-9 text-[0.8125rem] font-bold text-teal">
+        <Link href={achete ? '/app/coach/chiffres?partie=plans' : aModifier ? `/app/coach/plan/${aModifier.id}` : suite ? `/app/coach/athlete/${suite.athlete.id}` : '/app/coach'} className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">
           ‹ {achete ? 'Les acheteurs' : aModifier ? String(aModifier.course_nom) : suite ? suite.athlete.nom : 'Mes athlètes'}
         </Link>
         <div className="my-6 px-2">
-          <div className="eyebrow text-teal mb-3">{achete ? `Plan acheté${achete.nom ? ` · ${achete.nom}` : ''}` : 'Athlète coaché'}</div>
+          <div className="eyebrow text-vert mb-3">{achete ? `Plan acheté${achete.nom ? ` · ${achete.nom}` : ''}` : 'Athlète coaché'}</div>
           <h1 className="text-3xl sm:text-4xl text-indigo leading-tight">{aModifier ? `Modifier ${aModifier.course_nom}` : suite ? `Nouvel objectif ${route ? 'route' : 'trail'} pour ${suite.athlete.nom}` : 'Ajouter un athlète'}</h1>
           <p className="text-indigo/70 mt-2">
             {achete
@@ -116,10 +116,10 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
               : 'Remplis le questionnaire avec ses réponses. L’objectif se crée sans paiement et rejoint ton espace coach.'}
           </p>
           {suite && !aModifier && !demande && (
-            <div role="group" aria-label="Trail ou route" className="mt-4 inline-flex p-1 rounded-xl bg-[#F2EFE8] gap-1">
+            <div role="group" aria-label="Trail ou route" className="mt-4 inline-flex p-1 rounded-champ bg-sauge gap-1">
               {(['trail', 'route'] as const).map((d) => (
                 <Link key={d} href={lienDiscipline(d)} aria-current={discipline === d ? 'true' : undefined}
-                  className={`inline-flex items-center min-h-11 px-5 rounded-[9px] text-sm ${discipline === d ? 'bg-white text-indigo font-bold shadow-sm' : 'text-[#4A4866] font-semibold'}`}>
+                  className={`inline-flex items-center min-h-11 px-5 rounded-champ text-sm ${discipline === d ? 'bg-blanc text-indigo font-bold shadow-sm' : 'text-gris font-semibold'}`}>
                   {d === 'trail' ? 'Trail' : 'Route'}
                 </Link>
               ))}
@@ -127,36 +127,36 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
           )}
         </div>
         {court && !aModifier && !demande && preparationsDisponibles(v9) && (
-          <div role="group" aria-label="Genre d’objectif" className="inline-flex mb-6 p-1 rounded-xl bg-sand-dark gap-1">
-            <span aria-current="true" className="inline-flex items-center min-h-11 px-4 rounded-[9px] bg-white text-indigo text-sm font-bold shadow-sm">Objectif principal</span>
+          <div role="group" aria-label="Genre d’objectif" className="inline-flex mb-6 p-1 rounded-champ bg-sand-dark gap-1">
+            <span aria-current="true" className="inline-flex items-center min-h-11 px-4 rounded-champ bg-blanc text-indigo text-sm font-bold shadow-sm">Objectif principal</span>
             {enCours ? (
-              <Link href={`/app/coach/plan/${enCours.plan_id}#ajouter-course`} className="inline-flex items-center min-h-11 px-4 rounded-[9px] text-[#4A4866] text-sm font-semibold">
+              <Link href={`/app/coach/plan/${enCours.plan_id}#ajouter-course`} className="inline-flex items-center min-h-11 px-4 rounded-champ text-gris text-sm font-semibold">
                 Course de préparation
               </Link>
             ) : (
-              <span className="inline-flex items-center min-h-11 px-4 text-[#8B89A3] text-sm font-semibold" title="Sans objectif principal en cours">Course de préparation</span>
+              <span className="inline-flex items-center min-h-11 px-4 text-gris text-sm font-semibold" title="Sans objectif principal en cours">Course de préparation</span>
             )}
           </div>
         )}
         {suite && court && (
-          <div className="mb-6 mx-2 bg-white rounded-2xl border border-indigo/[0.08] px-4 py-3">
-            <div className="text-[0.6875rem] font-bold tracking-[0.12em] uppercase text-teal">Son profil de coureur</div>
+          <div className="mb-6 mx-2 bg-blanc rounded-bloc border border-indigo/[0.08] px-4 py-3">
+            <div className="text-t-sur font-bold tracking-[0.12em] uppercase text-vert">Son profil de coureur</div>
             <dl className="pt-1">
               {lignesDuProfil(profilFiche, true).map(([cle, valeur]) => (
-                <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2 border-b last:border-b-0 border-indigo/[0.06] text-[0.84rem] text-indigo">
-                  <dt className="font-semibold text-[#5E5C78]">{cle}</dt><dd>{valeur}</dd>
+                <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2 border-b last:border-b-0 border-indigo/[0.06] text-t-detail text-indigo">
+                  <dt className="font-semibold text-gris">{cle}</dt><dd>{valeur}</dd>
                 </div>
               ))}
             </dl>
-            {aModifier && <p className="pt-1 text-[0.72rem] leading-relaxed text-[#5E5C78]">À l’enregistrement de l’objectif, sa préparation reprend ce profil dès la semaine suivante.</p>}
+            {aModifier && <p className="pt-1 text-t-note leading-relaxed text-gris">À l’enregistrement de l’objectif, sa préparation reprend ce profil dès la semaine suivante.</p>}
             <details className="pt-1">
-              <summary className="cursor-pointer min-h-11 flex items-center text-[0.8125rem] font-bold text-teal">Modifier son profil</summary>
+              <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">Modifier son profil</summary>
               <div className="pt-2 pb-2"><ProfilAthlete athleteId={suite.athlete.id} profil={profilFiche} rafraichir pointDuDimanche={v9} /></div>
             </details>
           </div>
         )}
         {achete?.demarre_le ? null : suite && !court && !aModifier ? (
-          <div className="mx-2 bg-white rounded-2xl border border-indigo/[0.08] p-5">
+          <div className="mx-2 bg-blanc rounded-bloc border border-indigo/[0.08] p-5">
             <ProfilAthlete athleteId={suite.athlete.id} rafraichir pointDuDimanche={v9}
               profil={demande ? Object.fromEntries(Object.entries(demande.champs).filter(([k]) => ['terrain', 'jours_disponibles', 'jour_sl', 'freq_hebdo'].includes(k))) as Record<string, string | string[]> : {}} />
           </div>

@@ -73,11 +73,11 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
       <CarteDemandes />
 
       {bilan && !v9 && (
-        <Link href="/app/coach/urgent" className="flex items-center justify-between gap-3 bg-indigo text-white rounded-[14px] p-4">
+        <Link href="/app/coach/urgent" className="flex items-center justify-between gap-3 bg-indigo text-blanc rounded-bouton p-4">
           <span className="text-sm">
             <strong>Dimanche {dateAbregee(bilan.dimanche, false)}</strong> : {texteBilan(bilan.parties, bilan.pasParties, espace.urgents)}
           </span>
-          <span className="text-xs text-[#D6D5E6] whitespace-nowrap">Urgent ›</span>
+          <span className="text-xs text-sur-indigo-discret whitespace-nowrap">Urgent ›</span>
         </Link>
       )}
 
@@ -85,7 +85,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
       {v9 && series > 0 && <AFaire lignes={[]} series={series} />}
       {v9 ? <ListeSimple lignes={mots} /> : <TableauAthletes lignes={lignes} jour={jour} passee={vue.semainePassee} filtre={filtre} v9={v9} />}
       {!espace.signaux && montrerLInfra(v9, 'Les signaux de la semaine ne sont pas gardés : la migration du 04/11/2026 est à passer dans Supabase.') && (
-        <p className="text-xs text-[#5E5C78]">
+        <p className="text-xs text-gris">
           Les signaux de la semaine (commentaires, sensations, Hooper, rien de remonté) ne sont pas encore gardés : la migration
           du 04/11/2026 est à passer dans Supabase.
         </p>
@@ -100,7 +100,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
           {anciens.length > 0 && (
             <Carte className="!p-5 space-y-2">
               <Surtitre>Anciens athlètes</Surtitre>
-              <p className="text-sm text-[#4A4866]">
+              <p className="text-sm text-gris">
                 Plus dans ton équipe Nolio : le moteur n’écrit plus rien pour eux, leur historique reste. S’ils reviennent dans
                 l’équipe, ils reviennent dans ta liste.
               </p>
@@ -109,7 +109,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
                   <li key={a.id}>
                     <Link href={`/app/coach/athlete/${a.id}`} className="flex items-center justify-between gap-3 min-h-11 text-indigo">
                       <span className="font-semibold">{a.nom}</span>
-                      <span className="text-xs text-[#5E5C78]">depuis le {dateAbregee(a.depuis, false)} ›</span>
+                      <span className="text-xs text-gris">depuis le {dateAbregee(a.depuis, false)} ›</span>
                     </Link>
                   </li>
                 ))}
@@ -121,30 +121,30 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
             <Carte className="!p-5 space-y-2">
               <Surtitre>Dans Nolio</Surtitre>
               {!nolioConfigure() ? (
-                <p className="text-sm text-[#4A4866]">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>
+                <p className="text-sm text-gris">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>
               ) : erreur ? (
-                <p className="text-sm text-[#4A4866]">{v9 ? TEXTES_A_FAIRE.nolioMuet : erreur}</p>
+                <p className="text-sm text-gris">{v9 ? TEXTES_A_FAIRE.nolioMuet : erreur}</p>
               ) : (
                 <details className="text-sm" open={sansFiche.length > 0 || Boolean(toi)}>
                   <summary className="cursor-pointer min-h-11 flex items-center font-semibold text-indigo">
                     {sansFiche.length ? `${sansFiche.length} athlète${sansFiche.length > 1 ? 's' : ''} de Nolio sans fiche ici` : 'Tous tes athlètes de Nolio ont leur fiche'}
                   </summary>
                   {/* « Créer sa fiche » (décision coach du 22/10/2026) : d'un clic, déjà reliée à Nolio. */}
-                  <ul className="pb-2 text-[#4A4866] divide-y divide-indigo/[0.06]">
+                  <ul className="pb-2 text-gris divide-y divide-indigo/[0.06]">
                     {sansFiche.map((x) => (
                       <li key={x.id} className="flex items-center justify-between gap-3 py-1.5">
                         <span>{x.name}</span>
                         <form action={creerFicheDepuisNolio.bind(null, x.id)}>
-                          <button type="submit" className="min-h-10 px-3 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">Créer sa fiche ›</button>
+                          <button type="submit" className="min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold">Créer sa fiche ›</button>
                         </form>
                       </li>
                     ))}
                   </ul>
                   {toi && (
-                    <div className="flex items-center justify-between gap-3 pt-2 pb-1 border-t border-indigo/[0.06] text-[#4A4866]">
+                    <div className="flex items-center justify-between gap-3 pt-2 pb-1 border-t border-indigo/[0.06] text-gris">
                       <span>Toi : vis l’app d’un coaché sur ton propre Nolio.</span>
                       <form action={creerFicheDepuisNolio.bind(null, toi.id)}>
-                        <button type="submit" className="min-h-10 px-3 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">Créer ta fiche de test ›</button>
+                        <button type="submit" className="min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold">Créer ta fiche de test ›</button>
                       </form>
                     </div>
                   )}
@@ -156,7 +156,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
         );
         return v9 ? (
           <details className="space-y-5">
-            <summary className="cursor-pointer min-h-11 flex items-center text-[0.8125rem] font-bold text-teal">Réglages</summary>
+            <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">Réglages</summary>
             <div className="space-y-5 pt-2">{reste}</div>
           </details>
         ) : reste;

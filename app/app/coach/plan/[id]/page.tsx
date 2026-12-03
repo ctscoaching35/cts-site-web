@@ -139,19 +139,19 @@ export default async function ObjectifCoache({ params, searchParams }: {
     : ecriture.depart_prevu ? `démarre le ${dateLongue(String(ecriture.depart_prevu), true)}` : 'pas encore démarré';
   return (
     <CadreCoach actif="athletes">
-      <Link href={`/app/coach/athlete/${o.athlete.id}`} className="inline-flex items-center min-h-9 text-[0.8125rem] font-bold text-teal">‹ {o.athlete.nom}</Link>
+      <Link href={`/app/coach/athlete/${o.athlete.id}`} className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">‹ {o.athlete.nom}</Link>
       {retrait && (
-        <Carte id="retrait" className="!p-5 space-y-3 border-[1.5px] border-[#C9A25A] scroll-mt-6">
+        <Carte id="retrait" className="!p-5 space-y-3 border-[1.5px] border-ambre-bord scroll-mt-6">
           <p className="text-sm text-indigo">
             <strong>{o.athlete.nom}</strong> demande le retrait de cet objectif. Le retirer le fait partir de ton espace et,
             dans Nolio, ce qui est encore à venir ; le passé reste.
           </p>
           <div className="flex flex-wrap gap-2">
             <form action={retirerObjectif.bind(null, id)}>
-              <button type="submit" className="min-h-11 px-4 rounded-[10px] bg-indigo text-white text-sm font-bold">Retirer l’objectif</button>
+              <button type="submit" className="min-h-11 px-4 rounded-champ bg-indigo text-blanc text-sm font-bold">Retirer l’objectif</button>
             </form>
             <form action={garderObjectif.bind(null, retrait.id)}>
-              <button type="submit" className="min-h-11 px-4 rounded-[10px] border border-indigo/25 bg-white text-indigo text-sm font-bold">Le garder</button>
+              <button type="submit" className="min-h-11 px-4 rounded-champ border border-indigo/25 bg-blanc text-indigo text-sm font-bold">Le garder</button>
             </form>
           </div>
         </Carte>
@@ -159,23 +159,23 @@ export default async function ObjectifCoache({ params, searchParams }: {
       <div className="flex flex-wrap items-end justify-between gap-4 !mt-2">
         <div>
           <Surtitre as="div">Objectif · {statut}</Surtitre>
-          <h1 className="mt-1.5 text-[1.75rem] font-extrabold tracking-tight">{course.nom}</h1>
-          <p className="mt-1.5 text-sm text-[#5E5C78]">
+          <h1 className="mt-1.5 text-t-page font-extrabold tracking-tight">{course.nom}</h1>
+          <p className="mt-1.5 text-sm text-gris">
             {dateLongue(course.date, true)} · {Math.round(course.distance_km)} km{course.dplus_m ? ` · ${mots.dplus(course.dplus_m.toLocaleString('fr-FR'))}` : ' sur route'}
             {course.temps_cible ? ` · chrono visé ${course.temps_cible}` : ''}{course.date >= jour ? ` · ${jMoins(jour, course.date)}` : ''}
           </p>
-          <p className="mt-1 text-[0.8125rem] text-[#5E5C78]">
+          <p className="mt-1 text-t-detail text-gris">
             {nolio ? '' : 'Pas encore associé à Nolio : choisis son nom sur sa fiche. '}{valeurs ? mots.cibles.liste(valeurs) : mots.cibles.sans}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {/* « Modifier l'objectif » (décision coach du 22/10/2026) : tout avant le départ ; en route, sauf sa date et sa distance. */}
           {ecriture && course.date >= jour && !o.plan.fond && (
-            <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="inline-flex items-center min-h-11 px-4 rounded-xl border border-indigo/[0.18] bg-white text-[0.8125rem] font-bold">Modifier</Link>
+            <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="inline-flex items-center min-h-11 px-4 rounded-champ border border-indigo/[0.18] bg-blanc text-t-detail font-bold">Modifier</Link>
           )}
           {/* Une saison de fond n'a ni course ni questionnaire à refaire (décisions coach du 24/10/2026). */}
-          {!o.plan.fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-xl border border-indigo/[0.18] bg-white text-[0.8125rem] font-bold">Fiche de course</a>}
-          <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-xl bg-indigo text-white text-[0.8125rem] font-bold">Ouvrir dans Nolio</a>
+          {!o.plan.fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-champ border border-indigo/[0.18] bg-blanc text-t-detail font-bold">Fiche de course</a>}
+          <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-champ bg-indigo text-blanc text-t-detail font-bold">Ouvrir dans Nolio</a>
         </div>
       </div>
 
@@ -188,49 +188,49 @@ export default async function ObjectifCoache({ params, searchParams }: {
                 <div className="space-y-3">
                   {/* Coaching individualisé, les objectifs s'enchaînent (décision coach du 22/10/2026) : ni le début
                       calendaire du plan ni la semaine rejointe, seulement ce qui part et quand. */}
-                  <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed">
+                  <p className="text-t-detail text-gris leading-relaxed">
                     Au départ partent ses courses et sa première semaine, avec son bandeau ; ensuite, chaque dimanche, la
                     semaine suivante s’écrit d’après la précédente. Une semaine à la fois : rien d’autre n’est posé d’avance.
                   </p>
                   {lointain && debutPrepa && (
-                    <p className="p-3.5 rounded-xl bg-[#E1EFEA] text-[0.8125rem] leading-relaxed text-[#0B4A40]">
+                    <p className="p-3.5 rounded-champ bg-sauge text-t-detail leading-relaxed text-vert-fonce">
                       Sa préparation commence au plus tôt le {dateLongue(debutPrepa, true)}, ou au lundi que tu choisis plus
                       tard : sa première semaine partira la veille au soir, calée sur ce qu’il court alors. D’ici là, rien ne
                       s’écrit pour cet objectif.
                     </p>
                   )}
                   {annonce && !lointain && (
-                    <p className="p-3.5 rounded-xl bg-[#E1EFEA] text-[0.8125rem] leading-relaxed text-[#0B4A40]">
+                    <p className="p-3.5 rounded-champ bg-sauge text-t-detail leading-relaxed text-vert-fonce">
                       Tu as déjà posé ses séances jusqu’au {dateLongue(annonce.derniere, true)} : l’écriture commence le{' '}
                       {dateLongue(annonce.lundi, true)}, sa première semaine part la veille au soir. Rien n’est écrasé.
                     </p>
                   )}
                   {ecriture.depart_prevu && (
-                    <p className="text-[0.8125rem] font-semibold text-teal">
+                    <p className="text-t-detail font-semibold text-vert">
                       {continuite?.precedent ? texteProgrammeApres(String(ecriture.depart_prevu), continuite.precedent.course_nom)
                         : `Programmé : il démarre tout seul le ${dateLongue(String(ecriture.depart_prevu), true)}.`}
                     </p>
                   )}
                   {/* Sous la 9.x (décision 241), seul « Lancer sa préparation » démarre, sur sa page, carte complète et accord reçu ; la 8.x garde son bouton. */}
                   {v9
-                    ? !ecriture.depart_prevu && <Link href={`/app/coach/athlete/${o.athlete.id}#lancer-sa-preparation`} className="inline-flex items-center min-h-11 px-4 rounded-xl bg-teal text-white text-sm font-bold">Lancer sa préparation ›</Link>
+                    ? !ecriture.depart_prevu && <Link href={`/app/coach/athlete/${o.athlete.id}#lancer-sa-preparation`} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold">Lancer sa préparation ›</Link>
                     : <DemarrerNolio planId={id} actif={Boolean(nolio)} lundi={lundiDepart} premier={premierLundi} dernier={dernierLundi}
                         programme={Boolean(ecriture.depart_prevu)} />}
                 </div>
               ) : (
                 <>
                   {prochaine && (
-                    <div className="flex gap-3.5 p-3.5 rounded-xl border border-dashed border-indigo/[0.22]">
-                      <span className="w-12 text-[0.8125rem] font-extrabold text-[#5E5C78]">{jourMois(prochaine.lundi)}</span>
+                    <div className="flex gap-3.5 p-3.5 rounded-champ border border-dashed border-indigo/[0.22]">
+                      <span className="w-12 text-t-detail font-extrabold text-gris">{jourMois(prochaine.lundi)}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold">{v9 ? 'Sa semaine part' : 'S’écrit'} le {dateLongue(ajouterJours(prochaine.lundi, -1), true)}, vers {v9 ? '21' : '18'} h</p>
-                        <p className="mt-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">
+                        <p className="mt-1 text-t-detail text-gris leading-relaxed">
                           D’après sa semaine et son questionnaire du matin. {typeCoteCoach(prochaine.type)}
                           {prochaine.seances_cles.length ? ` · ${prochaine.seances_cles.map((c) => nomCourt(c.nom ?? c.seance)).join(' ; ')}` : ''}
                           {prochaine.sl_min ? ` · sortie longue de ${enHeures(prochaine.sl_min)} annoncée` : ''}.
                         </p>
                         {apercuDisponible(v9) && (
-                          <Link href={`/app/coach/plan/${id}/apercu`} className="inline-flex items-center min-h-9 mt-1 text-[0.8125rem] font-bold text-teal">
+                          <Link href={`/app/coach/plan/${id}/apercu`} className="inline-flex items-center min-h-9 mt-1 text-t-detail font-bold text-vert">
                             Voir ce qu’elle donnerait aujourd’hui ›
                           </Link>
                         )}
@@ -238,7 +238,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                     </div>
                   )}
                   {!prochaine && suiteFinie && continuite && (
-                    <p className="p-3.5 rounded-xl bg-[#E1EFEA] text-[0.8125rem] leading-relaxed text-[#0B4A40]">
+                    <p className="p-3.5 rounded-champ bg-sauge text-t-detail leading-relaxed text-vert-fonce">
                       <SuiteDeLObjectif suite={continuite.suivant} />
                     </p>
                   )}
@@ -249,7 +249,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                       pas, sa ligne dit « Écrite le … » (sixième étape, décision 220 du coach, 24/11/2026, suite ; lib/app/semainePasseeSimple.ts). */}
                   {mots.semaines.legende.length > 0 && (
                     legendeDesSemaines.length > 0 && (
-                      <ul className="space-y-0.5 text-[0.72rem] leading-snug text-[#5E5C78]">
+                      <ul className="space-y-0.5 text-t-note leading-snug text-gris">
                         {legendeDesSemaines.map((t) => <li key={t}>{t}</li>)}
                       </ul>
                     )
@@ -264,35 +264,35 @@ export default async function ObjectifCoache({ params, searchParams }: {
                       // Une semaine de récupération, après la course, n'est pas dans la trame : son lundi est le sien.
                       const lundiW = (lundiDe.get(String(w.numero)) ?? w.lundi) as string | null;
                       const ligne = (
-                        <span className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem]">
-                          <span className={clsx('w-12 font-extrabold', ajuste ? 'text-[#8A2E4A]' : 'text-teal')}>{lundiW ? jourMois(lundiW) : w.numero}</span>
+                        <span className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 text-t-detail">
+                          <span className={clsx('w-12 font-extrabold', ajuste ? 'text-[#8A2E4A]' : 'text-vert')}>{lundiW ? jourMois(lundiW) : w.numero}</span>
                           <span className="font-bold">{r ? `Faite · ${r.seances_faites}/${r.seances_prevues}` : `Écrite le ${dateLongue(String(w.ecrite_le).slice(0, 10), true)}`}</span>
                           {r && (
-                            <span className="text-[#4A4866]">
+                            <span className="text-gris">
                               {/* Des s\u00e9ances faites, aucun RPE not\u00e9 : \u00ab sans RPE \u00bb \u00e0 la place de sa charge tenue. Valid\u00e9 par le coach le 06/11/2026 */}
                               {[faiteSansRpe(r) ? mots.semaines.sansEffort : r.charge_prevue > 0 ? mots.semaines.tenue(Math.round((r.charge_tenue / r.charge_prevue) * 100)) : null,
                                 r.rpe_lu && r.charge_faite ? mots.semaines.charge(Math.round(r.charge_faite).toLocaleString('fr-FR')) : null,
                                 r.sl_faite_min ? `sortie longue ${enHeures(r.sl_faite_min)}` : null, r.hooper !== null ? mots.semaines.fatigue(r.hooper) : null].filter(Boolean).join(' · ')}
                             </span>
                           )}
-                          {ajuste && <span className="text-[0.72rem] font-bold px-2 py-0.5 rounded-xl bg-[#F6E3E8] text-[#8A2E4A]">{journal.length} ajustement{journal.length > 1 ? 's' : ''}</span>}
-                          {w.bilan && <span aria-hidden className="ml-auto text-[#5E5C78] group-open:rotate-90">›</span>}
+                          {ajuste && <span className="text-t-note font-bold px-2 py-0.5 rounded-champ bg-[#F6E3E8] text-[#8A2E4A]">{journal.length} ajustement{journal.length > 1 ? 's' : ''}</span>}
+                          {w.bilan && <span aria-hidden className="ml-auto text-gris group-open:rotate-90">›</span>}
                         </span>
                       );
                       return (
                         // L'ancre de la semaine : le signal de « Mes athlètes » y mène (décision 1A du coach, 05/11/2026).
                         <li key={w.numero} id={`semaine-${w.numero}`}
-                          className={clsx('px-3.5 py-2.5 rounded-xl space-y-1.5 scroll-mt-6', ajuste ? 'bg-[#FBF3F5] border border-[#EBC9D3]' : 'bg-sand')}>
+                          className={clsx('px-3.5 py-2.5 rounded-champ space-y-1.5 scroll-mt-6', ajuste ? 'bg-[#FBF3F5] border border-[#EBC9D3]' : 'bg-creme')}>
                           {w.bilan ? (
                             <details className="group">
                               <summary className="cursor-pointer list-none min-h-8 flex items-center">{ligne}</summary>
-                              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-[#3B3957] whitespace-pre-line">{w.bilan}</p>
+                              <p className="mt-1.5 text-t-detail leading-relaxed text-indigo whitespace-pre-line">{w.bilan}</p>
                             </details>
                           ) : <div className="min-h-8 flex items-center">{ligne}</div>}
-                          {ajustementsAnnulesVisibles(v9) && w.sans_ajustement && <p className="text-xs text-[#5E5C78]">Ajustements annulés.</p>}
+                          {ajustementsAnnulesVisibles(v9) && w.sans_ajustement && <p className="text-xs text-gris">Ajustements annulés.</p>}
                           {lus.map((t) => (
-                            <p key={t.jour_id} className="flex items-start gap-2 p-2.5 rounded-[10px] bg-white text-[0.8rem] leading-relaxed text-[#3B3957]">
-                              <span aria-hidden className={t.statut === 'lu' ? 'text-teal' : 'text-[#8A5E10]'}>{t.statut === 'lu' ? '✓' : '·'}</span>
+                            <p key={t.jour_id} className="flex items-start gap-2 p-2.5 rounded-champ bg-blanc text-t-detail leading-relaxed text-indigo">
+                              <span aria-hidden className={t.statut === 'lu' ? 'text-vert' : 'text-ambre-texte'}>{t.statut === 'lu' ? '✓' : '·'}</span>
                               <span>{TESTS[t.cle] ?? 'Test'} : {t.statut === 'lu' ? `${resultatTest(t.resultat as Record<string, unknown>)}${SAISI[String((t.resultat as Record<string, unknown>)?.saisi)] ?? ''}. Ses cibles et ses zones ont suivi.` : STATUTS[t.statut] ?? t.statut}</span>
                             </p>
                           ))}
@@ -311,9 +311,9 @@ export default async function ObjectifCoache({ params, searchParams }: {
             <Carte className="!p-5 space-y-4">
               {/* L'ancien format ne s'envoie plus en entier (décision coach du 23/10/2026, « que tout se modifie ») :
                   « Modifier » le passe au format semaine par semaine. */}
-              <p className="text-sm leading-relaxed text-[#4A4866]">
+              <p className="text-sm leading-relaxed text-gris">
                 <strong className="text-indigo">Ancien format, envoyé en entier :</strong> ses semaines ne s’écrivent pas le
-                dimanche et ne s’ajustent pas. <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="font-bold text-teal underline">Modifier</Link>{' '}
+                dimanche et ne s’ajustent pas. <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="font-bold text-vert underline">Modifier</Link>{' '}
                 le passe au format semaine par semaine (ses semaines déjà dans Nolio restent), puis tu le démarres dans Nolio.
               </p>
               {o.plan.semaines.map((s) => {
@@ -321,7 +321,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                 return (
                   <section key={s.numero} className="space-y-2">
                     <BanniereSemaine semaine={s} course={o.plan.course.date} bloc={mots.bloc} />
-                    <ul className="bg-white divide-y divide-indigo/10 text-sm">
+                    <ul className="bg-blanc divide-y divide-indigo/10 text-sm">
                       {s.jours.map((j) => (
                         <li key={j.id} className="flex gap-3 px-3 py-2">
                           <span className="w-[4.6rem] shrink-0 text-xs text-indigo/55 pt-0.5">{j.date}</span>
@@ -334,7 +334,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                     </ul>
                     {e ? (
                       <div className="space-y-1">
-                        <p className="text-sm text-teal font-semibold">
+                        <p className="text-sm text-vert font-semibold">
                           Envoyée le {new Date(e.envoye_le).toLocaleDateString('fr-FR')}
                           {(e.retouchees > 0 || e.supprimees > 0) && (
                             <span className="font-normal text-indigo/70">
@@ -366,7 +366,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                 libelle={jauge.montee ? mots.montee.libelle(jauge.montee) : undefined} />
               {jauge.montee && <ChiffreDeLaMontee montee={jauge.montee} coache bloc={blocEnCours ? mots.bloc(blocEnCours) : blocEnCours} mots={v9 ? mots.montee : undefined} />}
               {jauge.montee && <EcartAuPrevu montee={jauge.montee} sombre v9={v9} aide />}
-              {jauge.piliers.length > 0 && <p className="text-[0.8rem] text-[#D6D5E6] leading-relaxed">{jauge.piliers.map((p) => p.detail).join(' · ')}</p>}
+              {jauge.piliers.length > 0 && <p className="text-t-detail text-sur-indigo-discret leading-relaxed">{jauge.piliers.map((p) => p.detail).join(' · ')}</p>}
             </CarteSombre>
           )}
 
@@ -377,7 +377,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
               <Surtitre>Son départ</Surtitre>
               {/* Le départ individualisé (décisions coach du 26/10/2026) : ce que le site a lu dans Nolio au départ, et ce que
                   le moteur en fait. */}
-              <ul className="space-y-1.5 text-[0.8125rem] leading-relaxed text-[#4A4866]">
+              <ul className="space-y-1.5 text-t-detail leading-relaxed text-gris">
                 <li>Au rang du plan : ses échelles partent de l’échelon que le plan prévoit à cette date ; le RPE et la fatigue les font redescendre.</li>
                 {depart.fondations_sautees && <li>Fondations sautées : il sortait d’un bloc de qualité ({depart.seances_dures} séances dures en 4 semaines), elles deviennent un développement.</li>}
                 {depart.allegee_en_charge && <li>Semaine allégée passée en charge : sa dernière semaine était déjà basse.</li>}
@@ -392,25 +392,25 @@ export default async function ObjectifCoache({ params, searchParams }: {
                 {depart.sl_relevee && <li>Plus longue sortie de référence relevée à {depart.sl_relevee} (sur {depart.sl_semaines} semaines).</li>}
                 {!depart.lu && <li>Rien lu dans Nolio (pas d’accord de lecture) : ses réponses déclarées servent de départ.</li>}
               </ul>
-              {depart.detail && <p className="text-[0.75rem] leading-relaxed text-[#5E5C78]">Lu le {dateLongue(depart.le, true)} : {depart.detail}</p>}
+              {depart.detail && <p className="text-t-note leading-relaxed text-gris">Lu le {dateLongue(depart.le, true)} : {depart.detail}</p>}
             </Carte>
           )}
 
           {preparationsDisponibles(v9) && ecriture?.parametres && (
             <Carte id="ajouter-course" className="!p-5 space-y-3 scroll-mt-6">
               <Surtitre>Ses courses de préparation</Surtitre>
-              {preps.length === 0 && <p className="text-[0.8125rem] text-[#4A4866]">Aucune pour l’instant.</p>}
+              {preps.length === 0 && <p className="text-t-detail text-gris">Aucune pour l’instant.</p>}
               {preps.map((c) => (
                 <div key={`${c.date}-${c.nom}`}>
                   <div className="flex items-center gap-3">
                     <PastilleDate iso={c.date} />
                     <span className="flex-1 min-w-0"><span className="block text-sm font-bold">{c.nom}</span>
-                      <span className="block text-xs text-[#5E5C78]">
+                      <span className="block text-xs text-gris">
                         {c.distance_km} km{c.discipline === 'route' ? ' sur route' : c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}{c.chrono ? ` · ${c.chrono}` : ''}
                         {fichesPrepa.has(c.date) ? ` · fiche de course le ${dateLongue(ajouterJours(c.date, -7) > jour ? ajouterJours(c.date, -7) : jour, true)}` : ''}
                       </span></span>
                     {fichesPrepa.has(c.date) && (
-                      <a href={`${lienFicheCourse(id)}?course=${c.date}`} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">Fiche ›</a>
+                      <a href={`${lienFicheCourse(id)}?course=${c.date}`} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Fiche ›</a>
                     )}
                   </div>
                   {c.date > jour && <div className="pl-14 -mt-1 flex flex-wrap gap-x-5"><ModifierCourse planId={id} course={c} /><RetirerCourse planId={id} date={c.date} nom={c.nom} /></div>}
@@ -418,17 +418,17 @@ export default async function ObjectifCoache({ params, searchParams }: {
               ))}
               {course.date >= jour && !o.plan.fond && (
                 <details className="text-sm" open={preps.length === 0 || Boolean(depuisNolio)}>
-                  <summary className="cursor-pointer flex items-center justify-center min-h-11 rounded-xl border-[1.5px] border-dashed border-teal/45 text-[0.8125rem] font-bold text-teal list-none">
+                  <summary className="cursor-pointer flex items-center justify-center min-h-11 rounded-champ border-[1.5px] border-dashed border-teal/45 text-t-detail font-bold text-vert list-none">
                     + Ajouter une course de préparation
                   </summary>
-                  {depuisNolio && <p className="mt-3 text-[0.8125rem] text-[#4A4866]">Reprise de Nolio : relis la distance, le D+ et le chrono visé.</p>}
+                  {depuisNolio && <p className="mt-3 text-t-detail text-gris">Reprise de Nolio : relis la distance, le D+ et le chrono visé.</p>}
                   <div className="mt-3"><AjouterCourse planId={id} initial={depuisNolio} /></div>
                 </details>
               )}
             </Carte>
           )}
 
-          <details className="bg-white rounded-2xl border border-indigo/[0.08] px-5 py-4 text-[0.8125rem] text-[#4A4866]">
+          <details className="bg-blanc rounded-bloc border border-indigo/[0.08] px-5 py-4 text-t-detail text-gris">
             <summary className="cursor-pointer min-h-8 font-bold text-indigo">Retirer cet objectif</summary>
             <p className="mt-2 mb-3 leading-relaxed">
               {ecriture?.parametres
@@ -436,7 +436,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
                 : 'Il quitte ton espace coach. Les séances déjà envoyées restent dans Nolio.'}
             </p>
             <form action={retirerObjectif.bind(null, id)}>
-              <button type="submit" className="min-h-11 px-4 rounded-[10px] border border-indigo/25 bg-white text-indigo font-bold">Retirer {course.nom}</button>
+              <button type="submit" className="min-h-11 px-4 rounded-champ border border-indigo/25 bg-blanc text-indigo font-bold">Retirer {course.nom}</button>
             </form>
           </details>
         </div>

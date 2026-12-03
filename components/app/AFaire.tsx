@@ -11,7 +11,7 @@ import { nombreAFaire, TEXTES_A_FAIRE, texteDesSeries } from '@/lib/app/espaceCo
 // Un point n'est dit qu'ici : la colonne « Ce qui l'attend » du tableau, le bandeau du dimanche et le menu ne le redisent pas. Pour le téléphone d'abord.
 export default function AFaire({ lignes, series }: { lignes: LigneUrgente[]; series: number }) {
   const n = nombreAFaire(lignes, series);
-  if (n === 0) return <Carte id="a-faire" className="!p-5"><p className="text-sm text-teal font-semibold">{TEXTES_A_FAIRE.rien}</p></Carte>;
+  if (n === 0) return <Carte id="a-faire" className="!p-5"><p className="text-sm text-vert font-semibold">{TEXTES_A_FAIRE.rien}</p></Carte>;
   const ligne = 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07]';
   return (
     <Carte id="a-faire" className="!p-5 scroll-mt-6">
@@ -20,7 +20,7 @@ export default function AFaire({ lignes, series }: { lignes: LigneUrgente[]; ser
         {series > 0 && (
           <li className={ligne}>
             <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug"><strong>{texteDesSeries(series)}</strong></p>
-            <Link href="/app/coach/series-du-samedi" className={`${BOUTON_POINT} bg-white text-indigo border border-indigo/20 hover:bg-sand`}>Voir ›</Link>
+            <Link href="/app/coach/series-du-samedi" className={`${BOUTON_POINT} bg-blanc text-indigo border border-indigo/20 hover:bg-creme`}>Voir ›</Link>
           </li>
         )}
         {lignes.map(({ athleteId, nom, point }) => (

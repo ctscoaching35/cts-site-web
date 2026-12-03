@@ -29,7 +29,7 @@ export default function ListeSimple({ lignes }: { lignes: LigneDUnMot[] }) {
           const mot = <span className={clsx('shrink-0 text-t-detail font-bold px-3 py-1.5 rounded-full', TONS[l.un.ton])}>{l.un.mot}</span>;
           const fleche = <span aria-hidden className="text-gris">›</span>;
           const contenu = <>{nom}{mot}{fleche}</>;
-          const classe = 'flex items-center gap-3 min-h-14 px-4 py-2 hover:bg-sand';
+          const classe = 'flex items-center gap-3 min-h-14 px-4 py-2 hover:bg-creme';
           // Quand le geste est ailleurs que sur sa page (Nolio, sa demande, un nouvel objectif), le nom ouvre sa page et le mot seul mène au geste ; sans cela, sa page ne s'ouvrait plus (vu en ligne le 26/11/2026).
           const page = `/app/coach/athlete/${l.id}`;
           if (!l.un.href.startsWith(page)) {

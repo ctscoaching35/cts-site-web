@@ -79,13 +79,13 @@ const SIGNAL_EN_CLAIR: Record<string, string> = {
 };
 // La pastille de sa couleur (Q1), celle de « Dimanche ».
 const PASTILLE_COULEUR: Record<Couleur, string> = {
-  rouge: 'bg-[#F6E1DD] text-[#8A3326]', orange: 'bg-[#F6ECD8] text-[#6E4A0C]', vert: 'bg-[#E3EFE9] text-[#22604F]', rien: 'bg-[#ECEBF2] text-[#4A4866]',
+  rouge: 'bg-[#F6E1DD] text-danger', orange: 'bg-ambre-fond text-ambre-texte', vert: 'bg-sauge text-vert-fonce', rien: 'bg-[#ECEBF2] text-gris',
 };
-const POINT_COULEUR: Record<Couleur, string> = { rouge: 'bg-[#B4513F]', orange: 'bg-[#C8952E]', vert: 'bg-[#0C6E5F]', rien: 'bg-[#A9A8BC]' };
+const POINT_COULEUR: Record<Couleur, string> = { rouge: 'bg-[#B4513F]', orange: 'bg-ambre', vert: 'bg-vert', rien: 'bg-gris' };
 // Les raisons de « À faire pour lui » (venues de « Cette semaine »).
 const RAISON: Record<Point['niveau'], string> = { bloque: 'Ce qui bloque', sante: 'Santé', arrive: 'À venir' };
 const PASTILLE_RAISON: Record<Point['niveau'], string> = {
-  bloque: 'bg-[#F6E1DD] text-[#8A3326]', sante: 'bg-[#F6E3E8] text-[#8A2E4A]', arrive: 'bg-[#E3EFE9] text-[#22604F]',
+  bloque: 'bg-[#F6E1DD] text-danger', sante: 'bg-[#F6E3E8] text-[#8A2E4A]', arrive: 'bg-sauge text-vert-fonce',
 };
 const TENDANCE = { hausse: 'en hausse', baisse: 'en baisse', stable: 'stable' } as const;
 
@@ -373,22 +373,22 @@ export default async function PageAthlete({ params, searchParams }: {
     };
   })();
   const lesPastilles = pastilles.map(([texte, bien]) => (
-    <span key={texte} className={clsx('text-[0.72rem] font-bold px-2.5 py-1 rounded-xl',
-      bien ? 'bg-[#E3EFE9] text-teal' : 'bg-[#F6ECD8] text-[#7A520D]')}>{texte}</span>
+    <span key={texte} className={clsx('text-t-note font-bold px-2.5 py-1 rounded-champ',
+      bien ? 'bg-sauge text-vert' : 'bg-ambre-fond text-ambre-texte')}>{texte}</span>
   ));
   const contenuRevue = (
     <>
-      <p className="text-xs font-bold text-[#5E5C78]">Sa revue du dimanche</p>
+      <p className="text-xs font-bold text-gris">Sa revue du dimanche</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {revue.map((x) => {
           const contenu = (
             <>
-              <span aria-hidden className={clsx('inline-flex w-[18px] h-[18px] rounded-full items-center justify-center text-[0.6875rem] font-extrabold text-white',
-                x.ok ? 'bg-teal' : 'bg-[#C8952E]')}>{x.ok ? '✓' : '!'}</span>
+              <span aria-hidden className={clsx('inline-flex w-[18px] h-[18px] rounded-full items-center justify-center text-t-sur font-extrabold text-blanc',
+                x.ok ? 'bg-vert' : 'bg-ambre')}>{x.ok ? '✓' : '!'}</span>
               {x.texte}
             </>
           );
-          const classe = 'inline-flex items-center gap-1.5 min-h-8 px-2.5 rounded-[10px] bg-sand text-[0.78rem] font-semibold text-[#3B3957]';
+          const classe = 'inline-flex items-center gap-1.5 min-h-8 px-2.5 rounded-champ bg-creme text-t-note font-semibold text-indigo';
           return <li key={x.ancre}>{x.ok ? <span className={classe}>{contenu}</span> : <a href={x.ancre} className={clsx(classe, 'hover:underline')}>{contenu}</a>}</li>;
         })}
       </ul>
@@ -406,32 +406,32 @@ export default async function PageAthlete({ params, searchParams }: {
         <div className="flex-[1_1_300px] min-w-0 space-y-3">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <Surtitre>Sa semaine passée</Surtitre>
-            <span className="text-xs text-[#5E5C78]">{periode}</span>
+            <span className="text-xs text-gris">{periode}</span>
           </div>
           {/* Sous la 9.x, un chiffre par ligne, avec sa ligne d'explication dessous : trois cases côte à côte n'ont pas la place d'une phrase. */}
           <div className={v9 ? 'grid gap-2' : 'grid grid-cols-3 gap-2'}>
-            <div className="rounded-[12px] bg-sand p-3">
+            <div className="rounded-champ bg-creme p-3">
               <div className="text-xl font-extrabold">{s ? `${s.faites} / ${s.prevues}` : '—'}</div>
-              <div className="text-[0.72rem] text-[#5E5C78]">séances</div>
+              <div className="text-t-note text-gris">séances</div>
             </div>
-            <div className="rounded-[12px] bg-sand p-3">
+            <div className="rounded-champ bg-creme p-3">
               <div className="text-xl font-extrabold">{s?.sansRpe ? mots.tuiles.sansEffort : s && s.tenue !== null ? `${s.tenue} %` : '—'}</div>
-              <div className="text-[0.72rem] text-[#5E5C78]">{mots.tuiles.tenue}</div>
+              <div className="text-t-note text-gris">{mots.tuiles.tenue}</div>
               {s && !s.sansRpe && s.tenue !== null && (
                 <span aria-hidden className="mt-1.5 block w-full h-1.5 rounded-full bg-indigo/10 overflow-hidden">
-                  <span className={clsx('block h-full rounded-full', s.tenue >= 85 ? 'bg-teal' : s.tenue >= 65 ? 'bg-[#C8952E]' : 'bg-[#B4513F]')}
+                  <span className={clsx('block h-full rounded-full', s.tenue >= 85 ? 'bg-vert' : s.tenue >= 65 ? 'bg-ambre' : 'bg-[#B4513F]')}
                     style={{ width: `${Math.min(100, s.tenue)}%` }} />
                 </span>
               )}
-              {mots.tuiles.explicationTenue && <p className="mt-1.5 text-[0.72rem] leading-snug text-[#5E5C78]">{mots.tuiles.explicationTenue}</p>}
+              {mots.tuiles.explicationTenue && <p className="mt-1.5 text-t-note leading-snug text-gris">{mots.tuiles.explicationTenue}</p>}
             </div>
-            <div className="rounded-[12px] bg-sand p-3">
+            <div className="rounded-champ bg-creme p-3">
               <div className="text-xl font-extrabold">{hooper ? hooper.valeur : '—'}</div>
-              <div className="text-[0.72rem] text-[#5E5C78]">{mots.tuiles.fatigue(hooper?.tendance ? TENDANCE[hooper.tendance] : null)}</div>
-              {mots.tuiles.explicationFatigue && <p className="mt-1.5 text-[0.72rem] leading-snug text-[#5E5C78]">{mots.tuiles.explicationFatigue}</p>}
+              <div className="text-t-note text-gris">{mots.tuiles.fatigue(hooper?.tendance ? TENDANCE[hooper.tendance] : null)}</div>
+              {mots.tuiles.explicationFatigue && <p className="mt-1.5 text-t-note leading-snug text-gris">{mots.tuiles.explicationFatigue}</p>}
             </div>
           </div>
-          {sousLaSemaine && <p className="text-sm text-[#3B3957]">{sousLaSemaine.charAt(0).toUpperCase()}{sousLaSemaine.slice(1)}.</p>}
+          {sousLaSemaine && <p className="text-sm text-indigo">{sousLaSemaine.charAt(0).toUpperCase()}{sousLaSemaine.slice(1)}.</p>}
         </div>
       )}
 
@@ -440,31 +440,31 @@ export default async function PageAthlete({ params, searchParams }: {
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <Surtitre>Ses 7 jours</Surtitre>
             {septJours && (
-              <span className="text-xs text-[#5E5C78]">
+              <span className="text-xs text-gris">
                 Lus le {new Date(septJours.calcule_le).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', hour: '2-digit', minute: '2-digit' })}
               </span>
             )}
           </div>
           {gardesManquent ? (
-            <p className="text-sm text-[#4A4866]">Ses signaux ne sont pas encore gardés : la migration du 04/11/2026 est à passer.</p>
+            <p className="text-sm text-gris">Ses signaux ne sont pas encore gardés : la migration du 04/11/2026 est à passer.</p>
           ) : !septJours ? (
             // « Ses 7 jours » vide : validé par le coach le 08/11/2026 (la continuité entre deux objectifs, 1e).
-            <p className="text-sm text-[#4A4866]">{v9 ? TEXTES_CACHES.septJoursVide : 'Rien de lu pour l’instant. Ses séances et son Hooper des 7 derniers jours se lisent dans Nolio chaque soir, dès qu’un objectif ou une saison a démarré. « Relire maintenant » les lit tout de suite.'}</p>
+            <p className="text-sm text-gris">{v9 ? TEXTES_CACHES.septJoursVide : 'Rien de lu pour l’instant. Ses séances et son Hooper des 7 derniers jours se lisent dans Nolio chaque soir, dès qu’un objectif ou une saison a démarré. « Relire maintenant » les lit tout de suite.'}</p>
           ) : (
             <>
-              <p className="text-sm text-[#3B3957]">
+              <p className="text-sm text-indigo">
                 {septJours.faites} séance{septJours.faites > 1 ? 's' : ''} faite{septJours.faites > 1 ? 's' : ''} sur {septJours.prevues}
                 {/* La moyenne à la française, « 8,8 » (défaut relevé sur la maquette du 08/11/2026). */}
                 {septJours.hooper ? mots.septJours.fatigue(septJours.hooper.valeur, septJours.hooper.moyenne !== null ? decimale(septJours.hooper.moyenne) : null) : ''}
                 {septJours.derniere_activite ? ` · dernière activité le ${dateLongue(septJours.derniere_activite, true)}` : ''}
               </p>
-              {septJours.hooper && mots.septJours.explication && <p className="text-xs text-[#5E5C78]">{mots.septJours.explication}</p>}
-              {septJours.signaux.length === 0 ? <p className="text-sm text-teal font-semibold">Aucun signal.</p> : (
+              {septJours.hooper && mots.septJours.explication && <p className="text-xs text-gris">{mots.septJours.explication}</p>}
+              {septJours.signaux.length === 0 ? <p className="text-sm text-vert font-semibold">Aucun signal.</p> : (
                 <ul className="space-y-1.5 text-sm">
                   {septJours.signaux.map((x, i) => (
                     <li key={i} className="flex flex-wrap gap-x-2">
                       <span className="font-semibold">{SIGNAL_EN_CLAIR[x.genre] ?? x.genre}</span>
-                      <span className="text-[#4A4866]">{dateLongue(x.jour.slice(0, 10), true)} · {mots.enMots(virgule(x.detail))}</span>
+                      <span className="text-gris">{dateLongue(x.jour.slice(0, 10), true)} · {mots.enMots(virgule(x.detail))}</span>
                     </li>
                   ))}
                 </ul>
@@ -473,25 +473,25 @@ export default async function PageAthlete({ params, searchParams }: {
           )}
           {/* Une séance allégée en cours de semaine (Q6, venue de « Le moteur s'en est chargé »). */}
           {allegees.map(({ planId, j }) => (
-            <p key={`${planId}-${j.id}`} className="text-sm text-[#4A4866]">
+            <p key={`${planId}-${j.id}`} className="text-sm text-gris">
               {j.nom} allégée en EF (fatigue franche) ·{' '}
-              <Link href={`/app/garder?plan=${planId}&seance=${encodeURIComponent(j.id)}`} className="font-semibold text-teal">Garder la séance d’origine</Link>
+              <Link href={`/app/garder?plan=${planId}&seance=${encodeURIComponent(j.id)}`} className="font-semibold text-vert">Garder la séance d’origine</Link>
             </p>
           ))}
           {!gardesManquent && (
             <form action={relireMaintenant.bind(null, a.nolio_athlete_id)}>
-              <button type="submit" className="min-h-10 px-3 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">Relire maintenant</button>
+              <button type="submit" className="min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold">Relire maintenant</button>
             </form>
           )}
         </div>
       )}
     </div>
   );
-  const BOUTON_COURSE = 'inline-flex items-center min-h-10 px-3 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold whitespace-nowrap';
+  const BOUTON_COURSE = 'inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap';
   const contenuCoursesNolio = (
     <>
       <Surtitre>Ses courses dans Nolio</Surtitre>
-      <p className="text-[0.8125rem] leading-relaxed text-[#4A4866]">Celles posées dans Nolio, par toi ou par l’athlète, et pas encore ici.</p>
+      <p className="text-t-detail leading-relaxed text-gris">Celles posées dans Nolio, par toi ou par l’athlète, et pas encore ici.</p>
       {coursesNolio.map((c) => {
         const preparation = enPreparation(c);
         const lienObjectif = `/app/coach/nouveau?athlete=${a.id}&course=${c.id}${formatRouteDe(c.distance_km, c.dplus_m, c.nom) ? '&discipline=route' : ''}`;
@@ -499,11 +499,11 @@ export default async function PageAthlete({ params, searchParams }: {
         const suivant = [...objectifs].filter((o) => o.course_date > c.date).sort((x, y) => x.course_date.localeCompare(y.course_date))[0];
         const pourSecondaire = suivant && c.date >= lundiProchain && parPlan.get(suivant.plan_id)?.parametres ? suivant : null;
         return (
-          <div key={c.id} className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-indigo/[0.12]">
+          <div key={c.id} className="flex flex-wrap items-center gap-3 p-3 rounded-champ border border-indigo/[0.12]">
             <PastilleDate iso={c.date} />
             <span className="flex-[1_1_180px] min-w-0">
               <span className="block text-sm font-bold">{c.nom}</span>
-              <span className="block text-xs text-[#5E5C78]">
+              <span className="block text-xs text-gris">
                 {[c.type === 'a' ? 'objectif A' : c.type === 'b' ? 'course B' : null,
                   c.distance_km ? `${c.distance_km} km` : 'distance à saisir', c.dplus_m ? mots.dplus(String(c.dplus_m)) : null].filter(Boolean).join(' · ')}
               </span>
@@ -522,11 +522,11 @@ export default async function PageAthlete({ params, searchParams }: {
                   <summary className={clsx(BOUTON_COURSE, 'cursor-pointer list-none')}>Course secondaire ›</summary>
                   {pourSecondaire ? (
                     <>
-                      <p className="mt-3 text-[0.8125rem] text-[#4A4866]">Elle s’ajoute avant « {pourSecondaire.course_nom} ». Reprise de Nolio : relis la distance, le D+ et le chrono visé.</p>
+                      <p className="mt-3 text-t-detail text-gris">Elle s’ajoute avant « {pourSecondaire.course_nom} ». Reprise de Nolio : relis la distance, le D+ et le chrono visé.</p>
                       <div className="mt-3"><AjouterCourse planId={pourSecondaire.plan_id} initial={{ nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, chrono: c.chrono }} sansMode /></div>
                     </>
                   ) : (
-                    <p className="mt-3 rounded-[10px] border border-[#E2C48A] bg-[#FBF1DC] p-3 text-sm font-semibold text-[#6B4A0E]">{c.date < lundiProchain ? 'Elle tombe cette semaine, déjà préparée.' : 'Une course secondaire se place avant un objectif principal : crée d’abord l’objectif qui la suit.'}</p>
+                    <p className="mt-3 rounded-champ border border-ambre-bord bg-ambre-fond p-3 text-sm font-semibold text-ambre-texte">{c.date < lundiProchain ? 'Elle tombe cette semaine, déjà préparée.' : 'Une course secondaire se place avant un objectif principal : crée d’abord l’objectif qui la suit.'}</p>
                   )}
                 </details>
               </div>
@@ -538,7 +538,7 @@ export default async function PageAthlete({ params, searchParams }: {
   );
   const contenuTest = (
     <>
-      <p className="mb-3 text-[0.8125rem] leading-relaxed text-[#4A4866]">
+      <p className="mb-3 text-t-detail leading-relaxed text-gris">
         {testsLusDisponibles(v9) ? (
           <>
             S’il ne l’a pas fait dans l’app, ou si sa lecture dans Nolio n’a pas abouti : ses deux efforts donnent sa vitesse
@@ -551,7 +551,7 @@ export default async function PageAthlete({ params, searchParams }: {
   );
   const contenuReperes = (
     <>
-      <p className="mb-3 text-[0.8125rem] leading-relaxed text-[#4A4866]">
+      <p className="mb-3 text-t-detail leading-relaxed text-gris">
         {v9 ? mots.reperesAide : 'Avec eux, les séances partent avec une allure sur le plat ou une FC, puis le RPE ; sans eux, au RPE, et le test s’écrit à la place d’une séance. Gardés seulement avec son accord de lecture.'}
       </p>
       <FormulaireValeurs athleteId={a.id} fc1={a.fc_seuil1} vs1Allure={a.v_seuil1_ms ? allureDepuisVitesse(a.v_seuil1_ms) : null}
@@ -575,9 +575,9 @@ export default async function PageAthlete({ params, searchParams }: {
         <section className="py-4 space-y-2">
           <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.anciensObjectifs}</h3>
           {objectifsPasses.map((o) => (
-            <Link key={o.plan_id} href={`/app/coach/plan/${o.plan_id}`} className="flex items-center gap-3.5 p-3 rounded-xl border border-indigo/[0.12] text-indigo">
+            <Link key={o.plan_id} href={`/app/coach/plan/${o.plan_id}`} className="flex items-center gap-3.5 p-3 rounded-champ border border-indigo/[0.12] text-indigo">
               <PastilleDate iso={o.course_date} />
-              <span className="flex-1 min-w-0 text-[0.9375rem] font-bold">{o.course_nom}</span>
+              <span className="flex-1 min-w-0 text-t-fort font-bold">{o.course_nom}</span>
               <span aria-hidden>›</span>
             </Link>
           ))}
@@ -585,7 +585,7 @@ export default async function PageAthlete({ params, searchParams }: {
       )}
       {demandeFiche && (
         <section className="py-4">
-          <Link href={`/app/coach/demandes/${demandeFiche.id}`} className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">
+          <Link href={`/app/coach/demandes/${demandeFiche.id}`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">
             Sa demande de coaching, du {dateLongue(demandeFiche.envoyee_le.slice(0, 10), true)} ›
           </Link>
         </section>
@@ -600,12 +600,12 @@ export default async function PageAthlete({ params, searchParams }: {
   return (
     <CadreCoach actif="athletes" urgents={espace.urgents}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/app/coach" className="inline-flex items-center min-h-9 text-[0.8125rem] font-bold text-teal">‹ Mes athlètes</Link>
+        <Link href="/app/coach" className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">‹ Mes athlètes</Link>
         {suite && (
           <div className="flex items-center gap-3">
-            <span className="text-[0.78rem] font-semibold text-[#5E5C78]">{suite.rang} sur {suite.total}</span>
+            <span className="text-t-note font-semibold text-gris">{suite.rang} sur {suite.total}</span>
             {suite.suivant && (
-              <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center min-h-10 px-3 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold whitespace-nowrap">
+              <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap">
                 <span className="hidden sm:inline">Athlète suivant : {suite.suivant.nom} ›</span><span className="sm:hidden">Suivant ›</span>
               </Link>
             )}
@@ -613,22 +613,22 @@ export default async function PageAthlete({ params, searchParams }: {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-4 !mt-2">
-        <span className="w-14 h-14 rounded-full bg-[#E1EFEA] text-teal-dark flex items-center justify-center text-lg font-extrabold">{initiales(a.nom)}</span>
+        <span className="w-14 h-14 rounded-full bg-sauge text-vert-fonce flex items-center justify-center text-lg font-extrabold">{initiales(a.nom)}</span>
         <div className="flex-[1_1_240px]">
-          <h1 className="text-[1.75rem] font-extrabold tracking-tight">{a.nom}</h1>
+          <h1 className="text-t-page font-extrabold tracking-tight">{a.nom}</h1>
           <details className="mt-0.5">
-            <summary className="inline-flex items-center min-h-8 cursor-pointer text-[0.78rem] font-bold text-teal list-none">Corriger son nom</summary>
+            <summary className="inline-flex items-center min-h-8 cursor-pointer text-t-note font-bold text-vert list-none">Corriger son nom</summary>
             <form action={renommerAthlete.bind(null, a.id)} className="mt-1 flex flex-wrap items-center gap-2">
               <input name="nom" key={a.nom} defaultValue={a.nom} maxLength={80} required aria-label="Son prénom puis son nom"
-                className="min-h-10 flex-[1_1_200px] rounded-[10px] border border-indigo/20 bg-white px-3 text-sm text-indigo" />
-              <button type="submit" className="min-h-10 rounded-[10px] bg-teal px-4 text-[0.8125rem] font-bold text-white">Enregistrer</button>
-              <p className="basis-full text-[0.75rem] text-[#5E5C78]">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
+                className="min-h-10 flex-[1_1_200px] rounded-champ border border-indigo/20 bg-blanc px-3 text-sm text-indigo" />
+              <button type="submit" className="min-h-10 rounded-champ bg-vert px-4 text-t-detail font-bold text-blanc">Enregistrer</button>
+              <p className="basis-full text-t-note text-gris">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
             </form>
           </details>
-          {sousLeNom && <p className="mt-0.5 text-sm text-[#4A4866]">{sousLeNom}</p>}
+          {sousLeNom && <p className="mt-0.5 text-sm text-gris">{sousLeNom}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             {etat && (
-              <span className={clsx('inline-flex items-center gap-1.5 text-[0.72rem] font-bold px-2.5 py-1 rounded-xl', PASTILLE_COULEUR[couleur])}>
+              <span className={clsx('inline-flex items-center gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ', PASTILLE_COULEUR[couleur])}>
                 <span aria-hidden className={clsx('w-2 h-2 rounded-full', POINT_COULEUR[couleur])} />{etat.raison}
               </span>
             )}
@@ -662,7 +662,7 @@ export default async function PageAthlete({ params, searchParams }: {
         <>
           {/* Lot A2 de l'app gratuite : la demande de coaching qui a ouvert cette fiche reste lisible ici. */}
           {demandeFiche && (
-            <Link href={`/app/coach/demandes/${demandeFiche.id}`} className="flex items-center justify-between gap-3 min-h-12 px-5 py-3 rounded-2xl bg-white border border-indigo/[0.08] text-sm font-bold text-teal">
+            <Link href={`/app/coach/demandes/${demandeFiche.id}`} className="flex items-center justify-between gap-3 min-h-12 px-5 py-3 rounded-bloc bg-blanc border border-indigo/[0.08] text-sm font-bold text-vert">
               <span>Sa demande de coaching, du {dateLongue(demandeFiche.envoyee_le.slice(0, 10), true)}</span><span aria-hidden>›</span>
             </Link>
           )}
@@ -674,15 +674,15 @@ export default async function PageAthlete({ params, searchParams }: {
           {/* « À faire pour lui » (venu de « Cette semaine ») et sa revue du dimanche (Q3). */}
           <Carte id="a-faire" className="!p-5 space-y-3 scroll-mt-6">
             <Surtitre>À faire pour lui</Surtitre>
-            {pointsIci.length === 0 ? <p className="text-sm text-teal font-semibold">Rien à faire pour lui pour l’instant.</p> : (
+            {pointsIci.length === 0 ? <p className="text-sm text-vert font-semibold">Rien à faire pour lui pour l’instant.</p> : (
               <ul>
                 {pointsIci.map((p) => (
                   <li key={p.cle} className="flex flex-wrap items-center justify-between gap-3 py-3 border-t first:border-t-0 border-indigo/[0.07]">
-                    <div className="min-w-0 flex-[1_1_280px] flex flex-wrap items-start gap-x-2 gap-y-1 text-sm text-[#4A4866] leading-snug">
-                      <span className={clsx('text-[0.6875rem] font-bold px-2 py-0.5 rounded-full mt-0.5', PASTILLE_RAISON[p.niveau])}>{RAISON[p.niveau]}</span>
+                    <div className="min-w-0 flex-[1_1_280px] flex flex-wrap items-start gap-x-2 gap-y-1 text-sm text-gris leading-snug">
+                      <span className={clsx('text-t-sur font-bold px-2 py-0.5 rounded-full mt-0.5', PASTILLE_RAISON[p.niveau])}>{RAISON[p.niveau]}</span>
                       <span className="min-w-0 flex-[1_1_200px]">
                         {p.texte.charAt(0).toUpperCase()}{p.texte.slice(1)}
-                        {p.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{p.sous}</span>}
+                        {p.sous && <span className="block mt-0.5 text-xs text-gris">{p.sous}</span>}
                       </span>
                     </div>
                     {!p.sansGeste && (
@@ -715,23 +715,23 @@ export default async function PageAthlete({ params, searchParams }: {
                 <div className="flex justify-between items-center gap-3">
                   <Surtitre>Ses objectifs</Surtitre>
                   {/* Deux entrées (décision coach du 23/10/2026) : le trail ou la route (10 km, semi, marathon). */}
-                  <Link href={`/app/coach/nouveau?athlete=${a.id}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-[10px] border border-teal text-teal text-[0.8125rem] font-bold">
+                  <Link href={`/app/coach/nouveau?athlete=${a.id}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
                     + Objectif route
                   </Link>
-                  <Link href={`/app/coach/nouveau?athlete=${a.id}`} className="inline-flex items-center min-h-10 px-3.5 rounded-[10px] bg-teal text-white text-[0.8125rem] font-bold">
+                  <Link href={`/app/coach/nouveau?athlete=${a.id}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-vert text-blanc text-t-detail font-bold">
                     + Objectif trail
                   </Link>
                 </div>
                 {saisonEnCours && (
-                  <Link href={`/app/coach/plan/${saisonEnCours.plan_id}`} className="flex items-center gap-3.5 p-3.5 rounded-xl bg-[#E1EFEA] text-[#0B4A40]">
+                  <Link href={`/app/coach/plan/${saisonEnCours.plan_id}`} className="flex items-center gap-3.5 p-3.5 rounded-champ bg-sauge text-vert-fonce">
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[0.9375rem] font-bold">{saisonEnCours.course_nom} · en cours</span>
-                      <span className="block text-[0.78rem]">Jusqu’au {dateLongue(saisonEnCours.course_date, true)} · le moteur écrit ses semaines ; un objectif qui arrive prend la suite.</span>
+                      <span className="block text-t-fort font-bold">{saisonEnCours.course_nom} · en cours</span>
+                      <span className="block text-t-note">Jusqu’au {dateLongue(saisonEnCours.course_date, true)} · le moteur écrit ses semaines ; un objectif qui arrive prend la suite.</span>
                     </span>
                     <span aria-hidden>›</span>
                   </Link>
                 )}
-                {objectifs.length === 0 && <p className="text-sm text-[#4A4866]">Aucun pour l’instant.</p>}
+                {objectifs.length === 0 && <p className="text-sm text-gris">Aucun pour l’instant.</p>}
                 {objectifs.map((o) => {
                   const p = parPlan.get(o.plan_id);
                   const principal = o.plan_id === prochain;
@@ -747,26 +747,26 @@ export default async function PageAthlete({ params, searchParams }: {
                   return (
                     <div key={o.plan_id} className="space-y-2">
                       <Link href={`/app/coach/plan/${o.plan_id}`}
-                        className={clsx('flex items-center gap-3.5 p-3.5 rounded-xl', principal ? 'bg-indigo text-white' : 'border border-indigo/[0.12] text-indigo')}>
+                        className={clsx('flex items-center gap-3.5 p-3.5 rounded-champ', principal ? 'bg-indigo text-blanc' : 'border border-indigo/[0.12] text-indigo')}>
                         <PastilleDate iso={o.course_date} sombre={principal} />
                         <span className="flex-1 min-w-0">
-                          <span className="block text-[0.9375rem] font-bold">{o.course_nom}{principal ? ' · objectif principal' : ''}</span>
-                          <span className={clsx('block text-[0.78rem]', principal ? 'text-[#D6D5E6]' : 'text-[#5E5C78]')}>
+                          <span className="block text-t-fort font-bold">{o.course_nom}{principal ? ' · objectif principal' : ''}</span>
+                          <span className={clsx('block text-t-note', principal ? 'text-sur-indigo-discret' : 'text-gris')}>
                             {[distance, dplus, statut].filter(Boolean).join(' · ')}
                           </span>
                         </span>
                         <span aria-hidden>›</span>
                       </Link>
                       {preps.filter((c) => c.date >= jour).map((c) => (
-                        <div key={`${c.date}-${c.nom}`} className="ml-4 flex items-center gap-3 p-3 rounded-xl border border-indigo/[0.12]">
+                        <div key={`${c.date}-${c.nom}`} className="ml-4 flex items-center gap-3 p-3 rounded-champ border border-indigo/[0.12]">
                           <PastilleDate iso={c.date} />
-                          <span className="text-[0.84rem]"><strong>{c.nom}</strong> · préparation · {c.distance_km} km{c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}</span>
+                          <span className="text-t-detail"><strong>{c.nom}</strong> · préparation · {c.distance_km} km{c.dplus_m ? ` · ${c.dplus_m} m D+` : ''}</span>
                         </div>
                       ))}
                       {principal && !aLaMain && Boolean(p?.parametres) && !p?.demarre_le && !p?.depart_prevu && (
-                        <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl bg-[#E1EFEA]">
-                          <span className="flex-[1_1_240px] text-[0.8125rem] leading-relaxed text-[#0B4A40]">Pas encore démarré dans Nolio : la trame, ses questionnaires et sa semaine partent au départ.</span>
-                          <Link href={`/app/coach/plan/${o.plan_id}`} className="inline-flex items-center min-h-11 px-4 rounded-[10px] bg-teal text-white text-[0.8125rem] font-bold">Démarrer dans Nolio</Link>
+                        <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-champ bg-sauge">
+                          <span className="flex-[1_1_240px] text-t-detail leading-relaxed text-vert-fonce">Pas encore démarré dans Nolio : la trame, ses questionnaires et sa semaine partent au départ.</span>
+                          <Link href={`/app/coach/plan/${o.plan_id}`} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-t-detail font-bold">Démarrer dans Nolio</Link>
                         </div>
                       )}
                     </div>
@@ -786,17 +786,17 @@ export default async function PageAthlete({ params, searchParams }: {
                   {reperes.map(([titre, valeur, d]) => (
                     <li key={titre} className="flex justify-between items-center gap-3 min-h-12 border-b last:border-b-0 border-indigo/[0.06]">
                       <span><span className="block text-sm font-bold">{titre}</span>
-                        <span className="block text-[0.72rem] text-[#5E5C78]">{valeur ? d ?? 'sur sa fiche' : 'le test s’écrira à la place d’une séance'}</span></span>
-                      <span className={clsx('font-extrabold', valeur ? 'text-[0.9375rem]' : 'text-[0.8125rem] text-[#8A5E10]')}>{valeur ?? 'à tester'}</span>
+                        <span className="block text-t-note text-gris">{valeur ? d ?? 'sur sa fiche' : 'le test s’écrira à la place d’une séance'}</span></span>
+                      <span className={clsx('font-extrabold', valeur ? 'text-t-fort' : 'text-t-detail text-ambre-texte')}>{valeur ?? 'à tester'}</span>
                     </li>
                   ))}
                 </ul>
                 <details className="pt-2">
-                  <summary className="cursor-pointer min-h-10 flex items-center text-[0.8125rem] font-bold text-teal">Saisir son test de vitesse critique</summary>
+                  <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert">Saisir son test de vitesse critique</summary>
                   {contenuTest}
                 </details>
                 <details className="pt-1">
-                  <summary className="cursor-pointer min-h-10 flex items-center text-[0.8125rem] font-bold text-teal">Modifier ses repères</summary>
+                  <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert">Modifier ses repères</summary>
                   {contenuReperes}
                 </details>
               </Carte>
@@ -805,7 +805,7 @@ export default async function PageAthlete({ params, searchParams }: {
               <Carte id="son-profil" className="!p-5 space-y-1 scroll-mt-6 order-6">
                 <Surtitre>Son profil de coureur</Surtitre>
                 {profilVide ? (
-                  <p className="pt-1 text-[0.8125rem] leading-relaxed text-[#4A4866]">
+                  <p className="pt-1 text-t-detail leading-relaxed text-gris">
                     À remplir avant son premier objectif : sa semaine habituelle. Ses objectifs ne demanderont
                     ensuite que sa course et sa charge du moment. Invité dans l’app, il peut aussi le remplir lui-même.
                   </p>
@@ -813,16 +813,16 @@ export default async function PageAthlete({ params, searchParams }: {
                   <>
                     <dl className="pt-1.5">
                       {lignesProfil.map(([cle, valeur]) => (
-                        <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2.5 border-b last:border-b-0 border-indigo/[0.06] text-[0.84rem]">
-                          <dt className="font-semibold text-[#5E5C78]">{cle}</dt><dd>{valeur}</dd>
+                        <div key={cle} className="grid grid-cols-[112px_1fr] gap-x-3 py-2.5 border-b last:border-b-0 border-indigo/[0.06] text-t-detail">
+                          <dt className="font-semibold text-gris">{cle}</dt><dd>{valeur}</dd>
                         </div>
                       ))}
                     </dl>
-                    <p className="pt-1 text-[0.72rem] leading-relaxed text-[#5E5C78]">Rempli une fois. Les disponibilités de chaque semaine viennent ensuite de son questionnaire du samedi.</p>
+                    <p className="pt-1 text-t-note leading-relaxed text-gris">Rempli une fois. Les disponibilités de chaque semaine viennent ensuite de son questionnaire du samedi.</p>
                   </>
                 )}
                 <details className="pt-2" open={profilVide}>
-                  <summary className="cursor-pointer min-h-10 flex items-center text-[0.8125rem] font-bold text-teal">{profilVide ? 'Remplir son profil' : 'Modifier son profil'}</summary>
+                  <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert">{profilVide ? 'Remplir son profil' : 'Modifier son profil'}</summary>
                   {contenuProfil}
                 </details>
               </Carte>
@@ -831,7 +831,7 @@ export default async function PageAthlete({ params, searchParams }: {
             {/* Ses zones et son style de coureur, tels qu'il les lit dans son app (Q9 « A », décision coach du 08/11/2026 :
                 « réutilisé tel quel », textes au « tu »). */}
             <div className="contents lg:flex lg:flex-col lg:gap-5 lg:flex-[1_1_320px] lg:min-w-0">
-              <p className="order-4 -mb-2 lg:mb-0 text-xs font-bold text-[#5E5C78]">Ce qu’il lit dans son app</p>
+              <p className="order-4 -mb-2 lg:mb-0 text-xs font-bold text-gris">Ce qu’il lit dans son app</p>
               {zones && lignesZones.length > 0 && (
                 <div className="order-4"><TableauZones zones={zones} lignes={lignesZones} profil={profilZones} titre="Ses zones" /></div>
               )}
@@ -844,16 +844,16 @@ export default async function PageAthlete({ params, searchParams }: {
       {/* « Réglages », replié (décision coach du 04/11/2026) : ce qui se règle une fois. */}
       {/* Sous la 9.x, un lien qui mène à un réglage (« Son compte Nolio », « Retirer cet athlète », sa semaine passée, ses courses…) ouvre « Réglages » : sixième étape, décision 220 du coach, 24/11/2026, suite. */}
       {v9 && <OuvrirLeReglage />}
-      <details id="reglages" open={reglagesOuverts} className="group bg-white rounded-2xl border border-indigo/[0.08] scroll-mt-6">
+      <details id="reglages" open={reglagesOuverts} className="group bg-blanc rounded-bloc border border-indigo/[0.08] scroll-mt-6">
         <summary className="cursor-pointer list-none min-h-14 px-5 flex items-center justify-between gap-3">
-          <span className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Réglages</span>
-          <span className="text-xs text-[#5E5C78]">{v9 ? `${TEXTES_PAGE_ATHLETE.reglagesSous} ` : 'sa programmation, l’app, son compte Nolio, son accord '}<span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
+          <span className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Réglages</span>
+          <span className="text-xs text-gris">{v9 ? `${TEXTES_PAGE_ATHLETE.reglagesSous} ` : 'sa programmation, l’app, son compte Nolio, son accord '}<span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
         </summary>
         <div className="px-5 pb-5 divide-y divide-indigo/[0.07]">
           {v9 && sectionEtat}
           <section className="py-4 space-y-3">
             <h3 className="text-sm font-bold">Sa programmation</h3>
-            <p className="text-sm leading-relaxed text-[#4A4866]">
+            <p className="text-sm leading-relaxed text-gris">
               {ancienPlan
                 ? 'Rien ne s’écrit pour lui ici : sa fiche reste pour l’historique.'
                 : a.programmation === 'main'
@@ -863,11 +863,11 @@ export default async function PageAthlete({ params, searchParams }: {
             {!ancienPlan && (
               <>
                 <form action={changerProgrammation.bind(null, a.id, a.programmation === 'main' ? 'auto' : 'main')}>
-                  <button type="submit" className="min-h-11 px-4 rounded-[10px] border border-teal text-teal text-sm font-bold">
+                  <button type="submit" className="min-h-11 px-4 rounded-champ border border-vert text-vert text-sm font-bold">
                     {a.programmation === 'main' ? 'Repasser en automatique' : 'Le programmer à la main'}
                   </button>
                 </form>
-                <p className="text-[0.72rem] leading-relaxed text-[#5E5C78]">
+                <p className="text-t-note leading-relaxed text-gris">
                   {a.programmation === 'main'
                     ? 'En automatique, l’écriture reprend au dimanche suivant ; un objectif pas encore démarré se démarre dans Nolio.'
                     : 'À la main, ce qui est déjà dans Nolio y reste ; plus rien ne s’y écrit à partir de maintenant.'}
@@ -878,7 +878,7 @@ export default async function PageAthlete({ params, searchParams }: {
 
           <section className="py-4 space-y-3">
             <h3 className="text-sm font-bold">Dans l’app</h3>
-            <p className="text-sm leading-relaxed text-[#4A4866]">
+            <p className="text-sm leading-relaxed text-gris">
               {adresse
                 ? `Son espace est ouvert (${adresse}) : son tableau de bord, ses données, son profil, la bibliothèque. Ses séances restent dans Nolio.`
                 : `${prenom} n’a pas encore accès à l’app. Invité, il reçoit un code à cette adresse pour s’y connecter, et voit son tableau de bord, ses données, son profil et la bibliothèque. Ses séances restent dans Nolio.`}
@@ -886,7 +886,7 @@ export default async function PageAthlete({ params, searchParams }: {
             <InvitationApp athleteId={a.id} adresse={adresse} gardee={a.email_app} />
             {a.compte_id && (
               <form action={retirerAcces.bind(null, a.id)}>
-                <button type="submit" className="text-xs text-[#5E5C78] underline underline-offset-2">Retirer son accès</button>
+                <button type="submit" className="text-xs text-gris underline underline-offset-2">Retirer son accès</button>
               </form>
             )}
           </section>
@@ -895,21 +895,21 @@ export default async function PageAthlete({ params, searchParams }: {
             <h3 className="text-sm font-bold">Son compte Nolio</h3>
             {!relie ? (
               montrerLInfra(v9, 'La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).')
-                ? <p className="text-sm text-[#4A4866]">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>
-                : <p className="text-sm text-[#4A4866]">{TEXTES_A_FAIRE.nolioMuet}</p>
+                ? <p className="text-sm text-gris">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>
+                : <p className="text-sm text-gris">{TEXTES_A_FAIRE.nolioMuet}</p>
             ) : erreur ? (
-              <p className="text-sm text-[#4A4866]">{v9 ? TEXTES_A_FAIRE.nolioMuet : erreur}</p>
+              <p className="text-sm text-gris">{v9 ? TEXTES_A_FAIRE.nolioMuet : erreur}</p>
             ) : (
               <>
                 {a.nolio_athlete_id && (
-                  <p className="text-[0.8125rem] text-[#4A4866]">
+                  <p className="text-t-detail text-gris">
                     {nomNolio ? `Associé à ${nomNolio}.` : 'Associé à un athlète que Nolio ne retrouve pas dans ton équipe : choisis à nouveau son nom, ou retire-le.'}
                   </p>
                 )}
                 {/* La liste de l'équipe ne s'affiche qu'après « Changer » (décision coach du 04/11/2026). */}
                 {a.nolio_athlete_id && nomNolio ? (
                   <details>
-                    <summary className="cursor-pointer inline-flex items-center min-h-10 text-[0.8125rem] font-bold text-teal">Changer</summary>
+                    <summary className="cursor-pointer inline-flex items-center min-h-10 text-t-detail font-bold text-vert">Changer</summary>
                     <ChoixNolio athleteId={a.id} liste={liste} actuel={a.nolio_athlete_id} bouton="Changer" />
                   </details>
                 ) : (
@@ -922,18 +922,18 @@ export default async function PageAthlete({ params, searchParams }: {
           {accord && a.nolio_athlete_id && (
             <section id="accord" className="py-4 space-y-2 scroll-mt-6">
               <h3 className="text-sm font-bold">Son accord de lecture</h3>
-              <p className="text-sm text-[#4A4866]">
+              <p className="text-sm text-gris">
                 Reçu{accord.accord_le ? ` le ${new Date(String(accord.accord_le)).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}` : ''} : {mots.accordLu}
               </p>
               {/* B-EC-3 (audit du 03/11/2026) : une confirmation d'abord, qui dit ce qui s'efface. */}
-              <details className="text-[0.8125rem]">
-                <summary className="cursor-pointer inline-flex items-center min-h-10 text-[#5E5C78] underline underline-offset-2">Retirer l’accord</summary>
+              <details className="text-t-detail">
+                <summary className="cursor-pointer inline-flex items-center min-h-10 text-gris underline underline-offset-2">Retirer l’accord</summary>
                 <form action={retirerAccord.bind(null, a.nolio_athlete_id)} className="mt-1.5 space-y-2 max-w-md">
-                  <p className="text-[#4A4866] leading-relaxed">
+                  <p className="text-gris leading-relaxed">
                     L’app ne lira plus ses séances, et ce qu’elle en a gardé s’efface : ses repères (FC, allures), les résumés de ses
                     semaines, ses signaux et ses badges. Rien ne se récupère.
                   </p>
-                  <button type="submit" className="min-h-10 px-3 rounded-[10px] border border-[#8A3326]/40 bg-white text-[#8A3326] font-bold">
+                  <button type="submit" className="min-h-10 px-3 rounded-champ border border-[#8A3326]/40 bg-blanc text-danger font-bold">
                     Retirer l’accord {v9 ? deQui(a.nom) : `de ${a.nom}`}
                   </button>
                 </form>
@@ -943,11 +943,11 @@ export default async function PageAthlete({ params, searchParams }: {
 
           {v9 && sectionsEnPlus}
           <section id="retirer" className="py-4 scroll-mt-6">
-            <details open={horsEquipe} className="text-[0.8125rem] text-[#5E5C78]">
+            <details open={horsEquipe} className="text-t-detail text-gris">
               <summary className="cursor-pointer inline-flex items-center min-h-10 font-bold text-indigo">Retirer cet athlète</summary>
               <p className="mt-1">Sa fiche et ses objectifs quittent ton espace coach. Les séances déjà envoyées restent dans Nolio.</p>
               <form action={retirerAthlete.bind(null, a.id)} className="mt-2">
-                <button type="submit" className="min-h-10 px-3 rounded-[10px] border border-indigo/25 bg-white text-indigo font-bold">Retirer {a.nom}</button>
+                <button type="submit" className="min-h-10 px-3 rounded-champ border border-indigo/25 bg-blanc text-indigo font-bold">Retirer {a.nom}</button>
               </form>
             </details>
           </section>
@@ -957,19 +957,19 @@ export default async function PageAthlete({ params, searchParams }: {
       {/* « Athlète suivant », dans l'ordre de « Mes athlètes » (Q2) : en bas de la page sur ordinateur, collé au bas de
           l'écran sur téléphone (maquette du 08/11/2026). */}
       {suite && (
-        <nav aria-label="Athlète suivant" className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 lg:mx-0 px-4 sm:px-8 lg:px-0 py-2.5 lg:py-0 bg-white lg:bg-transparent border-t lg:border-t-0 border-indigo/[0.12] shadow-[0_-6px_18px_rgba(31,29,56,0.08)] lg:shadow-none lg:static flex items-center justify-between gap-2">
+        <nav aria-label="Athlète suivant" className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 lg:mx-0 px-4 sm:px-8 lg:px-0 py-2.5 lg:py-0 bg-blanc lg:bg-transparent border-t lg:border-t-0 border-indigo/[0.12] shadow-[0_-6px_18px_rgba(31,29,56,0.08)] lg:shadow-none lg:static flex items-center justify-between gap-2">
           {suite.precedent ? (
-            <Link href={`/app/coach/athlete/${suite.precedent.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-xl border border-indigo/25 bg-white text-indigo text-[0.8125rem] lg:text-sm font-bold whitespace-nowrap">
+            <Link href={`/app/coach/athlete/${suite.precedent.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ border border-indigo/25 bg-blanc text-indigo text-t-detail lg:text-sm font-bold whitespace-nowrap">
               <span className="lg:hidden">‹ {prenomDe(suite.precedent.nom)}</span><span className="hidden lg:inline">‹ {suite.precedent.nom}</span>
             </Link>
           ) : <span />}
-          <span className="text-[0.78rem] font-semibold text-[#5E5C78] whitespace-nowrap">{suite.rang} sur {suite.total}</span>
+          <span className="text-t-note font-semibold text-gris whitespace-nowrap">{suite.rang} sur {suite.total}</span>
           {suite.suivant ? (
-            <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-xl bg-teal text-white text-[0.8125rem] lg:text-sm font-bold text-center">
+            <Link href={`/app/coach/athlete/${suite.suivant.id}`} className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-vert text-blanc text-t-detail lg:text-sm font-bold text-center">
               <span className="lg:hidden">{suite.suivant.nom} ›</span><span className="hidden lg:inline">Athlète suivant : {suite.suivant.nom} ›</span>
             </Link>
           ) : (
-            <Link href="/app/coach" className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-xl bg-teal text-white text-[0.8125rem] lg:text-sm font-bold whitespace-nowrap">Mes athlètes ›</Link>
+            <Link href="/app/coach" className="inline-flex items-center justify-center min-h-11 lg:min-h-12 px-3.5 lg:px-5 rounded-champ bg-vert text-blanc text-t-detail lg:text-sm font-bold whitespace-nowrap">Mes athlètes ›</Link>
           )}
         </nav>
       )}
@@ -982,11 +982,11 @@ function ChoixNolio({ athleteId, liste, actuel, bouton }: { athleteId: string; l
   return (
     <form action={associerNolio.bind(null, athleteId)} className="flex flex-wrap items-center gap-2 pt-1">
       <select name="nolio_id" defaultValue={actuel ?? ''} aria-label="Son nom dans Nolio"
-        className="flex-1 min-w-[12rem] min-h-11 rounded-[10px] border border-indigo/20 px-3 text-sm text-indigo bg-white">
+        className="flex-1 min-w-[12rem] min-h-11 rounded-champ border border-indigo/20 px-3 text-sm text-indigo bg-blanc">
         <option value="" disabled>Choisis son nom</option>
         {liste.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
       </select>
-      <button type="submit" className="min-h-11 px-4 rounded-[10px] border border-teal text-teal text-sm font-bold">{bouton}</button>
+      <button type="submit" className="min-h-11 px-4 rounded-champ border border-vert text-vert text-sm font-bold">{bouton}</button>
     </form>
   );
 }

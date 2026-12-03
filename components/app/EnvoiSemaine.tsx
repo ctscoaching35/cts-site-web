@@ -12,10 +12,10 @@ export default function EnvoiSemaine({ planId, numero, actif, envoyee = false }:
   return (
     <form action={action} className="space-y-1">
       <button type="submit" disabled={!actif || enCours}
-        className={envoyee ? 'text-sm font-semibold text-teal underline underline-offset-2 disabled:opacity-40' : 'btn btn-primary !py-2 !px-4 disabled:opacity-40'}>
+        className={envoyee ? 'text-sm font-semibold text-vert underline underline-offset-2 disabled:opacity-40' : 'btn btn-primary !py-2 !px-4 disabled:opacity-40'}>
         {libelle}
       </button>
-      {etat?.message && <p className={etat.ok ? 'text-sm text-teal font-semibold' : 'text-sm text-indigo'} role="status">{etat.message}</p>}
+      {etat?.message && <p className={etat.ok ? 'text-sm text-vert font-semibold' : 'text-sm text-indigo'} role="status">{etat.message}</p>}
     </form>
   );
 }

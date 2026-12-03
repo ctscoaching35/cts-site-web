@@ -83,33 +83,33 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
   return (
     <CadreCoach actif="chiffres" titre="Chiffres" phrase="Ta comptabilité : ce que les plans et les coachings ont encaissé.">
       {/* Maquette validée par le coach le 08/11/2026 */}
-      <nav aria-label="Période" className="inline-flex p-1 gap-1 rounded-[14px] bg-[#E6E9E1]">
+      <nav aria-label="Période" className="inline-flex p-1 gap-1 rounded-bouton bg-sauge">
         {periodes.map(([cle, titre, href]) => (
           <Link key={cle} href={href} aria-current={cle === periode ? 'page' : undefined}
-            className={clsx('inline-flex items-center min-h-11 px-4 rounded-[11px] text-sm',
-              cle === periode ? 'bg-white text-indigo font-extrabold shadow-sm' : 'text-[#4A4866] font-semibold')}>
+            className={clsx('inline-flex items-center min-h-11 px-4 rounded-champ text-sm',
+              cle === periode ? 'bg-blanc text-indigo font-extrabold shadow-sm' : 'text-gris font-semibold')}>
             {titre}
           </Link>
         ))}
       </nav>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-        <div className="bg-white rounded-[14px] border border-indigo/[0.08] p-4">
-          <div className="text-[1.75rem] font-extrabold">{euros(t.centimes)}</div>
-          <div className="text-[0.78rem] text-[#5E5C78]">plans · {t.ventes} vente{t.ventes > 1 ? 's' : ''} {enMots}</div>
+        <div className="bg-blanc rounded-bouton border border-indigo/[0.08] p-4">
+          <div className="text-t-page font-extrabold">{euros(t.centimes)}</div>
+          <div className="text-t-note text-gris">plans · {t.ventes} vente{t.ventes > 1 ? 's' : ''} {enMots}</div>
         </div>
-        <div className="bg-white rounded-[14px] border border-indigo/[0.08] p-4">
-          <div className="text-[1.75rem] font-extrabold text-[#5E5C78]">—</div>
-          <div className="text-[0.78rem] text-[#5E5C78]">{mots.chiffres.coachingsSous}</div>
+        <div className="bg-blanc rounded-bouton border border-indigo/[0.08] p-4">
+          <div className="text-t-page font-extrabold text-gris">—</div>
+          <div className="text-t-note text-gris">{mots.chiffres.coachingsSous}</div>
         </div>
       </div>
 
-      <section className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-3">
-        <h2 className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Par mois</h2>
+      <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-3">
+        <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Par mois</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-sm">
             <thead>
-              <tr className="text-left text-[0.6875rem] uppercase tracking-[0.08em] text-[#5E5C78]">
+              <tr className="text-left text-t-sur uppercase tracking-[0.08em] text-gris">
                 <th className="py-2.5 pr-3 font-bold">Mois</th><th className="py-2.5 px-3 text-right font-bold">Plans</th>
                 <th className="py-2.5 pl-3 text-right font-bold">Coachings</th>
               </tr>
@@ -119,37 +119,37 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
                 <tr key={m.mois}>
                   <td className="py-3 pr-3 font-semibold whitespace-nowrap">{nomDuMois(m.mois)}{m.mois === moisEnCours ? ' (en cours)' : ''}</td>
                   <td className="py-3 px-3 text-right tabular-nums">{m.ventes ? `${euros(m.centimes)} · ${m.ventes}` : euros(0)}</td>
-                  <td className="py-3 pl-3 text-right text-[#5E5C78]">—</td>
+                  <td className="py-3 pl-3 text-right text-gris">—</td>
                 </tr>
               ))}
               <tr>
                 <td className="py-3 pr-3 font-bold whitespace-nowrap">{moisEnCours.slice(0, 4)}, à ce jour</td>
                 <td className="py-3 px-3 text-right font-bold tabular-nums">{anneeEntiere.ventes ? `${euros(anneeEntiere.centimes)} · ${anneeEntiere.ventes}` : euros(0)}</td>
-                <td className="py-3 pl-3 text-right text-[#5E5C78]">—</td>
+                <td className="py-3 pl-3 text-right text-gris">—</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p className="text-[0.8125rem] text-[#5E5C78]">Montants encaissés, codes promo déduits ; les frais Stripe et les remboursements ne sont pas lus aujourd’hui.</p>
+        <p className="text-t-detail text-gris">Montants encaissés, codes promo déduits ; les frais Stripe et les remboursements ne sont pas lus aujourd’hui.</p>
       </section>
 
       <PartiePlans ventes={choisies} autres={autresMois.map((m) => [m, ventesDe(ventes, m)] as const)} jour={jour} />
 
-      <section className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-2">
+      <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Les coachings</h2>
-          <span className="text-xs text-[#5E5C78]">payés par tes coachés par Stripe, via Nolio</span>
+          <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Les coachings</h2>
+          <span className="text-xs text-gris">payés par tes coachés par Stripe, via Nolio</span>
         </div>
-        <p className="text-sm text-[#4A4866] leading-relaxed">
+        <p className="text-sm text-gris leading-relaxed">
           {mots.chiffres.coachingsDetail(coachings.etat)}
         </p>
       </section>
 
       {/* La boussole des améliorations du moteur, repliée en bas (Q13 ; venue de l'onglet « Coaching individualisé »). */}
-      <details className="group bg-white rounded-2xl border border-indigo/[0.08]">
+      <details className="group bg-blanc rounded-bloc border border-indigo/[0.08]">
         <summary className="cursor-pointer list-none min-h-14 px-5 flex items-center justify-between gap-3">
-          <span className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Tes retouches dans Nolio</span>
-          <span className="text-xs text-[#5E5C78]">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
+          <span className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Tes retouches dans Nolio</span>
+          <span className="text-xs text-gris">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
         </summary>
         <div className="px-1 pb-1 space-y-3">
           <PartieCoaching coachId={coach.compteId} />
@@ -177,36 +177,36 @@ function SansRetouche({ c }: { c: ChiffresCoaching['sansRetouche'] }) {
   const avant = c?.avant;
   const ecart = d?.part !== null && d?.part !== undefined && avant?.part !== null && avant?.part !== undefined ? Math.round(100 * (d.part - avant.part)) : null;
   return (
-    <section className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-2">
-      <h2 className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Semaines envoyées sans retouche</h2>
+    <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
+      <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Semaines envoyées sans retouche</h2>
       {!d?.semaines ? (
-        <p className="text-sm text-[#5E5C78]">Rien encore : elles se comptent chaque nuit, sur les semaines écrites par le moteur et envoyées dans Nolio.</p>
+        <p className="text-sm text-gris">Rien encore : elles se comptent chaque nuit, sur les semaines écrites par le moteur et envoyées dans Nolio.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span className="text-[2.5rem] leading-none font-extrabold tabular-nums">{pourcent(d.part as number)}</span>
             {ecart !== null ? (
-              <span className={clsx('text-sm font-bold', ecart > 0 ? 'text-teal' : ecart < 0 ? 'text-[#8A3326]' : 'text-[#5E5C78]')}>
+              <span className={clsx('text-sm font-bold', ecart > 0 ? 'text-vert' : ecart < 0 ? 'text-danger' : 'text-gris')}>
                 {ecart > 0 ? '↑' : ecart < 0 ? '↓' : '='} {ecart > 0 ? '+' : ecart < 0 ? '−' : ''}{Math.abs(ecart)} point{Math.abs(ecart) > 1 ? 's' : ''}
-                <span className="font-normal text-[#5E5C78]"> contre {pourcent(avant?.part as number)} les 4 semaines d’avant</span>
+                <span className="font-normal text-gris"> contre {pourcent(avant?.part as number)} les 4 semaines d’avant</span>
               </span>
-            ) : <span className="text-sm text-[#5E5C78]">pas encore de quoi comparer aux 4 semaines d’avant</span>}
+            ) : <span className="text-sm text-gris">pas encore de quoi comparer aux 4 semaines d’avant</span>}
           </div>
-          <p className="text-sm text-[#3B3957]">
+          <p className="text-sm text-indigo">
             {d.intactes} semaine{d.intactes > 1 ? 's' : ''} sur {d.semaines} envoyée{d.semaines > 1 ? 's' : ''} ces 4 dernières semaines, sans rien
             modifié, déplacé, supprimé ni ajouté dans Nolio. Elle doit monter au fil des dimanches.
           </p>
           {/* La cible (décision du coach du 16/11/2026) : au plus 15 % de semaines retouchées. */}
-          <p className={clsx('text-sm font-semibold', cibleTenue(d) ? 'text-teal' : 'text-[#8A3326]')}>
+          <p className={clsx('text-sm font-semibold', cibleTenue(d) ? 'text-vert' : 'text-danger')}>
             Cible : au plus {Math.round(100 * CIBLE_RETOUCHEES)} % de semaines retouchées. {cibleTenue(d)
               ? `Tenue (${pourcent(1 - (d.part as number))} retouchées).` : `Pas encore (${pourcent(1 - (d.part as number))} retouchées).`}
           </p>
           {c?.enCours?.semaines ? (
-            <p className="text-sm text-[#3B3957]">
+            <p className="text-sm text-indigo">
               Semaine en cours : {c.enCours.intactes} sur {c.enCours.semaines} sans retouche pour l’instant ({pourcent(1 - (c.enCours.part as number))} retouchées).
             </p>
           ) : null}
-          <p className="text-[0.8125rem] text-[#5E5C78]">
+          <p className="text-t-detail text-gris">
             Une semaine par athlète et par objectif ; les 4 semaines finies avant celle en cours, qui peut encore se retoucher.
           </p>
         </>
@@ -223,16 +223,16 @@ async function Retouches({ r, enCours }: { r: ChiffresCoaching['retouches']; enC
   const th = 'py-2.5 px-3 text-right font-bold';
   const td = 'py-3 px-3 text-right tabular-nums';
   return (
-    <section className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-3">
-      <h2 className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Tes retouches dans Nolio</h2>
+    <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-3">
+      <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Tes retouches dans Nolio</h2>
       {!r ? (
-        <p className="text-sm text-[#5E5C78]">Rien encore : les retouches se comptent chaque nuit, sur les semaines écrites par le moteur.</p>
+        <p className="text-sm text-gris">Rien encore : les retouches se comptent chaque nuit, sur les semaines écrites par le moteur.</p>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] text-sm">
               <thead>
-                <tr className="text-left text-[0.6875rem] uppercase tracking-[0.08em] text-[#5E5C78]">
+                <tr className="text-left text-t-sur uppercase tracking-[0.08em] text-gris">
                   <th className="py-2.5 pr-3 font-bold">Semaine du</th><th className={th}>Semaines sans retouche</th><th className={th}>Séances envoyées</th>
                   <th className={th}>Modifiées</th><th className={th}>Dont déplacées</th><th className={th}>Supprimées</th><th className={th}>Part retouchée</th><th className={clsx(th, 'pr-0')}>Ajoutées</th>
                 </tr>
@@ -254,7 +254,7 @@ async function Retouches({ r, enCours }: { r: ChiffresCoaching['retouches']; enC
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-sm">
               <thead>
-                <tr className="text-left text-[0.6875rem] uppercase tracking-[0.08em] text-[#5E5C78]">
+                <tr className="text-left text-t-sur uppercase tracking-[0.08em] text-gris">
                   <th className="py-2.5 pr-3 font-bold">Famille</th><th className={th}>Envoyées</th><th className={th}>Modifiées</th>
                   <th className={th}>Dont déplacées</th><th className={th}>Supprimées</th><th className={th}>Part retouchée</th><th className={clsx(th, 'pr-0')}>Durée des modifiées</th>
                 </tr>
@@ -273,7 +273,7 @@ async function Retouches({ r, enCours }: { r: ChiffresCoaching['retouches']; enC
           </div>
         </>
       )}
-      <p className="text-[0.8125rem] text-[#5E5C78]">{mots.chiffres.retouches}</p>
+      <p className="text-t-detail text-gris">{mots.chiffres.retouches}</p>
     </section>
   );
 }
@@ -285,7 +285,7 @@ function LigneVente({ v }: { v: Vente }) {
   return (
     <li className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2.5 text-sm">
       <span className="text-indigo"><strong>{v.nom ?? 'Acheteur'}</strong>{v.course ? ` · ${v.course}` : ''}{v.formule ? ` · formule ${v.formule} mois` : ''}</span>
-      <span className="text-[#4A4866]"><strong className="text-indigo tabular-nums">{euros(v.centimes)}</strong> · {date(v.payeLe.slice(0, 10))} · {STATUT_VENTE(v)}</span>
+      <span className="text-gris"><strong className="text-indigo tabular-nums">{euros(v.centimes)}</strong> · {date(v.payeLe.slice(0, 10))} · {STATUT_VENTE(v)}</span>
     </li>
   );
 }
@@ -293,7 +293,7 @@ function Replie({ titre, children }: { titre: string; children: React.ReactNode 
   return (
     <details className="group border-t border-indigo/[0.07]">
       <summary className="cursor-pointer list-none min-h-12 flex items-center justify-between gap-3 text-sm font-semibold text-indigo">
-        <span>{titre}</span><span className="text-xs text-[#5E5C78]">Voir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
+        <span>{titre}</span><span className="text-xs text-gris">Voir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
       </summary>
       <div className="pb-3 space-y-2">{children}</div>
     </details>
@@ -305,12 +305,12 @@ async function PartiePlans({ ventes, autres, jour }: { ventes: Vente[]; autres: 
   const semaines = await chiffresParSemaine();
   const acheteurs = await acheteursDesPlans().catch(() => []);
   return (
-    <section className="bg-white rounded-2xl border border-indigo/[0.08] p-5 space-y-2">
+    <section className="bg-blanc rounded-bloc border border-indigo/[0.08] p-5 space-y-2">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[0.6875rem] font-bold tracking-[0.14em] uppercase text-teal">Les plans</h2>
-        <span className="text-xs text-[#5E5C78]">vendus sur le site, encaissés sur ton Stripe</span>
+        <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Les plans</h2>
+        <span className="text-xs text-gris">vendus sur le site, encaissés sur ton Stripe</span>
       </div>
-      {ventes.length === 0 ? <p className="py-1 text-sm text-[#5E5C78]">Aucune vente sur cette période.</p> : (
+      {ventes.length === 0 ? <p className="py-1 text-sm text-gris">Aucune vente sur cette période.</p> : (
         <ul className="divide-y divide-indigo/[0.06]">{ventes.map((v) => <LigneVente key={v.id} v={v} />)}</ul>
       )}
       {autres.map(([mois, liste]) => (
@@ -396,7 +396,7 @@ async function PartiePlans({ ventes, autres, jour }: { ventes: Vente[]; autres: 
                 {/* « Modifier l'objectif » (PL6, décision coach du 04/11/2026 au soir) : avant son départ seulement ; une fois
                     parti, rien de nouveau, tu vois au cas par cas. */}
                 {!a.demarre && a.statut !== 'coaching' && a.statut !== 'sorti' && a.date >= jour && (
-                  <Link href={`/app/coach/nouveau?modifier=${a.id}`} className="basis-full inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">
+                  <Link href={`/app/coach/nouveau?modifier=${a.id}`} className="basis-full inline-flex items-center min-h-11 text-t-detail font-bold text-vert">
                     Modifier l’objectif ›
                   </Link>
                 )}

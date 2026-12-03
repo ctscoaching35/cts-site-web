@@ -42,26 +42,26 @@ export default async function Urgent() {
       {/* Maquette validée par le coach le 08/11/2026 */}
 
       {series > 0 && (
-        <Link href="/app/coach/series-du-samedi" className="flex items-center justify-between gap-3 bg-indigo text-white rounded-[14px] p-4">
+        <Link href="/app/coach/series-du-samedi" className="flex items-center justify-between gap-3 bg-indigo text-blanc rounded-bouton p-4">
           <span className="text-sm"><strong>{TEXTES_SERIES.carte(series)}</strong></span>
-          <span className="text-xs text-[#D6D5E6] whitespace-nowrap">Voir ›</span>
+          <span className="text-xs text-sur-indigo-discret whitespace-nowrap">Voir ›</span>
         </Link>
       )}
 
       {espace.urgent.length === 0 ? (
-        <Carte className="!p-5"><p className="text-sm text-teal font-semibold">Rien d’urgent aujourd’hui.</p></Carte>
+        <Carte className="!p-5"><p className="text-sm text-vert font-semibold">Rien d’urgent aujourd’hui.</p></Carte>
       ) : (
         <Carte className="!p-5 space-y-5">
           {espace.urgent.map((g) => (
             <section key={g.cle}>
-              <h2 className="text-[0.8125rem] font-extrabold tracking-[0.1em] uppercase text-[#8A3326]">{g.titre} · {g.lignes.length}</h2>
+              <h2 className="text-t-detail font-extrabold tracking-[0.1em] uppercase text-danger">{g.titre} · {g.lignes.length}</h2>
               <ul className="mt-1">
                 {g.lignes.map(({ athleteId, nom, point }) => (
                   <li key={point.cle} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07]">
-                    <p className="min-w-0 flex-[1_1_300px] text-sm text-[#4A4866] leading-snug">
+                    <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">
                       <Link href={`/app/coach/athlete/${athleteId}`} className="font-bold text-indigo hover:underline">{nom}</Link>
                       {' · '}{point.texte.charAt(0).toUpperCase()}{point.texte.slice(1)}
-                      {point.sous && <span className="block mt-0.5 text-xs text-[#5E5C78]">{point.sous}</span>}
+                      {point.sous && <span className="block mt-0.5 text-xs text-gris">{point.sous}</span>}
                     </p>
                     {!point.sansGeste && (
                       <div className="flex items-center gap-2">
@@ -78,17 +78,17 @@ export default async function Urgent() {
       )}
 
       {ceSoir && (
-        <p className="text-[0.8125rem] text-[#5E5C78]">
+        <p className="text-t-detail text-gris">
           Ce qui n’est pas encore parti se refait aux reprises de 20 h et 22 h ; lundi, ce qui manque encore est dans « Urgent », avec « Réessayer ».
         </p>
       )}
       {!espace.signaux && (
-        <p className="text-xs text-[#5E5C78]">
+        <p className="text-xs text-gris">
           Les signaux de la semaine (commentaires, sensations, Hooper, rien de remonté) ne sont pas encore gardés : la migration
           du 04/11/2026 est à passer dans Supabase.
         </p>
       )}
-      <p className="text-sm text-[#4A4866]">Le reste (ce qui arrive, ce que le moteur a réglé seul) est sur la page de chaque athlète.</p>
+      <p className="text-sm text-gris">Le reste (ce qui arrive, ce que le moteur a réglé seul) est sur la page de chaque athlète.</p>
     </CadreCoach>
   );
 }

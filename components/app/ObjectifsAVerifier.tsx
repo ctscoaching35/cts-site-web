@@ -19,7 +19,7 @@ import { gestesDeLObjectif, repereDeLObjectif, TEXTES_PAGE_ATHLETE, type VerifOb
 // details : la course en une ligne (lib/app/sesCourses.ts) ; mineures : les courses qui tombent dans sa récupération, dites sous lui avec leur ligne (C3).
 export type LigneObjectif = { planId: string; nom: string; date: string; principal: boolean; verif: VerifObjectif | null; courses?: CourseDePreparation[] | null; details?: string; mineures?: { planId: string; nom: string; date: string }[] };
 
-const GESTE = 'inline-flex items-center min-h-10 px-3.5 rounded-xl border border-teal bg-white text-teal text-t-detail font-bold';
+const GESTE = 'inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert bg-blanc text-vert text-t-detail font-bold';
 
 // plat : rendu dans la carte « Ce que j'ai besoin de savoir » (décision 241 : « Ses courses »), sans carte autour.
 export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = false }: { athleteId: string; lignes: LigneObjectif[]; jour: string; plat?: boolean }) {
@@ -31,16 +31,16 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
       <div className="flex flex-wrap justify-between items-center gap-3">
         {plat ? <h3 className="text-sm font-extrabold text-indigo">{TEXTES_COURSES.toutes}</h3> : <Surtitre>{t.objectifs}</Surtitre>}
         {/* Deux entrées (décision coach du 23/10/2026) : le trail ou la route (10 km, semi, marathon). */}
-        <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-teal text-teal text-t-detail font-bold">
+        <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
           + Objectif route
         </Link>
-        <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-teal text-white text-t-detail font-bold">
+        <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-vert text-blanc text-t-detail font-bold">
           + Objectif trail
         </Link>
       </div>
       {lignes.length === 0 && <p className="text-sm text-gris">{t.aucunObjectif}</p>}
       {lignes.map((o) => (
-        <div key={o.planId} className="rounded-xl border border-indigo/[0.12] text-indigo">
+        <div key={o.planId} className="rounded-champ border border-indigo/[0.12] text-indigo">
         <Link href={`/app/coach/plan/${o.planId}`} className="block p-3.5 space-y-2">
           <span className="flex items-center gap-3.5">
             <PastilleDate iso={o.date} />
@@ -48,7 +48,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
               <span className="block text-t-fort font-bold">{o.nom}{o.principal ? ' · objectif principal' : ''}</span>
               {o.details && <span className="block text-t-note text-gris">{o.details}</span>}
               {o.verif ? (
-                <span className={clsx('mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-xl',
+                <span className={clsx('mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ',
                   o.verif.complet ? 'bg-sauge text-vert-fonce' : 'bg-ambre-fond text-ambre-texte')}>
                   <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
                 </span>
@@ -75,7 +75,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
           </div>
         )}
         {o.mineures?.map((m) => (
-          <div key={m.planId} className="mx-3.5 mb-3.5 rounded-xl bg-sauge-clair border border-bord p-3">
+          <div key={m.planId} className="mx-3.5 mb-3.5 rounded-champ bg-sauge-clair border border-bord p-3">
             <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>
             <p className="mt-0.5 text-t-note leading-relaxed text-gris">{TEXTE_DANS_LA_RECUPERATION(o.nom)}</p>
           </div>

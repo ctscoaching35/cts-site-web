@@ -12,18 +12,18 @@ export default function VueDEnsemble({ coureur, courses }: { coureur: [string, s
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2">
         {coureur.map(([titre, valeur]) => (
           <div key={titre}>
-            <dt className="text-[0.72rem] font-semibold text-[#5E5C78]">{titre}</dt>
+            <dt className="text-t-note font-semibold text-gris">{titre}</dt>
             <dd className="text-sm font-bold text-indigo">{valeur}</dd>
           </div>
         ))}
       </dl>
-      {courses.length === 0 ? <p className="pt-2 border-t border-indigo/[0.07] text-sm text-[#4A4866]">{t.sansCourse}</p> : (
+      {courses.length === 0 ? <p className="pt-2 border-t border-indigo/[0.07] text-sm text-gris">{t.sansCourse}</p> : (
         <ol className="pt-2 border-t border-indigo/[0.07] space-y-1.5">
           {courses.map((c, i) => (
             <li key={`${c.date}:${c.nom}:${i}`} className="flex items-baseline gap-3 text-sm">
-              <span className="w-16 shrink-0 font-bold tabular-nums text-teal">{dateAbregee(c.date, false)}</span>
-              <span className={c.genre === t.majeur ? 'font-bold text-indigo' : 'text-[#4A4866]'}>{c.nom}</span>
-              <span className="ml-auto text-[0.72rem] font-semibold text-[#5E5C78]">{c.genre}</span>
+              <span className="w-16 shrink-0 font-bold tabular-nums text-vert">{dateAbregee(c.date, false)}</span>
+              <span className={c.genre === t.majeur ? 'font-bold text-indigo' : 'text-gris'}>{c.nom}</span>
+              <span className="ml-auto text-t-note font-semibold text-gris">{c.genre}</span>
             </li>
           ))}
         </ol>

@@ -38,7 +38,7 @@ export default function CeQuIlALu({ lu, realise, ancienne, mots = MOTS_DU_COACH.
   const lues = lu.lues;
   const familles: Record<string, string> = { ...FAMILLE, ...mots.famille };
   return (
-    <details className="group bg-white rounded-bloc border border-bord p-5">
+    <details className="group bg-blanc rounded-bloc border border-bord p-5">
       <summary className="cursor-pointer list-none min-h-8 flex items-center justify-between gap-3">
         <Surtitre as="div">Ce qu’il a lu</Surtitre>
         <span className="text-xs text-gris">Ouvrir <span aria-hidden className="inline-block group-open:rotate-90">›</span></span>

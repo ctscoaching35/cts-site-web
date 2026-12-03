@@ -92,14 +92,14 @@ export function GraphiqueCharge({ realises, courses = [], axe }: { realises: Rea
       <Surtitre>Ta charge d’entraînement</Surtitre>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="text-[1.625rem] font-extrabold text-indigo">{Math.round(derniere.charge_faite).toLocaleString('fr-FR')}</span>
-        <span className="text-xs text-[#5E5C78]">{laSemaine(derniere.lundi, derniere.numero)}</span>
+        <span className="text-xs text-gris">{laSemaine(derniere.lundi, derniere.numero)}</span>
       </div>
       {/* Un repère pour un nombre sans unité (AT5, décision coach du 04/11/2026) : l'écart à sa moyenne, la seule
           comparaison (C40 ; avant, la moyenne était aussi dite en chiffre juste au-dessus). */}
       {moyDerniere !== null && moyDerniere > 0 && (() => {
         const ecart = Math.round(((derniere.charge_faite - moyDerniere) / moyDerniere) * 100);
         return (
-          <p className="text-[0.8125rem] font-semibold text-indigo">
+          <p className="text-t-detail font-semibold text-indigo">
             {Math.abs(ecart) < 3 ? 'Dans ta moyenne des 4 dernières semaines.'
               : `${Math.abs(ecart)} % de ${ecart > 0 ? 'plus' : 'moins'} que ta moyenne des 4 dernières semaines.`}
           </p>
@@ -133,8 +133,8 @@ export function GraphiqueCharge({ realises, courses = [], axe }: { realises: Rea
           })}
         </svg>
       </div>
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[0.75rem] text-[#4A4866]">
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-teal" />ta charge (RPE × durée)</span>
+      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-t-note text-gris">
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-vert" />ta charge (RPE × durée)</span>
       </div>
     </Carte>
   );
@@ -168,7 +168,7 @@ export function GraphiqueVolume({ barres }: { barres: Barre[] }) {
       {passee && (
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="text-[1.625rem] font-extrabold text-indigo">{enHeures(passee.faite ?? 0)}</span>
-          <span className="text-xs text-[#5E5C78]">{laSemaine(passee.lundi, passee.numero)}, sur {enHeures(passee.prevue)} prévues</span>
+          <span className="text-xs text-gris">{laSemaine(passee.lundi, passee.numero)}, sur {enHeures(passee.prevue)} prévues</span>
         </div>
       )}
       <div ref={ref}>
@@ -205,10 +205,10 @@ export function GraphiqueVolume({ barres }: { barres: Barre[] }) {
           })}
         </svg>
       </div>
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[0.75rem] text-[#4A4866]">
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-teal" />fait</span>
+      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-t-note text-gris">
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-vert" />fait</span>
         <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#ECEBF3]" />prévu</span>
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-[#9C9AB3]" />à venir</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-gris" />à venir</span>
         {barres.some((b) => b.course) && (
           <span className="inline-flex items-center gap-1.5">
             <svg viewBox="0 0 10 14" className="w-2.5 h-3.5" aria-hidden><line x1="1" y1="1" x2="1" y2="13" stroke="#2F2D4E" strokeWidth="1.2" /><path d="M1 1h7l-2 3 2 3H1z" fill="#2BB39B" /></svg>
@@ -248,11 +248,11 @@ export function GraphiqueHooper({ points, axe, aLaMain = false }: { points: Poin
       <Surtitre>Ta forme du dimanche (Hooper)</Surtitre>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="text-[1.625rem] font-extrabold text-indigo">{dernier.valeur}</span>
-        <span className="text-xs text-[#5E5C78]">
+        <span className="text-xs text-gris">
           {laSemaine(dernier.lundi, dernier.numero)}{dernier.zone !== null ? (auDessus(dernier) ? ' · au-dessus de ta zone habituelle' : ' · dans ta zone habituelle') : ''}
         </span>
       </div>
-      <p className="text-xs leading-relaxed text-[#4A4866]">
+      <p className="text-xs leading-relaxed text-gris">
         La bande verte : ta zone habituelle (ta moyenne des 4 semaines d’avant). Plus le Hooper est haut, plus tu es
         fatigué. {aLaMain
           // C47 (audits du 05/11/2026) : Validé par le coach le 05/11/2026 (1A).

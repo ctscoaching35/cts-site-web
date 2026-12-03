@@ -32,21 +32,21 @@ export default async function Demandes() {
   return (
     <CadreCoach actif="demandes" titre="Demandes de coaching" phrase="De l’app gratuite, la plus ancienne en tête. Tu appelles, puis tu acceptes ou tu classes sans suite.">
       {demandes === null ? (
-        <Carte className="!p-5"><p className="text-sm text-[#9A3B2C]">{motsDuCoach(v9).demandes.illisibles}</p></Carte>
+        <Carte className="!p-5"><p className="text-sm text-danger">{motsDuCoach(v9).demandes.illisibles}</p></Carte>
       ) : demandes.length === 0 ? (
-        <Carte className="!p-5"><p className="text-sm text-teal font-semibold">Aucune demande ouverte.</p></Carte>
+        <Carte className="!p-5"><p className="text-sm text-vert font-semibold">Aucune demande ouverte.</p></Carte>
       ) : (
         <Carte className="!p-2">
           <ul>
             {demandes.map((d) => (
               <li key={d.id} className="border-t first:border-t-0 border-indigo/[0.07]">
-                <Link href={`/app/coach/demandes/${d.id}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 py-3.5 min-h-12 hover:bg-sand/60 rounded-xl">
+                <Link href={`/app/coach/demandes/${d.id}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 py-3.5 min-h-12 hover:bg-sand/60 rounded-champ">
                   <span className="min-w-0 flex-[1_1_260px]">
                     <span className="block text-sm font-bold text-indigo">{String(d.reponses.nom ?? '').split(' ')[0] || 'Sans nom'}{d.reponses.ville ? ` · ${d.reponses.ville}` : ''}</span>
-                    <span className="block text-[0.8125rem] text-[#4A4866]">{objectifCourtEnClair(d.reponses) ? motsDuCoach(v9).enMots(objectifCourtEnClair(d.reponses)!) : 'Objectif non précisé'}</span>
-                    <span className="block text-xs text-[#5E5C78]">À appeler : {momentsEnClair(d.moments) || 'moments non précisés'}</span>
+                    <span className="block text-t-detail text-gris">{objectifCourtEnClair(d.reponses) ? motsDuCoach(v9).enMots(objectifCourtEnClair(d.reponses)!) : 'Objectif non précisé'}</span>
+                    <span className="block text-xs text-gris">À appeler : {momentsEnClair(d.moments) || 'moments non précisés'}</span>
                   </span>
-                  <span className="text-xs font-semibold text-[#5E5C78] whitespace-nowrap">Envoyée le {dateAbregee(d.envoyee_le.slice(0, 10))}</span>
+                  <span className="text-xs font-semibold text-gris whitespace-nowrap">Envoyée le {dateAbregee(d.envoyee_le.slice(0, 10))}</span>
                 </Link>
               </li>
             ))}

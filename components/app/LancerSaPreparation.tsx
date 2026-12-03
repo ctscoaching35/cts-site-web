@@ -12,13 +12,13 @@ export default function LancerSaPreparation({ planId, etat, alertes, premier, de
   if (!etat) return null;
   return (
     <Carte id="lancer-sa-preparation" className="!p-5 space-y-3 scroll-mt-6">
-      {alertes.map((phrase) => <p key={phrase} className="rounded-xl bg-ambre-fond p-3 text-t-detail leading-relaxed text-ambre-texte">{phrase}</p>)}
+      {alertes.map((phrase) => <p key={phrase} className="rounded-champ bg-ambre-fond p-3 text-t-detail leading-relaxed text-ambre-texte">{phrase}</p>)}
       {'programme' in etat ? (
-        <p className="text-t-detail font-semibold text-teal">Programmé : il démarre tout seul le {dateLongue(etat.programme, true)}.</p>
+        <p className="text-t-detail font-semibold text-vert">Programmé : il démarre tout seul le {dateLongue(etat.programme, true)}.</p>
       ) : (
         // Le bouton a la casse et la forme d'« Enregistrer », juste au-dessus ; une préparation plus lointaine dit son premier lundi.
         <DemarrerNolio planId={planId} actif={etat.actif} pourquoi={etat.pourquoi ?? undefined} libelle={TEXTES_PAGE_ATHLETE.lancer}
-          aide={plusTot ? TEXTES_PAGE_ATHLETE.departAuPlusTot(dateLongue(plusTot, true)) : undefined} classe="w-full min-h-12 px-5 rounded-xl bg-teal text-white text-sm font-bold disabled:opacity-50"
+          aide={plusTot ? TEXTES_PAGE_ATHLETE.departAuPlusTot(dateLongue(plusTot, true)) : undefined} classe="w-full min-h-12 px-5 rounded-champ bg-vert text-blanc text-sm font-bold disabled:opacity-50"
           lundi="" premier={plusTot ?? premier} dernier={dernier} programme={false} />
       )}
     </Carte>
