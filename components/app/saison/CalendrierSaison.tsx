@@ -16,6 +16,7 @@ import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '.
 import { NOM_CLASSE } from '@/lib/app/courseLibre';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
+import { TitreSection } from '../habillage/Briques';
 import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
 import {
@@ -352,6 +353,39 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
   const aCreer = !c.fiche && !passee && Boolean(creerDossier);
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const resumeDate = `${c.nom} · ${formate(c.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const retirable = modifiable && c.cle.startsWith('s:');
+  // Ce qui se lit ou se remplit (sa fiche, son résultat) ; ce qui se règle (son inscription, sa place, son retrait).
+  const aGauche = c.source === 'coach' || Boolean(c.fiche) || aCreer || passee;
+  const aDroite = (!passee && modifiable) || retirable;
+  const dansLaSaison = (
+    <>
+      {!passee && modifiable && (
+        <>
+          <TitreSection titre="Ton inscription" droite={c.etat && <PastilleEtat etat={c.etat} />} />
+          <section className={s.carte}>
+            <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
+              {ETATS.map(([cle, libelle, couleur]) => (
+                <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
+                  <i className={s.dot} style={{ background: couleur }} />{libelle}
+                </button>
+              ))}
+            </div>
+            {c.etat && <CorpsEtat c={c} etat={c.etat} changer={changer} />}
+          </section>
+          <TitreSection titre="Sa place dans ta saison" />
+          <section className={s.carte}>
+            <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />
+            <p className={s.aide}>{c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
+          </section>
+        </>
+      )}
+      {retirable && (
+        <button type="button" className={clsx(s.lienDiscret, s.danger)} onClick={() => (confirmer ? retirer() : setConfirmer(true))}>
+          {confirmer ? 'Confirmer le retrait' : 'Retirer de mon calendrier'}
+        </button>
+      )}
+    </>
+  );
   return (
     <Page>
       <header className={clsx(s.bandeau, s.court, s.contours)}>
@@ -378,48 +412,25 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
         {c.profil && <div className={s.sil}><Silhouette hauteurs={c.profil} w={390} h={60} /></div>}
       </header>
 
-      <Corps className={s.colonnes}>
-        {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching : elle se lit ici.</p>}
+      {/* Le corps des pages (§5) : sa fiche à gauche, large ; son inscription et sa place à droite, dans une colonne qui reste à l'écran. */}
+      <Corps className={aGauche && aDroite ? s.avecCote : aGauche ? undefined : s.colonnes}>
+        {aGauche && (
+          <div className={s.principal}>
+            {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching : elle se lit ici.</p>}
 
-        {c.fiche && <SaFiche c={c} />}
-        {aCreer && (creation
-          ? <FormulaireCourse compte profil={creation.profil} demonstration={creation.demonstration}
-              depart={{ nom: c.nom, date: c.date, resume: resumeDate, distance: c.km ? String(c.km) : '', dplus: c.dplus != null ? String(c.dplus) : '' }} />
-          : <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier!}><Ic p="fiche" />Créer sa fiche (trace GPX)</Link>)}
+            {c.fiche && <SaFiche c={c} />}
+            {aCreer && (creation
+              ? <FormulaireCourse compte profil={creation.profil} demonstration={creation.demonstration}
+                  depart={{ nom: c.nom, date: c.date, resume: resumeDate, distance: c.km ? String(c.km) : '', dplus: c.dplus != null ? String(c.dplus) : '' }} />
+              : <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier!}><Ic p="fiche" />Créer sa fiche (trace GPX)</Link>)}
 
-        {passee && c.rang ? (
-          <div className={s.etatCorps}><p><b>{texteRang(c.rang, c.partants)}</b> à l’arrivée{c.tempsS ? `, en ${texteTemps(c.tempsS)}` : ''}.</p></div>
-        ) : null}
-        {passee && modifiable && <div className={s.carte}><Resultat c={c} changer={changer} /></div>}
-
-        {!passee && modifiable && (
-          <>
-            <section className={s.carte}>
-              <div className={s.blocT}>
-                <h4>Sa place dans ta saison</h4>
-                <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />
-                <p className={s.aide}>{c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
-              </div>
-            </section>
-            <section className={s.carte}>
-              <h2 className={s.cT}>Ton inscription{c.etat && <PastilleEtat etat={c.etat} />}</h2>
-              <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
-                {ETATS.map(([cle, libelle, couleur]) => (
-                  <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
-                    <i className={s.dot} style={{ background: couleur }} />{libelle}
-                  </button>
-                ))}
-              </div>
-              {c.etat && <CorpsEtat c={c} etat={c.etat} changer={changer} />}
-            </section>
-          </>
+            {passee && c.rang ? (
+              <div className={s.etatCorps}><p><b>{texteRang(c.rang, c.partants)}</b> à l’arrivée{c.tempsS ? `, en ${texteTemps(c.tempsS)}` : ''}.</p></div>
+            ) : null}
+            {passee && modifiable && <div className={s.carte}><Resultat c={c} changer={changer} /></div>}
+          </div>
         )}
-
-        {modifiable && c.cle.startsWith('s:') && (
-          <button type="button" className={clsx(s.lienDiscret, s.danger)} onClick={() => (confirmer ? retirer() : setConfirmer(true))}>
-            {confirmer ? 'Confirmer le retrait' : 'Retirer de mon calendrier'}
-          </button>
-        )}
+        {aGauche ? aDroite && <div className={s.cote}>{dansLaSaison}</div> : dansLaSaison}
       </Corps>
     </Page>
   );
@@ -431,41 +442,36 @@ function SaFiche({ c }: { c: Course }) {
   const glucides = r?.nutrition?.find((x) => x.nom === 'Glucides');
   const boisson = r?.nutrition?.find((x) => x.nom === 'Boisson');
   return (
-    <section className={s.carte}>
-      <h2 className={s.cT}>Sa fiche<span className={clsx(s.mq, s.dansTitre)}><Ic p="coche" taille="xs" />prête</span></h2>
-      {r && (
-        <ul className={s.resume}>
-          <li>
-            <span className={s.rondP}><Ic p="fiche" taille="m" /></span>
-            <div>
-              <span className={s.k}>Parcours</span>
+    <>
+      <TitreSection titre="Sa fiche" droite={<span className={s.mq}><Ic p="coche" taille="xs" />prête</span>} />
+      <section className={s.carte}>
+        {r && (
+          <ul className={s.resumeBlocs}>
+            <li className={s.blocSauge}>
+              <span className={s.blocTitre}><Ic p="fiche" />Parcours</span>
               <b>{[r.classe ? TYPES[r.classe] : null, r.densite != null ? `${Math.round(r.densite)} m D+/km` : null].filter(Boolean).join(' · ') || 'Sa fiche'}</b>
               <small>{r.trace ? 'Profil et pentes établis à partir de sa trace GPX.' : 'Sans trace : la fiche part du dénivelé total.'}</small>
-            </div>
-          </li>
-          {r.plat && (
-            <li>
-              <span className={s.rondP}><Ic p="pouls" taille="m" /></span>
-              <div>
-                <span className={s.k}>Effort{r.duree ? ` · pour ${r.duree}` : ''}</span>
+            </li>
+            {r.plat && (
+              <li className={s.blocSauge}>
+                <span className={s.blocTitre}><Ic p="pouls" />Effort{r.duree ? ` · pour ${r.duree}` : ''}</span>
                 <b>Sur le plat : {r.plat}</b>
                 {r.cote && <small>Dans les côtes : {r.cote}.</small>}
-              </div>
-            </li>
-          )}
-          <li>
-            <span className={s.rondP}><Ic p="nutrition" taille="m" /></span>
-            <div>
-              <span className={s.k}>Nutrition</span>
+              </li>
+            )}
+            <li className={s.blocSauge}>
+              <span className={s.blocTitre}><Ic p="nutrition" />Nutrition</span>
               {glucides ? <b>{glucides.valeur} de glucides {glucides.sous}</b> : <b>Ta stratégie reste à calculer</b>}
               <small>{boisson ? `Boisson : ${boisson.valeur} ${boisson.sous}` : 'Le calculateur part de la durée de ta fiche.'}</small>
-            </div>
-          </li>
-        </ul>
-      )}
-      <Link className={clsx(s.btn, s.press)} href={c.fiche!}><Ic p="fiche" />Ouvrir sa fiche</Link>
-      {c.nutrition && <Link className={clsx(s.btn, s.contour, s.press)} href={c.nutrition}><Ic p="nutrition" />Sa nutrition</Link>}
-    </section>
+            </li>
+          </ul>
+        )}
+        <div className={s.actions}>
+          <Link className={clsx(s.btn, s.press)} href={c.fiche!}><Ic p="fiche" />Ouvrir sa fiche</Link>
+          {c.nutrition && <Link className={clsx(s.btn, s.contour, s.press)} href={c.nutrition}><Ic p="nutrition" />Sa nutrition</Link>}
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -496,7 +502,7 @@ function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (cham
   if (etat === 'avenir' || etat === 'tirage') {
     const tirage = etat === 'tirage';
     return (
-      <div className={s.etatCorps}>
+      <div className={clsx(s.etatCorps, s.blocSauge)}>
         <Champ libelle={tirage ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'} type="datetime-local" valeur={c.ouverture ?? ''}
           enregistrer={(v) => changer({ ouverture: v })} />
         {lien(tirage ? 'Lien du tirage au sort' : 'Lien d’inscription')}
@@ -505,7 +511,7 @@ function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (cham
   }
   if (etat === 'ouvertes') {
     return (
-      <div className={s.etatCorps}>
+      <div className={clsx(s.etatCorps, s.blocSauge)}>
         <p>Les inscriptions sont ouvertes. Une fois ton dossard pris, passe la course en « Dossard obtenu ».</p>
         {lien('Lien d’inscription')}
         {c.lien && <a className={clsx(s.btn, s.contour, s.press)} href={c.lien} target="_blank" rel="noopener noreferrer"><Ic p="lien" />Aller m’inscrire</a>}
@@ -513,7 +519,7 @@ function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (cham
     );
   }
   return (
-    <div className={s.etatCorps}>
+    <div className={clsx(s.etatCorps, s.blocSauge)}>
       <p>
         {etat === 'attente' ? 'Tu es sur liste d’attente. Dès que ta place se libère, passe la course en « Dossard obtenu ».'
           : etat === 'dossard' ? `Ton dossard est pris. Rendez-vous le ${formate(c.date, { day: 'numeric', month: 'long' })}.`
@@ -574,10 +580,17 @@ function Ajout({ coache, jour, ajouter }: {
           <Segment principale={principale} choisir={setPrincipale} />
           <p className={s.aide}>{principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
         </div>
-        <div className={s.blocT}><h4>Son inscription</h4></div>
-        <label className={s.champ}>Où en es-tu ?
-          <select value={v.etat} onChange={saisir('etat')}>{ETATS.map(([cle, libelle]) => <option key={cle} value={cle}>{libelle}</option>)}</select>
-        </label>
+        {/* Une question courte se répond par des pastilles (§5) : le choix en indigo, comme sur la page de la course. */}
+        <div className={s.blocT}>
+          <h4 id="ajout-inscription">Son inscription</h4>
+          <div className={s.chips} role="radiogroup" aria-labelledby="ajout-inscription">
+            {ETATS.map(([cle, libelle, couleur]) => (
+              <button key={cle} type="button" className={s.chip} role="radio" aria-checked={v.etat === cle} onClick={() => setV((x) => ({ ...x, etat: cle }))}>
+                <i className={s.dot} style={{ background: couleur }} />{libelle}
+              </button>
+            ))}
+          </div>
+        </div>
         {(v.etat === 'avenir' || v.etat === 'tirage') && (
           <label className={s.champ}>{v.etat === 'tirage' ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'}
             <SelecteurDate type="datetime-local" valeur={v.ouverture} onValeur={(d) => setV((x) => ({ ...x, ouverture: d }))} />{err('ouverture')}
