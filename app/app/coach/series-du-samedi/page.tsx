@@ -25,12 +25,7 @@ export default async function SeriesDuSamedi() {
   const enLigne = await moteurEstV9().catch(() => false);
   const series = await (enLigne ? lireLesSeriesEncoreEnPlace : lireLesSeriesDuSamedi)(coach.compteId, aujourdhuiParis()).catch(() => null);
   return (
-    <CadreCoach actif="urgent">
-      <div>
-        <h1 className="text-[1.75rem] font-extrabold tracking-tight">{T.titre}</h1>
-        <p className="mt-1.5 text-sm text-[#5E5C78]">{T.sousTitre}</p>
-      </div>
-
+    <CadreCoach actif="urgent" titre={T.titre} phrase={T.sousTitre}>
       {!enLigne && (
         <Carte className="!p-5"><p className="text-sm text-[#8A3326] font-semibold">{T.pasEncore}</p></Carte>
       )}

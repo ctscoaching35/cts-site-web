@@ -30,15 +30,11 @@ export default async function Demande({ params }: { params: Promise<{ id: string
   const mots = motsDuCoach(v9);
   const nom = String(d.reponses.nom ?? '').trim() || 'cette personne';
   return (
-    <CadreCoach actif="demandes">
-      <div className="space-y-1.5">
-        <Link href="/app/coach/demandes" className="inline-flex items-center min-h-11 text-[0.8125rem] font-bold text-teal">‹ Les demandes</Link>
-        <h1 className="text-[1.75rem] font-extrabold tracking-tight">{nom}</h1>
-        <p className="text-sm text-[#5E5C78]">
+    <CadreCoach actif="demandes" titre={nom} surtitre="Demande de coaching" retour={{ href: '/app/coach/demandes', libelle: 'Les demandes' }}
+      phrase={<>
           {d.reponses.ville ? `${d.reponses.ville} · ` : ''}demande envoyée le {dateLongue(d.envoyee_le.slice(0, 10), true)}
           {d.statut === 'acceptee' && d.traitee_le ? ` · acceptée le ${dateLongue(d.traitee_le.slice(0, 10), true)}` : ''}
-        </p>
-      </div>
+      </>}>
 
       {d.statut === 'acceptee' ? (
         <Carte className="!p-5 space-y-1.5">

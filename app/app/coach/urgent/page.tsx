@@ -38,12 +38,8 @@ export default async function Urgent() {
     }
   })();
   return (
-    <CadreCoach actif="urgent" urgents={espace.urgents}>
+    <CadreCoach actif="urgent" urgents={espace.urgents} titre="Urgent" surtitre={dateLongue(espace.jour)} phrase="ce qui ne peut pas attendre ta revue du dimanche">
       {/* Maquette validée par le coach le 08/11/2026 */}
-      <div>
-        <h1 className="text-[1.75rem] font-extrabold tracking-tight">Urgent</h1>
-        <p className="mt-1.5 text-sm text-[#5E5C78] first-letter:uppercase">{dateLongue(espace.jour)} · ce qui ne peut pas attendre ta revue du dimanche</p>
-      </div>
 
       {series > 0 && (
         <Link href="/app/coach/series-du-samedi" className="flex items-center justify-between gap-3 bg-indigo text-white rounded-[14px] p-4">

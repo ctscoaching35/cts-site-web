@@ -81,23 +81,17 @@ export default async function Chiffres({ searchParams }: { searchParams: Promise
   // Les autres mois vendus, repliés sous la période choisie.
   const autresMois = annee ? [] : [...new Set(ventes.map((v) => moisDe(v.payeLe)))].filter((m) => m !== periode).sort().reverse();
   return (
-    <CadreCoach actif="chiffres">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[1.75rem] font-extrabold tracking-tight">Chiffres</h1>
-          {/* Maquette validée par le coach le 08/11/2026 */}
-          <p className="mt-1.5 text-sm text-[#5E5C78]">Ta comptabilité : ce que les plans et les coachings ont encaissé.</p>
-        </div>
-        <nav aria-label="Période" className="inline-flex p-1 gap-1 rounded-[14px] bg-[#E6E9E1]">
-          {periodes.map(([cle, titre, href]) => (
-            <Link key={cle} href={href} aria-current={cle === periode ? 'page' : undefined}
-              className={clsx('inline-flex items-center min-h-11 px-4 rounded-[11px] text-sm',
-                cle === periode ? 'bg-white text-indigo font-extrabold shadow-sm' : 'text-[#4A4866] font-semibold')}>
-              {titre}
-            </Link>
-          ))}
-        </nav>
-      </div>
+    <CadreCoach actif="chiffres" titre="Chiffres" phrase="Ta comptabilité : ce que les plans et les coachings ont encaissé.">
+      {/* Maquette validée par le coach le 08/11/2026 */}
+      <nav aria-label="Période" className="inline-flex p-1 gap-1 rounded-[14px] bg-[#E6E9E1]">
+        {periodes.map(([cle, titre, href]) => (
+          <Link key={cle} href={href} aria-current={cle === periode ? 'page' : undefined}
+            className={clsx('inline-flex items-center min-h-11 px-4 rounded-[11px] text-sm',
+              cle === periode ? 'bg-white text-indigo font-extrabold shadow-sm' : 'text-[#4A4866] font-semibold')}>
+            {titre}
+          </Link>
+        ))}
+      </nav>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
         <div className="bg-white rounded-[14px] border border-indigo/[0.08] p-4">

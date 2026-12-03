@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AFaire from '@/components/app/AFaire';
 import CadreCoach from '@/components/app/CadreCoach';
+import { Bouton } from '@/components/app/habillage/Briques';
 import { CarteDemandes } from '@/components/app/LienDemandes';
 import { Carte, Surtitre } from '@/components/app/Ui';
 import TableauAthletes, { filtreDe } from '@/components/app/TableauAthletes';
@@ -63,18 +64,10 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
   // Sous la 9.x, la clé de l'API Nolio qui manque n'est plus dite au coach : pas de carte « Dans Nolio », une ligne au journal.
   const carteNolio = !(!nolioConfigure() && !montrerLInfra(v9, 'La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).'));
   return (
-    <CadreCoach actif="athletes" urgents={espace.urgents}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[1.75rem] font-extrabold tracking-tight">Mes athlètes</h1>
-          {/* Maquette validée par le coach le 08/11/2026 */}
-          <p className="mt-1.5 text-sm text-[#5E5C78] first-letter:uppercase">{dateLongue(jour)} · {v9 ? TEXTES_A_FAIRE.sousTitre : 'tes athlètes un par un, ceux qui t’attendent en tête'}</p>
-        </div>
-        {/* Sous la 9.x (décision 241, moment 1), « Nouveau coaché » est un seul écran ; sous la 8.x, le questionnaire d'avant. */}
-        <Link href={v9 ? '/app/coach/nouveau-coache' : '/app/coach/nouveau'} className="inline-flex items-center min-h-12 px-5 rounded-xl bg-teal text-white text-sm font-bold">
-          + Ajouter un athlète
-        </Link>
-      </div>
+    <CadreCoach actif="athletes" urgents={espace.urgents} titre="Mes athlètes" surtitre={dateLongue(jour)}
+      /* Maquette validée par le coach le 08/11/2026 ; sous la 9.x (décision 241, moment 1), « Nouveau coaché » est un seul écran ; sous la 8.x, le questionnaire d'avant. */
+      phrase={v9 ? TEXTES_A_FAIRE.sousTitre : 'tes athlètes un par un, ceux qui t’attendent en tête'}
+      action={<Bouton ton="clair" court href={v9 ? '/app/coach/nouveau-coache' : '/app/coach/nouveau'}>+ Ajouter un athlète</Bouton>}>
 
       {/* Lot A2 de l'app gratuite : une demande de coaching attend (rien tant que l'app gratuite est coupée). */}
       <CarteDemandes />

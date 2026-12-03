@@ -30,11 +30,7 @@ export default async function Demandes() {
   const v9 = await moteurEstV9().catch(() => false);
   if (demandes === null) montrerLInfra(v9, MOTS_DU_COACH.ancien.demandes.illisibles);
   return (
-    <CadreCoach actif="demandes">
-      <div>
-        <h1 className="text-[1.75rem] font-extrabold tracking-tight">Demandes de coaching</h1>
-        <p className="mt-1.5 text-sm text-[#5E5C78]">De l’app gratuite, la plus ancienne en tête. Tu appelles, puis tu acceptes ou tu classes sans suite.</p>
-      </div>
+    <CadreCoach actif="demandes" titre="Demandes de coaching" phrase="De l’app gratuite, la plus ancienne en tête. Tu appelles, puis tu acceptes ou tu classes sans suite.">
       {demandes === null ? (
         <Carte className="!p-5"><p className="text-sm text-[#9A3B2C]">{motsDuCoach(v9).demandes.illisibles}</p></Carte>
       ) : demandes.length === 0 ? (

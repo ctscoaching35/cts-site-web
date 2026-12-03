@@ -59,15 +59,11 @@ export default async function ApercuDimanche({ params }: { params: Promise<{ id:
   const { data: ecrites } = sortie ? await clientService().from('semaines_ecrites').select('donnees').eq('plan_id', id) : { data: [] };
   const nomDe = nomsDesSeances((ecrites ?? []).map((x) => lireLaSemaine(x.donnees)));
   return (
-    <CadreCoach actif="athletes">
-      <Link href={`/app/coach/plan/${id}`} className="inline-flex items-center min-h-9 text-[0.8125rem] font-bold text-teal">‹ {o.athlete.nom}</Link>
-      <div className="!mt-2">
-        <h1 className="text-[1.75rem] font-extrabold tracking-tight">Aperçu du dimanche</h1>
-        <p className="mt-1.5 text-sm text-[#5E5C78] leading-relaxed">
+    <CadreCoach actif="athletes" titre="Aperçu du dimanche" retour={{ href: `/app/coach/plan/${id}`, libelle: o.athlete.nom }}
+      phrase={<>
           {a ? `La semaine du ${dateLongue(a.lundi, true)}, ` : ''}calculée maintenant comme dimanche soir, avec ce qui est
           remonté dans Nolio. Rien n’est envoyé. Ce qui sera couru ou rempli d’ici dimanche peut encore la changer.
-        </p>
-      </div>
+      </>}>
       {erreur && <Carte className="!p-5"><p className="text-sm text-[#8A3326] font-semibold">{erreur}</p></Carte>}
       {/* L'objectif couru, sa récupération finie (décision coach du 08/11/2026) : sa suite, en lien vers sa page. */}
       {a && !sortie && <Carte className="!p-5"><p className="text-sm font-semibold">{a.suite !== undefined ? <SuiteDeLObjectif suite={a.suite} /> : a.quoi}</p></Carte>}
