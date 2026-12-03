@@ -54,13 +54,13 @@ test('séances clés : les familles du moteur, dans l’ordre des jours, avec le
     .map((c) => c.id), ['S1-lundi', 'S1-mardi'], 'rangées dans l’ordre de la semaine');
 });
 
-test('versions : sept questions en normale et en aucune séance vue, huit en fatigue (rapport Nolio du 23/11)', () => {
-  assert.equal(d.questionnaireDuDimanche({ version: 'normale', cles: CLES, accord: true }).items.length, 7);
-  assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true }).items.length, 7);
-  assert.equal(d.questionnaireDuDimanche({ version: 'fatigue', cles: CLES, accord: true }).items.length, 8);
+test('versions (361) : cinq questions en normale, six en aucune séance vue et en fatigue', () => {
+  assert.equal(d.questionnaireDuDimanche({ version: 'normale', cles: CLES, accord: true }).items.length, 5);
+  assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true }).items.length, 6);
+  assert.equal(d.questionnaireDuDimanche({ version: 'fatigue', cles: CLES, accord: true }).items.length, 6);
   // Sans séance clé écrite, la question est omise.
   assert.ok(!questions(d.questionnaireDuDimanche({ version: 'normale', cles: [] })).includes(d.QUESTION_CLES));
-  assert.equal(d.questionnaireDuDimanche({ version: 'normale', accord: true }).items.length, 6);
+  assert.equal(d.questionnaireDuDimanche({ version: 'normale', accord: true }).items.length, 4);
 });
 
 test('versions : le mot d’ouverture de chacune, en tête de la description, et la phrase de la fatigue validée par le coach', () => {
@@ -80,16 +80,17 @@ test('versions : le mot d’ouverture de chacune, en tête de la description, et
     assert.equal(d.questionnaireDuDimanche({ version, cles: CLES }).description.split('\n\n')[0], sync, `acheteur, ${version}`);
   }
   assert.equal(d.questionnaireDuDimanche({ version: 'normale', cles: CLES }).description, base);
-  // « Deux voix » (24/11/2026) : l'invitation à dire l'arrêt est « indique-le » pour l'acheteur (une forme sans invitation à échanger) et « dis-le-moi » pour le coaché ; le reste ne change pas.
+  // 361 : rien de remonté dans Nolio, il ne court pas : plus de « couru sans montre » ; « Indique » pour l'acheteur, « Dis-moi » pour le coaché.
   assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true }).description,
-    `${sync}\n\nOn n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, indique-le : depuis combien de temps et pourquoi.\n\n${d.DESCRIPTION_DE_BASE}`);
+    `${sync}\n\nAucune séance n’est remontée dans Nolio cette semaine. Indique depuis combien de temps tu ne cours plus et pourquoi.\n\n${d.DESCRIPTION_DE_BASE}`);
   assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true, coache: true }).description,
-    `${syncCoache}\n\nOn n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, dis-le-moi : depuis combien de temps et pourquoi.\n\n${d.DESCRIPTION_DE_BASE_COACHE}`);
-  // Décision 209 : sans l'accord de lecture, « et pourquoi » part, « depuis combien de temps » reste ; l'invitation (« indique-le » / « dis-le-moi ») n'est pas touchée.
+    `${syncCoache}\n\nAucune séance n’est remontée dans Nolio cette semaine. Dis-moi depuis combien de temps tu ne cours plus et pourquoi.\n\n${d.DESCRIPTION_DE_BASE_COACHE}`);
+  // Décision 209 : sans l'accord de lecture, « et pourquoi » part, « depuis combien de temps » reste.
   assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES }).description,
-    `${sync}\n\nOn n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, indique-le : depuis combien de temps.\n\n${d.DESCRIPTION_DE_BASE}`);
+    `${sync}\n\nAucune séance n’est remontée dans Nolio cette semaine. Indique depuis combien de temps tu ne cours plus.\n\n${d.DESCRIPTION_DE_BASE}`);
   assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, coache: true }).description,
-    `${syncCoache}\n\nOn n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, dis-le-moi : depuis combien de temps.\n\n${d.DESCRIPTION_DE_BASE_COACHE}`);
+    `${syncCoache}\n\nAucune séance n’est remontée dans Nolio cette semaine. Dis-moi depuis combien de temps tu ne cours plus.\n\n${d.DESCRIPTION_DE_BASE_COACHE}`);
+  assert.ok(!/montre, réponds|sans montre/.test(JSON.stringify([d.OUVERTURES, d.OUVERTURES_COACHE])), '361 : plus de « couru sans montre »');
   assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: false, coache: true }).description, d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, coache: true }).description);
   assert.ok(!/pourquoi/.test(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES }).description), 'aucun « pourquoi » sans accord');
   // Les autres versions n'ont pas cette phrase : leur ouverture ne change pas avec l'accord.
@@ -97,8 +98,8 @@ test('versions : le mot d’ouverture de chacune, en tête de la description, et
     assert.equal(d.ouvertureDe(version, true), d.ouvertureDe(version, false), version);
     assert.equal(d.questionnaireDuDimanche({ version, cles: CLES }).description, d.questionnaireDuDimanche({ version, cles: CLES, accord: true }).description, version);
   }
-  assert.equal(d.OUVERTURES.aucune_seance_vue, 'On n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, indique-le : depuis combien de temps et pourquoi.', 'avec l’accord, la phrase d’avant, sauf l’invitation (acheteur)');
-  assert.equal(d.OUVERTURES_COACHE.aucune_seance_vue, 'On n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, dis-le-moi : depuis combien de temps et pourquoi.', 'avec l’accord, la phrase d’avant, sauf l’invitation (coaché)');
+  assert.equal(d.OUVERTURES.aucune_seance_vue, 'Aucune séance n’est remontée dans Nolio cette semaine. Indique depuis combien de temps tu ne cours plus et pourquoi.', 'acheteur');
+  assert.equal(d.OUVERTURES_COACHE.aucune_seance_vue, 'Aucune séance n’est remontée dans Nolio cette semaine. Dis-moi depuis combien de temps tu ne cours plus et pourquoi.', 'coaché');
   assert.ok(!/dis-le-nous/.test(JSON.stringify([d.OUVERTURES, d.OUVERTURES_COACHE])), 'plus de « dis-le-nous »');
   for (const version of ['normale', 'fatigue']) assert.equal(d.OUVERTURES_COACHE[version], d.OUVERTURES[version], `${version} : la même pour les deux voix`);
   assert.equal(d.DESCRIPTION_DE_BASE, 'Une minute, d’ici dimanche 21 h : tes séances de la semaine prochaine sont préparées dimanche soir à partir de tes réponses.');
@@ -118,25 +119,33 @@ test('versions : le mot d’ouverture de chacune, en tête de la description, et
   assert.equal(d.HEURE_D_ENVOI, '12:00', 'vers midi, heure de Paris');
 });
 
-test('questions : l’arrêt, les deux facultatives préfixées, la liste réelle sans « Aucune », les trois d’aujourd’hui', () => {
+test('questions (361) : plus d’arrêt en normale, une douleur avec l’accord ; en aucune séance vue, la durée obligatoire et le pourquoi ; la liste réelle sans « Aucune »', () => {
   const q = d.questionnaireDuDimanche({ version: 'normale', cles: CLES, accord: true });
   const par = Object.fromEntries(q.items.map((i) => [i.question, i]));
   assert.deepEqual(questions(q), [
-    'As-tu arrêté de courir cette semaine ?',
-    'Si tu as arrêté toute la semaine : depuis combien de semaines as-tu arrêté, en tout ?',
-    'Si tu as arrêté toute la semaine : pourquoi ?',
+    'Une douleur, une blessure ou une maladie cette semaine ?',
     'Une séance clé pas faite comme prévu ?',
     'Quels jours peux-tu courir la semaine prochaine ?',
     'Combien de séances peux-tu faire par semaine ?',
     'Quel jour pour ta sortie longue ?',
   ]);
-  assert.deepEqual(par['As-tu arrêté de courir cette semaine ?'].choices.choices, ['Non', 'Quelques jours', 'Oui, toute la semaine']);
-  assert.equal(par['As-tu arrêté de courir cette semaine ?'].is_mandatory, true);
-  const semaines = par['Si tu as arrêté toute la semaine : depuis combien de semaines as-tu arrêté, en tout ?'];
-  assert.deepEqual(semaines.choices.choices, ['1', '2', '3', '4', 'Plus de 4']);
-  assert.equal(semaines.is_mandatory, false, 'facultative : une réponse oubliée ne bloque pas l’envoi');
-  assert.deepEqual(par['Si tu as arrêté toute la semaine : pourquoi ?'].choices.choices, ['Blessure', 'Maladie', 'Autre']);
-  assert.equal(par['Si tu as arrêté toute la semaine : pourquoi ?'].is_mandatory, false);
+  const signaler = par['Une douleur, une blessure ou une maladie cette semaine ?'];
+  assert.deepEqual(signaler.choices.choices, ['Non', 'Douleur ou blessure', 'Maladie']);
+  assert.equal(signaler.is_mandatory, false);
+  for (const version of ['normale', 'fatigue']) {
+    const t = questions(d.questionnaireDuDimanche({ version, cles: CLES, accord: true }));
+    assert.ok(!t.some((x) => /arrêt|ne cours-tu plus/.test(x)), `${version} : aucune question d’arrêt`);
+    assert.ok(!questions(d.questionnaireDuDimanche({ version, cles: CLES })).includes(d.QUESTION_SIGNALER), `${version} : sans accord, pas de question de santé (209)`);
+  }
+  const aucune = d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true });
+  const parA = Object.fromEntries(aucune.items.map((i) => [i.question, i]));
+  assert.deepEqual(questions(aucune).slice(0, 2), ['Depuis combien de semaines ne cours-tu plus, en tout ?', 'Pourquoi ne cours-tu plus ?']);
+  assert.deepEqual(parA['Depuis combien de semaines ne cours-tu plus, en tout ?'].choices.choices, ['1', '2', '3', '4', 'Plus de 4']);
+  assert.equal(parA['Depuis combien de semaines ne cours-tu plus, en tout ?'].is_mandatory, true, 'obligatoire : y répondre dit l’arrêt');
+  assert.deepEqual(parA['Pourquoi ne cours-tu plus ?'].choices.choices, ['Blessure', 'Maladie', 'Autre']);
+  assert.equal(parA['Pourquoi ne cours-tu plus ?'].is_mandatory, false);
+  assert.ok(!questions(aucune).includes(d.QUESTION_SIGNALER));
+  assert.ok(!questions(aucune).includes(d.QUESTION_ARRET), 'l’arrêt ne se demande plus');
   const cles = par['Une séance clé pas faite comme prévu ?'];
   assert.equal(cles.type, 'multiple_choices');
   assert.deepEqual(cles.choices.choices, ['Mardi · Seuil 1', 'Jeudi · Mécanique', 'Samedi · Sortie longue']);
@@ -287,26 +296,47 @@ test('les séances clés pas faites (« Deux voix », 24/11/2026) : la nouvelle 
 
 // ─── La cause d'un arrêt : une donnée de santé, avec l'accord de lecture seulement (décision 209, 24/11/2026) ───────────────────────
 
-test('209 : sans accord de lecture, la question de la cause n’est pas posée ; l’arrêt et sa durée le sont toujours', () => {
+test('209 : sans accord de lecture, ni la cause ni la douleur ne sont demandées ; la durée sans courir l’est toujours', () => {
   const sans = d.questionnaireDuDimanche({ version: 'normale', cles: CLES });
-  assert.ok(!questions(sans).includes(d.QUESTION_CAUSE), 'pas de « pourquoi »');
   assert.deepEqual(questions(sans), [
-    'As-tu arrêté de courir cette semaine ?',
-    'Si tu as arrêté toute la semaine : depuis combien de semaines as-tu arrêté, en tout ?',
     'Une séance clé pas faite comme prévu ?',
     'Quels jours peux-tu courir la semaine prochaine ?',
     'Combien de séances peux-tu faire par semaine ?',
     'Quel jour pour ta sortie longue ?',
   ]);
   for (const version of d.VERSIONS_DIMANCHE) {
-    assert.ok(!questions(d.questionnaireDuDimanche({ version, cles: CLES, coache: true })).includes(d.QUESTION_CAUSE), version);
-    assert.ok(!questions(d.questionnaireDuDimanche({ version, cles: CLES, accord: false })).includes(d.QUESTION_CAUSE), version);
+    for (const opts of [{ coache: true }, { accord: false }]) {
+      const t = questions(d.questionnaireDuDimanche({ version, cles: CLES, ...opts }));
+      assert.ok(!t.includes(d.QUESTION_POURQUOI) && !t.includes(d.QUESTION_CAUSE) && !t.includes(d.QUESTION_SIGNALER), version);
+    }
   }
-  // Avec l'accord : la question est là, facultative, juste après la durée.
-  const avec = d.questionnaireDuDimanche({ version: 'normale', cles: CLES, accord: true });
-  assert.equal(questions(avec).indexOf(d.QUESTION_CAUSE), questions(avec).indexOf('Si tu as arrêté toute la semaine : depuis combien de semaines as-tu arrêté, en tout ?') + 1);
-  assert.equal(avec.items.length, sans.items.length + 1, 'une seule question de plus : la cause');
-  assert.equal(avec.items.find((i) => i.question === d.QUESTION_CAUSE).is_mandatory, false);
+  const aucuneSans = questions(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES }));
+  assert.equal(aucuneSans[0], d.QUESTION_SEMAINES_SANS_COURIR, 'la durée reste sans accord');
+  // Avec l'accord : le pourquoi juste après la durée, facultatif.
+  const avec = d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true });
+  assert.equal(questions(avec).indexOf(d.QUESTION_POURQUOI), questions(avec).indexOf(d.QUESTION_SEMAINES_SANS_COURIR) + 1);
+  assert.equal(avec.items.find((i) => i.question === d.QUESTION_POURQUOI).is_mandatory, false);
+});
+
+test('361 : la lecture des nouvelles questions : la durée sans courir dit l’arrêt de la semaine ; une douleur ou une maladie part par `signaler` et sa cause, avec l’accord seulement', () => {
+  const base = [item(d.QUESTION_SEMAINES_SANS_COURIR, 1), item(d.QUESTION_POURQUOI, 0), item(Q.jours, [1, 3]), item(Q.nb, 4), item(Q.sl, 6)];
+  assert.deepEqual(d.lireReponsesDimanche(base, { version: 'aucune_seance_vue', accord: true }).reponses,
+    { version: 'aucune_seance_vue', arret: 'semaine', semaines_arret: 2, cause: 'blessure', jours: ['mardi', 'jeudi'], nb_seances: 4, jour_sl: 'dimanche' });
+  assert.deepEqual(d.lireReponsesDimanche(base, { version: 'aucune_seance_vue' }).reponses,
+    { version: 'aucune_seance_vue', arret: 'semaine', semaines_arret: 2, jours: ['mardi', 'jeudi'], nb_seances: 4, jour_sl: 'dimanche' }, 'sans accord, pas de cause');
+  // Lue avec la version « normale » (la page du coach) : la durée dit quand même l'arrêt.
+  assert.equal(d.lireReponsesDimanche(base, { version: 'normale' }).reponses.arret, 'semaine');
+  const jours = [item(Q.jours, [1, 3]), item(Q.nb, 4), item(Q.sl, 6)];
+  for (const [rangChoisi, attendu] of [[0, {}], [1, { signaler: true, cause: 'douleur' }], [2, { signaler: true, cause: 'maladie' }]]) {
+    for (const version of ['normale', 'fatigue']) {
+      const r = d.lireReponsesDimanche([item(d.QUESTION_SIGNALER, rangChoisi), ...jours], { version, accord: true }).reponses;
+      assert.deepEqual(r, { version, jours: ['mardi', 'jeudi'], nb_seances: 4, jour_sl: 'dimanche', ...attendu }, `${version}, choix ${rangChoisi}`);
+    }
+  }
+  const sansAccord = d.lireReponsesDimanche([item(d.QUESTION_SIGNALER, 1), ...jours], { version: 'normale' }).reponses;
+  assert.equal(sansAccord.signaler, undefined); assert.equal(sansAccord.cause, undefined);
+  // Sans réponse à la durée, rien n'est deviné : pas d'arrêt.
+  assert.equal(d.lireReponsesDimanche(jours, { version: 'aucune_seance_vue', accord: true }).reponses.arret, undefined);
 });
 
 test('209 : sans accord, aucune cause n’est lue ni envoyée, même si la réponse en porte une ; le reste se lit comme avant, sans rien d’illisible', () => {

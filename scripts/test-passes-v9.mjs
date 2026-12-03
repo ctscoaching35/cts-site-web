@@ -201,13 +201,13 @@ test('dimanche matin : la version vient du moteur, le questionnaire se pose pour
 
 test('209 : le point du dimanche pose la cause d’un arrêt avec l’accord de lecture, jamais sans lui ; la lecture de ses réponses suit le même accord', async () => {
   const { nolio } = F.questionnaire.requete.corps;
-  const CAUSE = 'Si tu as arrêté toute la semaine : pourquoi ?';
+  const CAUSE = 'Une douleur, une blessure ou une maladie cette semaine ?';      // 361 : en version normale, la question de santé
   for (const accordLecture of [true, false]) {
     const { c, j } = contexte({ echanges: [F.trame, F.questionnaire], etat: apres2(), derniere: SEMAINE_DEUX(), nolio, accordLecture });
     await passes.poserLeQuestionnaireDuDimanche(c, DIMANCHE);
     assert.equal(j.quiz[0][0].items.some((i) => i.question === CAUSE), accordLecture, `accord ${accordLecture}`);
-    // Le coaché a de plus sa question ouverte au bout : 8 avec l'accord, 7 sans (7 et 6 pour un acheteur) ; la cause est la seule question de différence.
-    assert.equal(j.quiz[0][0].items.length, accordLecture ? 8 : 7);
+    // Le coaché a de plus sa question ouverte au bout : 6 avec l'accord, 5 sans ; la question de santé est la seule différence.
+    assert.equal(j.quiz[0][0].items.length, accordLecture ? 6 : 5);
     for (const coache of [true, false]) {
       const x = contexte({ echanges: [F.trame, F.questionnaire], etat: apres2(), derniere: SEMAINE_DEUX(), nolio, accordLecture, coache });
       await passes.poserLeQuestionnaireDuDimanche(x.c, DIMANCHE);

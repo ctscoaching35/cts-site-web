@@ -64,15 +64,15 @@ function monde({ accords = ['usr_a'], resultats = {} } = {}) {
 }
 const poses = (chemin) => globalThis.__appels.filter(([, c]) => c === chemin).map(([, , corps]) => corps);
 
-test('le dimanche matin : le même point, pour ceux à la main, profil en attente compris ; la cause d’un arrêt avec l’accord seulement ; posé une fois', async () => {
+test('le dimanche matin : le même point, pour ceux à la main, profil en attente compris ; la question de santé avec l’accord seulement (361 : plus d’arrêt) ; posé une fois', async () => {
   const fiches = monde();
   await m.poserLesPointsALaMain(DIMANCHE);
   const quiz = poses('planned/quizzes/');
   // La fiche dont le profil attend le reçoit aussi (le coach, 30/11/2026, « A »).
   assert.deepEqual(quiz.map((q) => [q.athletes[0], q.name, q.date_start, q.hour_start]), ['usr_a', 'usr_b', 'usr_attente'].map((u) => [u, 'Ton point du dimanche', DIMANCHE, '12:00']));
   const questions = (q) => q.items.map((i) => i.question).join('|');
-  assert.ok(/arrêt/i.test(questions(quiz[0])) && /cause|Pourquoi/i.test(questions(quiz[0])));
-  assert.equal(quiz[0].items.length, quiz[1].items.length + 1, 'sans accord, la cause ne se pose pas');
+  assert.ok(!/arrêt/i.test(questions(quiz[0])) && /douleur, une blessure ou une maladie/.test(questions(quiz[0])));
+  assert.equal(quiz[0].items.length, quiz[1].items.length + 1, 'sans accord, la question de santé ne se pose pas');
   assert.ok(!/séances? clés?|pas faite/i.test(questions(quiz[0])), 'rien n’est écrit pour lui : pas de question de séance clé');
   assert.deepEqual(fiches[0].questionnaires.point, { jour: DIMANCHE, nolio_id: 'pqz_usr_a' });
   assert.equal(fiches[0].questionnaires.hooper, 'h_a', 'le reste de la fiche reste');
@@ -104,15 +104,14 @@ test('chaque soir, ses signaux avec son accord seulement', async () => {
   assert.deepEqual(globalThis.__signaux, ['usr_a']);
 });
 
-test('sa page : sa dernière réponse, l’arrêt, ses jours ; la cause avec l’accord seulement ; un mot signalé, jamais recopié', async () => {
+test('sa page : sa dernière réponse, la douleur signalée, ses jours ; la cause avec l’accord seulement ; un mot signalé, jamais recopié', async () => {
   const { questionnaireDuDimanche } = await charge('dimancheV9');
   const { QUESTION_OUVERTE } = await charge('questionnaireSamedi');
   const q = questionnaireDuDimanche({ version: 'normale', coache: true, accord: true }).items;
-  const repondu = q.map((i) => ({ question: i.question, value: /arrêter|arrêté/i.test(i.question) && i.choices?.choices.includes('Quelques jours') ? 'Quelques jours'
-    : i.choices?.choices.includes('Blessure') ? 'Blessure' : i.question === QUESTION_OUVERTE ? 'Mon genou tire un peu' : i.type === 'number' ? 3 : i.type === 'multiple_choices' ? ['Mardi', 'Jeudi'] : i.choices?.choices.includes('Jeudi') ? 'Jeudi' : null }));
+  const repondu = q.map((i) => ({ question: i.question, value: i.choices?.choices.includes('Douleur ou blessure') ? 'Douleur ou blessure' : i.question === QUESTION_OUVERTE ? 'Mon genou tire un peu' : i.type === 'number' ? 3 : i.type === 'multiple_choices' ? ['Mardi', 'Jeudi'] : i.choices?.choices.includes('Jeudi') ? 'Jeudi' : null }));
   monde({ resultats: { usr_a: [{ id: 'r', name: 'Ton point du dimanche', quiz_planned: 'pqz_usr_a', date_start: `${DIMANCHE}T15:00:00`, items: repondu }] } });
   const lu = await lireSonPoint('usr_a', true, 'pqz_usr_a', DIMANCHE);
-  assert.deepEqual([lu.date, lu.reponses.arret, lu.reponses.cause, lu.reponses.nb_seances, lu.reponses.jour_sl, lu.mot], [DIMANCHE, 'quelques_jours', 'blessure', 3, 'jeudi', true]);
+  assert.deepEqual([lu.date, lu.reponses.arret, lu.reponses.signaler, lu.reponses.cause, lu.reponses.nb_seances, lu.reponses.jour_sl, lu.mot], [DIMANCHE, undefined, true, 'douleur', 3, 'jeudi', true]);
   assert.ok(!JSON.stringify(lu).includes('genou'), 'le texte du mot se lit dans Nolio');
   assert.equal((await lireSonPoint('usr_a', false, 'pqz_usr_a', DIMANCHE)).reponses.cause, undefined);
   assert.equal(await lireSonPoint('usr_z', true, null, DIMANCHE), null);

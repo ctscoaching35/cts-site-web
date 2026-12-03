@@ -55,7 +55,8 @@ test('le point de santé : « Arrêt signalé » dans la liste, la page à son p
 });
 
 test('tous les coachés : automatique d’après la base, à la main lus dans Nolio (posés ces 7 jours) ; une lecture muette ne casse rien', async () => {
-  const arretQuestion = questionnaireDuDimanche({ version: 'normale', coache: true }).items.find((i) => i.choices?.choices.includes('Oui, toute la semaine')).question;
+  // 361 : l'arrêt se dit par la durée sans courir, dans la version « aucune séance vue ».
+  const arretQuestion = questionnaireDuDimanche({ version: 'aucune_seance_vue', coache: true }).items.find((i) => i.choices?.choices.includes('Plus de 4')).question;
   const reponse = (usr, valeur) => ({ id: `r_${usr}`, name: 'Ton point du dimanche', quiz_planned: `pqz_${usr}`, date_start: '2026-11-29', items: [{ question: arretQuestion, value: valeur }] });
   const tables = {
     coaching: [{ plan_id: 'p1', athlete_id: 'auto' }, { plan_id: 'p2', athlete_id: 'reparti' }],
@@ -69,7 +70,7 @@ test('tous les coachés : automatique d’après la base, à la main lus dans No
     q.then = (oui, non) => Promise.resolve({ data: tables[table].filter((l) => filtres.every((f) => f(l))), error: null }).then(oui, non);
     return q;
   };
-  Object.assign(globalThis, { __lus: [], __resultats: { usr_main: [reponse('usr_main', 'Oui, toute la semaine')] } });
+  Object.assign(globalThis, { __lus: [], __resultats: { usr_main: [reponse('usr_main', '2')] } });
   const a = (id, plus = {}) => ({ id, usr: `usr_${id}`, coache: true, aLaMain: false, accord: true, ...plus });
   const arrets = await arretsDitsAuPoint({ from: requete }, [a('auto'), a('reparti'), a('main', { aLaMain: true }), a('muet', { aLaMain: true }), a('jamais', { aLaMain: true }), a('vieux', { aLaMain: true }),
     a('plan', { coache: false })], AUJOURDHUI);

@@ -194,13 +194,14 @@ test('le dimanche matin : le moteur choisit la version d’après ce que Nolio m
     derniere: F['semaine-2'].reponse.semaine, accord: true });
   assert.equal(q.version, 'normale');
   assert.ok(q.cles.length >= 1 && q.cles.every((c) => /^S2-/.test(c.id)), 'les séances clés de la semaine 2, par leur identifiant');
-  assert.equal(q.quiz.items.length, 7, 'avec l’accord de lecture : arrêt, semaines d’arrêt, cause, séance clé, jours, nombre, sortie longue');
-  // Décision 209 : sans l'accord, la cause (donnée de santé) n'est pas posée ; le reste du questionnaire est le même.
+  assert.equal(q.quiz.items.length, 5, 'avec l’accord de lecture (361) : douleur, séance clé, jours, nombre, sortie longue');
+  // Décision 209 : sans l'accord, la question de santé n'est pas posée ; le reste du questionnaire est le même.
   const sans = await chaine.preparerLeQuestionnaire(moteurRejoue(TRAME, F.questionnaire), { parametres: PARAMETRES, lundiASuivre: LUNDI_3, etat: apresSemaine2(), nolio: NOLIO_2,
     derniere: F['semaine-2'].reponse.semaine });
-  assert.equal(sans.quiz.items.length, 6);
-  assert.ok(!sans.quiz.items.some((i) => i.question === 'Si tu as arrêté toute la semaine : pourquoi ?'));
-  assert.deepEqual(sans.quiz.items.filter((i) => i.question !== 'Si tu as arrêté toute la semaine : pourquoi ?'), q.quiz.items.filter((i) => i.question !== 'Si tu as arrêté toute la semaine : pourquoi ?'));
+  const SANTE = 'Une douleur, une blessure ou une maladie cette semaine ?';
+  assert.equal(sans.quiz.items.length, 4);
+  assert.ok(!sans.quiz.items.some((i) => i.question === SANTE));
+  assert.deepEqual(sans.quiz.items, q.quiz.items.filter((i) => i.question !== SANTE));
   assert.equal(q.quiz.name, 'Ton point du dimanche');
   assert.ok(q.quiz.items.some((i) => i.question.startsWith('Une séance clé pas faite')));
 });

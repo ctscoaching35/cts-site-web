@@ -45,14 +45,18 @@ test('sous le 9.0, qui ne rend pas les champs, rien ne change', () => {
 });
 
 test('posées avec l’accord seulement, facultatives ; sous condition tant que la semaine n’est pas sans course', () => {
+  // 361 : un arrêt ne se dit plus que dans la version « aucune séance vue » : le feu vert « si tu as arrêté pour une blessure » n'est posé que là, après le pourquoi.
+  const sansSeance = (o) => d.questionnaireDuDimanche({ version: 'aucune_seance_vue', accord: true, ...o });
+  const avantA = questions(sansSeance({}));
+  const sousA = sansSeance({ reprise: repris() });
+  assert.deepEqual(questions(sousA).filter((q) => !avantA.includes(q)), [d.QUESTION_FEU_VERT_SI_BLESSURE]);
+  assert.equal(questions(sousA).indexOf(d.QUESTION_FEU_VERT_SI_BLESSURE), questions(sousA).indexOf(d.QUESTION_POURQUOI) + 1);
   const point = (o) => d.questionnaireDuDimanche({ version: 'normale', accord: true, ...o });
   const avant = questions(point({}));
-  const sous = point({ reprise: repris() });
-  assert.deepEqual(questions(sous).filter((q) => !avant.includes(q)), [d.QUESTION_FEU_VERT_SI_BLESSURE]);
-  assert.equal(questions(sous).indexOf(d.QUESTION_FEU_VERT_SI_BLESSURE), questions(sous).indexOf(d.QUESTION_CAUSE) + 1);
+  assert.deepEqual(questions(point({ reprise: repris() })).filter((q) => !avant.includes(q)), [], 'en normale, pas de feu vert sous condition : il court');
   assert.deepEqual(questions(point({ reprise: repris({ feuVert: true }) })).filter((q) => !avant.includes(q)), [d.QUESTION_FEU_VERT]);
   const echelle = point({ reprise: repris({ douleur: true }) });
-  assert.deepEqual(questions(echelle).filter((q) => !avant.includes(q)), [d.QUESTION_FEU_VERT_SI_BLESSURE, d.QUESTION_REPRISE]);
+  assert.deepEqual(questions(echelle).filter((q) => !avant.includes(q)), [d.QUESTION_REPRISE]);
   assert.ok(echelle.items.filter((i) => !avant.includes(i.question)).every((i) => i.is_mandatory === false));
   const tout = repris({ feuVert: true, douleur: true });
   assert.deepEqual(d.questionnaireDuDimanche({ version: 'normale', reprise: tout }), d.questionnaireDuDimanche({ version: 'normale' }), 'sans accord : jamais');
