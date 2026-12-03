@@ -871,3 +871,27 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 .champ > label, .champ > legend { padding: 0; }
 .champ > .aide { font-weight: 400; }
 
+/* Famille 3 (03/12/2026), l'espace du coach : son menu dans le bandeau, le titre et l'action de la page côte à côte, des pages larges et denses. */
+.heroTop.coach { flex-wrap: wrap; row-gap: 6px; }
+.menuCoach { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; order: 3; flex: 1 1 100%; min-width: 0; }
+.menuCoach a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; color: var(--sur-indigo-discret); font-size: var(--t-detail); font-weight: 700; white-space: nowrap; }
+.menuCoach a[aria-current="page"] { background: var(--verre); border-color: var(--verre-bord); color: var(--blanc); }
+.menuCoach .compte, .rang .compte { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--menthe); color: var(--indigo); font-size: var(--t-note); font-weight: 800; font-variant-numeric: tabular-nums; }
+.teteCoach { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.teteCoach > .heroTxt { flex: 1 1 320px; min-width: 0; }
+.teteCoach > .teteAction { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 20px; }
+.heroTxt .lienClair { align-self: flex-start; margin-bottom: 2px; }
+.heroTxt .sous { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.corps.outil { color: var(--indigo); }
+.rang.fine { min-height: 56px; padding: 10px 16px; font-size: var(--t-texte); font-weight: 700; color: var(--indigo); }
+.rang.fine > span:first-child { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.attente { border-radius: var(--rayon); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
+@media (hover: hover) { .menuCoach a:hover { color: var(--blanc); } }
+@media (min-width: 640px) {
+  .menuCoach { order: 0; flex: 0 1 auto; margin-left: auto; }
+}
+@media (min-width: 1024px) {
+  .teteCoach > .teteAction { padding: 0 16px; }
+  .corps.outil { padding-top: 22px; }
+}
+.teteCoach .heroTxt p::first-letter { text-transform: uppercase; }
