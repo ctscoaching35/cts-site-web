@@ -94,7 +94,7 @@ export function GraphiqueCharge({ realises, courses = [], axe }: { realises: Rea
     <TitreSection titre="Ta charge d’entraînement" />
     <Carte className="space-y-2.5">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-[1.625rem] font-extrabold text-indigo">{Math.round(derniere.charge_faite).toLocaleString('fr-FR')}</span>
+        <span className="text-t-bande font-extrabold text-indigo">{Math.round(derniere.charge_faite).toLocaleString('fr-FR')}</span>
         <span className="text-xs text-gris">{laSemaine(derniere.lundi, derniere.numero)}</span>
       </div>
       {/* Un repère pour un nombre sans unité (AT5, décision coach du 04/11/2026) : l'écart à sa moyenne, la seule
@@ -172,7 +172,7 @@ export function GraphiqueVolume({ barres }: { barres: Barre[] }) {
     <Carte className="space-y-2.5">
       {passee && (
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="text-[1.625rem] font-extrabold text-indigo">{enHeures(passee.faite ?? 0)}</span>
+          <span className="text-t-bande font-extrabold text-indigo">{enHeures(passee.faite ?? 0)}</span>
           <span className="text-xs text-gris">{laSemaine(passee.lundi, passee.numero)}, sur {enHeures(passee.prevue)} prévues</span>
         </div>
       )}
@@ -254,7 +254,7 @@ export function GraphiqueHooper({ points, axe, aLaMain = false }: { points: Poin
     <TitreSection titre="Ta forme du dimanche (Hooper)" />
     <Carte className="space-y-2.5">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-[1.625rem] font-extrabold text-indigo">{dernier.valeur}</span>
+        <span className="text-t-bande font-extrabold text-indigo">{dernier.valeur}</span>
         <span className="text-xs text-gris">
           {laSemaine(dernier.lundi, dernier.numero)}{dernier.zone !== null ? (auDessus(dernier) ? ' · au-dessus de ta zone habituelle' : ' · dans ta zone habituelle') : ''}
         </span>

@@ -183,7 +183,7 @@ function SansRetouche({ c }: { c: ChiffresCoaching['sansRetouche'] }) {
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="text-[2.5rem] leading-none font-extrabold tabular-nums">{pourcent(d.part as number)}</span>
+            <span className="text-t-accueil leading-none font-extrabold tabular-nums">{pourcent(d.part as number)}</span>
             {ecart !== null ? (
               <span className={clsx('text-sm font-bold', ecart > 0 ? 'text-vert' : ecart < 0 ? 'text-danger' : 'text-gris')}>
                 {ecart > 0 ? '↑' : ecart < 0 ? '↓' : '='} {ecart > 0 ? '+' : ecart < 0 ? '−' : ''}{Math.abs(ecart)} point{Math.abs(ecart) > 1 ? 's' : ''}
