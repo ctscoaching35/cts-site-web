@@ -10,7 +10,9 @@ import { Partie, Puces, Tableau } from '../Texte';
 import { Carte, LIEN, Surtitre } from '../Ui';
 import EnTeteCourse, { sousTitreDeCourse } from '../EnTeteCourse';
 import { Demonstration } from '../EnTeteApp';
+import clsx from 'clsx';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
+import { TitreSection } from '../habillage/Briques';
 import s from '../habillage/habillage.module.css';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { lien, type Contexte } from '@/lib/app/contexte';
@@ -28,7 +30,6 @@ import type { Strategie } from '@/lib/app/strategie';
 // du gratuit que le plan n'a pas (le type de la course, la grille de l'effort du jour J) vient de POST /v1/course-libre, appelé
 // d'ici côté serveur (lib/app/coursePlan.ts) : s'il échoue ou tarde, le bloc ne s'affiche pas et le reste s'affiche ; chaque bloc
 // attend la réponse sans retenir les autres (Suspense). Rien d'inventé : un bloc sans donnée ne s'affiche pas.
-const titreDeSection = 'pt-3 text-t-section font-extrabold text-indigo tracking-tight scroll-mt-20';
 type Moteur = Promise<ReponseCourseLibre | null>;
 
 async function BlocType({ moteur }: { moteur: Moteur }) {
@@ -76,7 +77,7 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
           <span className="block text-t-sur font-bold tracking-[0.14em] uppercase text-white/80 mb-1">Semaine de course</span>
           <h2 className="font-bold text-t-carte">{j.titre}</h2>
         </div>
-      ) : <h2 className={titreDeSection}>{j.titre}</h2>}
+      ) : <TitreSection titre={j.titre} />}
       <Suspense fallback={null}><BlocEffort moteur={moteur} /></Suspense>
       <Partie titre={j.nutrition.titre}>
         <StrategieCourse lignes={j.nutrition.lignes as [string, string][]} href={calculateur} fiche={fiche} ultra={Boolean(j.fiche_ultra)}
@@ -86,14 +87,17 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
   );
 
   return (
-    <Page className={s.etroite}>
+    <Page>
       <Bandeau accueil={lien('/app', ctx)} retour={{ href: lien('/app/courses', ctx), libelle: 'Tes courses' }}>
         <Titre surtitre={aVenir ? 'Ton dossier de course · objectif majeur' : 'Ton dossier de course'} titre={plan.course.nom}>
           <p>{sousTitreDeCourse(plan.ta_course.lignes)}</p>
         </Titre>
       </Bandeau>
       {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
-      <Corps>
+      {/* Trame, §5 (famille 4) : sur ordinateur, ses chiffres et sa place dans la préparation à droite (ils restent à l'écran), ce qui se
+          lit à gauche ; sur téléphone, l'ordre d'avant. */}
+      <Corps className={clsx(s.avecCote, s.coteDevant, s.suit)}>
+      <aside className={s.cote}>
       <EnTeteCourse surtitre="" nom={plan.course.nom} lignes={plan.ta_course.lignes} sansTitre />
 
       {/* Ce que le plan ajoute : sa place dans la préparation, et le chemin vers le jour J. */}
@@ -112,6 +116,8 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
           </div>
         </Carte>
       )}
+      </aside>
+      <div className={s.principal}>
 
       {semaineDeCourse && jourJ}
 
@@ -146,7 +152,7 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
         </Partie>
       )}
 
-      <h2 className={titreDeSection}>{d.titre}</h2>
+      <TitreSection titre={d.titre} />
       <Partie titre={d.physio.titre}>
         <Puces puces={d.physio.puces.map(enMotsDeCoureur)} />
       </Partie>
@@ -164,6 +170,7 @@ export default function DossierObjectif({ ctx, demande, strategie, calculateur, 
       {!semaineDeCourse && jourJ}
 
       <Suspense fallback={null}><BlocPartager moteur={moteur} plan={plan} /></Suspense>
+      </div>
       </Corps>
     </Page>
   );
