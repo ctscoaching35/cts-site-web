@@ -878,7 +878,7 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 .menuCoach a[aria-current="page"] { background: var(--verre); border-color: var(--verre-bord); color: var(--blanc); }
 .menuCoach .compte, .rang .compte { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--menthe); color: var(--indigo); font-size: var(--t-note); font-weight: 800; font-variant-numeric: tabular-nums; }
 .teteCoach { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
-.teteCoach > .heroTxt { flex: 1 1 320px; min-width: 0; }
+.teteCoach > .heroTxt { flex: 1 1 440px; min-width: 0; }
 .teteCoach > .teteAction { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 20px; }
 .heroTxt .lienClair { align-self: flex-start; margin-bottom: 2px; }
 .heroTxt .sous { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
