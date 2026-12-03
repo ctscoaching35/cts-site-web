@@ -277,7 +277,7 @@ test('« Urgent » sous la 9.x renvoie à « Mes athlètes » avant de rien lire
   assert.ok(garde < u.indexOf('await equipeNolio()') && garde < u.indexOf('await espaceDuCoach('), 'avant toute lecture');
   assert.ok(!/try \{[^}]*redirect\(/.test(u), 'redirect() lève son exception : jamais dans un try');
   // La page de la 8.x : ses quatre groupes, ses boutons, son « Réglé », ses messages.
-  for (const mot of ['<h1 className="text-[1.75rem] font-extrabold tracking-tight">Urgent</h1>', 'Rien d’urgent aujourd’hui.', '<Geste r={point} />', '<Regle cles={[point.cle]} />',
+  for (const mot of ['titre="Urgent"', 'Rien d’urgent aujourd’hui.', '<Geste r={point} />', '<Regle cles={[point.cle]} />',
     'ce qui ne peut pas attendre ta revue du dimanche', 'reprises de 20 h et 22 h', 'la migration']) assert.ok(u.includes(mot), mot);
 });
 
