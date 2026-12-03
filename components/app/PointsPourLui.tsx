@@ -15,20 +15,36 @@ import { motsDuCoach } from '@/lib/app/motsDuCoach';
 // d'avant. accordRecu : « Accord reçu », le geste de l'accord de lecture, quand son compte Nolio est associé.
 // Les phrases des étapes de l'entrée (le rappel du départ) se lisent en mots du coach, sans « Hooper » (lib/app/motsDuCoach.ts, décision 220 du coach, 24/11/2026) : ce composant est celui de la 9.x.
 // attend : sa ligne de « Mes athlètes » demande un geste (un manque sur sa carte, un objectif à lancer…) : sans ligne ici, rien ne s'affiche, jamais « Rien à faire » (relecture du 25/11/2026).
-export default function PointsPourLui({ lignes, accordRecu, attend = false }: { lignes: LigneAFaire[]; accordRecu?: () => Promise<void>; attend?: boolean }) {
+// PAGE ÉPURÉE (03/12/2026, plan validé par le coach : « Oui, avec A ») : la seule zone ambre de la page. Ses points d'aujourd'hui, puis « À contacter » (lib/app/identiteAthlete.ts,
+// signauxAContacter) et « À compléter » (champsManquants, chaque libellé mène à sa ligne de « Ce qui fait tourner le moteur ») ; rien du tout s'il n'y a rien.
+export type ChampDuDossier = { cle: string; libelle: string; ancre: string };
+export default function PointsPourLui({ lignes, accordRecu, contacter = [], manques = [] }: {
+  lignes: LigneAFaire[]; accordRecu?: () => Promise<void>; contacter?: { cle: string; texte: string }[]; manques?: ChampDuDossier[];
+}) {
   const t = TEXTES_PAGE_ATHLETE;
   const enMots = motsDuCoach(true).enMots;
   const n = lignes.length;
   const ligne = 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07] scroll-mt-6';
   const geste = `${BOUTON_POINT} bg-blanc text-indigo border border-indigo/20 hover:bg-creme`;
-  if (n === 0 && attend) return null;
+  if (n + contacter.length + manques.length === 0) return null;
   return (
     <section className={h.groupe}>
     {/* Trame, famille 3 : le titre de la section porte le nombre de points ; la carte ne le redit pas. */}
     <TitreSection titre={t.aFaire} droite={n > 0 ? <span className={h.mq}>{n}</span> : null} />
-    <Carte id="a-faire" className="!p-5 !py-2 scroll-mt-6">
-      {n === 0 ? <p className="py-2 text-sm text-vert font-semibold">{t.rienAFaire}</p> : (
-        <ul>
+    <Carte id="a-faire" className="!p-5 !py-2 scroll-mt-6 !bg-ambre-fond !border-ambre-bord">
+      {contacter.length > 0 && (
+        <p className={clsx(ligne, 'text-sm font-semibold text-indigo')}>{t.aContacter} : {contacter.map((x) => x.texte).join(' · ')}</p>
+      )}
+      {manques.length > 0 && (
+        <div className="py-3 border-t first:border-t-0 border-indigo/[0.07]">
+          <p className="text-sm font-semibold text-indigo">{t.aRemplir}</p>
+          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+            {manques.map((m) => <li key={m.cle}><a href={`#${m.ancre}`} className="text-sm font-bold text-indigo underline underline-offset-[3px]">{m.libelle}</a></li>)}
+          </ul>
+        </div>
+      )}
+      {n > 0 && (
+        <ul className={clsx(contacter.length + manques.length > 0 && 'border-t border-indigo/[0.07]')}>
           {lignes.map((l) => (l.type === 'point' ? (
             <li key={l.point.cle} className={ligne}>
               <p className="min-w-0 flex-[1_1_300px] text-sm text-gris leading-snug">

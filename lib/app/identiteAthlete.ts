@@ -92,6 +92,29 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
   ];
 }
 
+// « CE QUI FAIT TOURNER LE MOTEUR » (page d'un athlète épurée, 03/12/2026, sous la 9.x) : seulement ce que le moteur lit, chaque valeur une fois, avec sa date et son auteur.
+// Les lignes de « Ce qui change peu » sans ce que le moteur ne lit pas d'ici (sa semaine de départ, son volume et sa plus longue sortie déclarés : gardés dans le dossier et dans
+// le formulaire « Modifier »), puis sa course objectif : date, distance, D+, chrono, trace (le D+ et la trace, sur une course de trail seulement).
+export type CourseMoteur = CourseIdentite & { dplus_m?: string; trace?: boolean; route?: boolean };
+export const CLES_HORS_MOTEUR = ['depart', 'volume_hebdo_actuel', 'sortie_longue_actuelle', 'dimanche'] as const;
+export function blocMoteur(d: DossierLu, profil: Record<string, string | string[]>, indice: string | null, titres: TitresTests = TITRES_TESTS, course: CourseMoteur | null = null): LigneIdentite[] {
+  const hors = new Set<string>(CLES_HORS_MOTEUR);
+  const coureur = blocPeuChange(d, profil, indice, titres).filter((l) => !hors.has(l.cle));
+  const modif = course ? texteCourseModifiee(course.modifiee) : '';
+  const lu = (cle: string, libelle: string, valeur: string | null): LigneIdentite => ({ cle, libelle, valeur: valeur && valeur.trim() ? valeur : null, modif: valeur && valeur.trim() ? modif : '' });
+  const laCourse = course ? [course.nom, course.date && dateLongue(course.date, true)].filter(Boolean).join(' · ') : null;
+  return [
+    ...coureur,
+    { cle: 'course', libelle: 'Course objectif', valeur: laCourse, modif, note: laCourse ? 'Lue dans son plan en cours' : undefined },
+    ...(course ? [
+      lu('course_distance', 'Distance', course.distance_km ? `${course.distance_km} km` : null),
+      ...(course.route ? [] : [lu('course_dplus', 'D+', course.dplus_m ? `${course.dplus_m} m` : null)]),
+      lu('course_chrono', 'Chrono visé', course.chrono || null),
+      ...(course.route ? [] : [lu('course_trace', 'Trace GPX', course.trace ? 'Donnée' : null)]),
+    ] : []),
+  ];
+}
+
 // « À compléter » : les infos manquantes du dossier, en clair, chacune avec l'ancre de sa ligne dans la carte (id « identite-<cle> »).
 // profil : celui que la page lit (sa fiche, sinon son dernier objectif) ; sans lui, celui du dossier. course : sa course objectif lue du plan en cours
 // (demandée seulement à un coaché, pas à un plan acheté). Le tapis ne se demande que tant que le profil n'est pas commencé (sans côte, ni tapis).

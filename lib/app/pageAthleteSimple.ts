@@ -31,6 +31,11 @@ export const TEXTES_PAGE_ATHLETE = {
   // (a) Le titre et la ligne « rien » sont ceux de la page d'avant ; le reste est nouveau.
   aFaire: 'À faire pour lui',
   rienAFaire: 'Rien à faire pour lui pour l’instant.',
+  aContacter: 'À contacter',
+  aRemplir: 'À compléter',
+  // Le titre de la carte, choisi par le coach (page épurée, 03/12/2026) : pour lui seul, d'où le mot « moteur » (il n'est pas dans les textes de la carte, lib/app/carteSavoir.ts).
+  moteur: 'Ce qui fait tourner le moteur',
+  notes: 'Ses notes',
   nolio: 'Son compte Nolio n’est pas associé.',
   accord: 'Son accord de lecture n’est pas reçu.',
   accordSous: 'Envoie-lui le message d’accord dans Nolio. Quand il répond oui, clique sur « Accord reçu ».',

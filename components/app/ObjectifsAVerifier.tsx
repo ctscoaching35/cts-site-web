@@ -21,13 +21,13 @@ export type LigneObjectif = { planId: string; nom: string; date: string; princip
 
 const GESTE = 'inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert bg-blanc text-vert text-t-detail font-bold';
 
-// plat : rendu dans la carte « Ce que j'ai besoin de savoir » (décision 241 : « Ses courses »), sans carte autour.
+// plat : sous la 9.x, dans la carte de « Ses objectifs » de la page épurée (03/12/2026), sous le titre de section : « Toutes ses courses, dans l'ordre ».
 export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = false }: { athleteId: string; lignes: LigneObjectif[]; jour: string; plat?: boolean }) {
   const t = TEXTES_PAGE_ATHLETE;
   // La carte d'avant, ou, dans la carte unique, une simple section : la même adresse « ses-objectifs ».
   const Boite = plat ? 'div' : Carte;
   return (
-    <Boite id="ses-objectifs" className={plat ? 'space-y-3 pt-4 border-t border-indigo/[0.12] scroll-mt-6' : '!p-5 space-y-3 scroll-mt-6'}>
+    <Boite id="ses-objectifs" className={plat ? 'space-y-3 scroll-mt-6' : '!p-5 space-y-3 scroll-mt-6'}>
       <div className="flex flex-wrap justify-between items-center gap-3">
         {plat ? <h3 className="text-sm font-extrabold text-indigo">{TEXTES_COURSES.toutes}</h3> : <Surtitre>{t.objectifs}</Surtitre>}
         {/* Deux entrées (décision coach du 23/10/2026) : le trail ou la route (10 km, semi, marathon). */}
@@ -49,14 +49,16 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
               {o.details && <span className="block text-t-note text-gris">{o.details}</span>}
               {o.verif ? (
                 <span className={clsx('mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ',
-                  o.verif.complet ? 'bg-sauge text-vert-fonce' : 'bg-ambre-fond text-ambre-texte')}>
+                  // Page épurée (03/12/2026, `plat`) : une seule zone ambre sur la page, « À faire pour lui » ; le repère reste, sans ambre.
+                  o.verif.complet ? 'bg-sauge text-vert-fonce' : plat ? 'bg-creme text-indigo' : 'bg-ambre-fond text-ambre-texte')}>
                   <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
                 </span>
               ) : <span className="block text-t-note text-gris">{t.envoyeEnEntier}</span>}
             </span>
             <span aria-hidden>›</span>
           </span>
-          {o.verif && (
+          {/* Page épurée (`plat`) : ces valeurs sont dans « Ce qui fait tourner le moteur » (sa semaine, choix A, ne s'affiche plus) ; chaque info à un seul endroit. */}
+          {o.verif && !plat && (
             <span className="block text-t-note text-gris leading-relaxed">
               {o.verif.items.map((i, k) => (
                 <span key={i.cle}>

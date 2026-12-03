@@ -56,7 +56,7 @@ const appeler = async (geste: () => Promise<EtatCoach>): Promise<{ ok: boolean; 
 };
 
 export default function CarteSavoir({
-  athleteId, nom, email, aujourdhui, repere, complet, manquants, valeurs, niveau, objectif, reperes, allures, aideDuTest, aideDesReperes, titreDesZones, zonesEtStyle = null, courses = null,
+  athleteId, titre, nom, email, aujourdhui, manquants, valeurs, niveau, objectif, reperes, allures, aideDuTest, aideDesReperes, lecture = null, plusDeReperes = null,
 }: {
   athleteId: string; nom: string; email: string; aujourdhui: string;
   // Le repère en tête et les champs qui manquent (lib/app/pageAthleteSimple.ts, etatDeLaCarte).
@@ -64,9 +64,13 @@ export default function CarteSavoir({
   valeurs: ValeursDeLaCarte; niveau: string; objectif: ObjectifDeLaCarte | null;
   // Ses repères tels que la page les dit : FC au seuil 1, vitesse critique, FC au seuil 2 ; les deux allures telles qu'elles sont gardées.
   reperes: Repere[]; allures: { vs1: string | null; vc: string | null };
-  aideDuTest: string; aideDesReperes: string; titreDesZones: string; zonesEtStyle?: React.ReactNode;
-  // « Ses courses » : toutes, dans l'ordre (components/app/ObjectifsAVerifier.tsx, en `plat`), sous le formulaire : elles ont leurs propres formulaires.
-  courses?: React.ReactNode;
+  aideDuTest: string; aideDesReperes: string;
+  // PAGE ÉPURÉE (03/12/2026) : la lecture (chaque valeur avec « modifié le … par lui / par toi », lib/app/identiteAthlete.ts, blocMoteur), au-dessus du seul bouton « Modifier » ;
+  // plusDeReperes : dans le volet, ses quatre repères allure au seuil 1 comprise (components/app/FormulaireValeurs.tsx), que ce formulaire ne modifie pas.
+  // Ses courses, ses zones et son style ont quitté la carte : « Ses objectifs » plus bas, « Réglages ».
+  lecture?: React.ReactNode; plusDeReperes?: React.ReactNode;
+  // Son titre, « Ce qui fait tourner le moteur » (TEXTES_PAGE_ATHLETE.moteur), donné par la page : ce composant du navigateur ne lit pas lib/app/pageAthleteSimple.ts (il tire du serveur).
+  titre: string;
 }) {
   const t = TEXTES_CARTE;
   const router = useRouter();
@@ -76,7 +80,7 @@ export default function CarteSavoir({
   const [cleGpx, setCleGpx] = useState(0);
   const [enCours, setEnCours] = useState(false);
   const [messages, setMessages] = useState<Ligne[]>([]);
-  const [ouverte, setOuverte] = useState(!complet);
+  const [ouverte, setOuverte] = useState(false);
   const v = { ...valeurs, ...saisie };
   const maj = (cle: Cle, valeur: string | string[]) => setSaisie((s) => ({ ...s, [cle]: valeur }));
   const manque = (cle: string) => manquants.includes(cle) && SURLIGNE;
@@ -232,16 +236,13 @@ export default function CarteSavoir({
   return (
     // « son-profil » : l'adresse que prennent « Son profil › » et la revue du dimanche.
     <section className={h.groupe}>
-    <TitreSection titre={t.titre} />
+    <TitreSection titre={titre} />
     <Carte id="son-profil" className="!p-5 space-y-4 scroll-mt-6">
-      <p className={clsx('flex gap-2 items-start rounded-champ p-3 text-sm font-bold', complet ? 'bg-sauge text-vert-fonce' : 'bg-ambre-fond text-ambre-texte')}>
-        <span aria-hidden>{complet ? '✓' : '!'}</span>
-        <span>{repere}</span>
-      </p>
+      {lecture}
 
-      {/* Sans objectif, la carte reste ouverte : « + Objectif » est dedans. */}
-      <details open={ouverte || !complet || !objectif} onToggle={(e) => setOuverte(e.currentTarget.open)}>
-        <summary className={complet ? 'cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert' : 'hidden'}>{t.voirEtModifier}</summary>
+      {/* Un seul bouton « Modifier » : il ouvre tout le formulaire ; un lien vers l'un de ses champs l'ouvre aussi (components/app/OuvrirLeReglage.tsx). */}
+      <details open={ouverte} onToggle={(e) => setOuverte(e.currentTarget.open)}>
+        <summary className="cursor-pointer list-none inline-flex items-center min-h-11 px-4 rounded-bouton border border-indigo/25 bg-blanc text-t-detail font-bold text-indigo">{ouverte ? t.fermer : t.modifier}</summary>
         <div className="pt-1 space-y-4">
           <form onSubmit={enregistrer} noValidate className="space-y-5">
             <div className="space-y-4">
@@ -306,19 +307,12 @@ export default function CarteSavoir({
               </div>
             </div>
 
+            {/* Sans objectif, sa semaine est celle de sa fiche (plus haut) ; « + Objectif route / trail » est dans « Ses objectifs ». */}
+            {objectif && (
             <div className="space-y-3 pt-4 border-t border-indigo/[0.12]">
-              <h3 className={SECTION}>{TEXTES_COURSES.sesCourses}</h3>
-              {objectif && <h4 className="text-t-detail font-bold text-indigo">{TEXTES_COURSES.prochaine} · {objectif.nom}</h4>}
-              {!objectif ? (
-                <div className={clsx('flex flex-wrap gap-2', SURLIGNE)}>
-                  <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
-                    + Objectif route
-                  </Link>
-                  <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-vert text-blanc text-t-detail font-bold">
-                    + Objectif trail
-                  </Link>
-                </div>
-              ) : objectif.envoyeEnEntier ? (
+              <h3 className={SECTION}>{t.saCourse}</h3>
+              <h4 className="text-t-detail font-bold text-indigo">{TEXTES_COURSES.prochaine} · {objectif.nom}</h4>
+              {objectif.envoyeEnEntier ? (
                 <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${objectif.planId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
                   {t.modifierObjectif}
                 </Link>
@@ -349,6 +343,7 @@ export default function CarteSavoir({
                 </>
               )}
             </div>
+            )}
 
             <button type="submit" disabled={enCours} className="w-full min-h-12 px-5 rounded-champ bg-vert text-blanc text-sm font-bold disabled:opacity-50">
               {enCours ? t.enregistrement : t.enregistrer}
@@ -360,12 +355,10 @@ export default function CarteSavoir({
             )}
           </form>
 
-          {courses}
-
-          {zonesEtStyle && (
+          {plusDeReperes && (
             <details className="pt-3 border-t border-indigo/[0.07]">
-              <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert">{titreDesZones}</summary>
-              <div className="pt-3 space-y-5">{zonesEtStyle}</div>
+              <summary className="cursor-pointer min-h-10 flex items-center text-t-detail font-bold text-vert">{t.tousLesReperes}</summary>
+              <div className="pt-3">{plusDeReperes}</div>
             </details>
           )}
         </div>

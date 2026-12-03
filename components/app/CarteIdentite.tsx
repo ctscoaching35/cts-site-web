@@ -11,7 +11,7 @@ import { A_REMPLIR, blocPeuChange, blocQui, champsManquants, signauxAContacter, 
 import c from './carteIdentite.module.css';
 
 // Les lignes d'un bloc : le libellé, la valeur (ou « à remplir »), et en petit sa date et son auteur (ou une note).
-function Lignes({ lignes }: { lignes: LigneIdentite[] }) {
+export function Lignes({ lignes }: { lignes: LigneIdentite[] }) {
   return (
     <dl className={c.lignes}>
       {lignes.map((l) => (
@@ -40,7 +40,6 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
   const f = dossier.fiche;
   const manque = champsManquants(dossier, profil, course);
   const contacter = signauxAContacter(dossier, aujourdhui);
-  const notes = f.notes_coach?.trim() ?? '';
   return (
     <section aria-label="Carte d’identité de l’athlète" className={c.pile}>
       <TitreSection titre="Carte d’identité" />
@@ -86,22 +85,30 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
         </VoletModifier>
       </Carte>
 
-      <Carte surtitre="Ce que tu décides">
-        <VoletModifier essai={essai} lecture={
-          <dl className={c.lignes}>
-            <div className={c.ligne}>
-              <dt className={c.libelle}>Tes notes, pour toi seul</dt>
-              <dd className={`${c.valeur} ${c.texteLibre}`}>
-                {notes || <span className={c.vide}>{A_REMPLIR}</span>}
-                {notes && etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach')) && (
-                  <small className={c.petit}>{etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach'))}</small>)}
-              </dd>
-            </div>
-          </dl>
-        }>
-          <NotesCoach athleteId={athleteId} texte={notes} />
-        </VoletModifier>
-      </Carte>
+      <BlocNotes athleteId={athleteId} dossier={dossier} essai={essai} />
     </section>
+  );
+}
+
+// « Ce que tu décides » : ses notes, pour le coach seul (lecture, puis « Modifier »). Dans la carte d'identité (8.x) et, sous la 9.x, en bas de la page épurée.
+export function BlocNotes({ athleteId, dossier, essai = false }: { athleteId: string; dossier: DossierLu; essai?: boolean }) {
+  const notes = dossier.fiche.notes_coach?.trim() ?? '';
+  return (
+    <Carte surtitre="Ce que tu décides">
+      <VoletModifier essai={essai} lecture={
+        <dl className={c.lignes}>
+          <div className={c.ligne}>
+            <dt className={c.libelle}>Tes notes, pour toi seul</dt>
+            <dd className={`${c.valeur} ${c.texteLibre}`}>
+              {notes || <span className={c.vide}>{A_REMPLIR}</span>}
+              {notes && etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach')) && (
+                <small className={c.petit}>{etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach'))}</small>)}
+            </dd>
+          </div>
+        </dl>
+      }>
+        <NotesCoach athleteId={athleteId} texte={notes} />
+      </VoletModifier>
+    </Carte>
   );
 }

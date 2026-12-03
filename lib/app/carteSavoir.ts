@@ -11,9 +11,11 @@ import { POINTS_TRAIL, pointsSaisis, pointsTrail, type ValeursTrail } from './po
 import { champsVides, FORMATS_ROUTE, intakePourApi, type Champs } from '@/lib/plan';
 
 export const TEXTES_CARTE = {
-  titre: 'Ce que j’ai besoin de savoir',
-  // La carte complète se replie (choix du coach du 25/11/2026 : la page d’un athlète faisait plusieurs écrans).
-  voirEtModifier: 'Voir et modifier',
+  // Page épurée (03/12/2026) : la carte de ce que le moteur lit, en lecture, avec un seul bouton « Modifier » qui ouvre tout le formulaire.
+  modifier: 'Modifier',
+  fermer: 'Fermer',
+  saCourse: 'Sa course objectif',
+  tousLesReperes: 'Ses quatre repères, allure au seuil 1 comprise',
   leCoureur: 'Le coureur',
   sonObjectif: 'Son objectif',
   tapis: 'Accès à un tapis de course qui monte',

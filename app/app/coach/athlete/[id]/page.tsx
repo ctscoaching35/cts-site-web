@@ -12,17 +12,16 @@ import LancerSaPreparation from '@/components/app/LancerSaPreparation';
 import ObjectifsAVerifier, { type LigneObjectif } from '@/components/app/ObjectifsAVerifier';
 import { AjouterCourse } from '@/components/app/GestesEcriture';
 import type { CourseDePreparation } from '@/components/app/CoursesDePreparation';
-import VueDEnsemble from '@/components/app/VueDEnsemble';
-import { detailsDeLaCourse, indiceDEndurance, ligneDeTemps, rangerSesCourses, vueDuCoureur } from '@/lib/app/sesCourses';
-import CarteIdentite from '@/components/app/CarteIdentite';
+import { detailsDeLaCourse, indiceDEndurance, rangerSesCourses } from '@/lib/app/sesCourses';
+import CarteIdentite, { BlocNotes, Lignes } from '@/components/app/CarteIdentite';
+import { TitreSection } from '@/components/app/habillage/Briques';
+import { blocMoteur, champsManquants, CLES_HORS_MOTEUR, signauxAContacter } from '@/lib/app/identiteAthlete';
 import { lireDossier } from '@/lib/app/dossier';
 import { alertesDuCoach, lirePrerequisDuMoteur, prochainLundi } from '@/lib/app/alerteCoach';
 import { parametresDuPlanV9 } from '@/lib/app/passeUnPlanV9';
 import { lireLesSemainesRecentes } from '@/lib/app/stockageV9';
 import { ANCRE_DU_GESTE, TEXTES_TESTS, testsASaisir } from '@/lib/app/testsASaisir';
 import PointsPourLui, { PointsAVenir } from '@/components/app/PointsPourLui';
-import SonPointDuDimanche from '@/components/app/SonPointDuDimanche';
-import { lireSonPoint } from '@/lib/app/lectureDuPoint';
 import ProfilAthlete from '@/components/app/ProfilAthlete';
 import SemainesQuiArrivent from '@/components/app/SemaineQuiArrive';
 import { Geste, Regle } from '@/components/app/PointsCoach';
@@ -196,9 +195,7 @@ export default async function PageAthlete({ params, searchParams }: {
   // elle se lit comme programmée à la main ; la bascule de programmation ne s'offre pas.
   const ancienPlan = a.mode === 'plan';
   const aLaMain = a.programmation === 'main' || ancienPlan;
-  // Sa dernière réponse à son point du dimanche, en automatique comme à la main, lue dans Nolio sans être gardée de plus (lib/app/lectureDuPoint.ts).
-  const sonPoint = v9 && a.nolio_athlete_id && relie && !ancienPlan && !a.ancien_le
-    ? await lireSonPoint(a.nolio_athlete_id, Boolean(accord), a.questionnaires?.point?.nolio_id).catch(() => 'illisible' as const) : undefined;
+  // Page épurée (03/12/2026) : « Son point du dimanche » n'est plus sur la page ; ce qu'il signale (arrêt, douleur, fatigue, silence) est dans « À contacter » (lib/app/identiteAthlete.ts).
   const entree = entreeDe({
     athleteId: a.id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(accord), programmation: aLaMain ? 'main' : 'auto',
     objectif: prochain ? { plan_id: prochain, ecrit: Boolean(pp?.parametres), demarre: Boolean(pp?.demarre_le),
@@ -277,7 +274,9 @@ export default async function PageAthlete({ params, searchParams }: {
     { ok: Boolean(a.nolio_athlete_id) && coursesNolio.length === 0, ancre: v9 && !a.nolio_athlete_id ? '#son-nolio' : '#courses-nolio',
       texte: `Ses courses Nolio : ${!a.nolio_athlete_id ? 'Nolio à associer' : coursesNolio.length === 0 ? 'toutes ici' : `${coursesNolio.length} pas encore ici`}` },
     // Sans « Sa semaine passée » (9.x, aucun réalisé), pas de ligne « Sa semaine passée : rien de lu » dans la revue, ni de lien vers une section qui n'existe pas.
-  ].filter((x) => aUneSemaine || x.ancre !== '#sa-semaine-passee');
+  ].filter((x) => aUneSemaine || x.ancre !== '#sa-semaine-passee')
+    // Page épurée (03/12/2026) : sous la 9.x, plus de « Sa semaine qui arrive » sur la page ; une semaine pas partie est un point de « À faire pour lui ».
+    .filter((x) => !v9 || x.ancre !== '#semaine-qui-arrive');
   // Son prochain objectif, sous son nom ; sinon sa saison en cours.
   const prochaineCourse = objectifApres ? `${objectifApres.course_nom} · ${dateLongue(objectifApres.course_date, true)} · ${jMoins(jour, objectifApres.course_date)}` : null;
   // Sous la 9.x, la saison de fond de la v1 est sans fin : ses mots seuls, dits aussi quand un objectif la suit (le coach, 27/11/2026).
@@ -351,7 +350,7 @@ export default async function PageAthlete({ params, searchParams }: {
     const lundiDeSaCourse = o ? ajouterJours(o.course_date, -((new Date(`${o.course_date}T12:00:00Z`).getUTCDay() + 6) % 7)) : lundiProchain;
     return {
       savoir: {
-        athleteId: a.id, nom: a.nom, email: coach.email, aujourdhui: jour, ...etatCarte,
+        athleteId: a.id, titre: TEXTES_PAGE_ATHLETE.moteur, nom: a.nom, email: coach.email, aujourdhui: jour, ...etatCarte,
         valeurs: valeursDeLaCarte({ fiche: a.profil, intake: intakeDuPlan, champs, courseDate: o?.course_date ?? '', fc1: a.fc_seuil1, fc2: a.fc_seuil2, vcAllure: a.vc_ms ? allureDepuisVitesse(a.vc_ms) : null }),
         niveau: String(profil.niveau ?? ''),
         objectif: o ? {
@@ -359,7 +358,7 @@ export default async function PageAthlete({ params, searchParams }: {
           envoyeEnEntier: !parametres, traceDonnee: Boolean(lireGpx(champs?.gpx)), base,
         } : null,
         reperes, allures: { vs1: a.v_seuil1_ms ? allureDepuisVitesse(a.v_seuil1_ms) : null, vc: a.vc_ms ? allureDepuisVitesse(a.vc_ms) : null },
-        aideDuTest: TEXTES_CACHES.testSaisi, aideDesReperes: mots.reperesAide, titreDesZones: TEXTES_PAGE_ATHLETE.ceQuIlLit,
+        aideDuTest: TEXTES_CACHES.testSaisi, aideDesReperes: mots.reperesAide
       },
       lancer: {
         planId: o?.plan_id ?? '',
@@ -591,12 +590,35 @@ export default async function PageAthlete({ params, searchParams }: {
         </section>
       )}
       {entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />}
+      {/* Page épurée (03/12/2026) : ses zones et son style, ce qu'il lit dans son app, quittent sa carte pour « Réglages ». */}
+      {zonesEtStyle && (
+        <section id="ce-qu-il-lit" className="py-4 space-y-5 scroll-mt-6">
+          <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.ceQuIlLit}</h3>
+          {zonesEtStyle}
+        </section>
+      )}
     </>
   );
   // La carte d'identité (dossier unique, étape 3) : le dossier de sa fiche et la dernière modification de chaque champ ; sa course objectif est lue de son plan en cours.
   const dossier = await lireDossier(service, a.id);
   const coursePrincipale = objectifsLus.find((o) => o.planId === prochain) ?? objectifsLus[0] ?? null;
   const indice = indiceDEndurance(profilCoureur(profilZones));
+  // PAGE ÉPURÉE (03/12/2026, plan validé par le coach : « Oui, avec A ») : sous la 9.x, la page n'a plus que (1) « À faire pour lui », seule zone ambre : ses points, « À contacter »,
+  // « À compléter » ; (2) « Ce qui fait tourner le moteur », une carte en lecture (chaque valeur avec sa date et son auteur) et un seul « Modifier » ; (3) ses objectifs ; (4) ses notes ;
+  // puis « Réglages ». La course objectif lue est celle que « Modifier » change (son prochain objectif à venir). Ses jours, sa sortie longue et son nombre de séances ne s'affichent plus
+  // (choix A) : ils restent dans le formulaire. Rien ne se perd en base : seul l'affichage change.
+  const courseDuMoteur = objectifsLus[0] ?? null;
+  const laCourseDuMoteur = courseDuMoteur ? { nom: courseDuMoteur.nom, date: courseDuMoteur.date, distance_km: courseDuMoteur.distance_km,
+    dplus_m: courseDuMoteur.dplus_m, chrono: courseDuMoteur.temps_cible, trace: courseDuMoteur.trace, route: courseDuMoteur.route,
+    modifiee: (courseDuMoteur.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null;
+  const lignesDuMoteur = v9 && dossier ? blocMoteur(dossier, profil, indice, mots.reperes, laCourseDuMoteur) : [];
+  const horsMoteur = new Set<string>(CLES_HORS_MOTEUR);
+  const manquesDuDossier = v9 && dossier ? [
+    ...champsManquants(dossier, profil, laCourseDuMoteur).filter((m) => !horsMoteur.has(m.cle)),
+    // Sans objectif, ce qui manque à sa fiche pour sa saison (sa semaine…) : le lien ouvre « Modifier ».
+    ...(carte && !carte.savoir.objectif && !carte.savoir.complet ? [{ cle: 'carte', libelle: carte.savoir.repere, ancre: carte.savoir.manquants.includes('semaine') ? 'champ-semaine' : 'son-profil' }] : []),
+  ] : [];
+  const contacter = v9 && dossier ? signauxAContacter(dossier, jour) : [];
   // Trame visuelle, famille 3 : sous la 9.x, sur ordinateur, sa carte d'identité accompagne à droite ce qui se fait à gauche ; sur téléphone et sous la 8.x, elle reste en tête.
   const identite = dossier && (
     <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
@@ -637,22 +659,26 @@ export default async function PageAthlete({ params, searchParams }: {
 
       {v9 ? (
         <>
-        <div className={clsx(h.avecCote, h.coteDevant)}>
-          {identite && <aside className={h.cote}>{identite}</aside>}
-          <div className={h.principal}>
-              {/* (a) Ses alertes et ce qui est à faire pour lui ; (b) « Ce que j'ai besoin de savoir » et « Lancer sa préparation » ; (c) ses objectifs, de quoi vérifier que tout est rempli ; (d) sa
-                  semaine qui arrive. Le reste est dans « Réglages » (lib/app/pageAthleteSimple.ts : ORDRE_9X). */}
-              {/* La vue d'ensemble, en lecture (241) : son profil et ses courses sur une ligne de temps. */}
-              {carte && <VueDEnsemble coureur={vueDuCoureur(carte.savoir.valeurs, reperes, profilCoureur(profilZones))} courses={ligneDeTemps(objectifsLus, jour)} />}
-              <PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} attend={espace.mots.some((m) => m.id === a.id && attendLeCoach(m.un))} />
-              {sonPoint !== undefined && <SonPointDuDimanche point={sonPoint} usr={String(a.nolio_athlete_id)} />}
-              {carte && <CarteSavoir key={`${a.id}:${carte.lancer.planId}`} {...carte.savoir} zonesEtStyle={zonesEtStyle}
-                courses={<ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat />} />}
+        <div className={h.principal}>
+              {/* Une ancre pour les liens de « Mes athlètes » qui menaient à « Son point du dimanche » et à « Sa semaine qui arrive » : ils arrivent sur « À faire pour lui ». */}
+              <span id="point-du-dimanche" className="sr-only" aria-hidden />
+              <span id="semaine-qui-arrive" className="sr-only" aria-hidden />
+              <PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} contacter={contacter} manques={manquesDuDossier} />
+              {carte && <CarteSavoir key={`${a.id}:${carte.lancer.planId}`} {...carte.savoir} lecture={<Lignes lignes={lignesDuMoteur} />}
+                plusDeReperes={contenuReperes} />}
+              {carte && <LancerSaPreparation {...carte.lancer} />}
+              <section className={h.groupe}>
+                <TitreSection titre={TEXTES_PAGE_ATHLETE.objectifs} />
+                <Carte className="!p-5"><ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat /></Carte>
+              </section>
               {/* Ses courses dans Nolio, sous ses objectifs, bien en vue (le coach, 27/11/2026). */}
               {coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
-              {carte && <LancerSaPreparation {...carte.lancer} />}
-              {semaine}
-          </div>
+              {dossier && (
+                <section className={h.groupe}>
+                  <TitreSection titre={TEXTES_PAGE_ATHLETE.notes} />
+                  <BlocNotes athleteId={a.id} dossier={dossier} />
+                </section>
+              )}
         </div>
         </>
       ) : (
