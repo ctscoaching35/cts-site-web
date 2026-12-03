@@ -479,12 +479,12 @@ test('sous chaque chiffre qui n’est pas évident, une ligne d’explication (s
   assert.equal(a.septJours.explication, null);
   assert.equal(s.tuiles.explicationTenue, 'Sa charge faite sur sa charge prévue : chaque séance compte pour sa durée et son effort ressenti.');
   assert.equal(s.tuiles.explicationFatigue, 'Son questionnaire du dimanche : plus le chiffre est haut, plus il est fatigué.');
-  assert.ok(athlete.includes('{mots.tuiles.explicationTenue && <p className="mt-1.5 text-[0.72rem] leading-snug text-[#5E5C78]">{mots.tuiles.explicationTenue}</p>}'));
-  assert.ok(athlete.includes('{mots.tuiles.explicationFatigue && <p className="mt-1.5 text-[0.72rem] leading-snug text-[#5E5C78]">{mots.tuiles.explicationFatigue}</p>}'));
+  assert.ok(athlete.includes('{mots.tuiles.explicationTenue && <p className="mt-1.5 text-t-note leading-snug text-gris">{mots.tuiles.explicationTenue}</p>}'));
+  assert.ok(athlete.includes('{mots.tuiles.explicationFatigue && <p className="mt-1.5 text-t-note leading-snug text-gris">{mots.tuiles.explicationFatigue}</p>}'));
   // Ses 7 jours : la moyenne entre parenthèses, expliquée dessous.
   assert.match(s.septJours.explication, /plus c’est haut|plus le chiffre est haut/);
   assert.match(s.septJours.explication, /moyenne/);
-  assert.ok(athlete.includes('{septJours.hooper && mots.septJours.explication && <p className="text-xs text-[#5E5C78]">{mots.septJours.explication}</p>}'));
+  assert.ok(athlete.includes('{septJours.hooper && mots.septJours.explication && <p className="text-xs text-gris">{mots.septJours.explication}</p>}'));
   // Les trois chiffres de la semaine passée : l'un sous l'autre sous la 9.x (une phrase ne tient pas dans une case sur trois).
   assert.ok(athlete.includes("<div className={v9 ? 'grid gap-2' : 'grid grid-cols-3 gap-2'}>"));
   // « Mes athlètes » : la légende de chaque colonne, une fois, sous l'en-tête ; la légende des couleurs, sous la sienne.
@@ -495,7 +495,7 @@ test('sous chaque chiffre qui n’est pas évident, une ligne d’explication (s
   const t = source(TABLEAU);
   assert.ok(t.includes('{mots.legendeDesChiffres.length > 0 && ('));
   assert.ok(t.includes('{mots.legendeSous && <span className="basis-full">{mots.legendeSous}</span>}'));
-  assert.ok(t.includes('{mots.tenueSous && <span className="text-[#5E5C78]"> {mots.tenueSous}</span>}'));
+  assert.ok(t.includes('{mots.tenueSous && <span className="text-gris"> {mots.tenueSous}</span>}'));
   // La page de l'objectif : la semaine par semaine (la charge, la part tenue, la fatigue), sa préparation (le premier chiffre, le second).
   assert.equal(a.semaines.legende.length, 0);
   assert.equal(s.semaines.legende.length, 3);

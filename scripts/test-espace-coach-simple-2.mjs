@@ -216,7 +216,7 @@ test('les composants partagés gardent leur rendu d’avant par défaut (`plat` 
   const e = source('components/app/CarteEntree.tsx');
   assert.match(e, /plat = false \}: \{ entree: Entree; accordRecu\?: \(\) => Promise<void>; plat\?: boolean \}/);
   assert.match(e, /<Cadre id="son-entree" className=\{plat \? 'py-4 space-y-3 scroll-mt-6' : '!p-5 space-y-3 scroll-mt-6'\}>/);
-  assert.match(e, /\{!entree\.complete && <p className="p-3 rounded-xl bg-sand text-xs text-gris leading-relaxed">\{NOTE_AVANT_DE_DEMARRER\}<\/p>\}/);
+  assert.match(e, /\{!entree\.complete && <p className="p-3 rounded-champ bg-creme text-xs text-gris leading-relaxed">\{NOTE_AVANT_DE_DEMARRER\}<\/p>\}/);
   assert.equal(NOTE_AVANT_DE_DEMARRER, 'Avant de démarrer, retire de son Nolio tes anciennes séries de questionnaire et de Hooper : les siennes partent désormais d’ici.', 'le texte d’avant, mot pour mot');
   assert.ok(!sansCommentaires(e).includes('Avant de démarrer'), 'le rappel n’est écrit qu’une fois (lib/app/entree.ts)');
 });

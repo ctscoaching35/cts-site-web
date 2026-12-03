@@ -118,7 +118,7 @@ test('la semaine passée n’existe que si la donnée est là : `semaine` ou `ho
   assert.equal(passee.aUneSemainePassee(HOOPER), true);
   assert.equal(passee.aUneSemainePassee({ semaine: SEMAINE.semaine, hooper: HOOPER.hooper }), true);
   // La colonne d'avant disait « — » dans ce seul cas.
-  assert.ok(tableau.includes('if (!s && !a.hooper) return <span className="text-[#5E5C78]">—</span>;'));
+  assert.ok(tableau.includes('if (!s && !a.hooper) return <span className="text-gris">—</span>;'));
   // Et la ligne d'un athlète en dit autant : `semaine` et `hooper` viennent de son résumé de la semaine passée (null sans lui).
   const c = source('lib/app/espaceCoach.ts');
   assert.ok(c.includes('semaine: rPassee && rPassee.seances_prevues ? {'));
@@ -172,7 +172,7 @@ test('« Mes athlètes » : la colonne, son en-tête, sa phrase de dates et ses 
   assert.ok(tableau.includes('const legendeDesChiffres = legendeSansLaColonnePassee(mots.legendeDesChiffres, avecPassee);'));
   // L'en-tête, la phrase de ses dates, la liste de légende (sa condition d'avant est restée), la cellule de chaque ligne.
   assert.ok(tableau.includes('<span>Sa semaine</span>{avecPassee && <span>Semaine passée</span>}<span>Ce qui l’attend</span>'));
-  assert.match(tableau, /\{avecPassee && \(\s*<p className="py-1\.5 text-\[0\.72rem\] text-\[#5E5C78\] border-b border-indigo\/\[0\.06\]">\s*\{mots\.entetePassee\(dateAbregee\(passee\), dimanche\)\}\s*<\/p>\s*\)\}/);
+  assert.match(tableau, /\{avecPassee && \(\s*<p className="py-1\.5 text-t-note text-gris border-b border-indigo\/\[0\.06\]">\s*\{mots\.entetePassee\(dateAbregee\(passee\), dimanche\)\}\s*<\/p>\s*\)\}/);
   assert.ok(tableau.includes('{mots.legendeDesChiffres.length > 0 && ('));
   assert.ok(tableau.includes('{legendeDesChiffres.map((t) => <li key={t}>{t}</li>)}'));
   assert.ok(tableau.includes('{e.avecPassee && <SemainePassee a={a} v9={v9} />}'));
@@ -185,7 +185,7 @@ test('« Mes athlètes » : la colonne, son en-tête, sa phrase de dates et ses 
   // Sous la 8.x, `colonnePasseeVisible(false, …)` est vrai : rien de ce qui est derrière `avecPassee` ne disparaît ; le composant ne lit pas le moteur lui-même.
   assert.ok(!/moteurEstV9/.test(sansCommentaires(tableau)));
   // La cellule d'une ligne sans réalisé, dans une colonne qui existe, dit toujours « — » (au moins un autre athlète en a un).
-  assert.ok(tableau.includes('if (!s && !a.hooper) return <span className="text-[#5E5C78]">—</span>;'));
+  assert.ok(tableau.includes('if (!s && !a.hooper) return <span className="text-gris">—</span>;'));
 });
 
 test('la page d’un athlète : « Sa semaine passée » et sa revue ne se rendent que derrière `aUneSemaine` ; « Ses 7 jours » n’est pas touché ; la 8.x garde sa carte', () => {
@@ -209,7 +209,7 @@ const passeeAthlete = await import(`${RACINE}lib/app/pageAthleteSimple.ts`);
 
 test('la page d’un objectif : la légende de « Semaine par semaine » passe par `legendeDesSemainesLues` ; la 8.x garde sa condition ; la ligne d’une semaine sans réalisé dit « Écrite le … »', () => {
   assert.ok(plan.includes('const legendeDesSemaines = legendeDesSemainesLues(mots.semaines.legende, ecritesTriees, v9);'));
-  assert.match(plan, /\{mots\.semaines\.legende\.length > 0 && \(\s*legendeDesSemaines\.length > 0 && \(\s*<ul className="space-y-0\.5 text-\[0\.72rem\] leading-snug text-\[#5E5C78\]">\s*\{legendeDesSemaines\.map\(\(t\) => <li key=\{t\}>\{t\}<\/li>\)\}/);
+  assert.match(plan, /\{mots\.semaines\.legende\.length > 0 && \(\s*legendeDesSemaines\.length > 0 && \(\s*<ul className="space-y-0\.5 text-t-note leading-snug text-gris">\s*\{legendeDesSemaines\.map\(\(t\) => <li key=\{t\}>\{t\}<\/li>\)\}/);
   assert.ok(plan.includes('r ? `Faite · ${r.seances_faites}/${r.seances_prevues}` : `Écrite le ${dateLongue(String(w.ecrite_le).slice(0, 10), true)}`'));
   // Le bloc entier ne disparaît pas : il porte le départ dans Nolio, la prochaine semaine, les notes et les ajustements ; ce qui se cache est ce qui parle d'un réalisé absent.
   assert.ok(plan.includes('<Surtitre>Semaine par semaine</Surtitre>'));
@@ -636,7 +636,7 @@ test('le composant : client, sans rien rendre, il suit l’ancre au chargement ;
   // L'ouverture d'avant : « Réglages » s'ouvre de lui-même pour un Nolio à associer ou un athlète sorti de l'équipe, sous les deux moteurs.
   assert.ok(page.includes('<details id="reglages" open={reglagesOuverts}'));
   assert.ok(page.includes('const reglagesOuverts = !a.nolio_athlete_id || horsEquipe;'));
-  assert.ok(page.includes('<details open={horsEquipe} className="text-[0.8125rem] text-[#5E5C78]">'));
+  assert.ok(page.includes('<details open={horsEquipe} className="text-t-detail text-gris">'));
   // Sous la 8.x, la page ne lit pas le composant : il ne se rend nulle part ailleurs.
   assert.deepEqual(grep("from '[^']*OuvrirLeReglage'", 'app', 'components', 'lib'), [ATHLETE]);
   assert.deepEqual(grep("from '[^']*ancresDuReglage'", 'app', 'components', 'lib'), ['components/app/OuvrirLeReglage.tsx']);

@@ -183,7 +183,7 @@ test('sous la 8.x la colonne est celle d’avant : la page n’y touche pas, et 
   const p = source('app/app/coach/page.tsx');
   assert.match(p, /const lignes = v9 \? espace\.lignes\.map\(\(e\) => \(\{ \.\.\.e, etiquettes: etiquettesSansAFaire\(e\.points, e\.moteur\) \}\)\) : espace\.lignes;/);
   const t = source('components/app/TableauAthletes.tsx');
-  assert.match(t, /\{e\.etiquettes\.map\(\(x\) => <EtiquetteAthlete key=\{x\.texte\} e=\{x\} \/>\)\}\s*\{e\.etiquettes\.length === 0 && <span className="text-\[#5E5C78\]">—<\/span>\}/);
+  assert.match(t, /\{e\.etiquettes\.map\(\(x\) => <EtiquetteAthlete key=\{x\.texte\} e=\{x\} \/>\)\}\s*\{e\.etiquettes\.length === 0 && <span className="text-gris">—<\/span>\}/);
   // Sous la 8.x, etiquettes() rend toujours au moins une étiquette : le tiret ne s'y montre jamais.
   for (const l of lignes) assert.ok(etiquettes(l.points, l.moteur).length >= 1);
 });
@@ -214,9 +214,9 @@ test('le bandeau du dimanche : sous la 9.x, ce qui est parti seulement ; ni les 
   // Sous la 8.x, la phrase d'avant, telle quelle.
   assert.equal(texteBilan(8, 1, 7), '8 semaines parties, 1 pas partie · 7 athlètes attendent quelque chose de toi.');
   const p = source('app/app/coach/page.tsx');
-  assert.match(p, /\{bilan && !v9 && \(\s*<Link href="\/app\/coach\/urgent" className="flex items-center justify-between gap-3 bg-indigo text-white rounded-\[14px\] p-4">/);
+  assert.match(p, /\{bilan && !v9 && \(\s*<Link href="\/app\/coach\/urgent" className="flex items-center justify-between gap-3 bg-indigo text-blanc rounded-bouton p-4">/);
   assert.match(p, /texteBilan\(bilan\.parties, bilan\.pasParties, espace\.urgents\)/);
-  assert.match(p, /<span className="text-xs text-\[#D6D5E6\] whitespace-nowrap">Urgent ›<\/span>/);
+  assert.match(p, /<span className="text-xs text-sur-indigo-discret whitespace-nowrap">Urgent ›<\/span>/);
   // Sous la 9.x, plus de bandeau du tout (241 : « rien d'autre sur la page ») : le mot de chaque coaché le dit.
   assert.ok(!/bilanV9|texteBilanV9/.test(p));
 });
@@ -255,7 +255,7 @@ test('la semaine pas partie n’a son bouton « Réessayer » qu’une fois sur 
   assert.ok(c.includes('Ce soir, elle se refait aux reprises de 20 h et 22 h ; lundi, ce qui manque encore est dans « Urgent », avec « Réessayer ».'));
   const page = source('app/app/coach/athlete/[id]/page.tsx');
   assert.match(page, /const pointsIci = v9 \? pointsDeSaPage\(points, entree\) : points;/);
-  assert.match(page, /\{pointsIci\.length === 0 \? <p className="text-sm text-teal font-semibold">Rien à faire pour lui pour l’instant\.<\/p> : \(/);
+  assert.match(page, /\{pointsIci\.length === 0 \? <p className="text-sm text-vert font-semibold">Rien à faire pour lui pour l’instant\.<\/p> : \(/);
   assert.match(page, /\{pointsIci\.map\(\(p\) => \(/);
   assert.match(page, /v9=\{v9\} dansSesPoints=\{v9 \? semainesDansSesPoints\(pointsIci\) : \[\]\}/);
   // Un seul bloc « À faire pour lui », un seul « Réglé » par point.
@@ -330,15 +330,15 @@ test('un message pour le développeur : lu sous la 8.x, au journal du serveur so
 test('l’accueil : ni la clé de l’API Nolio ni la migration de Supabase sous la 9.x ; sous la 8.x, les deux messages d’avant, mot pour mot', () => {
   const p = source('app/app/coach/page.tsx');
   // La 8.x : les deux messages sont toujours là, mot pour mot.
-  assert.ok(p.includes('<p className="text-sm text-[#4A4866]">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>'));
+  assert.ok(p.includes('<p className="text-sm text-gris">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>'));
   assert.ok(/Les signaux de la semaine \(commentaires, sensations, Hooper, rien de remonté\) ne sont pas encore gardés : la migration\s+du 04\/11\/2026 est à passer dans Supabase\./.test(p));
   // La 9.x : le message de la migration n'est dit que si montrerLInfra le permet (et le journalise sinon).
-  assert.match(p, /\{!espace\.signaux && montrerLInfra\(v9, '[^']*migration du 04\/11\/2026 est à passer dans Supabase\.'\) && \(\s*<p className="text-xs text-\[#5E5C78\]">/);
+  assert.match(p, /\{!espace\.signaux && montrerLInfra\(v9, '[^']*migration du 04\/11\/2026 est à passer dans Supabase\.'\) && \(\s*<p className="text-xs text-gris">/);
   // La clé : sa carte « Dans Nolio » n'est pas affichée sous la 9.x quand la clé manque, une ligne au journal à la place.
   assert.match(p, /const carteNolio = !\(!nolioConfigure\(\) && !montrerLInfra\(v9, 'La clé de l’API Nolio manque dans Vercel \(NOLIO_API_KEY\)\.'\)\);/);
   assert.match(p, /\{carteNolio && \(\s*<Carte className="!p-5 space-y-2">\s*<Surtitre>Dans Nolio<\/Surtitre>/);
   // Un Nolio qui ne répond pas : sous la 9.x, une phrase simple ; le message technique reste au journal (equipeNolio).
-  assert.match(p, /<p className="text-sm text-\[#4A4866\]">\{v9 \? TEXTES_A_FAIRE\.nolioMuet : erreur\}<\/p>/);
+  assert.match(p, /<p className="text-sm text-gris">\{v9 \? TEXTES_A_FAIRE\.nolioMuet : erreur\}<\/p>/);
   assert.match(source('lib/app/espaceCoach.ts'), /console\.error\('Athlètes Nolio :', message\);/);
   assert.equal(TEXTES_A_FAIRE.nolioMuet, 'Nolio ne répond pas pour l’instant : réessaie dans un moment.');
   assert.ok(!TEXTES_A_FAIRE.nolioMuet.includes('NOLIO') && !/Vercel|Supabase|clé|migration/.test(Object.values(TEXTES_A_FAIRE).filter((t) => typeof t === 'string').join(' ')));
@@ -357,14 +357,14 @@ test('sous la 9.x, la semaine du dimanche soir pas partie ne parle plus des « r
 test('la page de l’athlète : ni la clé de l’API Nolio ni la migration sous la 9.x ; sous la 8.x, les messages d’avant, mot pour mot', () => {
   const page = source('app/app/coach/athlete/[id]/page.tsx');
   assert.ok(page.includes('Ses signaux ne sont pas encore gardés : la migration du 04/11/2026 est à passer.'));
-  assert.ok(page.includes('<p className="text-sm text-[#4A4866]">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>'));
+  assert.ok(page.includes('<p className="text-sm text-gris">La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).</p>'));
   assert.match(page, /const septJoursVisibles = !\(gardesManquent && !montrerLInfra\(v9, '[^']*migration du 04\/11\/2026 est à passer dans Supabase\.'\)\);/);
   assert.match(page, /\{accord && a\.nolio_athlete_id && septJoursVisibles && \(/);
-  assert.match(page, /montrerLInfra\(v9, 'La clé de l’API Nolio manque dans Vercel \(NOLIO_API_KEY\)\.'\)\s*\? <p className="text-sm text-\[#4A4866\]">La clé de l’API Nolio manque dans Vercel \(NOLIO_API_KEY\)\.<\/p>\s*: <p className="text-sm text-\[#4A4866\]">\{TEXTES_A_FAIRE\.nolioMuet\}<\/p>/);
-  assert.match(page, /<p className="text-sm text-\[#4A4866\]">\{v9 \? TEXTES_A_FAIRE\.nolioMuet : erreur\}<\/p>/);
+  assert.match(page, /montrerLInfra\(v9, 'La clé de l’API Nolio manque dans Vercel \(NOLIO_API_KEY\)\.'\)\s*\? <p className="text-sm text-gris">La clé de l’API Nolio manque dans Vercel \(NOLIO_API_KEY\)\.<\/p>\s*: <p className="text-sm text-gris">\{TEXTES_A_FAIRE\.nolioMuet\}<\/p>/);
+  assert.match(page, /<p className="text-sm text-gris">\{v9 \? TEXTES_A_FAIRE\.nolioMuet : erreur\}<\/p>/);
   const c = source('components/app/SemaineQuiArrive.tsx');
   assert.ok(c.includes('Son « pourquoi » et ce qu’il a lu ne sont pas encore gardés au passage : la migration du 08/11/2026 est à passer.'));
-  assert.match(c, /\{\(s\.revueGardee \|\| montrerLInfra\(v9, '[^']*migration du 08\/11\/2026 est à passer dans Supabase\.'\)\) && \(\s*<p className="text-\[0\.8125rem\] text-\[#5E5C78\]">/);
+  assert.match(c, /\{\(s\.revueGardee \|\| montrerLInfra\(v9, '[^']*migration du 08\/11\/2026 est à passer dans Supabase\.'\)\) && \(\s*<p className="text-t-detail text-gris">/);
 });
 
 // ─── Les textes : pour le coach seul, en mots simples ─────────────────────────────────────────────────────────────────

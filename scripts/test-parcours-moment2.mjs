@@ -267,7 +267,7 @@ test('une préparation qui commence plus tard dit son premier lundi sous le cham
   const l = source('components/app/LancerSaPreparation.tsx');
   assert.match(l, /aide=\{plusTot \? TEXTES_PAGE_ATHLETE\.departAuPlusTot\(dateLongue\(plusTot, true\)\) : undefined\}/);
   assert.ok(l.includes('premier={plusTot ?? premier}'), 'pas de lundi plus tôt à choisir');
-  assert.ok(/classe="[^"]*rounded-xl bg-teal[^"]*"/.test(l) && !/classe="[^"]*\bbtn\b/.test(l), 'la forme d’« Enregistrer », sans capitales');
+  assert.ok(/classe="[^"]*rounded-champ bg-vert[^"]*"/.test(l) && !/classe="[^"]*\bbtn\b/.test(l), 'la forme d’« Enregistrer », sans capitales');
   const p = source('app/app/coach/athlete/[id]/page.tsx');
   assert.ok(p.includes(': auPlusTot(p?.debut_plan as string | null | undefined, jour),') && p.includes('demarre_le, depart_prevu, debut_plan, '));
   // Sur la récupération d'une course d'avant (v1) : le lundi qui la suit, s'il est à venir ; commencée, dès que possible.

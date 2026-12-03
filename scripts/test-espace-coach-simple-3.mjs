@@ -261,7 +261,7 @@ test('la carte « Sa semaine qui arrive » d’avant le passage : sans « Voir c
   assert.equal(passeDuLundiVisible(false), true);
   assert.equal(passeDuLundiVisible(true), false);
   // La carte qui s'affiche sous la 9.x a sa phrase : celle de « Dimanche », comme avant ; son titre n'est jamais seul.
-  assert.match(semaine, /\{prevision\.prevoit && \(\s*<p className="text-sm text-\[#4A4866\]">\{prevision\.prevoit\}/);
+  assert.match(semaine, /\{prevision\.prevoit && \(\s*<p className="text-sm text-gris">\{prevision\.prevoit\}/);
   // Les trois cartes portent encore leur phrase, leur pastille ou leur semaine quand le lien est ôté (pas_partie : sa pastille « Pas encore partie »).
   assert.ok(semaine.includes('Pas encore partie'));
   // L'aperçu calculé à la demande (?apercu=) ne l'est pas sous la 9.x : la page de l'athlète passe toujours son `v9`.
@@ -302,7 +302,7 @@ test('les courses de préparation : la section de la page de l’objectif, ses l
   const pa = source('lib/app/pageAthleteSimple.ts');
   assert.ok(!/preparations/.test(sansCommentaires(pa)), 'ni la section, ni son texte, ni sa place');
   // Sous la 8.x, la page de l'athlète garde ses courses de préparation dans « Ses objectifs » et la page de l'objectif sa carte entière.
-  assert.ok(athlete.includes('<span className="text-[0.84rem]"><strong>{c.nom}</strong> · préparation · {c.distance_km} km'));
+  assert.ok(athlete.includes('<span className="text-t-detail"><strong>{c.nom}</strong> · préparation · {c.distance_km} km'));
   for (const t of ['Ses courses de préparation', 'Aucune pour l’instant.', '+ Ajouter une course de préparation', '<AjouterCourse planId={id} initial={depuisNolio} />', '<ModifierCourse planId={id} course={c} />',
     '<RetirerCourse planId={id} date={c.date} nom={c.nom} />']) assert.ok(plan.includes(t), t);
   // Chaque lien vers le formulaire (#ajouter-course) est derrière la règle de la 9.x : le lien « En préparation » de la page de l'athlète (filtré) et l'onglet de « Nouvel objectif » (gardé).
@@ -335,7 +335,7 @@ test('la saison de fond : ni son lien ni sa date de fin sous la 9.x (ses mots se
   assert.ok(!/saison|Saison|en cours/.test(o), 'ObjectifsAVerifier ne sait plus rien de la saison');
   assert.ok(!/saison9|saisonEnCours/.test(sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx').split('{v9 ? (')[1].split('      ) : (')[0])), 'la branche 9.x non plus');
   assert.ok(athlete.includes('{saisonEnCours && ('), 'la 8.x garde son lien');
-  assert.ok(athlete.includes('<span className="block text-[0.9375rem] font-bold">{saisonEnCours.course_nom} · en cours</span>'));
+  assert.ok(athlete.includes('<span className="block text-t-fort font-bold">{saisonEnCours.course_nom} · en cours</span>'));
   // Les points : la v1 écrit les saisons, « Saison de fond refusée » et « Profil à remplir » sont dits ; la carte « Ce que j'ai besoin de savoir » dit ce qui manque de lui.
   assert.ok(!('saison' in GENRES_CACHES_9X) && !('profil' in GENRES_CACHES_9X));
   assert.ok(source('components/app/CarteSavoir.tsx').includes('<span>{repere}</span>') && source(ATHLETE).includes('const etatCarte = etatDeLaCarte('));

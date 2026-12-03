@@ -122,7 +122,7 @@ test('les réponses des semaines récentes : leur lundi, si des réponses ont é
 test('la page : sous la 9.x, la liste d’un mot et le reste replié dans « Réglages » ; sans appel à Nolio de plus ; la 8.x garde son tableau', () => {
   const p = source('app/app/coach/page.tsx');
   assert.match(p, /\{v9 \? <ListeSimple lignes=\{mots\} \/> : <TableauAthletes/);
-  assert.match(p, /<summary className="cursor-pointer min-h-11 flex items-center text-\[0\.8125rem\] font-bold text-teal">Réglages<\/summary>/);
+  assert.match(p, /<summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">Réglages<\/summary>/);
   assert.match(p, /return v9 \? \(\s*<details className="space-y-5">/);
   const lecture = source('lib/app/motsDesCoaches.ts');
   assert.ok(!/listeNolio|appelNolio|athletesNolio/.test(lecture), 'de la base du site seulement');
