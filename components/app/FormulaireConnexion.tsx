@@ -25,7 +25,7 @@ export default function FormulaireConnexion({ suite = '/app' }: { suite?: string
   // B-PL-55 (audit du 03/11/2026) : une limite d'envoi atteinte se dit, sans dire si le compte existe (un compte
   // inconnu ne lève rien de visible ici : shouldCreateUser à faux).
   async function envoyerCode(): Promise<boolean> {
-    const { error } = await clientNavigateur().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
+    const { error } = await clientNavigateur().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } });
     if (error && (error.status === 429 || /rate|limit|seconds/i.test(error.message))) {
       setMessage('Trop de codes demandés d’un coup : attends une minute, puis redemande-le.');
       return false;
@@ -53,7 +53,7 @@ export default function FormulaireConnexion({ suite = '/app' }: { suite?: string
     e.preventDefault();
     setEnCours(true);
     setMessage('');
-    const { error } = await clientNavigateur().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+    const { error } = await clientNavigateur().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\s/g, ''), type: 'email' });
     setEnCours(false);
     if (error) {
       setMessage('Ce code ne fonctionne pas : vérifie-le, ou demande-en un nouveau.');

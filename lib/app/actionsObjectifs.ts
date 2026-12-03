@@ -16,7 +16,9 @@ async function maFiche() {
   if (demonstrationOuverte()) return null;
   const { data } = await (await clientServeur()).auth.getClaims();
   const compteId = data?.claims?.sub as string | undefined;
-  return compteId ? ficheDuCompte(compteId) : null;
+  const fiche = compteId ? await ficheDuCompte(compteId) : null;
+  // Le compte du coaché suit sa fiche : l'historique du dossier garde qui a écrit (auteur « athlete » et son compte).
+  return fiche && compteId ? { ...fiche, compteId } : null;
 }
 
 // Annuler sa demande encore à valider : un objectif demandé, ou la demande de retrait d'un objectif.
@@ -63,7 +65,7 @@ export async function modifierMonProfil(_e: { ok: boolean; message: string } | n
   // Le niveau choisi par son coach reste le sien (décision coach du 23/10/2026).
   const lu = lireProfil(form, 'ton', await profilDeLaFiche(fiche.id), await plafondsDeSeances());
   if ('erreur' in lu) return { ok: false, message: lu.erreur };
-  const { error } = await modifierDossier(clientService(), fiche.id, 'profil', lu.profil, 'athlete');
+  const { error } = await modifierDossier(clientService(), fiche.id, 'profil', lu.profil, 'athlete', fiche.compteId);
   if (error) return { ok: false, message: 'L’enregistrement n’a pas abouti : réessaie dans un moment.' };
   revalidatePath('/app/profil');
   const v9 = await moteurEstV9().catch(() => false);

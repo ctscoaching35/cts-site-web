@@ -16,6 +16,9 @@ export const TEXTES_UN_MOT = {
   message: 'Message à lire',
   // « Signal à regarder » (choix du coach du 25/11/2026) : le même mot couvre une fatigue, un effort plus dur que prévu, des sensations.
   fatigue: 'Signal à regarder',
+  // Sa réponse du dimanche rangée dans son dossier (douleur, arrêt, fatigue, reprise pas encore possible) ou son silence depuis 2 dimanches : ce que dit
+  // « À contacter » sur sa carte d'identité, enfin visible dans la liste (03/12/2026).
+  contacter: 'À contacter',
   semaine: 'Semaine pas partie',
   demande: 'Demande à relire',
   nolio: 'Nolio à associer',
@@ -45,6 +48,8 @@ export type DeQuoiDireUnMot = {
   gesteDuManque: 'profil' | 'trace' | 'semaine' | null;
   test: Pick<TestASaisir, 'geste'> | null;
   sansReponse: boolean;
+  // Le premier signal « À contacter » de son dossier (lib/app/identiteAthlete.ts, signauxAContacter), null sans signal.
+  aContacter?: string | null;
   // En saison de fond, sans objectif daté.
   saison?: boolean;
 };
@@ -66,6 +71,7 @@ export function unMot(a: DeQuoiDireUnMot): UnMot {
   // Les autres signaux de santé (fatigue, effort plus dur, sensations, Hooper, sous le prévu).
   const sante = a.points.find((p) => p.niveau === 'sante');
   if (sante) return dit(3, t.fatigue, sante.href, 'warn', sante.externe);
+  if (a.aContacter) return dit(3, t.contacter, page, 'warn');
   // Une saison refusée par le moteur : sa semaine ne partira pas.
   const semaine = point((g) => g === 'semaine' || g === 'saison');
   if (semaine) return dit(4, t.semaine, semaine.href, 'ko', semaine.externe);

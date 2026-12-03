@@ -68,7 +68,7 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
     e.preventDefault();
     setEnCours(true);
     setMessage('');
-    const { error } = await clientNavigateur().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+    const { error } = await clientNavigateur().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\s/g, ''), type: 'email' });
     if (error) {
       setEnCours(false);
       setMessage('Ce code ne fonctionne pas : vérifie-le, ou demande-en un nouveau.');

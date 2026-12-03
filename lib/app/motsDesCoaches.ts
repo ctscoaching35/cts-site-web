@@ -1,6 +1,8 @@
 // Côté serveur : de quoi dire un mot par coaché sur « Mes athlètes » sous la 9.x (lib/app/unMot.ts) : trois lectures de la base du site (les fiches, les objectifs en cours, les semaines récentes de la v1), jamais Nolio.
 // Une lecture qui échoue (migration pas passée) ne fait rien échouer : la ligne dit alors ce que ses points disent.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { DossierLu } from './dossier';
+import { signauxAContacter } from './identiteAthlete';
 import { gestesDeLObjectif, verifierObjectif, type VerifObjectif } from './pageAthleteSimple';
 import { estUneSaisonDeFond } from './reessayerDeSaison';
 import { lireLesReponsesRecentes, lireLesSemainesRecentes, sansReponseAuPoint } from './stockageV9';
@@ -43,12 +45,15 @@ export type LigneDUnMot = { id: string; nom: string; un: UnMot; tag?: string | n
 export async function lireLesMots(service: SupabaseClient, coachId: string, lignes: EtatAthlete[], jour: string): Promise<LigneDUnMot[]> {
   const planIds = lignes.flatMap((l) => (l.a.objectif ? [l.a.objectif.plan_id] : []));
   const depuis = new Date(Date.parse(`${jour}T12:00:00Z`) - 70 * 86_400_000).toISOString();
-  const [fiches, plans, semaines, reponses] = await Promise.all([
+  const [fiches, plans, semaines, reponses, dossiers] = await Promise.all([
     service.from('athletes_coaches').select('id, profil, reperes_sources').eq('coach_id', coachId).then((r) => r.data ?? [], () => []),
     planIds.length ? service.from('plans').select('id, parametres').in('id', planIds).then((r) => r.data ?? [], () => []) : Promise.resolve([]),
     lireLesSemainesRecentes(service, planIds, depuis).catch(() => []),
     lireLesReponsesRecentes(service, planIds, depuis).catch(() => []),
+    // À part : sans la migration du dossier (02/12/2026), seule « À contacter » manque, le reste de la ligne est dit.
+    service.from('athletes_coaches').select('id, mode, nolio_athlete_id, cree_le, semaine_reponse').eq('coach_id', coachId).then((r) => r.data ?? [], () => []),
   ]);
+  const dossierDe = new Map((dossiers as DossierLu['fiche'][]).map((d) => [d.id, d]));
   const ficheDe = new Map((fiches as { id: string; profil: Record<string, unknown> | null; reperes_sources: SourcesDesReperes | null }[]).map((f) => [f.id, f]));
   const parametresDe = new Map((plans as { id: string; parametres: Parametres }[]).map((p) => [p.id, p.parametres]));
   // En saison de fond : son objectif daté à venir, s'il en a un (la saison, plus proche, passe devant lui dans la liste), c'est lui qui attend le coach.
@@ -71,6 +76,7 @@ export async function lireLesMots(service: SupabaseClient, coachId: string, lign
       objectif: date && l.a.objectif ? { ...l.a.objectif, plan_id: date.id, demarre: false, prevu: date.prevu } : saison ? l.a.objectif && { ...l.a.objectif, demarre: true } : l.a.objectif,
       manque: verif?.manque[0] ?? null, gesteDuManque: verif ? gestesDeLObjectif(verif)[0] ?? null : null, test,
       sansReponse: planId ? sansReponseAuPoint(reponses, planId, lundiDe(jour)) : false,
+      aContacter: dossierDe.has(l.id) ? signauxAContacter({ fiche: dossierDe.get(l.id) } as DossierLu, jour)[0]?.texte ?? null : null,
     };
     const course = l.a.objectif && l.a.objectif.course_date >= jour ? l.a.objectif.course_nom : null;
     return { id: l.id, nom: l.nom, un: unMot(entree), tag: saison ? 'Saison de fond' : course, aLaMain: l.a.aLaMain };
