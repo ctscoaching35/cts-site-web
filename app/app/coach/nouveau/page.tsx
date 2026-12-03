@@ -84,15 +84,13 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
     ? semaineReprise(((await clientService().from('plans').select('parametres').eq('id', enCours.plan_id).maybeSingle()).data?.parametres as { champs?: Record<string, unknown> } | null)?.champs)
     : {};
   return (
-    <CadreCoach actif="athletes">
+    <CadreCoach actif="athletes" titre={aModifier ? `Modifier ${aModifier.course_nom}` : suite ? `Nouvel objectif ${route ? 'route' : 'trail'} pour ${suite.athlete.nom}` : 'Ajouter un athlète'}
+      surtitre={achete ? `Plan acheté${achete.nom ? ` · ${achete.nom}` : ''}` : 'Athlète coaché'}
+      retour={{ href: achete ? '/app/coach/chiffres?partie=plans' : aModifier ? `/app/coach/plan/${aModifier.id}` : suite ? `/app/coach/athlete/${suite.athlete.id}` : '/app/coach',
+        libelle: achete ? 'Les acheteurs' : aModifier ? String(aModifier.course_nom) : suite ? suite.athlete.nom : 'Mes athlètes' }}>
       <div className="max-w-3xl">
-        <Link href={achete ? '/app/coach/chiffres?partie=plans' : aModifier ? `/app/coach/plan/${aModifier.id}` : suite ? `/app/coach/athlete/${suite.athlete.id}` : '/app/coach'} className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">
-          ‹ {achete ? 'Les acheteurs' : aModifier ? String(aModifier.course_nom) : suite ? suite.athlete.nom : 'Mes athlètes'}
-        </Link>
-        <div className="my-6 px-2">
-          <div className="eyebrow text-vert mb-3">{achete ? `Plan acheté${achete.nom ? ` · ${achete.nom}` : ''}` : 'Athlète coaché'}</div>
-          <h1 className="text-3xl sm:text-4xl text-indigo leading-tight">{aModifier ? `Modifier ${aModifier.course_nom}` : suite ? `Nouvel objectif ${route ? 'route' : 'trail'} pour ${suite.athlete.nom}` : 'Ajouter un athlète'}</h1>
-          <p className="text-indigo/70 mt-2">
+        <div className="mb-6">
+          <p className="text-gris">
             {achete
               ? achete.demarre_le
                 ? 'Sa préparation est partie dans Nolio : ce plan acheté ne se modifie plus ici (ni sa date ni sa distance). Vois avec lui au cas par cas.'
@@ -127,7 +125,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
           )}
         </div>
         {court && !aModifier && !demande && preparationsDisponibles(v9) && (
-          <div role="group" aria-label="Genre d’objectif" className="inline-flex mb-6 p-1 rounded-champ bg-sand-dark gap-1">
+          <div role="group" aria-label="Genre d’objectif" className="inline-flex mb-6 p-1 rounded-champ bg-sauge gap-1">
             <span aria-current="true" className="inline-flex items-center min-h-11 px-4 rounded-champ bg-blanc text-indigo text-sm font-bold shadow-sm">Objectif principal</span>
             {enCours ? (
               <Link href={`/app/coach/plan/${enCours.plan_id}#ajouter-course`} className="inline-flex items-center min-h-11 px-4 rounded-champ text-gris text-sm font-semibold">

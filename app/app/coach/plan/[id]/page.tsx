@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { notFound } from 'next/navigation';
 import BanniereSemaine from '@/components/app/BanniereSemaine';
 import CadreCoach from '@/components/app/CadreCoach';
+import hab from '@/components/app/habillage/habillage.module.css';
 import EnvoiSemaine from '@/components/app/EnvoiSemaine';
 import SuiteDeLObjectif from '@/components/app/SuiteDeLObjectif';
 import { AjouterCourse, AnnulerSemaine, DemarrerNolio, ModifierCourse, RetirerCourse } from '@/components/app/GestesEcriture';
@@ -138,8 +139,22 @@ export default async function ObjectifCoache({ params, searchParams }: {
   const statut = !ecriture?.parametres ? 'envoyé en entier' : ecriture.demarre_le ? 'en route dans Nolio'
     : ecriture.depart_prevu ? `démarre le ${dateLongue(String(ecriture.depart_prevu), true)}` : 'pas encore démarré';
   return (
-    <CadreCoach actif="athletes">
-      <Link href={`/app/coach/athlete/${o.athlete.id}`} className="inline-flex items-center min-h-9 text-t-detail font-bold text-vert">‹ {o.athlete.nom}</Link>
+    <CadreCoach actif="athletes" titre={course.nom} surtitre={`Objectif · ${statut}`} retour={{ href: `/app/coach/athlete/${o.athlete.id}`, libelle: o.athlete.nom }}
+      phrase={<>
+            {dateLongue(course.date, true)} · {Math.round(course.distance_km)} km{course.dplus_m ? ` · ${mots.dplus(course.dplus_m.toLocaleString('fr-FR'))}` : ' sur route'}
+            {course.temps_cible ? ` · chrono visé ${course.temps_cible}` : ''}{course.date >= jour ? ` · ${jMoins(jour, course.date)}` : ''}
+            <br />
+            {nolio ? '' : 'Pas encore associé à Nolio : choisis son nom sur sa fiche. '}{valeurs ? mots.cibles.liste(valeurs) : mots.cibles.sans}
+      </>}
+      action={<>
+          {/* « Modifier l'objectif » (décision coach du 22/10/2026) : tout avant le départ ; en route, sauf sa date et sa distance. */}
+          {ecriture && course.date >= jour && !o.plan.fond && (
+            <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className={clsx(hab.lienClair, hab.press)}>Modifier</Link>
+          )}
+          {/* Une saison de fond n'a ni course ni questionnaire à refaire (décisions coach du 24/10/2026). */}
+          {!o.plan.fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Fiche de course</a>}
+          <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Ouvrir dans Nolio</a>
+      </>}>
       {retrait && (
         <Carte id="retrait" className="!p-5 space-y-3 border-[1.5px] border-ambre-bord scroll-mt-6">
           <p className="text-sm text-indigo">
@@ -156,28 +171,6 @@ export default async function ObjectifCoache({ params, searchParams }: {
           </div>
         </Carte>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4 !mt-2">
-        <div>
-          <Surtitre as="div">Objectif · {statut}</Surtitre>
-          <h1 className="mt-1.5 text-t-page font-extrabold tracking-tight">{course.nom}</h1>
-          <p className="mt-1.5 text-sm text-gris">
-            {dateLongue(course.date, true)} · {Math.round(course.distance_km)} km{course.dplus_m ? ` · ${mots.dplus(course.dplus_m.toLocaleString('fr-FR'))}` : ' sur route'}
-            {course.temps_cible ? ` · chrono visé ${course.temps_cible}` : ''}{course.date >= jour ? ` · ${jMoins(jour, course.date)}` : ''}
-          </p>
-          <p className="mt-1 text-t-detail text-gris">
-            {nolio ? '' : 'Pas encore associé à Nolio : choisis son nom sur sa fiche. '}{valeurs ? mots.cibles.liste(valeurs) : mots.cibles.sans}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          {/* « Modifier l'objectif » (décision coach du 22/10/2026) : tout avant le départ ; en route, sauf sa date et sa distance. */}
-          {ecriture && course.date >= jour && !o.plan.fond && (
-            <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="inline-flex items-center min-h-11 px-4 rounded-champ border border-indigo/[0.18] bg-blanc text-t-detail font-bold">Modifier</Link>
-          )}
-          {/* Une saison de fond n'a ni course ni questionnaire à refaire (décisions coach du 24/10/2026). */}
-          {!o.plan.fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-champ border border-indigo/[0.18] bg-blanc text-t-detail font-bold">Fiche de course</a>}
-          <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className="inline-flex items-center min-h-11 px-4 rounded-champ bg-indigo text-blanc text-t-detail font-bold">Ouvrir dans Nolio</a>
-        </div>
-      </div>
 
       <div className="flex flex-wrap gap-5 items-start">
         <div className="flex-[1_1_460px] min-w-0 space-y-5">
