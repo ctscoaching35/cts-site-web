@@ -112,7 +112,7 @@ test('la page 9.x suit cet ordre : (a), (b), (c), (d), puis « Réglages » ; ri
     assert.ok(!branche9.includes(interdit), `${interdit} n’est pas en tête sous la 9.x`);
   }
   // L'en-tête (le nom) est avant, « Réglages » après, la barre « Athlète suivant » en dernier.
-  assert.ok(avantLeCorps.includes('{a.nom}</h1>'));
+  assert.ok(avantLeCorps.includes('titre={a.nom}'));
   assert.ok(page.indexOf('<details id="reglages"') > i8);
   assert.ok(page.indexOf('aria-label="Athlète suivant"') > page.indexOf('<details id="reglages"'));
   // Un seul formulaire, celui de la carte : aucun des trois formulaires d'avant n'y est ; ses zones et son style y sont repliés.
@@ -356,7 +356,7 @@ test('la carte : un seul formulaire, un seul bouton ; chaque manque surligné da
   const c = source('components/app/CarteSavoir.tsx');
   assert.equal((c.match(/<form\b/g) ?? []).length, 1);
   assert.equal((c.match(/type="submit"/g) ?? []).length, 1);
-  assert.match(c, /<Surtitre>\{t\.titre\}<\/Surtitre>/);
+  assert.match(c, /<TitreSection titre=\{t\.titre\} \/>/);
   assert.match(c, /<span>\{repere\}<\/span>/, 'le repère est en tête');
   assert.ok(c.indexOf('<span>{repere}</span>') < c.indexOf('<form'));
   for (const cle of ['cote', 'tapis', 'gpx', 'semaine']) assert.ok(c.includes(`manque('${cle}')`), cle);

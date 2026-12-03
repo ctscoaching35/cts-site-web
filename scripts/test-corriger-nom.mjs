@@ -22,7 +22,7 @@ test('le geste : réservé au coach, sur sa fiche seulement, le nom nettoyé ; v
 
 test('sur la fiche de l’athlète, sous son nom', () => {
   const page = lire('app/app/coach/athlete/[id]/page.tsx');
-  assert.ok(page.indexOf('{a.nom}</h1>') < page.indexOf('renommerAthlete.bind(null, a.id)'));
+  assert.ok(page.indexOf('titre={a.nom}') < page.indexOf('renommerAthlete.bind(null, a.id)'));
   assert.ok(page.includes('Corriger son nom') && page.includes('Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.'));
 });
 
