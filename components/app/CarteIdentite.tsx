@@ -47,17 +47,18 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
     <section aria-label="Carte d’identité de l’athlète" className={c.pile}>
       <TitreSection titre="Carte d’identité" />
 
-      {contacter.length > 0 && (
-        <Carte attention><p className={c.valeur}>À contacter : {contacter.map((x) => x.texte).join(' · ')}</p></Carte>
-      )}
-
-      {manque.length > 0 ? (
-        <Carte attention surtitre="À compléter">
-          <ul className={c.manque}>
-            {manque.map((m) => <li key={m.cle}><a href={`#${m.ancre}`} className={c.lien}>{m.libelle}</a></li>)}
-          </ul>
+      {/* Une seule zone ambre par page (trame §5, choix du coach du 03/12) : « À contacter » et « À compléter » ensemble. */}
+      {(contacter.length > 0 || manque.length > 0) && (
+        <Carte attention surtitre={manque.length > 0 ? 'À compléter' : undefined}>
+          {contacter.length > 0 && <p className={c.valeur}>À contacter : {contacter.map((x) => x.texte).join(' · ')}</p>}
+          {manque.length > 0 && (
+            <ul className={c.manque}>
+              {manque.map((m) => <li key={m.cle}><a href={`#${m.ancre}`} className={c.lien}>{m.libelle}</a></li>)}
+            </ul>
+          )}
         </Carte>
-      ) : (
+      )}
+      {manque.length === 0 && (
         <Carte><p className={c.valeur}>Dossier complet</p></Carte>
       )}
 
