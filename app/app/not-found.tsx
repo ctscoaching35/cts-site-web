@@ -7,11 +7,14 @@ import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau'
 export default function Introuvable() {
   return (
     <Page className={s.etroite}>
-      <Bandeau>
+      <Bandeau sousCarte>
         <Titre titre="Cette page n’existe pas"><p>Le lien est peut-être ancien. Ton accueil, lui, est toujours là.</p></Titre>
       </Bandeau>
-      <Corps>
-        <Link href="/app" className={clsx(s.btn, s.press)}>Retour à l’accueil</Link>
+      {/* Rien n'est posé sur le vide (trame, principe 3) : le bouton vit dans une carte, qui monte sur le bandeau. */}
+      <Corps monte>
+        <section className={s.carte}>
+          <Link href="/app" className={clsx(s.btn, s.press)}>Retour à l’accueil</Link>
+        </section>
       </Corps>
     </Page>
   );

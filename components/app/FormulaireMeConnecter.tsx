@@ -8,10 +8,12 @@ import { effacerBrouillon, effacerDossierBrouillon, lireBrouillon, lireDossierBr
 import { aDesFc, calculer, type Saisie } from '@/lib/app/profilGratuit';
 import { clientNavigateur } from '@/lib/app/supabaseNavigateur';
 import { CONSENTEMENT_FC } from './ProfilGratuit';
-import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Carte, Surtitre } from './Ui';
+import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Surtitre } from './Ui';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import { Bandeau, Corps, Page, Titre } from './habillage/Bandeau';
+import { BlocSauge, TitreSection } from './habillage/Briques';
+import { Ic } from './habillage/Pieces';
 
 // « Me connecter » de l'app gratuite (maquette « Garder » validée le 16/11/2026, textes mot pour mot) : l'e-mail, puis le
 // code à 6 chiffres ; la création du compte n'est permise que dans ce parcours. Ce que le visiteur avait sous les yeux
@@ -135,11 +137,11 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
           </label>
           {message && <p role="alert" className="text-sm text-danger">{message}</p>}
           <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Valider mon code</button>
-          <button type="button" onClick={renvoyer} disabled={enCours || renvoye} className="w-full min-h-11 text-sm text-teal font-semibold disabled:opacity-60">
+          <button type="button" onClick={renvoyer} disabled={enCours || renvoye} className={clsx(s.lienDiscret, "w-full min-h-11 disabled:opacity-60")}>
             {renvoye ? 'Code renvoyé : regarde aussi dans tes indésirables' : 'Renvoyer le code'}
           </button>
           <button type="button" onClick={() => { setEtape('email'); setCode(''); setMessage(''); setRenvoye(false); }}
-            className="w-full min-h-11 text-sm text-teal font-semibold">Changer d’e-mail</button>
+            className={clsx(s.lienDiscret, "w-full")}>Changer d’e-mail</button>
           <p className="text-xs text-gris leading-relaxed">Pas de code ? Pense à tes indésirables.</p>
       </form>
         </Corps>
@@ -176,43 +178,46 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
       {entete('Ton compte, sans mot de passe',
         <p>Ton e-mail suffit : un code à 6 chiffres, et tu retrouves ton profil et tes courses sur ton téléphone comme sur ton ordinateur.</p>, 'Me connecter')}
       <Corps monte>
-    <form onSubmit={demander} className="flex flex-col gap-3.5">
-      <section className={s.carte}>
-        {suite && <p className="text-sm font-semibold text-indigo leading-relaxed">Pour demander le coaching, ton adresse e-mail doit être vérifiée : c’est le rôle du code. Ta demande t’attend juste après.</p>}
-        <label className="block">
-          <span className={etiquette}>Ton e-mail</span>
-          <input type="email" required autoComplete="email" placeholder="toi@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)}
-            className={`${CHAMP} !min-h-12 !text-base`} />
+    {/* Le corps des pages (trame, §5) : une seule carte pour ce qui se fait, les deux accords en blocs sauge, le bouton vert au bout ;
+        ce qui est gardé, dans sa section, en trois blocs sauge. */}
+    <form onSubmit={demander} className={s.carte}>
+        {suite && <p className="text-t-texte font-semibold text-indigo leading-relaxed">Pour demander le coaching, ton adresse e-mail doit être vérifiée : c’est le rôle du code. Ta demande t’attend juste après.</p>}
+        <label className={s.champ}>
+          Ton e-mail
+          <input type="email" required autoComplete="email" placeholder="toi@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        {message && <p role="alert" className="text-sm text-danger">{message}</p>}
-        <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Recevoir mon code</button>
-        <p className="text-xs text-gris leading-relaxed">Ton e-mail sert au code, et à rien d’autre. Tu peux tout effacer quand tu veux.</p>
-      </section>
-      <Carte className="space-y-2">
-        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-          <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={liste} onChange={(e) => setListe(e.target.checked)} />
-          <span><strong className="text-indigo">Je veux aussi les e-mails de CTS</strong> : la méthode, les nouvelles fiches, les ouvertures de places.</span>
-        </label>
-        <p className="text-xs text-gris leading-relaxed">À part, et facultatif : le code marche sans. Tu te désinscris en un clic.</p>
-      </Carte>
-      {avecFc && (
-        <Carte className="space-y-2">
-          <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-            <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
-            <span>{CONSENTEMENT_FC}</span>
+        <BlocSauge>
+          <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
+            <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={liste} onChange={(e) => setListe(e.target.checked)} />
+            <span><strong className="text-indigo">Je veux aussi les e-mails de CTS</strong> : la méthode, les nouvelles fiches, les ouvertures de places.</span>
           </label>
-          <p className="text-xs text-gris leading-relaxed">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</p>
-        </Carte>
-      )}
-      <Carte className="space-y-2">
-        <Surtitre>Ce qui est gardé</Surtitre>
-        {['Tes tests et tes zones', 'Tes courses et leur fiche', 'Ta stratégie de nutrition'].map((t) => (
-          <span key={t} className="flex items-center gap-2 text-sm text-indigo">
-            <svg viewBox="0 0 24 24" className="w-4 h-4 text-teal shrink-0" aria-hidden><path d="M5 12.5 10 17 19 7" {...coche} /></svg>{t}
-          </span>
-        ))}
-      </Carte>
+          <p className="text-t-note text-gris leading-relaxed">À part, et facultatif : le code marche sans. Tu te désinscris en un clic.</p>
+        </BlocSauge>
+        {avecFc && (
+          <BlocSauge>
+            <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
+              <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
+              <span>{CONSENTEMENT_FC}</span>
+            </label>
+            <p className="text-t-note text-gris leading-relaxed">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</p>
+          </BlocSauge>
+        )}
+        {message && <p role="alert" className="text-t-texte text-danger">{message}</p>}
+        <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>Recevoir mon code</button>
+        <p className="text-t-note text-gris leading-relaxed">Ton e-mail sert au code, et à rien d’autre. Tu peux tout effacer quand tu veux.</p>
     </form>
+    <div className={s.groupe}>
+      <TitreSection titre="Ce qui est gardé" />
+      <section className={s.carte}>
+        <ul className={s.resumeBlocs}>
+          {['Tes tests et tes zones', 'Tes courses et leur fiche', 'Ta stratégie de nutrition'].map((t) => (
+            <li key={t} className={clsx(s.blocSauge, 'flex items-center gap-2 text-t-texte font-semibold text-indigo')}>
+              <span className="text-vert flex"><Ic p="coche" /></span>{t}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
       </Corps>
     </Page>
   );
