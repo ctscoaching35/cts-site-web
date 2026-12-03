@@ -901,3 +901,15 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .avecCote.coteDevant > .principal { grid-column: 1; grid-row: 1; }
 }
 @media (min-width: 1024px) { .avecCote.coteDevant > .cote > * > .titreS:first-child { margin-top: 4px; } }
+/* Famille 4 (03/12/2026), les pages de l'acheteur d'un plan : l'accueil de l'athlète, « Ta préparation », le veto, le questionnaire. */
+/* Ce qui est à faire (.avant), écrit avant la colonne étroite : en tête sur téléphone ; sur ordinateur, au-dessus du contenu, la colonne à
+   droite sur toute la hauteur. Vide (tout est fait, ou masqué), il ne prend aucune place. */
+.avant { display: flex; flex-direction: column; gap: var(--pas); min-width: 0; }
+.avant:empty { display: none; }
+@media (min-width: 1024px) {
+  .avecCote.coteDevant > .avant { grid-column: 1; grid-row: 1; }
+  .avecCote.coteDevant:has(> .avant:not(:empty)) > .cote { grid-row: 1 / span 2; }
+  .avecCote.coteDevant:has(> .avant:not(:empty)) > .principal { grid-row: 2; }
+}
+/* La colonne écrite devant qui reste à l'écran quand elle est courte (.suit) : l'objectif et sa montagne. */
+@media (min-width: 1024px) and (min-height: 860px) { .avecCote.coteDevant.suit > .cote { position: sticky; top: 92px; } }
