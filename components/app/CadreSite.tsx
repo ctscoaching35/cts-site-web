@@ -118,9 +118,9 @@ export default function CadreSite({ src, titre, retour, garder, masquer = '', pe
       <span ref={jetons} className={s.racine} hidden />
       <div ref={tete} className={clsx(s.cadreTete, s.contours)}>
         <div className="mx-auto max-w-2xl lg:max-w-[1200px] h-16 px-3 lg:px-8 flex items-center gap-3">
-          <Retour href={retour.href} libelle={retour.libelle}
-            className="inline-flex items-center min-h-11 px-3.5 rounded-full border border-white/60 bg-[#211F38]/35 text-[0.78rem] font-bold text-white whitespace-nowrap" />
-          <span className="text-sm font-extrabold text-white truncate">{titre}</span>
+          {/* Le retour de la trame (le même que dans un bandeau). Avec la peau, le titre est dans le bandeau de la page : on ne le redit pas. */}
+          <Retour href={retour.href} libelle={retour.libelle} className={clsx(s.lienClair, s.press)} />
+          {!peau && <span className="text-t-texte font-extrabold text-blanc truncate">{titre}</span>}
         </div>
         {message && <p role="status" className="mx-auto max-w-2xl lg:max-w-[1200px] px-4 lg:px-8 pb-2 text-sm font-semibold text-white">{message}</p>}
       </div>

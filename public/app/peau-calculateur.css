@@ -124,7 +124,19 @@ body .retenir strong, body .retenir a, body .profil-tete a { color: var(--blanc)
   body table.zones td { padding: 9px 8px; font-size: var(--t-detail); }
   body table.zones td.nomzone { width: 40%; }
 }
+/* Ordinateur (« Le corps des pages », §5) : deux colonnes. Le profil : les trois tests à gauche, le résultat à droite, qui reste
+   à l'écran tant qu'il tient dans la hauteur (sa bande indigo se pose sous le bandeau, pas dessus). La nutrition : « Ta course » et « Toi » côte à côte, la stratégie dessous sur la
+   largeur, ses consignes sur deux colonnes. Le message clé ferme la page sur toute la largeur. */
 @media (min-width: 1024px) {
+  body .titre-inner { max-width: 1136px; }
+  body main { max-width: calc(1136px + 2 * var(--marge)); }
+  body main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  body main > .retenir, body main > .resultat { grid-column: 1 / -1; }
+  body main:not(:has(> .resultat)) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto 1fr; }
+  body main:not(:has(> .resultat)) > .test { grid-column: 1; }
+  body main:not(:has(> .resultat)) > section:not(.test) { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: var(--marge); margin-top: calc(34px + var(--pas)); }
+  body #consignes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  body .resultat > .imprimer, body .garder { align-self: flex-start; }
   body .titre { padding: 18px var(--marge) 64px; }
   body .titre .chapeau { font-size: var(--t-texte); }
   body main { padding-bottom: 64px; }
