@@ -2,7 +2,7 @@ import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Carte, LIEN, Surtitre } from '@/components/app/Ui';
-import { Bouton } from '@/components/app/habillage/Briques';
+import { BlocSauge, Bouton } from '@/components/app/habillage/Briques';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import habillage from '@/components/app/habillage/habillage.module.css';
 import { notFound, redirect } from 'next/navigation';
@@ -141,29 +141,34 @@ function Aiguillage({ enCours, coache, liens = {} }: {
           Un objectif majeur, c’est la course que toute ta préparation vise : une à trois par saison. Les autres courses
           de ta saison sont des courses de préparation : elles se glissent dans ta préparation, sans la changer.
         </p>
-        {coache ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            <Bouton href={majeur}>Un trail</Bouton>
-            <Bouton href={route} ton="contour">Une course sur route</Bouton>
-          </div>
-        ) : (
-          <Bouton href={majeur}>C’est mon objectif majeur</Bouton>
-        )}
-        {coache && <p className="text-t-detail text-gris text-center">C’est mon objectif majeur : un trail, ou un 10 km, un semi ou un marathon.</p>}
-        {!coache && <p className="text-t-detail text-gris text-center">Une nouvelle préparation, construite pour cette course.</p>}
-        {enCours ? (
-          <>
-            <Bouton href={`${plan}#ajouter-course`} ton="contour">C’est une course de préparation</Bouton>
-            {!coache && <p className="text-t-detail text-gris text-center">Elle s’ajoute gratuitement à ta préparation en cours.</p>}
-          </>
-        ) : (
-          <p className="text-t-texte text-gris leading-relaxed">
-            {coache ? 'Une course de préparation s’ajoute à ton objectif majeur : propose-le d’abord.'
-              : 'Une course de préparation s’ajoute à une préparation : choisis d’abord ton objectif majeur.'}
-          </p>
-        )}
+        {/* Le corps des pages (trame, §5) : les deux chemins, chacun dans son bloc sauge ; rien n'est posé sur le fond de la page. */}
+        <BlocSauge>
+          {coache ? (
+            <div className={habillage.actions}>
+              <Bouton href={majeur}>Un trail</Bouton>
+              <Bouton href={route} ton="contour">Une course sur route</Bouton>
+            </div>
+          ) : (
+            <Bouton href={majeur}>C’est mon objectif majeur</Bouton>
+          )}
+          {coache && <p className="text-t-detail text-gris">C’est mon objectif majeur : un trail, ou un 10 km, un semi ou un marathon.</p>}
+          {!coache && <p className="text-t-detail text-gris">Une nouvelle préparation, construite pour cette course.</p>}
+        </BlocSauge>
+        <BlocSauge>
+          {enCours ? (
+            <>
+              <Bouton href={`${plan}#ajouter-course`} ton="contour">C’est une course de préparation</Bouton>
+              {!coache && <p className="text-t-detail text-gris">Elle s’ajoute gratuitement à ta préparation en cours.</p>}
+            </>
+          ) : (
+            <p className="text-t-texte text-gris leading-relaxed">
+              {coache ? 'Une course de préparation s’ajoute à ton objectif majeur : propose-le d’abord.'
+                : 'Une course de préparation s’ajoute à une préparation : choisis d’abord ton objectif majeur.'}
+            </p>
+          )}
+        </BlocSauge>
+        {coache && <p className="text-t-detail text-gris">Je relis chaque objectif majeur avant de le lancer.</p>}
       </Carte>
-      {coache && <p className="px-1 text-t-texte text-gris">Je relis chaque objectif majeur avant de le lancer.</p>}
     </Cadre>
   );
 }
