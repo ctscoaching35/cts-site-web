@@ -136,7 +136,7 @@ photo), `SelecteurDate.tsx` (calendrier). Feuilles : `habillage.module.css`, et 
 ### Bloc sauge — `BlocSauge` (`.blocSauge`, `.blocTitre`), et deux colonnes — `.avecCote`, `.principal`, `.cote`, `.groupe`
 - **Bloc sauge** : un groupe de lignes ou de questions dans une carte, petit titre vert ; `aFaire` pose le point ambre, `droite` une
   étiquette ; `.resumeBlocs` en met trois côte à côte. Pas hors d'une carte. **Deux colonnes** (ordinateur) : le contenu, et une colonne
-  de 384 px qui reste à l'écran s'il est assez haut ; `.groupe` garde un titre de section avec ses cartes ; seul, le contenu fait 760 px au plus.
+  de 384 px qui reste à l'écran s'il est assez haut (`DeuxColonnes` dans un composant du navigateur) ; `.groupe` garde un titre de section avec ses cartes.
 
 ### Rangée d'état — `Rangee`, `BlocDate`, `PastilleEtat`, `RepereFiche`
 - **Sert à** : une ligne d'une liste : une course, un outil, une chose à faire. Date ou icône, titre, détail, état.
@@ -151,7 +151,7 @@ photo), `SelecteurDate.tsx` (calendrier). Feuilles : `habillage.module.css`, et 
 ### Formulaire et champs — `Champ`, `SelecteurDate`, `.seg`, `.chip`, `.deux`
 - **Sert à** : saisir. Libellé au-dessus, champ de 48 px de haut, halo vert quand il est actif.
 - **Dates** : toujours `SelecteurDate`, jamais le calendrier du navigateur.
-- **Choix** : deux options, `.seg` ; plusieurs, des pastilles `.chip`.
+- **Choix** : deux options, `.seg` ; plusieurs, des pastilles `.chip` ; une réponse d'une phrase, `.choixLong` ; une grille, `.caseMoment`. Plusieurs lignes : `.saisieLongue`.
 - **Pas** : un champ hors d'une carte ; un texte d'aide de plus d'une ligne ; une erreur ailleurs que sous son champ.
 
 ### Boutons — `Bouton` (tons `vert`, `contour`, `clair`, `indigo` ; `court`)
@@ -209,41 +209,41 @@ Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de ca
 7. **Sur ordinateur, deux colonnes** : une colonne étroite qui reste à l'écran (la carte d'identité, ou « À compléter » en
    sommaire) et le contenu. Formulaire : champs de 48 px, texte de 16 px, un seul bouton vert.
 
-Écarts connus : « Tes zones », « Tes tests » et « Tes badges » gardent leur surtitre ; la fiche que remplit le coach garde
-ses listes déroulantes.
+Écarts connus : « Tes zones », « Tes tests » et « Tes badges » gardent leur surtitre ; la fiche que remplit le coach garde ses listes déroulantes.
 
 **La famille 1 (03/12/2026)** : les pages communes au compte gratuit et au coaché. `/app/trame` montre les briques du §5.
-- **Page d'une course** : « Sa fiche » à gauche (résumé en trois blocs sauge, deux boutons côte à côte ; ou ce qu'il reste à remplir, en
-  blocs sauge avec un point ambre), « Ton inscription » et « Sa place dans ta saison » dans la colonne de droite. **Ajout** : l'inscription
-  en pastilles. **« Nouvelle course »** : une carte, deux blocs sauge, le bouton vert dedans.
-- **Fiche de course** : chaque volet en deux sections à tiret menthe, côte à côte sur ordinateur ; déterminants, effort et zones en blocs
-  sauge. **Calculateurs** (peau seule) : tests à gauche et résultat à droite, ou « Ta course » et « Toi » côte à côte ; titre dit une fois.
-- **Calendrier, bibliothèque, fiches** : déjà conformes, inchangés. Pas de photo de détail (pages outils). Écarts : l'échelle des types et
-  « Selon le terrain » (`BlocsCourse`, partagés avec l'acheteur) ; les groupes de choix et le bouton « Imprimer » des calculateurs (HTML du site).
+- **Page d'une course** : « Sa fiche » à gauche (trois blocs sauge, ou ce qu'il reste à remplir avec un point ambre), « Ton inscription » et « Sa
+  place dans ta saison » à droite. **Ajout** : l'inscription en pastilles. **« Nouvelle course »** : une carte, deux blocs sauge, le bouton vert dedans.
+- **Fiche de course** : chaque volet en deux sections côte à côte, déterminants, effort et zones en blocs sauge. **Calculateurs** (peau
+  seule) : tests à gauche et résultat à droite ; « Imprimer » en contour. Calendrier, bibliothèque, fiches : inchangés, sans photo de détail.
+
+**La famille 2 (03/12/2026)** : le compte, la connexion, « Aller plus loin », « Bienvenue », les réglages.
+- **Compte** : ce qui se règle à gauche, en blocs sauge (« Tes réglages » ; « Ton coach », « Nolio et tes données », « L'app ») ; « Ta connexion » à
+  droite. Sans accord, un point ambre. La carte d'installation vide ne s'affiche plus. La santé de l'acheteur : l'encadré d'attention.
+- **« Me connecter »** : une carte, accords en blocs sauge, bouton vert au bout ; « Ce qui est gardé » en section. **« Aller plus loin »** : la photo
+  des coachs à côté de « Le coaching humain ». **« Demander le coaching »** : une carte, sept blocs sauge, pastilles, sommaire à droite.
+- Écarts : « Tes données » garde les cartes de `Graphiques` (partagées avec l'espace coach) ; `Questionnaire` (nouvel objectif) et la partie
+  « plan » d'« Aller plus loin » (fermée, non vue) restent à faire.
 
 ## 6. Ce qui n'est pas encore dans la trame
 
-- Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones », les documents légaux et les deux calculateurs. Ceux-ci gardent
-  leur page du site (HTML et calcul inchangés) : `CadreSite` (option `peau`) y injecte `public/app/peau-calculateur.css`, qui ne contient que
-  des jetons de la trame ; un jeton de plus utilisé par la peau s'ajoute à la liste `JETONS_PEAU` de `CadreSite` (un test le vérifie).
+- Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones », les documents légaux et les deux calculateurs (HTML et calcul du site ;
+  `CadreSite`, option `peau`, y injecte `public/app/peau-calculateur.css` ; un jeton de plus s'ajoute à `JETONS_PEAU`, un test le vérifie).
 - Fait au lot 2 (02/12/2026) : les jetons deviennent des noms Tailwind pour toute la page de l'app ; `Ui.tsx` et les pages du visiteur,
   du compte gratuit et du coaché n'ont plus de valeur en dur ; « Tes données », « Bienvenue » et « Nouvel objectif » s'ouvrent sur le
   bandeau ; un seul bouton vert par écran ; la carte d'installation vide de « Bienvenue » se masque.
-- Fait au lot 3 (02/12/2026) : l'accueil de l'athlète (ses quatre états) et celui du coaché s'ouvrent sur le bandeau (`Cadre`, dans
-  `AccueilAthlete.tsx`) ; « Ta préparation », le dossier de course, la fiche d'une course de préparation et « Tes tests » aussi
-  (`EnTeteCourse` et `CorpsFichePreparation` ont l'option `sansTitre`) ; les cartes de `TableauDeBord` prennent les jetons. Les pages
-  `plan/ensemble`, `plan/jour-j` et `seance/[id]` ne sont que des redirections. Rien des plans n'est rendu visible.
-- Fait à la famille 1 (03/12/2026) : le §5 sur la page d'une course, l'ajout, « Nouvelle course », la fiche de course et les calculateurs ; `BlocSauge`, `.avecCote`, `.groupe` ; `/app/trame` complétée ; le retour de `CadreSite` aux jetons.
+- Fait au lot 3 (02/12/2026) : l'accueil de l'athlète et celui du coaché s'ouvrent sur le bandeau (`Cadre`, dans `AccueilAthlete.tsx`) ; « Ta
+  préparation », le dossier de course, la fiche d'une course de préparation et « Tes tests » aussi (`sansTitre`) ; `TableauDeBord` prend les jetons.
+  Les pages `plan/ensemble`, `plan/jour-j` et `seance/[id]` ne sont que des redirections. Rien des plans n'est rendu visible.
+- Fait à la famille 1 (03/12/2026) et à la famille 2 : le §5 (ci-dessus) ; `BlocSauge`, `DeuxColonnes`, `.avecCote`, `.groupe` ; `/app/trame` complétée.
 - Reste (écarts connus) :
   - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (encore utilisés par le calendrier de l'acheteur d'un plan, « Tes données »
     de l'espace coach, `EnTeteGratuit`, la fiche privée d'une course ; la bibliothèque et « Ta saison » ont le bandeau) ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
     `TableauAthletes`, `Graphiques`, `SemaineQuiArrive`). Ils prennent déjà les noms de `Ui.tsx` et les jetons, pas encore le bandeau.
   - **Dessins et données** : la montagne, la route et le damier de l'accueil (`TableauDeBord`), les couleurs des séances (`charte`), des
     familles de la bibliothèque (`ToutesLesFiches`), des états d'inscription (`lib/app/saison.ts`) et du profil de la course (`ProfilCourse`)
-    sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; `Graphiques` (31 valeurs)
-    n'est pas repris ; « Aller plus loin » garde quelques `rounded-xl` et `text-teal` (valeurs égales aux jetons).
+    sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; `Graphiques` n'est pas repris.
   - **Tailles Tailwind de base** (`text-sm`, `text-xs`) : égales à `--t-texte` et `--t-note`, laissées telles quelles.
   - **Fenêtre du bas** : la croix de fermeture reste fixe pendant le défilement et passe sur le bord droit du champ du haut.
   - **Tableau « tronçon par tronçon »** d'un dossier de course : cinq colonnes sur téléphone (la trame en tolère trois).
-  - **Carte « Installer l'app »** du compte : sans contenu sur un navigateur qui ne propose pas l'installation, il reste le titre.
 - Pages du plan : rien n'est rendu visible avant le lancement (vérifié en démonstration seulement).
