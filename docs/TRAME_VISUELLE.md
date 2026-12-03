@@ -222,8 +222,11 @@ Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de ca
   droite. Sans accord, un point ambre. La carte d'installation vide ne s'affiche plus. La santé de l'acheteur : l'encadré d'attention.
 - **« Me connecter »** : une carte, accords en blocs sauge, bouton vert au bout ; « Ce qui est gardé » en section. **« Aller plus loin »** : la photo
   des coachs à côté de « Le coaching humain ». **« Demander le coaching »** : une carte, sept blocs sauge, pastilles, sommaire à droite.
-- Écarts : « Tes données » garde les cartes de `Graphiques` (partagées avec l'espace coach) ; `Questionnaire` (nouvel objectif) et la partie
-  « plan » d'« Aller plus loin » (fermée, non vue) restent à faire.
+- Écarts : `Questionnaire` (nouvel objectif) et la partie « plan » d'« Aller plus loin » (fermée, non vue) restent à faire.
+
+**La famille 3 (03/12/2026)** : l'espace du coach (`CadreCoach`) et « Tes données ». Le bandeau porte le menu (`.menuCoach`), le titre, le retour et l'action
+de la page (`.teteCoach`) ; plus de menu à gauche. **Page d'un athlète (9.x)** : ce qui se fait à gauche, sous des titres de section ; sa carte d'identité à droite
+(`.coteDevant` : écrite avant le contenu, donc en tête sur téléphone). Un champ qui manque : un bloc sauge cerclé. **« Tes données »** : un titre par graphique, deux colonnes.
 
 ## 6. Ce qui n'est pas encore dans la trame
 
@@ -235,15 +238,12 @@ Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de ca
 - Fait au lot 3 (02/12/2026) : l'accueil de l'athlète et celui du coaché s'ouvrent sur le bandeau (`Cadre`, dans `AccueilAthlete.tsx`) ; « Ta
   préparation », le dossier de course, la fiche d'une course de préparation et « Tes tests » aussi (`sansTitre`) ; `TableauDeBord` prend les jetons.
   Les pages `plan/ensemble`, `plan/jour-j` et `seance/[id]` ne sont que des redirections. Rien des plans n'est rendu visible.
-- Fait à la famille 1 (03/12/2026) et à la famille 2 : le §5 (ci-dessus) ; `BlocSauge`, `DeuxColonnes`, `.avecCote`, `.groupe` ; `/app/trame` complétée.
+- Fait à la famille 1 (03/12/2026), à la famille 2 et à la famille 3 : le §5 (ci-dessus) ; `BlocSauge`, `DeuxColonnes`, `.avecCote`, `.groupe`, `.menuCoach`, `.rang.fine`.
 - Reste (écarts connus) :
-  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (encore utilisés par le calendrier de l'acheteur d'un plan, « Tes données »
-    de l'espace coach, `EnTeteGratuit`, la fiche privée d'une course ; la bibliothèque et « Ta saison » ont le bandeau) ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
-    `TableauAthletes`, `Graphiques`, `SemaineQuiArrive`). Ils prennent déjà les noms de `Ui.tsx` et les jetons, pas encore le bandeau.
+  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (calendrier de l'acheteur d'un plan, `EnTeteGratuit`, fiche privée d'une course) ; dans l'espace du
+    coach : le corps des pages sous la 8.x, la page d'un objectif, « Urgent », les demandes, plusieurs zones ambre sur la page d'un athlète ; `/app/trame` sans la famille 3.
   - **Dessins et données** : la montagne, la route et le damier de l'accueil (`TableauDeBord`), les couleurs des séances (`charte`), des
     familles de la bibliothèque (`ToutesLesFiches`), des états d'inscription (`lib/app/saison.ts`) et du profil de la course (`ProfilCourse`)
-    sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; `Graphiques` n'est pas repris.
-  - **Tailles Tailwind de base** (`text-sm`, `text-xs`) : égales à `--t-texte` et `--t-note`, laissées telles quelles.
-  - **Fenêtre du bas** : la croix de fermeture reste fixe pendant le défilement et passe sur le bord droit du champ du haut.
-  - **Tableau « tronçon par tronçon »** d'un dossier de course : cinq colonnes sur téléphone (la trame en tolère trois).
+    sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; les tracés de `Graphiques` et les états du coach aussi. Les tailles Tailwind de base (`text-sm`, `text-xs`) restent.
+  - **Fenêtre du bas** : la croix de fermeture passe sur le champ du haut au défilement. **Tableau « tronçon par tronçon »** : cinq colonnes sur téléphone.
 - Pages du plan : rien n'est rendu visible avant le lancement (vérifié en démonstration seulement).
