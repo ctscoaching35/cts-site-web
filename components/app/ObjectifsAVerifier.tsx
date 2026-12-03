@@ -34,7 +34,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
         <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
           + Objectif route
         </Link>
-        <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ bg-vert text-blanc text-t-detail font-bold">
+        <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
           + Objectif trail
         </Link>
       </div>
