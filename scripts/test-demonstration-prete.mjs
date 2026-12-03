@@ -102,7 +102,7 @@ test('le nom du coaché ouvre toujours sa page dans « Mes athlètes », en dém
   assert.ok(i > 0, 'une ligne qui mène ailleurs que sa page : un vrai site, ou sa demande');
   const branche = liste.slice(i, liste.indexOf('\n          return (', i + 10));
   assert.ok(branche.includes('<li key={l.id} className={classe}>'));
-  assert.ok(branche.includes('<Link href={page} className="min-w-0 flex-1 min-h-11 flex items-center">{nom}</Link>'), 'le nom ouvre sa page');
+  assert.ok(branche.includes('<Link href={page} className="min-w-0 flex-auto min-h-11 flex items-center">{nom}</Link>'), 'le nom ouvre sa page');
   assert.ok(branche.includes('{l.un.externe ? <a href={l.un.href} target="_blank" rel="noopener" className={classeDuMot}>{mot}</a> : <Link href={l.un.href} className={classeDuMot}>{mot}</Link>}'), 'le mot seul mène à son geste');
   // Un geste sur sa page : toute la ligne y mène, comme avant.
   assert.ok(liste.includes('{l.un.externe ? <a href={l.un.href} target="_blank" rel="noopener" className={classe}>{contenu}</a> : <Link href={l.un.href} className={classe}>{contenu}</Link>}'));
