@@ -437,7 +437,7 @@
 .test .d { display: block; margin-top: 2px; font-size: var(--t-note); font-weight: 500; color: var(--gris); }
 .no { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 11px; background: var(--sauge); color: var(--vert); font-size: var(--t-note); font-weight: 800; flex: none; }
 .fait2 { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-note); font-weight: 700; color: var(--vert); white-space: nowrap; }
-.aFaire { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-note); font-weight: 700; color: var(--ambre-texte); white-space: nowrap; }
+.etatTest { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-note); font-weight: 700; color: var(--ambre-texte); white-space: nowrap; }
 .tTete { display: flex; align-items: center; gap: 10px; }
 .tTete h2 { font-size: var(--t-champ); font-weight: 800; color: var(--indigo); }
 

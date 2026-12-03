@@ -289,7 +289,7 @@ function LigneTest({ no, titre, detail, fait, etat, ouvrir }: { no: string; titr
       <button type="button" className={s.test} onClick={ouvrir}>
         <span className={s.no}>{no}</span>
         <span>{titre}<span className={s.d}>{detail}</span></span>
-        {fait ? <span className={s.fait2}><Ic p="coche" taille="xs" />fait</span> : <span className={s.aFaire}>{etat}</span>}
+        {fait ? <span className={s.fait2}><Ic p="coche" taille="xs" />fait</span> : <span className={s.etatTest}>{etat}</span>}
       </button>
     </li>
   );
