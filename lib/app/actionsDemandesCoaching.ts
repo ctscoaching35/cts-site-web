@@ -10,7 +10,9 @@ import { lireAcces } from './acces';
 import { lireDemande, objectifCourtEnClair, QUESTIONS_COACHING } from './coachingRegles';
 import { lireDossier, modifierLesChamps } from './dossier';
 import { profilDepuisLaDemande } from './demandePreremplie';
-import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande } from './demandesCoaching';
+import { coachDesDemandes, demandeParId, jointesDuCompte, poserLaDemande, type LigneDemande } from './demandesCoaching';
+import { demandeEnTexte, sectionsDeLaDemande } from './demandeEnSections';
+import { moteurEstV9 } from './moteurEnLigne';
 import { ficheDuCompte } from './demandes';
 import { prevenirCoach } from './ecriture';
 import { adresseDuCompte, ouvrirEspace } from './espaceAthlete';
@@ -39,12 +41,21 @@ export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDeman
     console.error('Demande de coaching :', e instanceof Error ? e.message : e);
     return { ok: false, message: 'Ta demande n’est pas partie. Réessaie dans un moment.' };
   }
-  // Le coach est prévenu à chaque demande : le prénom, la ville, l'objectif ; rien de la santé ni du téléphone.
+  // Le coach est prévenu à chaque demande, avec TOUTE la demande (décision du coach du 03/12/2026 : « tout doit venir dans le mail ») :
+  // les mêmes sections que son écran « Demandes », téléphone et moments d'appel compris, la santé seulement avec l'accord de la personne.
   const r = lue.demande.reponses;
+  const maintenant = new Date().toISOString();
+  const ligne: LigneDemande = {
+    id: '', compte_id: acces.compteId, reponses: r, sante: lue.demande.consentementSante ? lue.demande.sante : null,
+    consentement_sante_le: lue.demande.consentementSante ? maintenant : null, moments: lue.demande.moments, telephone: lue.demande.telephone,
+    envoyee_le: maintenant, statut: 'ouverte', traitee_le: null, athlete_id: null,
+  };
+  const jointes = await jointesDuCompte(acces.compteId).catch(() => null);
+  const corps = jointes ? demandeEnTexte(sectionsDeLaDemande(ligne, jointes, await moteurEstV9().catch(() => false))) : `Objectif : ${objectifCourtEnClair(r) ?? 'non précisé'}.`;
   await prevenirCoach(
     `${avant ? 'Demande de coaching mise à jour' : 'Demande de coaching'} : ${r.nom.split(' ')[0]}, ${r.ville}`,
-    [`${avant ? 'Une demande de coaching a été mise à jour' : 'Nouvelle demande de coaching'} : ${r.nom}, ${r.ville}.`,
-      `Objectif : ${objectifCourtEnClair(r) ?? 'non précisé'}.`, '', `À lire dans ton espace : ${site.url}/app/coach/demandes`].join('\n'),
+    [`${avant ? 'Une demande de coaching a été mise à jour' : 'Nouvelle demande de coaching'} : ${r.nom}, ${r.ville}.`, '', corps, '',
+      `Pour l’accepter : ${site.url}/app/coach/demandes`].join('\n'),
   ).catch((e) => console.error('Prévenir le coach (demande) :', e instanceof Error ? e.message : e));
   revalidatePath('/app/compte');
   revalidatePath('/app/coaching');

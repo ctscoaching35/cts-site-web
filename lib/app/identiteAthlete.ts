@@ -9,9 +9,7 @@ import { dateLongue } from './plan';
 import { listeDesPoints, pointsTrail, POINTS_TRAIL } from './pointsTrail';
 import { coteEnClair } from '../cote';
 import { CRITERES, estReponseCritere, titreReponse } from '../criteres';
-import { lireAvantAppel } from './avantAppel';
-import { enClair, QUESTIONS_COACHING } from './coachingRegles';
-import { EXPERIENCES } from './profilGratuit';
+import { QUESTIONS_COACHING } from './coachingRegles';
 import { texteCourseModifiee } from './courseDeLObjectif';
 
 export const A_REMPLIR = 'à remplir';
@@ -91,26 +89,6 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
     ligne('sortie_longue_actuelle', QUESTIONS_COACHING.carte.sortieLongue, texteDe(profil.sortie_longue_actuelle), m('profil.sortie_longue_actuelle')),
     ligne('trail_forts', 'Points forts en trail', touche ? forts || 'Aucun' : null, laPlusRecente(d.dernieres, cles)),
     ligne('trail_faibles', 'Points faibles en trail', touche ? faibles || 'Aucun' : null, laPlusRecente(d.dernieres, cles)),
-  ];
-}
-
-// Bloc « Avant l'appel » (demande de coaching, 02/12/2026) : ce que la personne a dit de son parcours (`profil.avant_appel`), pour le coach seul ; jamais envoyé au moteur.
-// Les neuf lignes y sont toujours (« à remplir » si vide) : le coach les complète à l'appel.
-export function blocAvantAppel(d: DossierLu, profil: Record<string, unknown>): LigneIdentite[] {
-  const a = lireAvantAppel(profil.avant_appel);
-  const T = QUESTIONS_COACHING.avantAppel.carte;
-  const m = derniereModif(d.dernieres, 'profil.avant_appel');
-  const modif = m ?? derniereModif(d.dernieres, 'profil');
-  return [
-    ligne('aa_depuis', T.depuis, a.depuis ? enClair.depuis(a.depuis) : null, modif),
-    ligne('aa_experience_trail', T.experience, a.experience_trail ? EXPERIENCES.find((e) => e.cle === a.experience_trail)?.titre ?? a.experience_trail : null, modif),
-    ligne('aa_courses_marquantes', T.marquantes, a.courses_marquantes ?? null, modif),
-    ligne('aa_objectif_court', T.court, a.objectif_court ?? null, modif),
-    ligne('aa_objectif_moyen', T.moyen, a.objectif_moyen ?? null, modif),
-    ligne('aa_objectif_long', T.long, a.objectif_long ?? null, modif),
-    ligne('aa_attentes', T.attentes, a.attentes ?? null, modif),
-    ligne('aa_naissance', T.naissance, a.naissance ?? null, modif),
-    ligne('aa_ville', T.ville, a.ville ?? null, modif),
   ];
 }
 

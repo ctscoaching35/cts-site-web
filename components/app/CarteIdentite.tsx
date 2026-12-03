@@ -7,9 +7,7 @@ import VoletModifier from '@/components/app/VoletModifier';
 import { renommerAthlete } from '@/lib/app/actionsCoaching';
 import { allureDepuisVitesse } from '@/lib/app/allureCoach';
 import { derniereModif, etiquetteModif, type DossierLu } from '@/lib/app/dossier';
-import AvantAppelCoach from '@/components/app/AvantAppelCoach';
-import { QUESTIONS_COACHING } from '@/lib/app/coachingRegles';
-import { A_REMPLIR, blocAvantAppel, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
+import { A_REMPLIR, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
 import c from './carteIdentite.module.css';
 
 // Les lignes d'un bloc : le libellé, la valeur (ou « à remplir »), et en petit sa date et son auteur (ou une note).
@@ -85,13 +83,6 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
             <p className={c.sousTitre}>Son profil de coureur</p>
             <ProfilAthlete athleteId={athleteId} profil={profil} pointDuDimanche={pointDuDimanche} />
           </div>
-        </VoletModifier>
-      </Carte>
-
-      {/* Ce qu'il a dit de son parcours pour préparer l'appel : pour toi seul, jamais envoyé au moteur. */}
-      <Carte surtitre={QUESTIONS_COACHING.avantAppel.carte.titre}>
-        <VoletModifier essai={essai} lecture={<Lignes lignes={blocAvantAppel(dossier, profil)} />}>
-          <AvantAppelCoach athleteId={athleteId} profil={profil} />
         </VoletModifier>
       </Carte>
 

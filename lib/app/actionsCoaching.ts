@@ -409,23 +409,6 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
     ...(vc.avertissement ? { avertissement: vc.avertissement } : {}) };
 }
 
-// « Avant l'appel » (carte d'identité) : ses huit champs, fusionnés dans le profil ENTIER du dossier (rien d'autre n'y est touché ; tracé « par toi »). Jamais envoyé
-// au moteur. Refusé si la fiche n'est pas à ce coach.
-export async function modifierAvantAppel(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
-  const coach = await coachConnecte();
-  if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
-  const { lireFormAvantAppel, profilAvecAvantAppel } = await import('./avantAppel');
-  const { profilDeLaFiche } = await import('./profilEntrainement');
-  const lu = lireFormAvantAppel(form, Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric' }).format(new Date())));
-  if ('erreur' in lu) return { ok: false, message: lu.erreur };
-  if (!(await ficheAthlete(coach.compteId, athleteId))) return { ok: false, message: 'Athlète introuvable.' };
-  const profil = profilAvecAvantAppel(await profilDeLaFiche(athleteId), lu.avant);
-  const { error } = await modifierDossier(clientService(), athleteId, 'profil', profil, 'coach', coach.compteId);
-  if (error) return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
-  revalidatePath(`/app/coach/athlete/${athleteId}`);
-  return { ok: true, message: QUESTIONS_COACHING.avantAppel.carte.enregistre };
-}
-
 // Ses notes (carte d'identité, « Ce que tu décides ») : un texte libre que le coach seul lit, gardé dans le dossier de sa fiche
 // (champ `notes_coach`, « par toi »). Refusé si la fiche n'est pas à ce coach.
 export async function enregistrerNotesCoach(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
