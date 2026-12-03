@@ -104,10 +104,9 @@ body .point ul { display: grid; gap: 8px; padding-left: 20px; }
 body .point strong { color: var(--indigo); }
 
 /* Les boutons : le vert pour l'action principale, le contour pour l'autre. */
-body .imprimer { display: flex; align-items: center; justify-content: center; align-self: flex-start; width: fit-content; min-height: 46px; margin: 0; padding: 0 22px; border: 0; border-radius: var(--rayon-bouton); background: var(--vert); color: var(--blanc); font: inherit; font-size: var(--t-fort); font-weight: 700; cursor: pointer; }
-body .imprimer:hover { background: var(--vert-fonce); }
-body .resultat > .imprimer { border: 1.5px solid var(--indigo); background: transparent; color: var(--indigo); }
-body .resultat > .imprimer:hover { background: var(--sauge); }
+/* « Imprimer » : un bouton secondaire, en contour, dans les deux calculateurs (décision du coach du 03/12/2026 : un seul bouton vert). */
+body .imprimer { display: flex; align-items: center; justify-content: center; align-self: flex-start; width: fit-content; min-height: 46px; margin: 0; padding: 0 22px; border: 1.5px solid var(--indigo); border-radius: var(--rayon-bouton); background: transparent; color: var(--indigo); font: inherit; font-size: var(--t-fort); font-weight: 700; cursor: pointer; }
+body .imprimer:hover { background: var(--sauge); }
 body .garder { display: flex; flex-direction: column; gap: 10px; }
 body .garder p { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
 
