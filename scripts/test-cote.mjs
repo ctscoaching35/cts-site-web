@@ -291,5 +291,5 @@ test('coaching : une demande d’avant se relit sous les titres de ses anciennes
 test('coaching : le formulaire ne pose plus la côte, le coach lit celle d’une ancienne demande', () => {
   const f = lire('components/app/FormulaireCoaching.tsx');
   assert.ok(!f.includes('Cote') && !f.includes('cote_min'), 'plus de question sur la côte');
-  assert.ok(lire('components/app/DemandeLue.tsx').includes('enClair.cote(r.cote_min)'));
+  assert.ok(lire('lib/app/demandeEnSections.ts').includes('enClair.cote(r.cote_min)'));
 });

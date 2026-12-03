@@ -163,7 +163,11 @@ test('envoyer : la demande est posée, le coach reçoit le prénom et la ville, 
   assert.equal(ligne.reponses.experience_trail, 'intermediaire');
   assert.equal(m.mails.length, 1);
   assert.match(m.mails[0].sujet, /Clara, Rennes/);
-  assert.ok(!/Tendinite|0612345678|06 12/.test(m.mails[0].sujet + m.mails[0].texte));
+  // Décision du coach du 03/12/2026 : toute la demande dans l'e-mail, téléphone et santé (avec l'accord) compris ; le sujet reste court.
+  assert.ok(!/Tendinite|06 12/.test(m.mails[0].sujet));
+  assert.match(m.mails[0].texte, /Tendinite du genou en 2026/);
+  assert.match(m.mails[0].texte, /POUR L’APPELER\nTéléphone : 06 12/);
+  assert.match(m.mails[0].texte, /SA SANTÉ \(AVEC SON ACCORD\)/);
   assert.ok(m.appels.every((x) => x !== 'appelNolio'));
 });
 
@@ -174,6 +178,7 @@ test('envoyer sans la case : ni le texte de santé ni sa date ne sont gardés ; 
   const [ligne] = m.base.tables.demandes_coaching;
   assert.equal(ligne.sante, null);
   assert.equal(ligne.consentement_sante_le, null);
+  assert.ok(!/Tendinite|SANTÉ/.test(m.mails[0].texte), 'sans son accord, pas de santé dans l’e-mail');
   await a.envoyerDemandeCoaching({ ...ENVOI(), ville: 'Nantes' });
   assert.equal(m.base.tables.demandes_coaching.length, 1);
   assert.equal(m.base.tables.demandes_coaching[0].reponses.ville, 'Nantes');

@@ -536,7 +536,7 @@ test('les écrans lisent le moteur eux-mêmes et prennent leurs mots dans le jeu
   for (const [f, motif] of [
     [ATHLETE, /const mots = motsDuCoach\(v9\);/], [PLAN, /const mots = motsDuCoach\(v9\);/], [CHIFFRES, /const mots = motsDuCoach\(v9\);/], [DEMANDE, /const mots = motsDuCoach\(v9\);/],
     [SEMAINE, /const mots = motsDuCoach\(v9\);/], [TABLEAU, /const mots = motsDuCoach\(v9\);/], [SERIES, /motsDuCoach\(enLigne\)\.series\.marche/], [DEMANDES, /motsDuCoach\(v9\)\.demandes\.illisibles/],
-    ['components/app/DemandeLue.tsx', /const mots = motsDuCoach\(v9\);/],
+    ['lib/app/demandeEnSections.ts', /const mots = motsDuCoach\(v9\);/],
   ]) assert.match(source(f), motif, f);
   for (const f of [ATHLETE, PLAN, CHIFFRES, DEMANDE, DEMANDES]) assert.match(source(f), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/, f);
   // Chiffres : ses sous-composants (async) lisent le moteur eux-mêmes ; la page ne leur passe rien, leurs balises sont celles d'avant.
@@ -594,8 +594,8 @@ test('les composants partagés avec l’app de l’athlète ne changent pas de m
   // Les textes ne sont lus que par l'espace coach : leurs lecteurs.
   const lecteurs = grep("from '[^']*motsDuCoach'", 'app', 'components', 'lib');
   assert.deepEqual(lecteurs, [
-    ATHLETE, CHIFFRES, DEMANDE, DEMANDES, PLAN, SERIES, 'components/app/CarteEntree.tsx', LU, 'components/app/DemandeLue.tsx', 'components/app/PointsPourLui.tsx', SEMAINE, TABLEAU,
-    'lib/app/mesAthletes.ts', 'lib/app/pageAthleteSimple.ts',
+    ATHLETE, CHIFFRES, DEMANDE, DEMANDES, PLAN, SERIES, 'components/app/CarteEntree.tsx', LU, 'components/app/PointsPourLui.tsx', SEMAINE, TABLEAU,
+    'lib/app/demandeEnSections.ts', 'lib/app/mesAthletes.ts', 'lib/app/pageAthleteSimple.ts',
   ].sort());
   for (const f of lecteurs.filter((x) => x.startsWith('components/'))) {
     const nom = f.replace('components/app/', '').replace('.tsx', '');

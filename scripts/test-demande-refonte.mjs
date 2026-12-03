@@ -38,7 +38,7 @@ const trail = await import(`${RACINE}lib/app/pointsTrail.ts`);
 const { profilDepuisLaDemande, courseDeLaDemande } = await import(`${RACINE}lib/app/demandePreremplie.ts`);
 const avant = await import(`${RACINE}lib/app/avantAppel.ts`);
 const { lireProfil, profilPourLeQuestionnaire } = await import(`${RACINE}lib/app/profilEntrainement.ts`);
-const { blocAvantAppel, blocPeuChange, champsManquants } = await import(`${RACINE}lib/app/identiteAthlete.ts`);
+const { blocPeuChange, champsManquants } = await import(`${RACINE}lib/app/identiteAthlete.ts`);
 const lire = (chemin) => readFileSync(`${RACINE}${chemin}`, 'utf8');
 
 const OPTIONS = { experienceConnue: null, anneeCourante: 2026 };
@@ -168,7 +168,7 @@ test('une ancienne demande : lue sans erreur, ses anciennes réponses gardent le
   assert.equal(regles.enClair.terrain('tapis', '2026-12-01T10:00:00Z'), 'Tapis de course');
   assert.equal(regles.enClair.depuis('1_3'), '1 à 3 ans');
   assert.equal(regles.objectifEnClair({ kind: 'aucune' }), 'Pas encore de course');
-  const lu = lire('components/app/DemandeLue.tsx');
+  const lu = lire('lib/app/demandeEnSections.ts');
   for (const ancien of ['r.vise', 'r.heures', 'r.longue', 'r.dplus_pres', 'r.montagne', 'r.mot']) assert.ok(lu.includes(ancien), `l’affichage du coach lit encore ${ancien}`);
   assert.ok(lu.includes('r.volume_hebdo_actuel') && lu.includes('r.sortie_longue_actuelle'));
   // Le formulaire rouvert sur une ancienne demande ne plante pas : les nouvelles valeurs sont vides (lecture seule du code : `?? ''`).
@@ -324,12 +324,7 @@ test('la carte montre le volume et la plus longue sortie déclarés, les critèr
   assert.ok(lignes.find((l) => l.cle === 'critere_intensite').valeur && lignes.find((l) => l.cle === 'trail_forts').valeur);
   assert.equal(blocPeuChange(dossier({}), {}, null).find((l) => l.cle === 'volume_hebdo_actuel').valeur, null, 'sans réponse : « à remplir »');
 });
-test('« Avant l’appel » : neuf lignes, vides à remplir ; la fusion garde le reste du profil, un champ vidé s’efface', () => {
-  const lignes = blocAvantAppel(dossier(PROFIL_RICHE, { profil: { par: 'coach', le: '2026-12-04T10:00:00Z' } }), PROFIL_RICHE);
-  assert.equal(lignes.length, 9);
-  assert.deepEqual(lignes.map((l) => l.valeur !== null), [true, false, false, false, false, true, false, false, true]);
-  assert.equal(lignes[0].valeur, '3 à 5 ans');
-  assert.equal(lignes[0].modif, 'modifié le 04/12 par toi');
+test('« Avant l’appel » gardé dans le dossier : la fusion garde le reste du profil, un champ vidé s’efface', () => {
   // La fusion : le profil ENTIER revient, avec avant_appel fusionné.
   const f = new FormData();
   f.append('ville', 'Nantes'); f.append('objectif_long', ''); f.append('naissance', '1990'); f.append('attentes', 'Un cadre');
@@ -344,15 +339,10 @@ test('« Avant l’appel » : neuf lignes, vides à remplir ; la fusion garde le
   mauvais.append('naissance', '88');
   assert.equal(avant.lireFormAvantAppel(mauvais, 2026).erreur, regles.QUESTIONS_COACHING.avantAppel.carte.illisible);
 });
-test('la carte modifie « Avant l’appel » par une action serveur : le profil entier, « par toi », fiche du coach seulement', () => {
-  const s = lire('lib/app/actionsCoaching.ts');
-  const action = s.slice(s.indexOf('export async function modifierAvantAppel'), s.indexOf('export async function enregistrerNotesCoach'));
-  assert.match(action, /ficheAthlete\(coach\.compteId, athleteId\)/);
-  assert.match(action, /profilAvecAvantAppel\(await profilDeLaFiche\(athleteId\), lu\.avant\)/);
-  assert.match(action, /modifierDossier\(clientService\(\), athleteId, 'profil', profil, 'coach', coach\.compteId\)/);
+test('« Avant l’appel » n’est plus sur la carte du coach (décision du 03/12/2026 : tout vient dans l’e-mail de la demande) ; jamais envoyé au moteur', () => {
   const carte = lire('components/app/CarteIdentite.tsx');
-  assert.ok(carte.includes('blocAvantAppel(dossier, profil)') && carte.includes('<AvantAppelCoach'));
-  // Jamais envoyé au moteur : le mot n'est nulle part dans le code qui parle au moteur.
+  assert.ok(!carte.includes('AvantAppelCoach') && !carte.includes('avantAppel.carte.titre'));
+  assert.ok(!lire('lib/app/actionsCoaching.ts').includes('modifierAvantAppel'));
   for (const f of ['lib/app/moteurV9.ts', 'lib/app/passeUnPlanV9.ts']) assert.ok(!lire(f).includes('avant_appel'), f);
 });
 
@@ -379,7 +369,7 @@ test('à l’acceptation d’une nouvelle demande : ni jours ni jour de sortie l
   assert.equal(p.freq_hebdo, '4');
   const ancien = profilDepuisLaDemande(ANCIENNE, '2026-11-20T10:00:00Z');
   assert.deepEqual([ancien.jours_disponibles, ancien.jour_sl], [['mardi', 'jeudi', 'samedi'], 'samedi']);
-  assert.ok(lire('components/app/DemandeLue.tsx').includes('r.jours') && lire('components/app/DemandeLue.tsx').includes('r.jour_sl'), 'le coach lit encore les anciennes réponses');
+  assert.ok(lire('lib/app/demandeEnSections.ts').includes('r.jours') && lire('lib/app/demandeEnSections.ts').includes('r.jour_sl'), 'le coach lit encore les anciennes réponses');
 });
 test('la carte : « Semaine de départ » n’est plus « à compléter » avant le premier dimanche ; si le dossier l’a, elle s’affiche', () => {
   const sans = { cote_min: '10' };
@@ -398,5 +388,5 @@ test('la montre et Nolio ne sont plus posés ni exigés ; une ancienne demande l
   assert.ok(!/name="montre"|name="nolio"|Q\.montre/.test(f));
   assert.equal(regles.enClair.montre('gps_fc'), 'GPS avec FC');
   assert.equal(regles.enClair.nolio('oui'), 'Oui');
-  assert.match(lire('components/app/DemandeLue.tsx'), /enClair\.montre\(r\.montre\)/);
+  assert.match(lire('lib/app/demandeEnSections.ts'), /enClair\.montre\(r\.montre\)/);
 });
