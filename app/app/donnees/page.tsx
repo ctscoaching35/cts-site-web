@@ -7,7 +7,8 @@ import s from '@/components/app/habillage/habillage.module.css';
 import { GraphiqueCharge, GraphiqueHooper, GraphiqueVolume } from '@/components/app/Graphiques';
 import SelecteurPlan from '@/components/app/SelecteurPlan';
 import { Piliers } from '@/components/app/TableauDeBord';
-import { Carte, LIEN, Surtitre } from '@/components/app/Ui';
+import { Carte, LIEN } from '@/components/app/Ui';
+import { TitreSection } from '@/components/app/habillage/Briques';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { moment } from '@/lib/app/plan';
 import { barresDeVolume, jaugeDuPlan, pointsHooper } from '@/lib/app/tableau';
@@ -50,7 +51,7 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
   const piliers = !ctx.aLaMain && !ctx.sansObjectif && moment(ctx.plan, ctx.jour) !== 'avant'
     ? jaugeDuPlan(d.trame, d.realises, ctx.jour, ctx.coache ? d.debut ?? null : ctx.plan.course.rejoint?.lundi ?? null) : null;
   return (
-    <Page className={s.etroite}>
+    <Page>
       <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(ctx.plan.athlete.nom)} />}>
         <Titre surtitre="Ta préparation" titre="Tes données">
           {/* C40 : une seule phrase de mise à jour, et juste. Validé par le coach le 05/11/2026 (1A). */}
@@ -72,6 +73,9 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
               : 'Tes premières données arrivent le dimanche soir qui suit ta première semaine : ton volume, semaine après semaine.'}</p>
           </Carte>
         )}
+        {/* Trame visuelle, famille 3 (03/12/2026) : chaque graphique sous son titre de section ; sur ordinateur, la charge et le volume à gauche, la forme du dimanche à droite. */}
+        <div className={s.avecCote}>
+        <div className={s.principal}>
         {/* Une semaine se dit par son lundi, pas par son numéro (décision coach du 19/10/2026). */}
         {d.accord && (chargePrete ? <GraphiqueCharge realises={saison.realises} courses={saison.courses} axe={axe} />
           // C40 : sans « le dimanche soir », qui contredisait la phrase de mise à jour. Validé par le coach le 05/11/2026 (1A).
@@ -79,6 +83,8 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
         {barres.length > 0 ? <GraphiqueVolume barres={barres} />
           // C41 : la carte du volume dit quand elle arrive, comme les deux autres. Validé par le coach le 05/11/2026 (1A).
           : !(rien && !d.accord) && <EnAttente titre="Ton volume de course" texte="Il s’affiche après ta première semaine faite : tes heures de course, semaine après semaine, reprises dans Nolio." />}
+        </div>
+        <aside className={s.cote}>
         {d.accord && (hooperPret ? <GraphiqueHooper points={points} axe={axe} aLaMain={ctx.aLaMain} />
           : <EnAttente titre="Ta forme du dimanche (Hooper)" texte="Elle s’affiche après deux dimanches : ta fatigue, ton sommeil, ton stress et tes courbatures, à remplir le dimanche à 8 h dans Nolio." />)}
         {!d.accord && !rien && (
@@ -88,6 +94,8 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
           </Carte>
         )}
         {piliers && <Piliers jauge={piliers} />}
+        </aside>
+        </div>
       </Corps>
     </Page>
   );
@@ -96,12 +104,14 @@ export default async function MesDonnees({ searchParams }: { searchParams: Reche
 // Le cadre d'un graphique qui attend ses données : son titre, et quand il arrive.
 function EnAttente({ titre, texte }: { titre: string; texte: string }) {
   return (
+    <section className={s.groupe}>
+    <TitreSection titre={titre} />
     <Carte className="space-y-2">
-      <Surtitre>{titre}</Surtitre>
       <div className="h-16 rounded-champ border border-dashed border-bord-champ bg-sauge-clair flex items-end gap-1.5 px-3 pb-2" aria-hidden>
         {[30, 45, 38, 55, 48, 62].map((v, i) => <span key={i} className="flex-1 rounded-sm bg-sauge" style={{ height: `${v}%` }} />)}
       </div>
       <p className="text-xs text-gris leading-relaxed">{texte}</p>
     </Carte>
+    </section>
   );
 }

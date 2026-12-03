@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Realise } from '@/lib/app/ecriture';
 import { courseDeLaSemaine, ECART_ZONE_HOOPER, enHeures, type Barre, type CourseDuGraphique, type PointHooper } from '@/lib/app/tableau';
-import { Carte, Surtitre } from './Ui';
+import { Carte } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import hab from './habillage/habillage.module.css';
 
 // LES GRAPHIQUES DE « MES DONNÉES » (AP3, T10 ; maquettes validées par le coach le 19/10/2026) : la charge, le volume, le
 // Hooper. Revus après les audits du 05/11/2026 :
@@ -88,8 +90,9 @@ export function GraphiqueCharge({ realises, courses = [], axe }: { realises: Rea
   const cx = (i: number) => GAUCHE + i * pas + pas / 2;
   const tous = pasDesEtiquettes(pas);
   return (
+    <section className={hab.groupe}>
+    <TitreSection titre="Ta charge d’entraînement" />
     <Carte className="space-y-2.5">
-      <Surtitre>Ta charge d’entraînement</Surtitre>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="text-[1.625rem] font-extrabold text-indigo">{Math.round(derniere.charge_faite).toLocaleString('fr-FR')}</span>
         <span className="text-xs text-gris">{laSemaine(derniere.lundi, derniere.numero)}</span>
@@ -137,6 +140,7 @@ export function GraphiqueCharge({ realises, courses = [], axe }: { realises: Rea
         <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-vert" />ta charge (RPE × durée)</span>
       </div>
     </Carte>
+    </section>
   );
 }
 
@@ -163,8 +167,9 @@ export function GraphiqueVolume({ barres }: { barres: Barre[] }) {
   // La semaine en cours est toujours écrite ; les autres, une sur `tous` à partir d'elle.
   const ecrite = (i: number) => (encours >= 0 ? Math.abs(i - encours) % tous === 0 : etiquetee(i, barres.length, tous));
   return (
+    <section className={hab.groupe}>
+    <TitreSection titre="Ton volume de course" />
     <Carte className="space-y-2.5">
-      <Surtitre>Ton volume de course</Surtitre>
       {passee && (
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="text-[1.625rem] font-extrabold text-indigo">{enHeures(passee.faite ?? 0)}</span>
@@ -217,6 +222,7 @@ export function GraphiqueVolume({ barres }: { barres: Barre[] }) {
         )}
       </div>
     </Carte>
+    </section>
   );
 }
 
@@ -244,8 +250,9 @@ export function GraphiqueHooper({ points, axe, aLaMain = false }: { points: Poin
   const auDessus = (p: PointHooper) => p.zone !== null && p.valeur !== null && p.valeur > p.zone + ECART_ZONE_HOOPER;
   const tous = pasDesEtiquettes(pas);
   return (
+    <section className={hab.groupe}>
+    <TitreSection titre="Ta forme du dimanche (Hooper)" />
     <Carte className="space-y-2.5">
-      <Surtitre>Ta forme du dimanche (Hooper)</Surtitre>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="text-[1.625rem] font-extrabold text-indigo">{dernier.valeur}</span>
         <span className="text-xs text-gris">
@@ -280,5 +287,6 @@ export function GraphiqueHooper({ points, axe, aLaMain = false }: { points: Poin
         </svg>
       </div>
     </Carte>
+    </section>
   );
 }
