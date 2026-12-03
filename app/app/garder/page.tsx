@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
-import { BOUTON, Carte, LIEN } from '@/components/app/Ui';
+import { BlocSauge, Bouton } from '@/components/app/habillage/Briques';
+import s from '@/components/app/habillage/habillage.module.css';
+import { BOUTON, Carte } from '@/components/app/Ui';
 import { nomPourLAthlete } from '@/lib/app/nomsSeances';
 import type { Plan, Semaine } from '@/lib/app/plan';
 import { clientService } from '@/lib/app/supabase';
@@ -63,31 +64,32 @@ export default async function Garder({ searchParams }: { searchParams: Recherche
   const nom = valide ? await seanceDOrigine(plan, seance, demonstration) : null;
   const jour = seance?.split('-')[1] ?? '';
   return (
-    <Page>
+    <Page className={s.etroite}>
       {/* Q4 (audits du 05/11/2026) : au style de l'app ; C1 : « ‹ Retour à l'app » à 44 px. */}
       <Bandeau><Titre titre="Ta séance d’origine" /></Bandeau>
       <Corps>
         <Carte className="space-y-3">
-          {!valide && <p className="text-sm text-gris">Ce lien ne correspond à aucune séance.</p>}
-          {valide && fait === '1' && <p className="text-sm text-teal font-semibold">C’est fait : ta séance d’origine est de retour dans Nolio.</p>}
+          {!valide && <p className="text-t-texte text-gris">Ce lien ne correspond à aucune séance.</p>}
+          {valide && fait === '1' && <p className="text-t-fort text-vert font-semibold">C’est fait : ta séance d’origine est de retour dans Nolio.</p>}
           {valide && fait === '0' && (
-            <p className="text-sm text-gris">Cette séance n’a pas pu revenir : elle a peut-être déjà été retouchée dans Nolio.</p>
+            <p className="text-t-texte text-gris">Cette séance n’a pas pu revenir : elle a peut-être déjà été retouchée dans Nolio.</p>
           )}
           {valide && !fait && (
             <>
               {/* C45 : la séance nommée. Validé par le coach le 05/11/2026 (1A). */}
-              <p className="text-sm text-gris leading-relaxed">
+              {/* Trame, §5 : ce qui se lit dans un bloc sauge, le seul bouton vert au bout, en pleine largeur. */}
+              <BlocSauge><p>
                 {nom ? <>Ta séance de {jour}, <strong className="text-indigo">{nomPourLAthlete(nom)}</strong>, a été allégée</> : `Ta séance de ${jour} a été allégée`} en
                 endurance fondamentale à cause de signaux de fatigue. Si tu te sens bien, tu peux la remettre telle qu’elle
                 était prévue.
-              </p>
+              </p></BlocSauge>
               <form action={garder.bind(null, plan, seance)}>
-                <button type="submit" className={BOUTON}>Garder ma séance d’origine</button>
+                <button type="submit" className={`${BOUTON} w-full`}>Garder ma séance d’origine</button>
               </form>
             </>
           )}
         </Carte>
-        <Link href="/app" className={LIEN}>‹ Retour à l’app</Link>
+        <Bouton ton="contour" href="/app">‹ Retour à l’app</Bouton>
       </Corps>
     </Page>
   );
