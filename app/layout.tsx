@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import { Montserrat } from 'next/font/google';
 import './globals.css';
 import { Analytics } from '@vercel/analytics/next';
 import { site } from '@/lib/content';
-
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-montserrat',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -74,7 +66,11 @@ export default function RootLayout({
     // (sinon une page de l'app s'ouvre en glissant) et le garde pour les ancres du site.
     // suppressHydrationWarning : les navigateurs ajoutent leurs propres attributs à <html> avant
     // que React démarre (Chrome sur iPhone : __gcrremoteframetoken) ; ce n'est pas une erreur.
-    <html lang="fr" className={montserrat.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="fr" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* La police du site, rangée dans public/polices (app/globals.css) : chargée tout de suite. */}
+        <link rel="preload" href="/polices/montserrat-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="font-sans antialiased">
         {children}
         {/* Les visites par page (CTS_LANCEMENT_CADRAGE.md dans le dépôt du moteur, L4) : sans cookie ; à activer
