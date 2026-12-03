@@ -20,7 +20,7 @@ export default function ListeSimple({ lignes }: { lignes: LigneDUnMot[] }) {
           const l: LigneDUnMot = attendLeCoach(ligne.un) ? ligne : { ...ligne, un: { ...ligne.un, mot: 'Rien à faire pour le moment', ton: 'neutre', href: `/app/coach/athlete/${ligne.id}`, externe: false } };
           const puce = 'whitespace-nowrap rounded-full border border-indigo/15 px-2 py-0.5 text-t-note font-semibold text-gris';
           const nom = (
-            <span className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-t-fort font-bold text-indigo">
+            <span className="min-w-0 flex-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-t-fort font-bold text-indigo">
               {l.nom}
               {l.tag && <span className={puce}>{l.tag}</span>}
               {l.aLaMain && <span className={puce}>à la main</span>}
@@ -29,14 +29,15 @@ export default function ListeSimple({ lignes }: { lignes: LigneDUnMot[] }) {
           const mot = <span className={clsx('shrink-0 text-t-detail font-bold px-3 py-1.5 rounded-full', TONS[l.un.ton])}>{l.un.mot}</span>;
           const fleche = <span aria-hidden className="text-gris">›</span>;
           const contenu = <>{nom}{mot}{fleche}</>;
-          const classe = 'flex items-center gap-3 min-h-14 px-4 py-2 hover:bg-creme';
+          // Sur téléphone, un nom long ne passe plus sous le mot : le mot va à la ligne (vu le 03/12/2026).
+          const classe = 'flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 min-h-14 px-4 py-2 hover:bg-creme';
           // Quand le geste est ailleurs que sur sa page (Nolio, sa demande, un nouvel objectif), le nom ouvre sa page et le mot seul mène au geste ; sans cela, sa page ne s'ouvrait plus (vu en ligne le 26/11/2026).
           const page = `/app/coach/athlete/${l.id}`;
           if (!l.un.href.startsWith(page)) {
             const classeDuMot = 'shrink-0 min-h-11 flex items-center';
             return (
               <li key={l.id} className={classe}>
-                <Link href={page} className="min-w-0 flex-1 min-h-11 flex items-center">{nom}</Link>
+                <Link href={page} className="min-w-0 flex-auto min-h-11 flex items-center">{nom}</Link>
                 {l.un.externe ? <a href={l.un.href} target="_blank" rel="noopener" className={classeDuMot}>{mot}</a> : <Link href={l.un.href} className={classeDuMot}>{mot}</Link>}
                 {fleche}
               </li>
