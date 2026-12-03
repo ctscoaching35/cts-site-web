@@ -97,7 +97,8 @@ test('S17 : la carte « Ton coach » parle d’un bout à l’autre en « je » 
   absente(t, 'Ses mots sur ta semaine', 'Compte');
   absente(t, 'écrit tes séances dans Nolio', 'Compte (« ${coach.prenom} écrit »)');
   // La carte garde son surtitre, le prénom du coach et ce qui se dit de lui (une carte de visite).
-  assert.ok(t.includes('<Surtitre ton="clair">Ton coach</Surtitre>') && t.includes('{coach.prenom}</p>') && t.includes('{coach.texte}'));
+  // Le titre « Ton coach » : le surtitre de la carte, puis le titre de sa section (trame, famille 2, 03/12/2026).
+  assert.ok(/<Surtitre ton="clair">Ton coach<\/Surtitre>|<TitreSection titre="Ton coach" \/>/.test(t) && /\{coach\.prenom\}<\/(p|h3)>/.test(t) && t.includes('{coach.texte}'));
 });
 
 // ─── S49 ────────────────────────────────────────────────────────────────────────────────────────
