@@ -4,11 +4,12 @@ import { redirect } from 'next/navigation';
 import clsx from 'clsx';
 import { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { Rangee, TitreSection } from '@/components/app/habillage/Briques';
 import { Pastille } from '@/components/app/habillage/Pieces';
 import s from '@/components/app/habillage/habillage.module.css';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { AjouterCourse, ModifierCourse, ModifierMaCourse, RetirerCourse } from '@/components/app/GestesEcriture';
-import { Carte, LIEN, PastilleDate, Surtitre } from '@/components/app/Ui';
+import { Carte, LIEN, PastilleDate } from '@/components/app/Ui';
 import { choisirPlan } from '@/lib/app/actionsPlan';
 import { contexte, initiales, lien, plansDuCompte, type PlanDuCompte, type Recherche } from '@/lib/app/contexte';
 import { annulerDemande, demanderRetrait } from '@/lib/app/actionsObjectifs';
@@ -86,7 +87,7 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
   const depuis = ctx.coache ? d.debut ?? null : null;
   const recuperation = !ctx.aLaMain && !plan.fond ? await recuperationAvantLObjectif(ctx, depuis) : null;
   return (
-    <Page className={s.etroite}>
+    <Page className={plan.fond ? s.etroite : undefined}>
       <Bandeau accueil={lien('/app', ctx)} droite={<Pastille href={lien('/app/compte', ctx)} initiales={initiales(plan.athlete.nom)} />}>
         {plan.fond ? (
           <Titre surtitre="Ta saison de fond" titre={`Saison ${plan.fond.saison}`}>
@@ -106,9 +107,14 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
         )}
       </Bandeau>
       {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
-      <Corps>
+      {/* Trame, §5 (famille 4) : sur ordinateur, ce qui se lit semaine après semaine à gauche, la montagne et la fiche de course à droite
+          (elles restent à l'écran) ; sur téléphone, l'ordre d'avant. La saison de fond garde une colonne lisible. */}
+      <Corps className={plan.fond ? undefined : clsx(s.avecCote, s.coteDevant, s.suit)}>
+        <div className={s.avant}>
         {/* L'onglet Plan : « Ta préparation » et « Tes données » (le retour « ‹ Accueil » est remplacé par la barre d'onglets). */}
         <SelecteurPlan actif="preparation" ctx={ctx} />
+        </div>
+        <aside className={s.cote}>
 
         {/* Ta montagne (ou ta route), puis ta semaine : la montagne ne se lit plus que de la fiche à l'accueil (étape (d)). Un
             programme à la main n'en a pas (jauge nulle : elle suit la trame du moteur). */}
@@ -120,17 +126,12 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
 
         {/* Plus de PDF dans l'app (décision coach du 19/10/2026) : la préparation vit et s'ajuste semaine après semaine ;
             l'acheteur garde celui de l'e-mail de bienvenue. */}
-        {!plan.fond && <Link href={lien('/app/plan/course', ctx)} className="bg-indigo text-white rounded-carte shadow-couleur p-[var(--dans)] flex items-center justify-between gap-3">
-          <span className="flex flex-col gap-1">
-            <span className="text-sm font-bold">Ta fiche de course</span>
-            {/* Ce qu'elle contient vraiment, dans l'ordre de ses parties (retour du coach du 20/10/2026) ; C29 : sans trace,
-                ni profil ni tronçons. Validé par le coach le 05/11/2026 (1A ; la version sans trace). */}
-            <span className="text-xs text-sur-indigo-discret">{plan.profil.sans_trace
-              ? 'Déterminants de la performance, stratégie nutritionnelle ; le profil avec sa trace GPX'
-              : 'Profil, tronçons, déterminants de la performance, stratégie nutritionnelle'}</span>
-          </span>
-          <span aria-hidden>›</span>
-        </Link>}
+        {/* Ce qu'elle contient vraiment, dans l'ordre de ses parties (retour du coach du 20/10/2026) ; C29 : sans trace, ni profil ni
+            tronçons. Validé par le coach le 05/11/2026 (1A ; la version sans trace). */}
+        {!plan.fond && <Rangee href={lien('/app/plan/course', ctx)} picto="fiche" ton="v" titre="Ta fiche de course"
+          detail={plan.profil.sans_trace
+            ? 'Déterminants de la performance, stratégie nutritionnelle ; le profil avec sa trace GPX'
+            : 'Profil, tronçons, déterminants de la performance, stratégie nutritionnelle'} />}
 
         {/* « Modifier ma course » (étape 7, lot 2a, décision du coach du 02/12/2026) : un coaché sous la 9.x, son objectif à venir ; jamais un plan acheté. */}
         {ctx.coache && v9 && courseAVenir && !plan.fond && d.nolio !== 'arrete' && (
@@ -143,6 +144,8 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
             }} />
           </Carte>
         )}
+        </aside>
+        <div className={s.principal}>
 
         {r.demande === 'envoyee' && (
           <Carte className="text-sm text-indigo"><p role="status">Ta demande m’est bien arrivée : je la relis et je lance ta préparation.</p></Carte>
@@ -156,17 +159,16 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
           encours={semaines.encours} suivante={semaines.suivante} depuis={depuis} reprises={d.reprises} coache={Boolean(ctx.coache)} />}
 
         {/* Programmé à la main (décision coach du 20/10/2026) : pas de blocs, qui suivent la trame du moteur. */}
-        {!ctx.aLaMain && !plan.fond && <Carte className="!pb-1.5">
-          <Surtitre>Ta préparation, bloc par bloc</Surtitre>
+        {!ctx.aLaMain && !plan.fond && <div className={s.groupe}>
+          <TitreSection titre="Ta préparation, bloc par bloc" />
           {/* C24 : « tes séances s'écrivent chaque dimanche » une seule fois : sous ses semaines, pour les deux versions depuis
               le 07/11/2026 (avant, ici pour un coaché). */}
-          <p className="mt-1 mb-1 text-xs text-gris leading-relaxed">
-            Ce que chaque bloc développe, jusqu’à ton jour J.
-          </p>
+          <p className={s.note}>Ce que chaque bloc développe, jusqu’à ton jour J.</p>
+          <Carte className="!py-1.5">
           <ol>
             {blocsDuPlan(d.trame, plan, jour, depuis, recuperation).map((b) => (
               <li key={b.du} className={clsx('grid grid-cols-[22px_1fr] gap-x-2.5 py-3 border-t border-bord first:border-t-0',
-                b.moment === 'encours' && 'bg-sauge -mx-2.5 px-2.5 rounded-xl border-t-0')}>
+                b.moment === 'encours' && 'bg-sauge-clair -mx-2.5 px-2.5 rounded-bloc border-t-0')}>
                 <span aria-hidden className={clsx('mt-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center',
                   b.moment === 'fait' ? 'bg-vert' : b.moment === 'encours' ? 'bg-vert-fonce' : 'border-2 border-indigo/25')}>
                   {b.moment === 'fait' && (
@@ -197,11 +199,13 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
               </li>
             ))}
           </ol>
-        </Carte>}
+          </Carte>
+        </div>}
 
         {d.ecrit && !plan.fond && (!v9 || ctx.coache) && (
+          <div className={s.groupe}>
+          <TitreSection titre="Tes courses de préparation" />
           <Carte id="ajouter-course" className="space-y-3 scroll-mt-20">
-            <Surtitre>Tes courses de préparation</Surtitre>
             {d.courses.map((c) => (
               <div key={`${c.date}-${c.nom}`}>
                 <div className="flex items-center gap-3">
@@ -229,16 +233,18 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
               </>
             )}
           </Carte>
+          </div>
         )}
 
         {/* Q6-d (décision coach du 05/11/2026 au soir, « A ») : à partir de deux objectifs (avant, un acheteur à un seul
             plan lisait « OCC · Affiché ») ; un coaché la garde, avec ses demandes, le retrait et « Proposer un objectif ». */}
         {objectifs && (objectifs.liste.length >= 2 || objectifs.demandes.length > 0 || ctx.coache) && (
-          <Carte className="space-y-2">
-            {/* « Objectif majeur » (décisions coach du 20/10/2026, coachés puis acheteurs) : à ne pas confondre avec les
-                courses de préparation. */}
-            <Surtitre>Tes objectifs majeurs</Surtitre>
-            <ul className="divide-y divide-indigo/[0.06]">
+          <div className={s.groupe}>
+          {/* « Objectif majeur » (décisions coach du 20/10/2026, coachés puis acheteurs) : à ne pas confondre avec les
+              courses de préparation. */}
+          <TitreSection titre="Tes objectifs majeurs" />
+          <Carte className="space-y-2 !py-1.5">
+            <ul className="divide-y divide-bord">
               {objectifs.liste.map((o) => {
                 // Un objectif lancé par son coach, encore à venir : l'athlète en demande le retrait, son coach confirme
                 // (décision coach du 20/10/2026) ; sa demande en attente, il peut l'annuler.
@@ -293,7 +299,9 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
                 objectif ». */}
             <Link href={lien('/app/objectif/nouveau', ctx)} className={LIEN}>{ctx.coache ? 'Proposer un objectif ›' : 'Préparer une nouvelle course ›'}</Link>
           </Carte>
+          </div>
         )}
+        </div>
       </Corps>
     </Page>
   );
