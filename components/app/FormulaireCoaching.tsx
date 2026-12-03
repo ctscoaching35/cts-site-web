@@ -1,20 +1,22 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import { envoyerDemandeCoaching } from '@/lib/app/actionsDemandesCoaching';
 import { JOURS, PLAGES, QUESTIONS_COACHING as Q, type ReponsesCoaching } from '@/lib/app/coachingRegles';
 import { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '@/lib/app/profilGratuit';
-import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Carte, Surtitre } from './Ui';
+import { BlocSauge, Bouton, DeuxColonnes } from './habillage/Briques';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
+import { Ic } from './habillage/Pieces';
+
+// Les parties du formulaire, dans l'ordre : le sommaire de la colonne de droite (ordinateur).
+const PARTIES: [string, string][] = [['01', Q.sections.qui], ['02', Q.sections.experience], ['03', Q.semaine.titre], ['04', Q.objectif.titre],
+  ['05', Q.sections.attentes], ['06', Q.sante.titre], ['07', Q.appel.titre]];
 
 // LE FORMULAIRE DE DEMANDE DE COACHING (app gratuite, lot A2 ; maquette « Demander le coaching » du 16/11/2026, questions du
 // coach du 16/11/2026). Tous les textes viennent de QUESTIONS_COACHING (lib/app/coachingRegles.ts). Ce que l'app sait déjà
 // (l'expérience, les tests, les courses) n'est pas redemandé : le serveur le joint. Le contrôle est refait côté serveur.
-const etiquette = 'block text-xs font-semibold text-indigo mb-1.5';
-const aide = 'mt-1 text-xs text-gris leading-relaxed';
 
 type Valeurs = {
   nom: string; naissance: string; ville: string;
@@ -39,15 +41,14 @@ function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | nu
   };
 }
 
+// Une partie du formulaire : un bloc sauge dans la carte (trame, §5), son numéro et son titre en petit titre vert. Son ancre sert au sommaire.
 function Section({ n, titre, facultatif, children }: { n: string; titre: string; facultatif?: string; children: React.ReactNode }) {
   return (
-    <Carte className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <Surtitre>{n} · {titre}</Surtitre>
-        {facultatif && <span className="text-t-sur font-semibold text-gris">{facultatif}</span>}
-      </div>
-      {children}
-    </Carte>
+    <div id={`partie-${n}`} className="scroll-mt-24">
+      <BlocSauge titre={`${n} · ${titre}`} droite={facultatif && <span className={s.mq}>{facultatif}</span>}>
+        {children}
+      </BlocSauge>
+    </div>
   );
 }
 
@@ -56,41 +57,39 @@ function Texte({ id, titre, valeur, onChange, aideTexte, type = 'text', inputMod
   inputMode?: 'numeric' | 'decimal' | 'tel' | 'text'; autoComplete?: string; placeholder?: string; required?: boolean;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className={etiquette}>{titre}</label>
+    <div className={s.champ}>
+      <label htmlFor={id}>{titre}</label>
       <input id={id} type={type} inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder} required={required}
-        value={valeur} onChange={(e) => onChange(e.target.value)} className={CHAMP} />
-      {aideTexte && <p className={aide}>{aideTexte}</p>}
+        value={valeur} onChange={(e) => onChange(e.target.value)} />
+      {aideTexte && <p className={s.aide}>{aideTexte}</p>}
     </div>
   );
 }
 
 function Zone({ id, titre, valeur, onChange, aideTexte, lignes = 3, max, required }: { id: string; titre: string; valeur: string; onChange: (v: string) => void; aideTexte?: string; lignes?: number; max?: number; required?: boolean }) {
   return (
-    <div>
-      <label htmlFor={id} className={etiquette}>{titre}</label>
-      <textarea id={id} rows={lignes} maxLength={max} required={required} value={valeur} onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-champ border border-indigo/20 bg-white px-3 py-2.5 text-sm text-indigo outline-none focus:border-teal" />
-      {aideTexte && <p className={aide}>{aideTexte}</p>}
+    <div className={s.champ}>
+      <label htmlFor={id}>{titre}</label>
+      <textarea id={id} rows={lignes} maxLength={max} required={required} value={valeur} onChange={(e) => onChange(e.target.value)} className={s.saisieLongue} />
+      {aideTexte && <p className={s.aide}>{aideTexte}</p>}
     </div>
   );
 }
 
-// Un seul choix parmi quelques-uns : des boutons radio, rendus en pastilles de 44 px.
+// Un seul choix parmi quelques-uns : des boutons radio, en pastilles de 44 px (le choix en indigo). large : des réponses d'une phrase, l'une sous l'autre.
 function Un({ nom, titre, choix, valeur, onChange, large, sous }: { nom: string; titre: string; choix: { cle: string; titre: string }[]; valeur: string; onChange: (v: string) => void; large?: boolean; sous?: string }) {
   return (
-    <fieldset>
-      <legend className={etiquette}>{titre}</legend>
-      <div className={clsx('flex gap-2', large ? 'flex-col' : 'flex-wrap')}>
+    <fieldset className={s.champ}>
+      <legend className="mb-1.5">{titre}</legend>
+      <div className={large ? 'flex flex-col gap-2' : s.chips}>
         {choix.map((c) => (
-          <label key={c.cle} className={clsx(large ? 'flex items-start py-2.5 leading-relaxed' : 'inline-flex items-center', 'min-h-11 px-3.5 rounded-xl border text-sm font-semibold cursor-pointer focus-within:ring-2 focus-within:ring-teal/50',
-            valeur === c.cle ? 'border-teal bg-sauge text-teal-dark' : 'border-indigo/20 bg-white text-indigo')}>
-            <input type="radio" name={nom} value={c.cle} checked={valeur === c.cle} onChange={() => onChange(c.cle)} className="sr-only" />
+          <label key={c.cle} className={large ? clsx(s.choixLong, valeur === c.cle && s.pris) : s.chip}>
+            <input type="radio" name={nom} value={c.cle} checked={valeur === c.cle} onChange={() => onChange(c.cle)} className={large ? 'sr-only' : undefined} />
             {c.titre}
           </label>
         ))}
       </div>
-      {sous && <p className="text-sm text-gris leading-relaxed mt-2">{sous}</p>}
+      {sous && <p className={s.aide}>{sous}</p>}
     </fieldset>
   );
 }
@@ -135,33 +134,40 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
   if (envoye) {
     return (
       <Page className={s.etroite}>
-        <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
+        <Bandeau sousCarte droite={<CoinGratuit cas="gratuit" email={email} />}>
           <Titre titre={Q.apres}><p>{Q.apresSuite}</p></Titre>
         </Bandeau>
-        <Corps>
-          <div className="flex flex-col gap-2.5" role="status">
-            <Link href="/app/profil" className={BOUTON}>Retour à mon profil</Link>
-            <Link href="/app/compte" className={BOUTON_SECONDAIRE}>Ma demande, dans mon compte</Link>
-          </div>
+        <Corps monte>
+          <section className={s.carte} role="status">
+            <Bouton href="/app/profil">Retour à mon profil</Bouton>
+            <Bouton href="/app/compte" ton="contour">Ma demande, dans mon compte</Bouton>
+          </section>
         </Corps>
       </Page>
     );
   }
 
   return (
-    <Page className={s.etroite}>
+    <Page>
       <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
         <Titre surtitre="Le coaching humain · 89 € par mois" titre={Q.titre}>
           <p>{Q.intro}</p>
           <p>{Q.dejaConnu}</p>
         </Titre>
       </Bandeau>
+      {/* Le corps des pages (trame, §5) : une seule carte, chaque partie en bloc sauge, le bouton vert au bout ; sur ordinateur, le sommaire
+          des parties reste à l'écran dans la colonne de droite. */}
       <Corps>
-    <form onSubmit={envoyer} className="space-y-4">
-      {envoyeeLe && <p className="text-t-detail font-semibold text-teal-dark leading-relaxed">{Q.deja}</p>}
+    <DeuxColonnes colonne={(
+      <nav className={clsx(s.liste, 'max-lg:hidden')} aria-label="Les parties de la demande">
+        {PARTIES.map(([n, titre]) => <a key={n} href={`#partie-${n}`}><span><b>{n} · {titre}</b></span><Ic p="chevron" /></a>)}
+      </nav>
+    )}>
+    <form onSubmit={envoyer} className={s.carte}>
+      {envoyeeLe && <p className="text-t-detail font-semibold text-vert-fonce leading-relaxed">{Q.deja}</p>}
 
       <Section n="01" titre={Q.sections.qui}>
-        <p className={aide}>{Q.avantAppel.intro}</p>
+        <p className={s.aide}>{Q.avantAppel.intro}</p>
         <Texte id="nom" titre={Q.appel.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
         <Texte id="naissance" titre={Q.avantAppel.naissance} valeur={v.naissance} onChange={pose('naissance')} inputMode="numeric" placeholder="1988" required />
         <Texte id="ville" titre={Q.avantAppel.ville} valeur={v.ville} onChange={pose('ville')} autoComplete="address-level2" required />
@@ -190,31 +196,30 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
       </Section>
 
       <Section n="06" titre={Q.sante.titre} facultatif={Q.sante.facultatif}>
-        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-          <input type="checkbox" className="mt-1 w-4 h-4 accent-teal shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
+        <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
+          <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={v.consentement_sante} onChange={(e) => pose('consentement_sante')(e.target.checked)} />
           <span>{Q.sante.consentement}</span>
         </label>
         {v.consentement_sante
           ? <Zone id="sante" titre={Q.sante.label} valeur={v.sante} onChange={pose('sante')} lignes={4} />
-          : <p className={aide}>{Q.sante.sansCase}</p>}
+          : <p className={s.aide}>{Q.sante.sansCase}</p>}
       </Section>
 
       <Section n="07" titre={Q.appel.titre}>
         <Texte id="telephone" titre={Q.appel.telephone} valeur={v.telephone} onChange={pose('telephone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" required />
-        <fieldset>
-          <legend className={etiquette}>{Q.appel.moments}</legend>
+        <fieldset className={s.champ}>
+          <legend className="mb-1.5">{Q.appel.moments}</legend>
           <div role="group" className="grid grid-cols-[1fr_repeat(3,minmax(0,1fr))] gap-x-2 gap-y-1.5 items-center">
             <span />
-            {PLAGES.map((p) => <span key={p.cle} className="text-center text-xs font-semibold text-gris">{p.titre}</span>)}
+            {PLAGES.map((p) => <span key={p.cle} className="text-center text-t-note font-semibold text-gris">{p.titre}</span>)}
             {JOURS.map((j) => (
               <div key={j.cle} className="contents">
-                <span className="text-sm font-semibold text-indigo">{j.titre}</span>
+                <span className="text-t-texte font-semibold text-indigo">{j.titre}</span>
                 {PLAGES.map((p) => {
                   const cle = `${j.cle}_${p.cle}`;
                   const coche = v.moments.includes(cle);
                   return (
-                    <label key={cle} className={clsx('flex items-center justify-center min-h-11 rounded-xl border cursor-pointer focus-within:ring-2 focus-within:ring-teal/50',
-                      coche ? 'border-teal bg-sauge text-teal-dark' : 'border-indigo/20 bg-white text-transparent')}>
+                    <label key={cle} className={clsx(s.caseMoment, coche && s.pris)}>
                       <input type="checkbox" className="sr-only" checked={coche} aria-label={`${j.titre} ${p.titre.toLowerCase()}`}
                         onChange={() => pose('moments')(coche ? v.moments.filter((x) => x !== cle) : [...v.moments, cle])} />
                       <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -224,16 +229,15 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
               </div>
             ))}
           </div>
-          <p className={aide}>{Q.appel.momentsAide}</p>
+          <p className={s.aide}>{Q.appel.momentsAide}</p>
         </fieldset>
       </Section>
 
-      <div className="space-y-3">
-        {erreur && <p role="alert" className="text-sm text-danger">{erreur}</p>}
-        <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>{envoyeeLe ? Q.metAJour : Q.envoyer}</button>
-        <p className="text-xs text-gris leading-relaxed">{Q.ensuite} {Q.effacement}</p>
-      </div>
+        {erreur && <p role="alert" className="text-t-texte text-danger">{erreur}</p>}
+        <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>{envoyeeLe ? Q.metAJour : Q.envoyer}</button>
+        <p className={s.aide}>{Q.ensuite} {Q.effacement}</p>
     </form>
+    </DeuxColonnes>
       </Corps>
     </Page>
   );
