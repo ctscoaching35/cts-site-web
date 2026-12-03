@@ -116,8 +116,8 @@ test('la page Courses d’un compte payant marche en mode « coupe » ; seuls le
 test('le dossier de l’objectif : l’ordre du dossier du gratuit, les blocs du plan gardés, le moteur sans retenir le reste, aucune invitation au coach', () => {
   const src = lire('components/app/courses/DossierObjectif.tsx');
   const i = (s) => src.indexOf(s);
-  assert.ok(i('Dans ta préparation') < i('<BlocType') && i('<BlocType') < i('<Partie titre={profil.titre}>') && i('<Partie titre={profil.titre}>') < i('<h2 className={titreDeSection}>{d.titre}</h2>')
-    && i('<h2 className={titreDeSection}>{d.titre}</h2>') < i('{!semaineDeCourse && jourJ}') && i('{!semaineDeCourse && jourJ}') < i('<BlocPartager'));
+  assert.ok(i('Dans ta préparation') < i('<BlocType') && i('<BlocType') < i('<Partie titre={profil.titre}>') && i('<Partie titre={profil.titre}>') < i('<TitreSection titre={d.titre} />')
+    && i('<TitreSection titre={d.titre} />') < i('{!semaineDeCourse && jourJ}') && i('{!semaineDeCourse && jourJ}') < i('<BlocPartager'));
   assert.match(src, /id="jour-j"/);
   assert.match(src, /semaineDeCourse && jourJ/, 'en semaine de course, le jour J passe en tête');
   assert.match(src, /StrategieCourse/);
