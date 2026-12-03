@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import s from './habillage.module.css';
 import f from './fiche.module.css';
 import { Bandeau, Corps, Page, Titre } from './Bandeau';
-import { PastilleEtat, Photo, RepereFiche } from './Pieces';
+import { Ic, PastilleEtat, Photo, RepereFiche } from './Pieces';
 import { BandeIndigo, BlocDate, BlocSauge, Bouton, Carte, CarteCouleur, CarteLecture, CartesCouleur, Champ, MessageCle, PhotoTexte, Rangee, Reperes, Texte, TitreSection, Verres } from './Briques';
 import SelecteurDate from './SelecteurDate';
 
@@ -152,6 +152,21 @@ export default function Trame() {
                 </BlocSauge>
                 <BlocSauge titre="Sa trace GPX" droite={<span className={s.mq}>facultative</span>}>
                   <p>Un bloc peut porter une étiquette après son titre. Jamais une carte dans une carte : dedans, c’est un bloc sauge.</p>
+                </BlocSauge>
+                {/* Famille 2 (03/12/2026) : le formulaire long. */}
+                <BlocSauge titre="Une réponse longue">
+                  <div className={s.champ}>
+                    <label htmlFor="trame-longue">Tes courses les plus marquantes</label>
+                    <textarea id="trame-longue" rows={2} className={s.saisieLongue} defaultValue="Trail de 42 km, 1 800 m D+, 5 h 40" />
+                  </div>
+                  <div className="flex flex-col gap-2" role="radiogroup" aria-label="Une réponse d’une phrase">
+                    <label className={clsx(s.choixLong, s.pris)}><input type="radio" name="trame-phrase" className="sr-only" defaultChecked />Une réponse d’une phrase : une ligne entière, le choix en indigo.</label>
+                    <label className={s.choixLong}><input type="radio" name="trame-phrase" className="sr-only" />Au-delà de trois mots, plus de pastille.</label>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <span className={clsx(s.caseMoment, s.pris)}><Ic p="coche" /></span><span className={s.caseMoment}><Ic p="coche" /></span><span className={s.caseMoment}><Ic p="coche" /></span>
+                  </div>
+                  <p className={s.aide}>La case d’une grille (des moments, des jours) : cochée, elle passe en indigo.</p>
                 </BlocSauge>
               </Carte>
             </div>
