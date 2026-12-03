@@ -134,6 +134,19 @@ photo), `SelecteurDate.tsx` (calendrier). Feuilles : `habillage.module.css`, et 
 - **Sert à** : un bloc de contenu court ou un formulaire. Surtitre vert, titre, contenu.
 - **Pas** : une carte dans une carte (dedans, on prend un bloc sauge ou une rangée sans ombre).
 
+### Bloc sauge — `BlocSauge` (`.blocSauge`, `.blocTitre`, `.blocCorps`)
+- **Sert à** : un groupe de lignes ou de questions dans une carte blanche. Fond sauge clair, petit titre vert en capitales.
+- **Options** : `aFaire` (le point ambre du groupe à remplir), `droite` (une étiquette après le titre : « facultative »).
+- **Variante** : `.resumeBlocs`, trois blocs côte à côte sur ordinateur (le résumé d'une fiche : parcours, effort, nutrition).
+- **Pas** : hors d'une carte ; un bloc dans un bloc ; un champ sauge (champs et pastilles restent blancs).
+
+### Deux colonnes — `.avecCote`, `.principal`, `.cote` ; `.groupe`
+- **Sert à** : sur ordinateur, le contenu à gauche et une colonne étroite (384 px) qui reste à l'écran quand l'écran est
+  assez haut : un réglage, un sommaire, un résultat. Sur téléphone, l'un sous l'autre.
+- **`.groupe`** : un titre de section et ses cartes, que rien ne sépare (les volets d'une fiche de course, sur deux colonnes).
+- **Pas** : trois colonnes ; une colonne étroite plus longue que le contenu ; une colonne vide (sans elle, le contenu ne
+  dépasse pas 760 px).
+
 ### Rangée d'état — `Rangee`, `BlocDate`, `PastilleEtat`, `RepereFiche`
 - **Sert à** : une ligne d'une liste : une course, un outil, une chose à faire. Date ou icône, titre, détail, état.
 - **Quand** : calendrier, listes, « à faire ». Cliquable : chevron à droite, la carte se soulève au survol.
@@ -205,8 +218,28 @@ Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de ca
 7. **Sur ordinateur, deux colonnes** : une colonne étroite qui reste à l'écran (la carte d'identité, ou « À compléter » en
    sommaire) et le contenu. Formulaire : champs de 48 px, texte de 16 px, un seul bouton vert.
 
-Écarts connus : « Tes zones », « Tes tests » et « Tes badges » gardent leur surtitre ; les pastilles à bouton radio ne sont
-pas encore sur `/app/trame` ; la fiche que remplit le coach garde ses listes déroulantes.
+Écarts connus : « Tes zones », « Tes tests » et « Tes badges » gardent leur surtitre ; la fiche que remplit le coach garde
+ses listes déroulantes.
+
+**La famille 1 (03/12/2026) : les pages communes au compte gratuit et au coaché.** `/app/trame` montre les briques du §5.
+- **La page d'une course** (`/app/courses?c=`) : « Sa fiche » à gauche (son résumé en trois blocs sauge, puis les deux
+  boutons côte à côte ; ou ce qu'il reste à remplir, en blocs sauge avec un point ambre), « Ton inscription » et « Sa place
+  dans ta saison » à droite, dans la colonne qui reste à l'écran. Une course du coaching, qui se lit seulement : une colonne.
+- **L'ajout d'une course** : l'état de l'inscription se choisit en pastilles (avant, une liste déroulante).
+- **« Nouvelle course »** : une seule carte ; « Sa trace GPX » et « Tes repères » en blocs sauge ; le bouton vert dedans.
+- **La fiche de course** : chaque volet en deux sections à tiret menthe, côte à côte sur ordinateur. Parcours : le type, le
+  profil (ses tronçons dans la même carte). Effort : les déterminants en deux blocs sauge, l'effort du jour J et les zones
+  en deux blocs sauge. Nutrition : la stratégie, les fiches à lire.
+- **Les calculateurs** (peau seule) : sur ordinateur, les tests à gauche et le résultat à droite (profil) ; « Ta course »
+  et « Toi » côte à côte, les consignes sur deux colonnes (nutrition). Le cadre ne redit plus le titre au-dessus du bandeau.
+- **Le calendrier** (« Ta saison ») et **la bibliothèque** avaient déjà le bandeau, le fil ou les familles, et la colonne
+  qui reste à l'écran : rien n'y change. Les fiches habillées non plus.
+- **Pas de photo de détail** dans la famille 1 : ce sont des pages outils, et la seule photo de détail vérifiée (les
+  chaussures) sert déjà au profil et à l'accueil.
+
+Écarts de la famille 1 : dans la fiche de course, l'échelle des quatre types et le texte de « Selon le terrain » viennent de
+blocs partagés avec le dossier de l'acheteur (`BlocsCourse`), non repris ; dans les calculateurs, les groupes de choix ne
+peuvent pas devenir des blocs sauge sans toucher au HTML du site ; le bouton « Imprimer » y reste vert à côté du message clé.
 
 ## 6. Ce qui n'est pas encore dans la trame
 
@@ -231,9 +264,13 @@ pas encore sur `/app/trame` ; la fiche que remplit le coach garde ses listes dé
   prennent les jetons (couleurs, tailles, rayons, ombre des cartes ; blocs sable en sauge). Les pages `plan/ensemble`, `plan/jour-j`
   et `seance/[id]` ne sont que des redirections ; « Aller plus loin » et « Sans plan » avaient déjà le bandeau. Vérifié au rendu à
   1 440 et 390 en démonstration (acheteur, et coaché avec `?coache=1`), sans débordement à 390. Rien des plans n'est rendu visible.
+- Fait à la famille 1 (03/12/2026) : le corps des pages (§5) sur la page d'une course, l'ajout, « Nouvelle course », la fiche
+  de course et les deux calculateurs ; les briques `BlocSauge`, `.avecCote` et `.groupe` ; `/app/trame` complétée (blocs sauge,
+  pastilles à bouton radio, point ambre, colonne qui reste, photo de détail) ; le retour de `CadreSite` aux jetons. Vérifié au
+  rendu à 1 440 et 390, compte gratuit et coaché en démonstration.
 - Reste (écarts connus) :
-  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (encore utilisés par la bibliothèque, « Mon calendrier », « Tes données »
-    de l'espace coach, `EnTeteGratuit`, la fiche privée d'une course) ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
+  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (encore utilisés par le calendrier de l'acheteur d'un plan, « Tes données »
+    de l'espace coach, `EnTeteGratuit`, la fiche privée d'une course ; la bibliothèque et « Ta saison » ont le bandeau) ; l'espace du coach (`CadreCoach`, `app/app/coach/*`, `TableauDeBord`,
     `TableauAthletes`, `Graphiques`, `SemaineQuiArrive`). Ils prennent déjà les noms de `Ui.tsx` et les jetons, pas encore le bandeau.
   - **Dessins de l'accueil** : la montagne, la route et le damier d'arrivée (`TableauDeBord`) gardent leurs blancs translucides et leur
     menthe en valeur de dessin ; les couleurs des séances d'une semaine (`charte`) sont des couleurs de données ; `Graphiques`
