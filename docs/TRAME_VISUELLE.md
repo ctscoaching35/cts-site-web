@@ -228,22 +228,22 @@ Décision du coach du 03/12/2026 (« A ») : sous le bandeau, plus de pile de ca
 de la page (`.teteCoach`) ; plus de menu à gauche. **Page d'un athlète (9.x)** : ce qui se fait à gauche, sous des titres de section ; sa carte d'identité à droite
 (`.coteDevant` : écrite avant le contenu, donc en tête sur téléphone). Un champ qui manque : un bloc sauge cerclé. **« Tes données »** : un titre par graphique, deux colonnes.
 
+**La famille 4 (03/12/2026)** : les pages de l'acheteur d'un plan. **Accueil** : ce qui est à faire devant (`.avant`), l'objectif et sa montagne à droite (`.suit` : elle reste à l'écran), « Ta semaine » et la fiche de la semaine en
+sections, bouton clair sur l'indigo. **« Ta préparation »**, **dossier de course**, **« Tes tests »** : ce qui se lit à gauche, la montagne, les chiffres ou la règle à droite. Sur téléphone, l'ordre d'avant.
+
 ## 6. Ce qui n'est pas encore dans la trame
 
-- Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones », les documents légaux et les deux calculateurs (HTML et calcul du site ;
-  `CadreSite`, option `peau`, y injecte `public/app/peau-calculateur.css` ; un jeton de plus s'ajoute à `JETONS_PEAU`, un test le vérifie).
-- Fait au lot 2 (02/12/2026) : les jetons deviennent des noms Tailwind pour toute la page de l'app ; `Ui.tsx` et les pages du visiteur,
-  du compte gratuit et du coaché n'ont plus de valeur en dur ; « Tes données », « Bienvenue » et « Nouvel objectif » s'ouvrent sur le
-  bandeau ; un seul bouton vert par écran ; la carte d'installation vide de « Bienvenue » se masque.
-- Fait au lot 3 (02/12/2026) : l'accueil de l'athlète et celui du coaché s'ouvrent sur le bandeau (`Cadre`, dans `AccueilAthlete.tsx`) ; « Ta
-  préparation », le dossier de course, la fiche d'une course de préparation et « Tes tests » aussi (`sansTitre`) ; `TableauDeBord` prend les jetons.
-  Les pages `plan/ensemble`, `plan/jour-j` et `seance/[id]` ne sont que des redirections. Rien des plans n'est rendu visible.
-- Fait à la famille 1 (03/12/2026), à la famille 2 et à la famille 3 : le §5 (ci-dessus) ; `BlocSauge`, `DeuxColonnes`, `.avecCote`, `.groupe`, `.menuCoach`, `.rang.fine`.
+- Fait au lot 1 (01/12/2026) : les fiches « checklist », « rpe » et « zones », les documents légaux, les deux calculateurs (`CadreSite`, option `peau` ; un jeton de plus s'ajoute à `JETONS_PEAU`, un test le vérifie). Lot 2
+  (02/12/2026) : les jetons deviennent des noms Tailwind ; `Ui.tsx` et les pages du visiteur, du compte gratuit et du coaché n'ont plus de valeur en dur ; un seul bouton vert par écran. Lot 3 (02/12/2026) : l'accueil de l'athlète, « Ta
+  préparation », le dossier de course, la fiche d'une course de préparation et « Tes tests » s'ouvrent sur le bandeau ; `plan/ensemble`, `plan/jour-j` et `seance/[id]` sont des redirections.
+- Fait à la famille 1, à la famille 2, à la famille 3 et à la famille 4 (03/12/2026) : le §5 (ci-dessus) ; `BlocSauge`, `DeuxColonnes`, `.avecCote`, `.groupe`,
+  `.menuCoach`, `.rang.fine`, `.avant`, `.suit` ; `/app/trame` montre les briques des quatre familles.
 - Reste (écarts connus) :
-  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (calendrier de l'acheteur d'un plan, `EnTeteGratuit`, fiche privée d'une course) ; dans l'espace du
-    coach : le corps des pages sous la 8.x, la page d'un objectif, « Urgent », les demandes, plusieurs zones ambre sur la page d'un athlète ; `/app/trame` sans la famille 3.
-  - **Dessins et données** : la montagne, la route et le damier de l'accueil (`TableauDeBord`), les couleurs des séances (`charte`), des
-    familles de la bibliothèque (`ToutesLesFiches`), des états d'inscription (`lib/app/saison.ts`) et du profil de la course (`ProfilCourse`)
-    sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; les tracés de `Graphiques` et les états du coach aussi. Les tailles Tailwind de base (`text-sm`, `text-xs`) restent.
+  - **Hors des pages alignées** : `EnTeteApp` et `EnTeteMarque` (calendrier de l'acheteur d'un plan, `EnTeteGratuit`, fiche privée d'une course) ; le questionnaire
+    d'achat (`components/plan/Questionnaire.tsx`, aussi sur la page de vente du site, hors des jetons) ; « Tes tests » : trois boutons verts, un par test ; dans
+    l'espace du coach : le corps des pages sous la 8.x, la page d'un objectif, « Urgent », les demandes, plusieurs zones ambre sur la page d'un athlète.
+  - **Dessins et données** : la montagne, la route et le damier de l'accueil (`TableauDeBord`), les couleurs des séances (`charte`), des familles de la bibliothèque (`ToutesLesFiches`), des états d'inscription (`lib/app/saison.ts`) et
+    du profil de la course (`ProfilCourse`) sont des valeurs de dessin ou de données, pas des jetons (l'ambre y sert aussi de couleur de famille et d'état) ; les tracés de `Graphiques` et les états du coach aussi. Les tailles Tailwind
+    de base (`text-sm`, `text-xs`) restent.
   - **Fenêtre du bas** : la croix de fermeture passe sur le champ du haut au défilement. **Tableau « tronçon par tronçon »** : cinq colonnes sur téléphone.
 - Pages du plan : rien n'est rendu visible avant le lancement (vérifié en démonstration seulement).
