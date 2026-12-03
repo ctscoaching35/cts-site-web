@@ -72,7 +72,10 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
         </aside>
         <div className={s.principal}>
 
-        {tests.map((t) => {
+        {(() => {
+          // Un seul bouton vert par écran (trame, choix du coach du 03/12) : celui du premier test ouvert sans valeur.
+          const premier = tests.find((t) => !valeurAffichee(t.cle, profil) && testOuvert(t.cle, zones, profil))?.cle ?? null;
+          return tests.map((t) => {
           const fait = valeurAffichee(t.cle, profil);
           const disponible = testOuvert(t.cle, zones, profil);
           const change = t.change.map((m) => remplir(m, valeurs));
@@ -111,6 +114,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                   valeurActuelle={t.cle === 'parole' ? (profil.fc_seuil1?.toString() ?? null)
                     : t.cle === 'fc_seuil2' ? (profil.fc_seuil2?.toString() ?? null) : (profil.vc_ms !== null ? 'fait' : null)}
                   demonstration={ctx.demonstration}
+                  principal={t.cle === premier}
                 />
               ) : (
                 <p className="text-sm text-gris">Ce test s’ouvre une fois ta vitesse critique enregistrée.</p>
@@ -146,7 +150,8 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
               </details>
             </Carte>
           );
-        })}
+          });
+        })()}
 
         {consentementDonne && !ctx.demonstration && !ctx.coache && <EffacerReperes planId={ctx.cle} libelle={zones.effacer} />}
         </div>

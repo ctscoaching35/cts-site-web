@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 import { effacerZones, enregistrerFcSeuil2, enregistrerParole, enregistrerVitesseCritique, type EtatZones } from '@/lib/app/actionsZones';
 import type { CleTest } from '@/lib/app/plan';
-import { BOUTON, BOUTON_DANGER, CHAMP } from './Ui';
+import { BOUTON, BOUTON_DANGER, BOUTON_SECONDAIRE, CHAMP } from './Ui';
 
 // Q4 (décision coach du 05/11/2026 au soir, « A ») : au style de l'app (champs arrondis, libellés sans capitales, le
 // bouton vert arrondi) ; avant, celui du site.
@@ -15,12 +15,14 @@ const ACTIONS = { parole: enregistrerParole, vitesse_critique: enregistrerVitess
 // plan (Z2), la FC ou les deux efforts de la vitesse critique (Z4). En démonstration, le formulaire se montre ; rien ne
 // s'enregistre.
 export default function FormulaireZones({
-  cle, planId, consentement, consentementDonne, valeurActuelle, allureActuelle, demonstration,
+  cle, planId, consentement, consentementDonne, valeurActuelle, allureActuelle, demonstration, principal = true,
 }: {
   cle: CleTest; planId: string; consentement: string; consentementDonne: boolean; valeurActuelle: string | null;
   // L'allure du palier du test de la parole déjà enregistrée, [minutes, secondes] (moteur 8.320).
   allureActuelle?: [string, string] | null;
   demonstration: boolean;
+  // Le bouton vert, l'action principale de l'écran ; les autres tests en contour.
+  principal?: boolean;
 }) {
   const [etat, action, enCours] = useActionState<EtatZones, FormData>(ACTIONS[cle].bind(null, planId), null);
   const [demo, setDemo] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export default function FormulaireZones({
           <span>{consentement}</span>
         </label>
       )}
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <button type="submit" disabled={enCours} className={principal ? BOUTON : BOUTON_SECONDAIRE}>
         {valeurActuelle ? 'Mettre à jour' : 'Enregistrer'}
       </button>
       {message && (
