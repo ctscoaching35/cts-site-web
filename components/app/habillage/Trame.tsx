@@ -10,7 +10,7 @@ import s from './habillage.module.css';
 import f from './fiche.module.css';
 import { Bandeau, Corps, Page, Titre } from './Bandeau';
 import { PastilleEtat, Photo, RepereFiche } from './Pieces';
-import { BandeIndigo, BlocDate, Bouton, Carte, CarteCouleur, CarteLecture, CartesCouleur, Champ, MessageCle, PhotoTexte, Rangee, Reperes, Texte, TitreSection, Verres } from './Briques';
+import { BandeIndigo, BlocDate, BlocSauge, Bouton, Carte, CarteCouleur, CarteLecture, CartesCouleur, Champ, MessageCle, PhotoTexte, Rangee, Reperes, Texte, TitreSection, Verres } from './Briques';
 import SelecteurDate from './SelecteurDate';
 
 const LECTURE = `
@@ -29,6 +29,7 @@ const LECTURE = `
 `;
 
 const COURSES = [['15', 'mars', 'Trail du Mont-Dol', '28 km · 1 200 m D+', 'ouvertes'], ['24', 'mai', 'Les Crêtes de l’Arrée', '42 km · 2 100 m D+', 'tirage'], ['12', 'sept.', 'Ultra des Contreforts', '65 km · 3 800 m D+', 'dossard']] as const;
+const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
 const ZONES = [['Endurance fondamentale', '#8FD1C3', '3', 'sous 143', '6:39 à 5:48'], ['Seuil 1', '#17A089', '4-5', '143 à 153', '5:48 à 5:27'], ['Tempo', '#0C6E5F', '6', '153 à 164', '5:27 à 4:54'], ['Seuil 2', '#2F2D4E', '7', '164 à 172', '4:54 à 4:36']];
 
 function Section({ id, titre, texte, children }: { id: string; titre: string; texte: string; children: React.ReactNode }) {
@@ -106,9 +107,6 @@ export default function Trame() {
                 <Champ libelle="Distance (km)"><input type="number" defaultValue={28} /></Champ>
                 <Champ libelle="Dénivelé (m D+)"><input type="number" defaultValue={1200} /></Champ>
               </div>
-              <Champ libelle="Ton inscription">
-                <select defaultValue="ouvertes"><option value="avenir">Inscriptions à venir</option><option value="ouvertes">Inscriptions ouvertes</option></select>
-              </Champ>
               <div className={s.seg} role="group" aria-label="Sa place dans ta saison">
                 <button type="button" aria-pressed={principale} onClick={() => setPrincipale(true)}>Principale</button>
                 <button type="button" aria-pressed={!principale} onClick={() => setPrincipale(false)}>Secondaire</button>
@@ -134,6 +132,37 @@ export default function Trame() {
               </Carte>
             </div>
           </div>
+        </Section>
+
+        <Section id="corps" titre="Le corps des pages" texte="Sous le bandeau, des sections à tiret menthe comme celle-ci. Dans une carte, chaque groupe est un bloc sauge avec son petit titre vert ; les champs et les pastilles restent blancs.">
+          <div className={s.avecCote}>
+            <div className={s.principal}>
+              <Carte>
+                <BlocSauge titre="Ta sortie longue">
+                  <div className={s.chips} role="radiogroup" aria-label="Le jour de ta sortie longue">
+                    {JOURS.map((j) => (
+                      <label key={j} className={s.chip}><input type="radio" name="trame-jour" defaultChecked={j === 'Dim.'} />{j}</label>
+                    ))}
+                  </div>
+                  <p className={s.aide}>Une question courte se répond par des pastilles. Chacune porte son bouton radio ou sa case : le choix passe en indigo.</p>
+                </BlocSauge>
+                <BlocSauge titre="Ton temps visé" aFaire>
+                  <label className={s.champ}><span className="sr-only">Temps visé</span><input placeholder="2h15" /></label>
+                  <p className={s.aide}>Le point ambre marque ce qu’il reste à remplir. Une seule zone ambre par page.</p>
+                </BlocSauge>
+                <BlocSauge titre="Sa trace GPX" droite={<span className={s.mq}>facultative</span>}>
+                  <p>Un bloc peut porter une étiquette après son titre. Jamais une carte dans une carte : dedans, c’est un bloc sauge.</p>
+                </BlocSauge>
+              </Carte>
+            </div>
+            <div className={s.cote}>
+              <Carte surtitre="Sur ordinateur" titre="Une colonne qui reste à l’écran">
+                <p className={s.cP}>Le contenu à gauche, large. À droite, une colonne étroite qui suit le défilement : un sommaire, un réglage, un résultat. Sur téléphone, elle passe dessous.</p>
+              </Carte>
+            </div>
+          </div>
+          <Photo detail fichier="chaussures" alt="Deux paires de chaussures de trail sur des pavés" />
+          <Texte>La photo de détail : une par page au plus, entre deux sections. Entière sur téléphone, en bande sur ordinateur. Un détail, jamais un visage coupé.</Texte>
         </Section>
 
         <PhotoTexte titre="Une photo, et son texte" photo={<Photo fichier="vallee" alt="Deux personnes au bord d’une falaise boisée, au-dessus d’un canal" />}>
