@@ -7,6 +7,9 @@ import { prixDesFormules } from '@/lib/app/prix';
 import { planOuvert } from '@/lib/planAcces';
 import { gratuitOuvert } from '@/lib/app/gratuit';
 import s from '@/components/app/habillage/habillage.module.css';
+import clsx from 'clsx';
+import { Bouton, Carte as CarteTrame, TitreSection } from '@/components/app/habillage/Briques';
+import { Ic } from '@/components/app/habillage/Pieces';
 
 // Le titre seulement quand l'app gratuite est ouverte pour cette visite : en mode « coupe », la page est introuvable et
 // son titre ne transparaît pas (le titre par défaut, comme toute adresse inexistante).
@@ -40,14 +43,14 @@ export default async function AllerPlusLoin() {
   const [prix, ouvert] = await Promise.all([prixDesFormules(), planOuvert()]);
   const formules = prix ? ['3', '4', '6'].filter((m) => typeof prix[m] === 'number') : [];
   return (
-    <Page className={ouvert ? undefined : s.etroite}>
+    <Page>
       <Bandeau droite={<CoinGratuit cas={acces.cas} email={acces.email} />}>
         <Titre surtitre="Aller plus loin" titre="Tu sais ce que ta course demande. Maintenant, t’y préparer.">
           <p>{ouvert ? 'Deux façons de t’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'
             : 'T’entraîner avec la méthode CTS : celle de deux kinés, adaptée chaque semaine à ce que tu cours.'}</p>
         </Titre>
       </Bandeau>
-      <Corps className={ouvert ? s.colonnes : undefined}>
+      <Corps>
 
         {/* Le plan, en tête et en grand. */}
         {ouvert && (
@@ -71,7 +74,7 @@ export default async function AllerPlusLoin() {
             <>
               <div className="grid grid-cols-3 gap-2">
                 {formules.map((m) => (
-                  <div key={m} className="bg-white/10 rounded-xl px-2 py-3 text-center">
+                  <div key={m} className="bg-white/10 rounded-champ px-2 py-3 text-center">
                     <span className="block text-t-sur font-bold text-sur-indigo-discret">{m} mois</span>
                     <span className="block mt-0.5 text-t-bande font-extrabold">{prix[m]}&nbsp;€</span>
                   </div>
@@ -83,22 +86,29 @@ export default async function AllerPlusLoin() {
             </>
           )}
           {formules.length === 0 && <p className="text-xs leading-relaxed text-sur-indigo-discret">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
-          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-xl bg-white text-indigo text-t-fort font-bold">Construire mon plan</Link>
+          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-champ bg-white text-indigo text-t-fort font-bold">Construire mon plan</Link>
         </section>
         )}
 
         {/* Le coaching, plus discret. */}
-        <Carte className="space-y-3">
-          {/* La photo des coachs, en entier, à ses proportions : jamais recadrée. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/coachs.jpg" alt="Romain et Juliette rient au bord de l’eau après une sortie" width={1200} height={801} className="block w-full h-auto rounded-xl" />
-          <Surtitre>Le coaching humain</Surtitre>
-          <h2 className="text-t-chiffre leading-snug font-extrabold text-indigo">Un coach qui te suit : la relation, l’échange et son jugement, semaine après semaine.</h2>
-          <p className="text-t-detail leading-relaxed text-gris">Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
-          <p className="text-lg font-extrabold text-indigo">89&nbsp;€ par mois.</p>
-          <Link href="/app/coaching" className="inline-flex w-full items-center justify-center min-h-12 rounded-xl border border-indigo/25 bg-white text-indigo text-sm font-bold">Demander le coaching</Link>
-          <p className="text-xs leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
-        </Carte>
+        {/* Trame, §5 : la photo des coachs, en entier, à ses proportions, jamais recadrée ; à côté sur ordinateur, sa
+            section à tiret menthe et sa carte. Sans plan en vente, « Demander le coaching » est le seul bouton de la page : le vert. */}
+        <div className={s.photoTexte}>
+          <figure className={s.photo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/app/coachs.jpg" alt="Romain et Juliette rient au bord de l’eau après une sortie" width={1200} height={801} />
+          </figure>
+          <div>
+            <TitreSection titre="Le coaching humain" />
+            <CarteTrame>
+              <h3 className={s.cH}>Un coach qui te suit : la relation, l’échange et son jugement, semaine après semaine.</h3>
+              <p className={s.cP}>Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
+              <p className={s.prix}><b>89&nbsp;€ <small>par mois</small></b></p>
+              <Bouton href="/app/coaching" ton={ouvert ? 'contour' : 'vert'}>Demander le coaching</Bouton>
+              <p className="text-t-note leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
+            </CarteTrame>
+          </div>
+        </div>
 
         {ouvert && (
           <Carte className="space-y-2">
@@ -109,13 +119,13 @@ export default async function AllerPlusLoin() {
           </Carte>
         )}
 
+        {/* Rien n'est posé sur le vide (trame, principe 3) : la phrase de fin vit dans une rangée, qui mène au compte pour un visiteur. */}
         {acces.cas === 'visiteur' ? (
-          <p className="text-t-detail text-gris leading-relaxed text-center">
-            Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.{' '}
-            <Link href="/app/me-connecter" className="font-bold text-teal whitespace-nowrap">Créer mon compte ›</Link>
-          </p>
+          <nav className={clsx(s.liste, s.seule)} aria-label="Ton compte">
+            <Link href="/app/me-connecter"><span><b>Créer mon compte</b><span>Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</span></span><Ic p="chevron" /></Link>
+          </nav>
         ) : (
-          <p className="text-t-detail text-gris leading-relaxed text-center">Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</p>
+          <CarteTrame><p className={s.cP}>Ton profil et tes courses restent à toi{ouvert ? ', plan ou pas' : ''}.</p></CarteTrame>
         )}
       </Corps>
     </Page>
