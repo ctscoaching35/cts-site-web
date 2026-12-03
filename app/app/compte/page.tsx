@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import clsx from 'clsx';
 import { redirect } from 'next/navigation';
 import { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { BlocSauge, Carte, TitreSection } from '@/components/app/habillage/Briques';
+import { Ic } from '@/components/app/habillage/Pieces';
 import s from '@/components/app/habillage/habillage.module.css';
 import { Avertissement } from '@/components/app/Texte';
 import { Deconnexion, Suppression } from '@/components/app/BoutonsCompte';
 import { ListeEmail, MaDemande } from '@/components/app/ReglagesGratuit';
 import Installation from '@/components/app/Installation';
 import { DonnerAccord, RetirerAccord } from '@/components/app/GestesEcriture';
-import { Carte, CarteSombre, Surtitre } from '@/components/app/Ui';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { ajouterJours, dateLongue } from '@/lib/app/plan';
@@ -65,11 +67,20 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             </span>
           </div>
         </Bandeau>
-        <Corps className={s.colonnes}>
-          <ListeEmail inscrit={Boolean(profilG?.liste_email_le)} />
-          {demandeG?.envoyee_le && <MaDemande envoyeeLe={dateLongue(String(demandeG.envoyee_le).slice(0, 10), true)} />}
-          <Deconnexion />
-          <Suppression />
+        {/* Le corps des pages (trame, §5) : ce qui se règle à gauche, dans une carte en blocs sauge ; partir, dans la colonne de droite. */}
+        <Corps className={s.avecCote}>
+          <div className={s.principal}>
+            <TitreSection titre="Tes réglages" />
+            <Carte>
+              <ListeEmail inscrit={Boolean(profilG?.liste_email_le)} />
+              {demandeG?.envoyee_le && <MaDemande envoyeeLe={dateLongue(String(demandeG.envoyee_le).slice(0, 10), true)} />}
+            </Carte>
+          </div>
+          <div className={s.cote}>
+            <TitreSection titre="Ta connexion" />
+            <Deconnexion contour />
+            <Suppression />
+          </div>
         </Corps>
       </Page>
     );
@@ -114,98 +125,100 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
         </div>
       </Bandeau>
       {ctx.demonstration && <Demonstration ctx={ctx} />}
-      <Corps className={s.colonnes}>
-
-        {coach && (
-          <CarteSombre className="space-y-2.5">
-            <Surtitre ton="clair">Ton coach</Surtitre>
-            <p className="text-t-chiffre font-bold">{coach.prenom}</p>
-            <p className="text-t-detail leading-relaxed text-sur-indigo-discret">
-              {/* Le prénom du coach (§8, point 4, audit du 03/11/2026) : « Juliette relit… » pour ses coachés. */}
-              {coach.texte} {ctx.aLaMain ? 'J’écris tes séances dans Nolio.' : 'Je relis ta préparation et je peux changer une semaine à tout moment.'}
-            </p>
-            {/* Q5 et Q18 (décisions coach du 05/11/2026 au soir, « A ») : plus de bouton vers le site de Nolio, qui n'ouvrait
-                pas sa conversation ; ses mots restent dans Nolio, la carte le dit. Validé par le coach le 05/11/2026 (1A) ; « sur
-                WhatsApp ou » ajouté le 12/11/2026 (lot 2, point 3, texte validé). */}
-            <p className="text-t-detail leading-relaxed text-white font-semibold">
-              Écris-moi sur WhatsApp ou dans ton appli Nolio. Mes mots sur ta semaine sont dans Nolio.
-            </p>
-          </CarteSombre>
-        )}
-
-        {estCoach && (
-          <Link href="/app/coach" className="flex items-center justify-between min-h-[52px] px-4 bg-white rounded-bloc border border-bord text-sm font-bold text-teal">
-            <span>Espace coach</span><span aria-hidden>›</span>
-          </Link>
-        )}
-
-        {/* C46 (audits du 05/11/2026) : un coaché sans objectif voit aussi Nolio et son accord. */}
-        {(d.ecrit || ctx.sansObjectif) && (
-          <Carte id="accord" className="!py-1 divide-y divide-indigo/[0.06] scroll-mt-20">
-            <div className="flex gap-3 py-3.5">
-              <span className="w-2.5 h-2.5 mt-1.5 rounded-full bg-teal shrink-0" aria-hidden />
-              <div>
-                <p className="text-sm font-bold text-indigo">Nolio</p>
-                <p className="mt-0.5 text-t-detail text-gris leading-relaxed">
-                  {ctx.aLaMain ? 'Ton coach y écrit tes séances.' : (ctx.coache ? 'J’y prépare tes séances chaque dimanche soir, d’après ta semaine et ton questionnaire.' : 'Tes séances y arrivent chaque dimanche soir, d’après ta semaine et ton questionnaire.')}
-                  {/* Nolio ne relie une activité à sa séance que le même jour (décision coach du 04/11/2026 au soir) : la
-                      phrase de l'acheteur et du coaché, ici et dans l'e-mail de bienvenue. */}
-                  {' Tu cours une séance un autre jour ? Déplace-la d’abord dans ton calendrier Nolio.'}
+      {/* Le corps des pages (trame, §5) : des sections à tiret menthe, Nolio et ses données en blocs sauge, partir dans la colonne de droite. */}
+      <Corps className={s.avecCote}>
+        <div className={s.principal}>
+          {coach && (
+            <div className={s.groupe}>
+              <TitreSection titre="Ton coach" />
+              <section className={clsx(s.carte, s.nuit)}>
+                <h3 className={s.cH}>{coach.prenom}</h3>
+                <p className={s.cP}>
+                  {/* Le prénom du coach (§8, point 4, audit du 03/11/2026) : « Juliette relit… » pour ses coachés. */}
+                  {coach.texte} {ctx.aLaMain ? 'J’écris tes séances dans Nolio.' : 'Je relis ta préparation et je peux changer une semaine à tout moment.'}
                 </p>
-              </div>
-            </div>
-            <div className="flex gap-3 py-3.5">
-              <span className={`w-2.5 h-2.5 mt-1.5 rounded-full shrink-0 ${d.accord ? 'bg-teal' : 'bg-ambre'}`} aria-hidden />
-              <div className="space-y-1.5">
-                <p className="text-sm font-bold text-indigo">Tes données</p>
-                <p className="text-t-detail text-gris leading-relaxed">
-                  {ctx.coache
-                    ? (d.accord
-                      ? 'Je consulte dans Nolio tes séances faites, ton RPE, ton ressenti et ton Hooper, seulement pour ajuster ta préparation et afficher tes graphiques.'
-                      : motsDuQuestionnaire('compteCoacheSansAccord', v9))
-                    // L'accord de lecture de l'acheteur (PL7, décision coach du 04/11/2026) : facultatif, recommandé, et juste
-                    // sur ce qui est lu (les séances faites et leur durée, dans tous les cas).
-                    : affiche?.accord_lecture_le
-                      ? `Depuis le ${dateLongue(String(affiche.accord_lecture_le).slice(0, 10), true)}, l’app lit aussi dans Nolio ton RPE, ton ressenti, ton Hooper et la trace de tes séances test, pour ajuster ton plan à ta fatigue et en tirer tes repères. Tes séances faites ou manquées et leur durée sont lues dans tous les cas.`
-                      : motsDuQuestionnaire('compteAcheteurSansAccord', v9)}
+                {/* Q5 et Q18 (décisions coach du 05/11/2026 au soir, « A ») : plus de bouton vers le site de Nolio, qui n'ouvrait
+                    pas sa conversation ; ses mots restent dans Nolio, la carte le dit. Validé par le coach le 05/11/2026 (1A) ; « sur
+                    WhatsApp ou » ajouté le 12/11/2026 (lot 2, point 3, texte validé). */}
+                <p className="text-t-detail leading-relaxed text-blanc font-semibold">
+                  Écris-moi sur WhatsApp ou dans ton appli Nolio. Mes mots sur ta semaine sont dans Nolio.
                 </p>
-                {!ctx.coache && affiche?.parametres && affiche.accord_lecture_le && <RetirerAccord planId={ctx.cle} />}
-                {!ctx.coache && affiche?.parametres && !affiche.accord_lecture_le && <DonnerAccord planId={ctx.cle} demonstration={ctx.demonstration} />}
-              </div>
+              </section>
             </div>
-            {/* « Ta course change de date ? » retiré (décision coach du 07/11/2026) : la ligne « Une question sur ton achat ou
-                sur l'app ? » reste, sous la carte. */}
-          </Carte>
-        )}
+          )}
 
-        {/* Q5 (décision coach du 05/11/2026 au soir, « A », et « pour les plans, pas d'interaction avec moi ») : un acheteur
-            nous écrit pour son achat ou l'app, jamais pour son entraînement. Validé par le coach le 05/11/2026 (1A ; le texte de
-            la décision). */}
-        {!ctx.coache && (
-          <a href={ECRIRE_A_CTS} className="flex items-center justify-between gap-3 min-h-[52px] px-4 py-3 bg-white rounded-bloc border border-bord text-sm text-indigo">
-            <span>Une question sur ton achat ou sur l’app ? <strong className="text-teal whitespace-nowrap">Écris-nous ›</strong></span>
-          </a>
-        )}
+          {estCoach && (
+            <nav className={clsx(s.liste, s.seule)} aria-label="Espace coach">
+              <Link href="/app/coach"><span><b>Espace coach</b></span><Ic p="chevron" /></Link>
+            </nav>
+          )}
 
-        <Carte className="space-y-2" id="installer">
-          <Surtitre>Installer l’app</Surtitre>
-          <Installation />
-        </Carte>
+          {/* C46 (audits du 05/11/2026) : un coaché sans objectif voit aussi Nolio et son accord. */}
+          {(d.ecrit || ctx.sansObjectif) && (
+            <div className={s.groupe}>
+              <TitreSection titre="Nolio et tes données" />
+              <Carte id="accord">
+                <BlocSauge titre="Nolio">
+                  <p>
+                    {ctx.aLaMain ? 'Ton coach y écrit tes séances.' : (ctx.coache ? 'J’y prépare tes séances chaque dimanche soir, d’après ta semaine et ton questionnaire.' : 'Tes séances y arrivent chaque dimanche soir, d’après ta semaine et ton questionnaire.')}
+                    {/* Nolio ne relie une activité à sa séance que le même jour (décision coach du 04/11/2026 au soir) : la
+                        phrase de l'acheteur et du coaché, ici et dans l'e-mail de bienvenue. */}
+                    {' Tu cours une séance un autre jour ? Déplace-la d’abord dans ton calendrier Nolio.'}
+                  </p>
+                </BlocSauge>
+                {/* Sans accord : le point ambre du bloc (avant, une pastille ambre devant le titre). */}
+                <BlocSauge titre="Tes données" aFaire={!d.accord}>
+                  <p>
+                    {ctx.coache
+                      ? (d.accord
+                        ? 'Je consulte dans Nolio tes séances faites, ton RPE, ton ressenti et ton Hooper, seulement pour ajuster ta préparation et afficher tes graphiques.'
+                        : motsDuQuestionnaire('compteCoacheSansAccord', v9))
+                      // L'accord de lecture de l'acheteur (PL7, décision coach du 04/11/2026) : facultatif, recommandé, et juste
+                      // sur ce qui est lu (les séances faites et leur durée, dans tous les cas).
+                      : affiche?.accord_lecture_le
+                        ? `Depuis le ${dateLongue(String(affiche.accord_lecture_le).slice(0, 10), true)}, l’app lit aussi dans Nolio ton RPE, ton ressenti, ton Hooper et la trace de tes séances test, pour ajuster ton plan à ta fatigue et en tirer tes repères. Tes séances faites ou manquées et leur durée sont lues dans tous les cas.`
+                        : motsDuQuestionnaire('compteAcheteurSansAccord', v9)}
+                  </p>
+                  {!ctx.coache && affiche?.parametres && affiche.accord_lecture_le && <RetirerAccord planId={ctx.cle} />}
+                  {!ctx.coache && affiche?.parametres && !affiche.accord_lecture_le && <DonnerAccord planId={ctx.cle} demonstration={ctx.demonstration} />}
+                </BlocSauge>
+                {/* « Ta course change de date ? » retiré (décision coach du 07/11/2026) : la ligne « Une question sur ton achat ou
+                    sur l'app ? » reste, sous la carte. */}
+              </Carte>
+            </div>
+          )}
 
-        {/* Les documents s'ouvrent dans l'app (décision coach du 19/10/2026) ; les CGV, quand les plans sont en vente. */}
-        <nav aria-label="Les documents" className="bg-white rounded-bloc border border-bord px-4">
-          {[...(cgv ? [['cgv', 'Conditions générales']] : []), ['confidentialite', 'Confidentialité'], ['mentions-legales', 'Mentions légales']].map(([slug, titre]) => (
-            <Link key={slug} href={`/app/document/${slug}`} className="flex items-center justify-between min-h-[52px] border-b last:border-b-0 border-sauge text-sm font-semibold text-indigo">
-              <span>{titre}</span><span aria-hidden className="text-gris">›</span>
-            </Link>
-          ))}
-        </nav>
+          {/* Q5 (décision coach du 05/11/2026 au soir, « A », et « pour les plans, pas d'interaction avec moi ») : un acheteur
+              nous écrit pour son achat ou l'app, jamais pour son entraînement. Validé par le coach le 05/11/2026 (1A ; le texte de
+              la décision). */}
+          {!ctx.coache && (
+            <nav className={clsx(s.liste, s.seule)} aria-label="Nous écrire">
+              <a href={ECRIRE_A_CTS}><span>Une question sur ton achat ou sur l’app ? <strong className="text-vert whitespace-nowrap">Écris-nous ›</strong></span></a>
+            </nav>
+          )}
+
+          <div className={s.groupe}>
+            <TitreSection titre="L’app" />
+            {/* La carte entière vient du composant : sans rien à dire sur cet appareil, pas de carte (avant, son titre restait seul). */}
+            <Installation titre="Installer l’app" />
+            {/* Les documents s'ouvrent dans l'app (décision coach du 19/10/2026) ; les CGV, quand les plans sont en vente. */}
+            <nav aria-label="Les documents" className={s.liste}>
+              {[...(cgv ? [['cgv', 'Conditions générales']] : []), ['confidentialite', 'Confidentialité'], ['mentions-legales', 'Mentions légales']].map(([slug, titre]) => (
+                <Link key={slug} href={`/app/document/${slug}`}><span><b>{titre}</b></span><Ic p="chevron" /></Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* L'avertissement santé de l'acheteur : l'encadré d'attention, la seule zone ambre de la page. */}
+          {!ctx.coache && <Avertissement avertissement={ctx.plan.avertissement} />}
+        </div>
 
         {/* En démonstration aussi : leurs actions n'y font rien (lib/app/actionsCompte.ts). */}
-        <Deconnexion />
-        <Suppression acheteur={!ctx.coache} />
-        {/* C43 (audits du 05/11/2026) : l'avertissement santé dans une carte comme les autres, même titre, même texte. */}
-        {!ctx.coache && <Avertissement avertissement={ctx.plan.avertissement} />}
+        <div className={s.cote}>
+          <TitreSection titre="Ta connexion" />
+          <Deconnexion contour />
+          <Suppression acheteur={!ctx.coache} />
+        </div>
       </Corps>
     </Page>
   );

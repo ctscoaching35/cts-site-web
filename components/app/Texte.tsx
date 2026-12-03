@@ -69,14 +69,14 @@ export function Tableau({ lignes }: { lignes: string[][] }) {
   );
 }
 
-// L'avertissement santé (C43, audits du 05/11/2026) : une carte comme les autres, son titre en surtitre ; avant, centré
-// tout en bas du Compte, sous les mentions légales.
+// L'avertissement santé : l'encadré d'attention de la trame (fond ambre clair), la seule zone ambre du compte de l'acheteur.
+// Avant (C43, audits du 05/11/2026) : une carte blanche comme les autres.
 export function Avertissement({ avertissement }: { avertissement: { surtitre: string; paragraphes: string[] } }) {
   return (
-    <section className="bg-white rounded-bloc border border-bord p-4 space-y-2.5">
-      <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-teal">{avertissement.surtitre}</h2>
+    <section className="rounded-carte border border-ambre-bord bg-ambre-fond p-[var(--dans)] space-y-2.5">
+      <h2 className="text-t-sur font-bold tracking-[0.14em] uppercase text-ambre-texte">{avertissement.surtitre}</h2>
       {avertissement.paragraphes.map((p, i) => (
-        <p key={i} className="text-t-detail text-gris leading-relaxed">{p}</p>
+        <p key={i} className="text-t-detail text-encre leading-relaxed">{p}</p>
       ))}
     </section>
   );

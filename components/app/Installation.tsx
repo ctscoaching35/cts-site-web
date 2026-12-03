@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BOUTON_SECONDAIRE } from './Ui';
+import s from './habillage/habillage.module.css';
 
 type Appareil = 'iphone' | 'android' | 'chrome' | 'safari' | 'firefox' | 'installee';
 
@@ -13,7 +14,8 @@ type Appareil = 'iphone' | 'android' | 'chrome' | 'safari' | 'firefox' | 'instal
 type InvitationInstallation = Event & { prompt: () => Promise<void> };
 type FenetreCts = Window & { __ctsInstallation?: InvitationInstallation };
 
-export default function Installation() {
+// titre : la carte entière, avec son titre (le compte). Rien à dire sur cet appareil : pas de carte du tout, plus un titre seul.
+export default function Installation({ titre }: { titre?: string } = {}) {
   const [appareil, setAppareil] = useState<Appareil | null>(null);
   const [invitation, setInvitation] = useState<InvitationInstallation | null>(null);
 
@@ -43,11 +45,12 @@ export default function Installation() {
   }, []);
 
   if (!appareil) return null;
-  if (appareil === 'installee') return <p className="text-sm text-gris">L’app est installée sur cet appareil.</p>;
+  const carte = (contenu: React.ReactNode) => (titre ? <section id="installer" className={s.carte}><h3 className={s.cH}>{titre}</h3>{contenu}</section> : contenu);
+  if (appareil === 'installee') return carte(<p className="text-t-texte text-gris">L’app est installée sur cet appareil.</p>);
   const edge = typeof navigator !== 'undefined' && /Edg\//.test(navigator.userAgent);
   const navigateur = edge ? 'Edge' : 'Chrome';
-  return (
-    <div className="space-y-3 text-sm text-gris leading-relaxed">
+  return carte(
+    <div className="space-y-3 text-t-texte text-gris leading-relaxed">
       {invitation && (
         <>
           <button type="button" onClick={() => invitation.prompt()} className={`${BOUTON_SECONDAIRE} w-full`}>
@@ -97,7 +100,7 @@ export default function Installation() {
       {appareil === 'firefox' && (
         <p>Firefox n’installe pas les apps web : ouvre cette page dans Chrome, Edge ou Safari pour l’installer.</p>
       )}
-    </div>
+    </div>,
   );
 }
 
@@ -107,7 +110,7 @@ function Etapes({ etapes }: { etapes: React.ReactNode[] }) {
     <ol className="space-y-2.5">
       {etapes.map((e, i) => (
         <li key={i} className="flex gap-3">
-          <span aria-hidden className="w-6 h-6 rounded-full bg-sauge text-teal-dark text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+          <span aria-hidden className="w-6 h-6 rounded-full bg-sauge text-vert-fonce text-t-note font-bold flex items-center justify-center shrink-0">{i + 1}</span>
           <span className="pt-0.5">{e}</span>
         </li>
       ))}
@@ -118,7 +121,7 @@ function Etapes({ etapes }: { etapes: React.ReactNode[] }) {
 // Une icône du navigateur, dessinée dans une pastille pour qu'on la reconnaisse.
 function Pastille({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center justify-center align-middle min-w-7 h-7 px-1.5 mx-0.5 rounded-lg border border-indigo/15 bg-white text-indigo font-bold">
+    <span className="inline-flex items-center justify-center align-middle min-w-7 h-7 px-1.5 mx-0.5 rounded-champ border border-bord-champ bg-blanc text-indigo font-bold">
       {children}
     </span>
   );
