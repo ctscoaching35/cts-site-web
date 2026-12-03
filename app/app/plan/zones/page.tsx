@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import clsx from 'clsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Demonstration } from '@/components/app/EnTeteApp';
@@ -53,18 +54,23 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
   // Son accord tient lieu de la case à cocher ; en démonstration, la saisie se montre.
   const accord = !ctx.coache || (ctx.demo ? ctx.demo.accord : Boolean((await maFiche())?.accord));
   return (
-    <Page className={s.etroite}>
+    <Page>
       <Bandeau accueil={lien('/app', ctx)} retour={{ href: lien('/app/profil', ctx), libelle: 'Ton profil' }}>
         <Titre titre="Tes tests" />
       </Bandeau>
       {ctx.demonstration && demonstrationOuverte() && <Demonstration ctx={ctx} />}
-      <Corps>
+      {/* Trame, §5 (famille 4) : sur ordinateur, les tests à gauche (ce qui se fait), ce qu'ils sont et la règle à droite (ils restent à
+          l'écran) ; sur téléphone, l'ordre d'avant. */}
+      <Corps className={clsx(s.avecCote, s.coteDevant, s.suit)}>
+        <aside className={s.cote}>
         <Carte className="space-y-2">
           {zones.intro.map((p) => (
             <p key={p} className="text-t-detail text-gris leading-relaxed">{p}</p>
           ))}
         </Carte>
         <p className="bg-blanc rounded-carte border border-bord shadow-relief border-l-4 border-l-vert p-[var(--dans)] text-t-texte text-indigo leading-relaxed font-semibold">{zones.rpe_decide}</p>
+        </aside>
+        <div className={s.principal}>
 
         {tests.map((t) => {
           const fait = valeurAffichee(t.cle, profil);
@@ -114,7 +120,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                 <summary className="cursor-pointer list-none flex items-center justify-between min-h-11 text-t-detail font-bold text-vert">
                   <span>Comment faire le test</span><span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>
                 </summary>
-                <div className="pb-1 text-sm text-gris leading-relaxed space-y-2">
+                <div className="mb-1 p-3 rounded-bloc bg-sauge-clair text-t-texte text-gris leading-relaxed space-y-2">
                   <p><strong className="text-indigo">Ce qu’il mesure.</strong> {t.mesure}</p>
                   <p><strong className="text-indigo">Pour qui.</strong> {t.pour_qui}</p>
                   <p><strong className="text-indigo">Quand.</strong> {t.cle === 'fc_seuil2' && fcSeuil2HorsPlan(zones) ? (ctx.coache ? QUAND_FC_SEUIL2_HORS_PLAN_COACHE : QUAND_FC_SEUIL2_HORS_PLAN) : t.quand}</p>
@@ -143,6 +149,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
         })}
 
         {consentementDonne && !ctx.demonstration && !ctx.coache && <EffacerReperes planId={ctx.cle} libelle={zones.effacer} />}
+        </div>
       </Corps>
     </Page>
   );

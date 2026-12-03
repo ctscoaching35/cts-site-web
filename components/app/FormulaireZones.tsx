@@ -68,7 +68,7 @@ export default function FormulaireZones({
       )}
       {!consentementDonne && (
         <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-          <input type="checkbox" name="consentement" className="mt-1 w-4 h-4 accent-teal" />
+          <input type="checkbox" name="consentement" className="mt-1 w-4 h-4 accent-vert" />
           <span>{consentement}</span>
         </label>
       )}
@@ -76,7 +76,7 @@ export default function FormulaireZones({
         {valeurActuelle ? 'Mettre à jour' : 'Enregistrer'}
       </button>
       {message && (
-        <p role="status" className={etat?.ok ? 'text-sm text-teal font-semibold' : 'text-sm text-indigo'}>{message}</p>
+        <p role="status" className={etat?.ok ? 'text-t-texte text-vert font-semibold' : 'text-sm text-indigo'}>{message}</p>
       )}
     </form>
   );
@@ -85,7 +85,7 @@ export default function FormulaireZones({
 // Effacer ses repères (C1 et C30, audits du 05/11/2026) : un vrai bouton de 44 px, et une confirmation avant.
 export function EffacerReperes({ planId, libelle }: { planId: string; libelle: string }) {
   return (
-    <details className="bg-white rounded-bloc border border-bord px-4">
+    <details className="bg-blanc rounded-carte border border-bord shadow-relief px-4">
       <summary className="cursor-pointer list-none flex items-center min-h-12 text-sm font-bold text-danger">{libelle}</summary>
       <form action={effacerZones.bind(null, planId)} className="pb-4 space-y-2">
         {/* Validé par le coach le 05/11/2026 (1A). */}
