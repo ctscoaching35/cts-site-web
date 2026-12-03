@@ -44,16 +44,16 @@ export async function modifierLesChamps(service: Pick<SupabaseClient, 'rpc'>, at
 // La dernière réponse du dimanche, au format du dossier (`semaine_reponse`) : seules les clés dont on dispose, sans valeur vide.
 export type SemaineReponse = {
   le: string; jours?: string[] | null; jour_sl?: string | null; nb_seances?: number | null; fatigue?: boolean;
-  arret?: string | null; semaines_arret?: number; reprise_douleur?: string; feu_vert?: string;
+  arret?: string | null; semaines_arret?: number; reprise_douleur?: string; feu_vert?: string; signale?: boolean;
 };
 export function semaineReponse(le: string, d: {
   jours?: string[] | null; jour_sl?: string | null; nb_seances?: number | null; fatigue?: boolean | null; fatigue_oui?: boolean | null;
-  arret?: string | null; semaines_arret?: number | null; reprise_douleur?: string | null; feu_vert?: string | null;
+  arret?: string | null; semaines_arret?: number | null; reprise_douleur?: string | null; feu_vert?: string | null; signale?: boolean | null;
 }): SemaineReponse {
   const fatigue = d.fatigue ?? d.fatigue_oui;
   const garde = (v: unknown) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0);
   const cles: [string, unknown][] = [['jours', d.jours], ['jour_sl', d.jour_sl], ['nb_seances', d.nb_seances], ['fatigue', fatigue],
-    ['arret', d.arret], ['semaines_arret', d.semaines_arret], ['reprise_douleur', d.reprise_douleur], ['feu_vert', d.feu_vert]];
+    ['arret', d.arret], ['semaines_arret', d.semaines_arret], ['reprise_douleur', d.reprise_douleur], ['feu_vert', d.feu_vert], ['signale', d.signale || null]];
   return { le, ...Object.fromEntries(cles.filter(([, v]) => garde(v))) } as SemaineReponse;
 }
 
@@ -69,14 +69,14 @@ export async function athleteDuPlan(service: Pick<SupabaseClient, 'from'>, planI
 // Rien n'est écrit sans une vraie réponse (la version seule n'en est pas une) ni pour un acheteur ; jamais une raison d'échec (l'erreur est journalisée).
 export async function garderLaReponseDuDimanche(service: Pick<SupabaseClient, 'from' | 'rpc'>, planId: string, le: string,
   reponses: { version?: string; jours?: string[]; jour_sl?: string; nb_seances?: number; fatigue_oui?: boolean; arret?: string; semaines_arret?: number;
-    reprise_douleur?: string; feu_vert?: string } | null | undefined): Promise<void> {
+    reprise_douleur?: string; feu_vert?: string; signaler?: boolean } | null | undefined): Promise<void> {
   if (!reponses || !Object.keys(reponses).some((k) => k !== 'version')) return;
   try {
     const athlete = await athleteDuPlan(service, planId);
     if (!athlete) return;
     const { error } = await modifierDossier(service, athlete, 'semaine_reponse', semaineReponse(le, {
       jours: reponses.jours, jour_sl: reponses.jour_sl, nb_seances: reponses.nb_seances, fatigue: reponses.fatigue_oui, arret: reponses.arret,
-      semaines_arret: reponses.semaines_arret, reprise_douleur: reponses.reprise_douleur, feu_vert: reponses.feu_vert }), 'dimanche');
+      semaines_arret: reponses.semaines_arret, reprise_douleur: reponses.reprise_douleur, feu_vert: reponses.feu_vert, signale: reponses.signaler }), 'dimanche');
     if (error) console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, error.message);
   } catch (e) {
     console.error(`Sa réponse de ${planId} non rangée dans le dossier :`, e instanceof Error ? e.message : e);

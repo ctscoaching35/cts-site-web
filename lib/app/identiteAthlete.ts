@@ -162,6 +162,8 @@ export function signauxDuDimanche(r: SemaineReponse | null | undefined): SignalA
   if (x.arret === 'quelques_jours' || x.arret === 'semaine') signaux.push({ cle: 'arret', texte: `arrêt déclaré${le}` });
   if (x.fatigue === true) signaux.push({ cle: 'fatigue', texte: `fatigue déclarée${le}` });
   if (x.feu_vert === 'pas_encore') signaux.push({ cle: 'feu_vert', texte: `reprise pas encore possible${le}` });
+  // 361 : une douleur, une blessure ou une maladie dite une semaine où il court (la cause n'est pas rangée dans le dossier).
+  if (x.signale === true) signaux.push({ cle: 'signale', texte: `douleur ou maladie signalée${le}` });
   return signaux;
 }
 

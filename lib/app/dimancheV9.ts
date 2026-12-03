@@ -56,12 +56,12 @@ export const QUESTION_SEANCES = 'Combien de séances peux-tu faire par semaine ?
 // pour un acheteur (`OUVERTURES`, une forme sans invitation à échanger ; « Deux voix », 24/11/2026). Le reste de ces phrases ne change pas.
 export const OUVERTURES: Record<VersionDimanche, string | null> = {
   normale: null,
-  aucune_seance_vue: 'On n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, indique-le : depuis combien de temps et pourquoi.',
+  aucune_seance_vue: 'Aucune séance n’est remontée dans Nolio cette semaine. Indique depuis combien de temps tu ne cours plus et pourquoi.',
   fatigue: 'Cette semaine, ton ressenti, ton RPE ou ton Hooper sortent de tes habitudes. Ça peut traduire de la fatigue. Pour que tu récupères et repartes bien, on peut alléger ta semaine prochaine.',
 };
 export const OUVERTURES_COACHE: Record<VersionDimanche, string | null> = {
   ...OUVERTURES,
-  aucune_seance_vue: 'On n’a vu aucune séance cette semaine. Si tu as couru sans montre, réponds « Non ». Si tu as arrêté de courir, dis-le-moi : depuis combien de temps et pourquoi.',
+  aucune_seance_vue: 'Aucune séance n’est remontée dans Nolio cette semaine. Dis-moi depuis combien de temps tu ne cours plus et pourquoi.',
 };
 
 // L'ouverture d'une version. « Aucune séance vue » invite à dire depuis combien de temps on s'est arrêté et pourquoi ; sans l'accord de lecture, la cause (donnée de santé, décision 209)
@@ -78,6 +78,14 @@ export const QUESTION_SEMAINES_ARRET = `${PREFIXE_ARRET_SEMAINE}depuis combien d
 export const CHOIX_SEMAINES_ARRET = ['1', '2', '3', '4', 'Plus de 4'];
 export const QUESTION_CAUSE = `${PREFIXE_ARRET_SEMAINE}pourquoi ?`;
 export const CHOIX_CAUSE = ['Blessure', 'Maladie', 'Autre'];
+// Décision 361 du coach (3/12/2026) : ses séances remontent toutes dans Nolio ; rien de remonté, il ne court pas. L'arrêt ne se demande plus : la version
+// « aucune séance vue » demande seulement sa durée (obligatoire : y répondre dit l'arrêt de la semaine) et sa cause (avec l'accord) ; les versions normale et
+// fatigue demandent, avec l'accord, une douleur, une blessure ou une maladie (le moteur des étages la lit par `signaler` et sa `cause`). Les questions
+// d'avant (QUESTION_ARRET, QUESTION_SEMAINES_ARRET, QUESTION_CAUSE) se lisent encore : des points déjà posés.
+export const QUESTION_SEMAINES_SANS_COURIR = 'Depuis combien de semaines ne cours-tu plus, en tout ?';
+export const QUESTION_POURQUOI = 'Pourquoi ne cours-tu plus ?';
+export const QUESTION_SIGNALER = 'Une douleur, une blessure ou une maladie cette semaine ?';
+export const CHOIX_SIGNALER = ['Non', 'Douleur ou blessure', 'Maladie'];
 export const QUESTION_CLES = 'Une séance clé pas faite comme prévu ?';
 // Les questionnaires déjà posés disent encore « comme écrite » (avant les deux voix, 24/11/2026) : les deux textes se lisent, comme QUESTION_SEANCES et QUESTION_NB.
 export const QUESTION_CLES_AVANT = 'Une séance clé pas faite comme écrite ?';
@@ -85,7 +93,7 @@ export const QUESTION_FATIGUE = 'Veux-tu une semaine plus légère ?';
 export const CHOIX_OUI_NON = ['Oui', 'Non'];
 
 const CAUSES = ['blessure', 'maladie', 'autre'] as const;
-export type Cause = (typeof CAUSES)[number];
+export type Cause = (typeof CAUSES)[number] | 'douleur';
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const LIBELLES_JOURS = JOURS.map((j) => j[0].toUpperCase() + j.slice(1));
 
@@ -157,12 +165,17 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
   const items: Question[] = [];
   if (!premiere) {
     if (version === 'fatigue') items.push(choixUnique(QUESTION_FATIGUE, CHOIX_OUI_NON, true));
-    items.push(choixUnique(QUESTION_ARRET, CHOIX_ARRET, true));
-    items.push(choixUnique(QUESTION_SEMAINES_ARRET, CHOIX_SEMAINES_ARRET, false));
-    if (accord) items.push(choixUnique(QUESTION_CAUSE, CHOIX_CAUSE, false));
+    // 361 : sans séance remontée, la durée et la cause de l'arrêt ; sinon, avec l'accord, une douleur, une blessure ou une maladie.
+    if (version === 'aucune_seance_vue') {
+      items.push(choixUnique(QUESTION_SEMAINES_SANS_COURIR, CHOIX_SEMAINES_ARRET, true));
+      if (accord) items.push(choixUnique(QUESTION_POURQUOI, CHOIX_CAUSE, false));
+    } else if (accord) items.push(choixUnique(QUESTION_SIGNALER, CHOIX_SIGNALER, false));
     // L'échelle de reprise (276) : des données de santé, avec l'accord seulement ; sans réponse, le moteur reste prudent (pas de feu vert, même marche) : facultatives.
-    if (accord && reprise) {
+    // Le feu vert « si tu as arrêté pour une blessure » ne se pose que là où un arrêt se dit : la version « aucune séance vue ».
+    if (accord && reprise && (reprise.feuVert || version === 'aucune_seance_vue')) {
       items.push(choixUnique(reprise.feuVert ? QUESTION_FEU_VERT : QUESTION_FEU_VERT_SI_BLESSURE, CHOIX_FEU_VERT, false));
+    }
+    if (accord && reprise) {
       if (reprise.douleur) items.push(choixUnique(QUESTION_REPRISE, CHOIX_REPRISE, false));
     }
     if (cles.length) items.push({ question: QUESTION_CLES, type: 'multiple_choices', is_mandatory: false, choices: { choices: cles.map((c) => c.libelle) } });
@@ -180,9 +193,10 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
 export type ReponsesDimanche = {
   version: VersionDimanche; arret?: Arret; semaines_arret?: 1 | 2 | 3 | 4 | 5; cause?: Cause; cles_pas_faites?: string[];
   fatigue_oui?: boolean; jours?: string[]; nb_seances?: number; jour_sl?: string; feu_vert?: FeuVert; reprise_douleur?: RepriseDouleur;
+  signaler?: boolean;
 };
 export type ItemRepondu = { question?: string; order?: number | null; value: unknown };
-export type ChampDimanche = 'arret' | 'semaines_arret' | 'cause' | 'cles_pas_faites' | 'fatigue_oui' | 'jours' | 'nb_seances' | 'jour_sl' | 'feu_vert' | 'reprise_douleur';
+export type ChampDimanche = 'arret' | 'semaines_arret' | 'cause' | 'cles_pas_faites' | 'fatigue_oui' | 'jours' | 'nb_seances' | 'jour_sl' | 'feu_vert' | 'reprise_douleur' | 'signaler';
 
 const vide = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
 
@@ -224,13 +238,23 @@ export function lireReponsesDimanche(items: ItemRepondu[], { version, cles = [],
   lire('arret', QUESTION_ARRET, (v) => (typeof v === 'string' ? lireArret(v) : lireArret(rang(v, CHOIX_ARRET.length))), (x) => { reponses.arret = x; });
   // Ses semaines d'arrêt et sa cause : lues quand elles sont données (le moteur ne lit les semaines que pour un arrêt de la semaine
   // entière ; la cause compte aussi pour quelques jours) ; sans arrêt, elles ne partent pas.
-  lire('semaines_arret', QUESTION_SEMAINES_ARRET, (v) => {
+  const semaines = (v: unknown) => {
     const i = choix(v, CHOIX_SEMAINES_ARRET);
     return i === null ? null : ((i + 1) as 1 | 2 | 3 | 4 | 5);
-  }, (x) => { reponses.semaines_arret = x; });
-  if (accord) lire('cause', QUESTION_CAUSE, (v) => { const i = choix(v, CHOIX_CAUSE); return i === null ? null : CAUSES[i]; }, (x) => { reponses.cause = x; });
+  };
+  lire('semaines_arret', QUESTION_SEMAINES_ARRET, semaines, (x) => { reponses.semaines_arret = x; });
+  // 361 : sa durée sans courir, dite dans la version « aucune séance vue », EST l'arrêt de la semaine (rien n'est remonté dans Nolio).
+  lire('semaines_arret', QUESTION_SEMAINES_SANS_COURIR, semaines, (x) => { reponses.semaines_arret = x; if (!reponses.arret) reponses.arret = 'semaine'; });
+  if (accord) lire('cause', [QUESTION_POURQUOI, QUESTION_CAUSE], (v) => { const i = choix(v, CHOIX_CAUSE); return i === null ? null : CAUSES[i]; }, (x) => { reponses.cause = x; });
   if (!reponses.arret || reponses.arret === 'non') { delete reponses.semaines_arret; delete reponses.cause; }
   else if (reponses.arret === 'quelques_jours') delete reponses.semaines_arret;
+  // 361 : une douleur, une blessure ou une maladie dite une semaine où il court (avec l'accord) : `signaler` et sa cause, lus par le moteur des étages.
+  if (accord && !(reponses.arret === 'quelques_jours' || reponses.arret === 'semaine')) {
+    lire('signaler', QUESTION_SIGNALER, (v) => choix(v, CHOIX_SIGNALER), (i) => {
+      if (i === 1) { reponses.signaler = true; reponses.cause = 'douleur'; }
+      if (i === 2) { reponses.signaler = true; reponses.cause = 'maladie'; }
+    });
+  }
   // L'échelle de reprise (276), avec l'accord seulement.
   const feu = (v: unknown) => { const i = choix(v, CHOIX_FEU_VERT); return i === null ? null : FEUX[i]; };
   if (accord) {

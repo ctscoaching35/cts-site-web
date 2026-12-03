@@ -8,7 +8,7 @@ import { dateLongue } from '@/lib/app/plan';
 
 // SON POINT DU DIMANCHE, SUR LA PAGE D'UN COACHÉ, EN AUTOMATIQUE COMME À LA MAIN (demande du coach du 26/11/2026 : « je m'appuie dessus pour leur programmation ») : sa dernière réponse des 10 derniers jours, lue dans
 // Nolio à l'ouverture de la page. Un arrêt se voit en premier. Textes lus par le coach seul.
-const CAUSE = { blessure: 'blessure', maladie: 'maladie', autre: 'autre raison' } as const;
+const CAUSE = { blessure: 'blessure', maladie: 'maladie', autre: 'autre raison', douleur: 'douleur ou blessure' } as const;
 const FEU = { oui: 'oui', pas_encore: 'pas encore' } as const;
 const REPRISE = { aucune: 'aucune douleur', un_peu: 'encore un peu de douleur', trop: 'trop de douleur, ne court pas' } as const;
 
@@ -38,6 +38,7 @@ function LePoint({ point, usr }: { point: PointLu | null | 'illisible'; usr: str
           Arrêt : {arret}{r.cause ? ` · ${CAUSE[r.cause]}` : ''}
         </p>
       )}
+      {r.signaler && r.cause && <p className="text-sm font-semibold text-danger">Signalé : {CAUSE[r.cause]}</p>}
       {r.feu_vert && <p className={clsx('text-sm font-semibold', r.feu_vert === 'pas_encore' ? 'text-danger' : 'text-gris')}>Feu vert pour reprendre : {FEU[r.feu_vert]}</p>}
       {r.reprise_douleur && <p className={clsx('text-sm font-semibold', r.reprise_douleur === 'trop' ? 'text-danger' : 'text-gris')}>Semaine de reprise : {REPRISE[r.reprise_douleur]}</p>}
       <dl className="text-sm text-indigo">
