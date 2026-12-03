@@ -15,6 +15,7 @@ import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
+import { BlocSauge, TitreSection } from '../habillage/Briques';
 
 // La nouvelle course (maquette « Course » validée le 16/11/2026) : sa trace GPX, ou sa distance et son D+ ; sa date ; le temps visé.
 // Le navigateur appelle le moteur directement (la trace peut dépasser les 4,5 Mo que le serveur du site relaie ; le moteur ne
@@ -79,7 +80,8 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
   const champTemps = (
     <>
       <label className={s.champ}>
-        Temps visé
+        {/* Sur la page d'une course, le bloc porte déjà ce titre : le libellé reste pour les lecteurs d'écran. */}
+        <span className={depart ? 'sr-only' : undefined}>Temps visé</span>
         <input required value={saisie.temps} onChange={champ('temps')} placeholder="2h15" autoComplete="off" inputMode="text" />
       </label>
       <p className={s.aide}>Écris-le comme 5h30, 5:30 ou 90 min.</p>
@@ -144,34 +146,39 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
     </>
   );
 
+  // Le corps des pages (§5) : une seule carte, ses groupes en blocs sauge, les champs blancs, un point ambre sur ce qu'il faut remplir.
+  const blocTrace = (avecMesure: boolean) => (
+    <BlocSauge titre="Sa trace GPX" droite={depart ? <span className={s.mq}>facultative</span> : null}>
+      {champTrace}
+      {avecMesure && champsMesure}
+    </BlocSauge>
+  );
+  const blocReperes = <BlocSauge titre="Tes repères"><p>{texteReperes}</p></BlocSauge>;
+
   if (depart) {
     const connue = Boolean(depart.distance && depart.dplus);
     return (
-      <form onSubmit={valider} className={s.carte}>
-        <h2 className={s.cT}>Sa fiche<span className={clsx(s.mq, s.dansTitre)}>à compléter</span></h2>
-        <b className={s.cH}>{connue ? 'Il manque une information' : 'Il manque quelques informations'}</b>
-        <p className={s.cP}>Le reste vient de ton calendrier. Remplis ici, la fiche se crée tout de suite.</p>
-        <ul className={s.reste}>
-          <li><span className={s.co}><Ic p="coche" taille="xs" /></span><div><b>Son nom et sa date</b><small>{depart.resume}</small></div></li>
-          <li>
-            <span className={clsx(s.co, !connue && s.vide)}>{connue && <Ic p="coche" taille="xs" />}</span>
-            <div>
-              <b>Sa distance et son dénivelé</b>
-              {connue ? <small>{depart.distance.replace('.', ',')} km · {depart.dplus} m D+</small> : <div className="mt-2 flex flex-col gap-2">{champsMesure}</div>}
-            </div>
-          </li>
-          <li><span className={clsx(s.co, s.vide)} /><div><b>Ton temps visé</b><div className="mt-2 flex flex-col gap-2">{champTemps}</div></div></li>
-          <li>
-            <span className={clsx(s.co, fichier ? null : s.vide)}>{fichier && <Ic p="coche" taille="xs" />}</span>
-            <div><b>Sa trace GPX <span className={s.mq}>facultative</span></b><div className="mt-2 flex flex-col gap-2">{champTrace}</div></div>
-          </li>
-          <li>
-            <span className={clsx(s.co, !reperes && s.vide)}>{reperes && <Ic p="coche" taille="xs" />}</span>
-            <div><b>Tes repères</b><small>{texteReperes}</small></div>
-          </li>
-        </ul>
-        {fin}
-      </form>
+      <>
+        <TitreSection titre="Sa fiche" droite={<span className={s.mq}>à compléter</span>} />
+        <form onSubmit={valider} className={s.carte}>
+          <b className={s.cH}>{connue ? 'Il manque une information' : 'Il manque quelques informations'}</b>
+          <p className={s.cP}>Le reste vient de ton calendrier. Remplis ici, la fiche se crée tout de suite.</p>
+          <ul className={s.reste}>
+            <li><span className={s.co}><Ic p="coche" taille="xs" /></span><div><b>Son nom et sa date</b><small>{depart.resume}</small></div></li>
+            {connue && (
+              <li>
+                <span className={s.co}><Ic p="coche" taille="xs" /></span>
+                <div><b>Sa distance et son dénivelé</b><small>{depart.distance.replace('.', ',')} km · {depart.dplus} m D+</small></div>
+              </li>
+            )}
+          </ul>
+          {!connue && <BlocSauge titre="Sa distance et son dénivelé" aFaire>{champsMesure}</BlocSauge>}
+          <BlocSauge titre="Ton temps visé" aFaire={!saisie.temps.trim()}>{champTemps}</BlocSauge>
+          {blocTrace(false)}
+          {blocReperes}
+          {fin}
+        </form>
+      </>
     );
   }
 
@@ -183,21 +190,12 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
         </Titre>
       </Bandeau>
       <Corps>
-        <form onSubmit={valider} className="flex flex-col gap-3.5">
-          <section className={s.carte}>
-            <label className={s.champ}>Nom de la course<input maxLength={120} value={saisie.nom} onChange={champ('nom')} placeholder="Trail de la Côte sauvage" autoComplete="off" /></label>
-            <label className={s.champ}>Date<SelecteurDate requis min={aujourdhui} valeur={saisie.date} onValeur={(v) => setSaisie((x) => ({ ...x, date: v }))} /></label>
-            {champTemps}
-          </section>
-          <section className={s.carte}>
-            <h2 className={s.cT}>Sa trace GPX</h2>
-            {champTrace}
-            {champsMesure}
-          </section>
-          <section className={s.carte}>
-            <h2 className={s.cT}>Tes repères</h2>
-            <p className={s.cP}>{texteReperes}</p>
-          </section>
+        <form onSubmit={valider} className={s.carte}>
+          <label className={s.champ}>Nom de la course<input maxLength={120} value={saisie.nom} onChange={champ('nom')} placeholder="Trail de la Côte sauvage" autoComplete="off" /></label>
+          <label className={s.champ}>Date<SelecteurDate requis min={aujourdhui} valeur={saisie.date} onValeur={(v) => setSaisie((x) => ({ ...x, date: v }))} /></label>
+          {champTemps}
+          {blocTrace(true)}
+          {blocReperes}
           {fin}
         </form>
       </Corps>
