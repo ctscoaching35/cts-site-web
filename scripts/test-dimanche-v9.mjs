@@ -56,7 +56,7 @@ test('séances clés : les familles du moteur, dans l’ordre des jours, avec le
 
 test('versions (361) : cinq questions en normale, six en aucune séance vue et en fatigue', () => {
   assert.equal(d.questionnaireDuDimanche({ version: 'normale', cles: CLES, accord: true }).items.length, 5);
-  assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true }).items.length, 6);
+  assert.equal(d.questionnaireDuDimanche({ version: 'aucune_seance_vue', cles: CLES, accord: true }).items.length, 5, 'sans la question des séances clés');
   assert.equal(d.questionnaireDuDimanche({ version: 'fatigue', cles: CLES, accord: true }).items.length, 6);
   // Sans séance clé écrite, la question est omise.
   assert.ok(!questions(d.questionnaireDuDimanche({ version: 'normale', cles: [] })).includes(d.QUESTION_CLES));
@@ -146,6 +146,7 @@ test('questions (361) : plus d’arrêt en normale, une douleur avec l’accord 
   assert.equal(parA['Pourquoi ne cours-tu plus ?'].is_mandatory, false);
   assert.ok(!questions(aucune).includes(d.QUESTION_SIGNALER));
   assert.ok(!questions(aucune).includes(d.QUESTION_ARRET), 'l’arrêt ne se demande plus');
+  assert.ok(!questions(aucune).includes(d.QUESTION_CLES), 'rien de remonté : pas de séance clé à cocher');
   const cles = par['Une séance clé pas faite comme prévu ?'];
   assert.equal(cles.type, 'multiple_choices');
   assert.deepEqual(cles.choices.choices, ['Mardi · Seuil 1', 'Jeudi · Mécanique', 'Samedi · Sortie longue']);
