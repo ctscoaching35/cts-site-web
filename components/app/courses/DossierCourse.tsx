@@ -8,9 +8,10 @@ import Volets from './Volets';
 import { joursAvant, silhouette } from '@/lib/app/saison';
 import ProfilCourse from '../ProfilCourse';
 import RepartitionPentes from '../RepartitionPentes';
-import { Partie, Puces, Tableau } from '../Texte';
+import { Puces, Tableau } from '../Texte';
+import { BlocSauge, TitreSection } from '../habillage/Briques';
 import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
-import { Carte, LIEN, Surtitre } from '../Ui';
+import { LIEN } from '../Ui';
 import { nomDeLaCourse, pentesPourBarres, type Dossier } from '@/lib/app/courseLibre';
 import { dateLongue } from '@/lib/app/plan';
 import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
@@ -24,7 +25,8 @@ import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossie
 // et `effacerStrategie`, déjà bâtis par la page.
 export type FicheDeCourse = { slug: string; titre: string; texte: string };
 
-const titreDeSection = 'pt-1 text-t-section font-extrabold text-indigo tracking-tight';
+// Le corps des pages (docs/TRAME_VISUELLE.md, §5) : dans chaque volet, des sections à tiret menthe ; une carte par section, ses
+// groupes de lignes en blocs sauge. Sur ordinateur, les deux sections d'un volet se rangent côte à côte.
 
 export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, profilHref, partager, effacerStrategie = null, avant = null, pied = null, retour = { href: '/app/courses', libelle: 'Tes courses' } }: {
   dossier: Dossier; fiches: FicheDeCourse[]; fiche: (slug: string) => string; nutritionHref: string | null;
@@ -46,126 +48,134 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
   const parcours = (
     <>
       {/* Le type de la course : sa phrase est celle du moteur (AF.2), l'échelle les trois seuils. */}
-      <Partie titre="Le type de ta course">
-        <p><span className={s.mq}>{Math.round(c.densite_mkm)} m D+/km</span></p>
-        <TypeDeLaCourse classe={c.classe} libelle={c.classe_libelle} />
-      </Partie>
+      <div className={s.groupe}>
+        <TitreSection titre="Le type de ta course" droite={<span className={s.mq}>{Math.round(c.densite_mkm)} m D+/km</span>} />
+        <section className={s.carte}>
+          <div className={s.blocCorps}><TypeDeLaCourse classe={c.classe} libelle={c.classe_libelle} /></div>
+        </section>
+      </div>
 
-      {/* Le profil : fin, comme dans l'app des acheteurs ; sans trace, la phrase du moteur. */}
-      <Partie titre="Profil de la course">
-        {c.trace_ignoree && (
-          <p className="font-semibold text-indigo">Ta trace GPX n’a pas pu être lue : le dossier part de la distance et du dénivelé que tu as donnés.</p>
-        )}
-        {r.profil.points && !c.trace_ignoree ? (
-          <>
-            <ProfilCourse points={r.profil.points} />
-            {barres && <RepartitionPentes pentes={barres} />}
-          </>
-        ) : (
-          r.profil.sans_trace && <p>{r.profil.sans_trace}</p>
-        )}
-      </Partie>
-      {t && (t.homogene || t.tableau) && (
-        <Partie titre={t.titre}>
-          {t.homogene ? <p>{t.homogene}</p> : t.tableau && <Tableau lignes={t.tableau} />}
-        </Partie>
-      )}
-
+      {/* Le profil : fin, comme dans l'app des acheteurs ; sans trace, la phrase du moteur. Ses tronçons dans la même carte. */}
+      <div className={s.groupe}>
+        <TitreSection titre="Profil de la course" />
+        <section className={s.carte}>
+          <div className={s.blocCorps}>
+            {c.trace_ignoree && (
+              <p className="font-semibold text-indigo">Ta trace GPX n’a pas pu être lue : le dossier part de la distance et du dénivelé que tu as donnés.</p>
+            )}
+            {r.profil.points && !c.trace_ignoree ? (
+              <>
+                <ProfilCourse points={r.profil.points} />
+                {barres && <RepartitionPentes pentes={barres} />}
+              </>
+            ) : (
+              r.profil.sans_trace && <p>{r.profil.sans_trace}</p>
+            )}
+          </div>
+          {t && (t.homogene || t.tableau) && (
+            <>
+              <h3 className={s.cT}>{t.titre}</h3>
+              <div className={s.blocCorps}>{t.homogene ? <p>{t.homogene}</p> : t.tableau && <Tableau lignes={t.tableau} />}</div>
+            </>
+          )}
+        </section>
+      </div>
     </>
   );
   const effortDuJour = (
     <>
-      <h2 className={titreDeSection}>{r.determinants.titre}</h2>
-      <Partie titre={r.determinants.physio.titre}>
-        <Puces puces={r.determinants.physio.puces} />
-      </Partie>
-      {r.determinants.mecanique ? (
-        <Partie titre={r.determinants.mecanique.titre}>
-          <Puces puces={r.determinants.mecanique.puces} />
-        </Partie>
-      ) : r.determinants.sans_trace && (
-        <Partie titre="La mécanique de la course"><p>{r.determinants.sans_trace}</p></Partie>
-      )}
+      <div className={s.groupe}>
+        <TitreSection titre={r.determinants.titre} />
+        <section className={s.carte}>
+          <BlocSauge titre={r.determinants.physio.titre}><Puces puces={r.determinants.physio.puces} /></BlocSauge>
+          {r.determinants.mecanique ? (
+            <BlocSauge titre={r.determinants.mecanique.titre}><Puces puces={r.determinants.mecanique.puces} /></BlocSauge>
+          ) : r.determinants.sans_trace && (
+            <BlocSauge titre="La mécanique de la course"><p>{r.determinants.sans_trace}</p></BlocSauge>
+          )}
+        </section>
+      </div>
 
-      {/* L'effort du jour J : la grille du moteur, et, avec des repères, leurs FC et allures. */}
-      <h2 className={titreDeSection}>Ton effort le jour J</h2>
-      <Partie titre="Selon le terrain">
-        <EffortDuJourJ effort={e} nom={nom} profilHref={profilHref} />
-      </Partie>
-
-      {/* Tes zones, avec les repères du profil. */}
-      {zones.length > 0 ? (
-        <Carte className="!pb-2.5">
-          <Surtitre>Tes zones</Surtitre>
-          <div className="mt-2.5 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 pb-2 text-t-micro font-bold tracking-[0.08em] uppercase text-gris">
-            <span>Zone</span><span>FC</span><span>Allure</span>
-          </div>
-          <ul>
-            {zones.map((z) => (
-              <li key={z.zone} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 items-center min-h-[46px] border-t border-sauge text-t-note text-indigo">
-                <span className="font-bold leading-tight">{z.libelle}</span>
-                <span className={texteFc(z.fc) ? '' : 'text-gris'}>{texteFc(z.fc)?.replace(/^FC /, '') ?? '—'}</span>
-                <span className={texteAllure(z.allure) ? '' : 'text-gris'}>{texteAllure(z.allure)?.replace(' /km', '') ?? '—'}</span>
-              </li>
-            ))}
-          </ul>
-          {profilHref && (r.zones?.manque?.length ?? 0) > 0 && <Link href={profilHref} className={LIEN}>Compléter mes tests ›</Link>}
-        </Carte>
-      ) : profilHref && (
-        <Carte className="space-y-1.5">
-          <Surtitre>Tes zones</Surtitre>
-          <p className="text-t-detail text-gris leading-relaxed">Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p>
-          <Link href={profilHref} className={LIEN}>Faire un test ›</Link>
-        </Carte>
-      )}
-
+      {/* L'effort du jour J : la grille du moteur, et, avec des repères, leurs FC et allures ; puis tes zones, avec les repères du profil. */}
+      <div className={s.groupe}>
+        <TitreSection titre="Ton effort le jour J" />
+        <section className={s.carte}>
+          <BlocSauge titre="Selon le terrain"><EffortDuJourJ effort={e} nom={nom} profilHref={profilHref} /></BlocSauge>
+          {zones.length > 0 ? (
+            <BlocSauge titre="Tes zones">
+              <div>
+                <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 pb-2 text-t-micro font-bold tracking-[0.08em] uppercase text-gris">
+                  <span>Zone</span><span>FC</span><span>Allure</span>
+                </div>
+                <ul>
+                  {zones.map((z) => (
+                    <li key={z.zone} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-2 items-center min-h-[46px] border-t border-bord text-t-note text-indigo">
+                      <span className="font-bold leading-tight">{z.libelle}</span>
+                      <span className={texteFc(z.fc) ? '' : 'text-gris'}>{texteFc(z.fc)?.replace(/^FC /, '') ?? '—'}</span>
+                      <span className={texteAllure(z.allure) ? '' : 'text-gris'}>{texteAllure(z.allure)?.replace(' /km', '') ?? '—'}</span>
+                    </li>
+                  ))}
+                </ul>
+                {profilHref && (r.zones?.manque?.length ?? 0) > 0 && <Link href={profilHref} className={LIEN}>Compléter mes tests ›</Link>}
+              </div>
+            </BlocSauge>
+          ) : profilHref && (
+            <BlocSauge titre="Tes zones">
+              <p>Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p>
+              <Link href={profilHref} className={LIEN}>Faire un test ›</Link>
+            </BlocSauge>
+          )}
+        </section>
+      </div>
     </>
   );
   const nutrition = (
     <>
       {/* La nutrition du jour J : le calculateur (niveau de l'expérience rendu par le moteur). */}
-      <section className={s.carte}>
-        <h2 className={s.cT}>Ta nutrition en course</h2>
-        <p className={s.cP}>avec le calculateur CTS</p>
-        {strategie ? (
-          <>
-            <dl className={s.doses}>
-              {strategie.cartes.map((k) => (
-                <div key={k.nom} className={s.dose}>
-                  <dt>{k.nom}</dt>
-                  <dd>{k.valeur}</dd>
-                  {k.sous ? <small>{k.sous}</small> : null}
-                </div>
-              ))}
-            </dl>
-            {strategie.le && <p className={s.aide}>Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>}
-          </>
-        ) : (
-          <p className={s.cP}>
-            Ta stratégie de course se construit avec le calculateur : il part de ta durée et de ton niveau, et tient compte de ton
-            intestin, de la chaleur et de ta sueur. Glucides, boisson, sodium et caféine, heure par heure.
-            {nutritionHref && ' Garde-la : elle s’inscrit ici, sans avoir à la refaire.'}
-          </p>
-        )}
-        {nutritionHref && (
-          <Link href={nutritionHref} className={clsx(s.btn, s.press)}>
-            {strategie ? 'Modifier ma stratégie' : 'Construis ta stratégie de course'}
-          </Link>
-        )}
-        {strategie && effacerStrategie}
-      </section>
+      <div className={s.groupe}>
+        <TitreSection titre="Ta nutrition en course" />
+        <section className={s.carte}>
+          <p className={s.cP}>avec le calculateur CTS</p>
+          {strategie ? (
+            <>
+              <dl className={s.doses}>
+                {strategie.cartes.map((k) => (
+                  <div key={k.nom} className={s.dose}>
+                    <dt>{k.nom}</dt>
+                    <dd>{k.valeur}</dd>
+                    {k.sous ? <small>{k.sous}</small> : null}
+                  </div>
+                ))}
+              </dl>
+              {strategie.le && <p className={s.aide}>Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>}
+            </>
+          ) : (
+            <p className={s.cP}>
+              Ta stratégie de course se construit avec le calculateur : il part de ta durée et de ton niveau, et tient compte de ton
+              intestin, de la chaleur et de ta sueur. Glucides, boisson, sodium et caféine, heure par heure.
+              {nutritionHref && ' Garde-la : elle s’inscrit ici, sans avoir à la refaire.'}
+            </p>
+          )}
+          {nutritionHref && (
+            <Link href={nutritionHref} className={clsx(s.btn, s.press)}>
+              {strategie ? 'Modifier ma stratégie' : 'Construis ta stratégie de course'}
+            </Link>
+          )}
+          {strategie && effacerStrategie}
+        </section>
+      </div>
 
       {fiches.length > 0 && (
-        <section className={s.carte}>
-          <h2 className={s.cT}>À lire avant ta course</h2>
-          <div className={s.liste} style={{ padding: 0, border: 0, margin: '-8px 0' }}>
+        <div className={s.groupe}>
+          <TitreSection titre="À lire avant ta course" />
+          <div className={clsx(s.liste, s.seule)}>
             {fiches.map((f) => (
               <Link key={f.slug} href={fiche(f.slug)}>
                 <span><b>{f.titre}</b><span>{f.texte}</span></span><Ic p="chevron" />
               </Link>
             ))}
           </div>
-        </section>
+        </div>
       )}
     </>
   );
