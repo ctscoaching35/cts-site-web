@@ -4,7 +4,8 @@ import { useActionState, useState } from 'react';
 import { confirmerMaCharge, type EtatGeste } from '@/lib/app/actionsEcriture';
 import { chargeEnClair, type Charge } from '@/lib/app/invitation';
 import { textes } from '@/lib/plan';
-import { BOUTON, BOUTON_SECONDAIRE, Carte, Surtitre } from './Ui';
+import { BlocSauge } from './habillage/Briques';
+import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, LIEN, Surtitre } from './Ui';
 
 // LA CONFIRMATION DE CHARGE (décision coach du 04/11/2026 au soir, « A » ; lib/app/confirmation.ts) : de son invitation à
 // la veille de son départ, l'acheteur dont l'achat date de plus de 3 semaines relit ses réponses de l'achat sur la charge.
@@ -22,10 +23,11 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
   const [demo, setDemo] = useState<string | null>(null);
   const parDemo = demonstration ? (e: React.FormEvent) => { e.preventDefault(); setDemo('Démonstration : rien n’est enregistré.'); } : undefined;
   const message = demo ?? etat?.message ?? null;
-  const champ = 'mt-1.5 w-full min-h-11 rounded-champ border border-indigo/20 px-3 text-sm font-normal text-indigo bg-white';
-  const etiquette = 'block text-xs font-semibold text-indigo';
+  // Trame, §5 : champs de 48 px, texte de 16 px (sinon l'iPhone zoome), dans un bloc sauge.
+  const champ = `mt-1.5 !min-h-12 font-normal ${CHAMP}`;
+  const etiquette = 'block text-t-note font-bold text-indigo';
   const valeurs = reponse?.charge ?? achat;
-  const note = message && <p role="status" className={etat?.ok ? 'text-sm text-teal font-semibold' : 'text-sm text-indigo'}>{message}</p>;
+  const note = message && <p role="status" className={etat?.ok ? 'text-t-texte text-vert font-semibold' : 'text-t-texte text-indigo'}>{message}</p>;
   if (etat?.ok) {
     return <Carte className="space-y-2"><Surtitre>Avant ta première semaine</Surtitre>{note}</Carte>;
   }
@@ -37,7 +39,7 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
           <p className="text-t-texte text-gris leading-relaxed">
             C’est noté : ta première semaine s’écrira {dimanche} au soir sur {chargeEnClair(reponse.charge, true)}.
           </p>
-          <button type="button" onClick={() => setCorriger(true)} className="inline-flex items-center min-h-11 text-t-detail font-bold text-teal">
+          <button type="button" onClick={() => setCorriger(true)} className={LIEN}>
             Corriger ›
           </button>
         </>
@@ -59,21 +61,21 @@ export default function ConfirmationCharge({ planId, achat, reponse, dimanche, d
           )}
           {corriger && (
             <form action={action} onSubmit={parDemo} className="space-y-3">
-              <div className="grid sm:grid-cols-2 gap-3">
+              <BlocSauge><div className="grid sm:grid-cols-2 gap-3">
                 <label className={etiquette}>{textes.charge.volume}
                   <input name="volume_hebdo_actuel" required placeholder="ex. 4h ou 4h30" defaultValue={valeurs.volume_hebdo_actuel} className={champ} />
                 </label>
                 <label className={etiquette}>{textes.charge.sortieLongue}
                   <input name="sortie_longue_actuelle" required placeholder="ex. 1h30 ou 90min" defaultValue={valeurs.sortie_longue_actuelle} className={champ} />
                 </label>
-              </div>
-              <button type="submit" disabled={enCours} className={BOUTON}>
+              </div></BlocSauge>
+              <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>
                 {enCours ? 'Vérification…' : 'Enregistrer'}
               </button>
             </form>
           )}
           {/* C23 (audits du 05/11/2026) : l'heure limite, comme l'e-mail de rappel. Validé par le coach le 05/11/2026 (1A). */}
-          <p className="text-xs text-gris leading-relaxed">
+          <p className="text-t-note text-gris leading-relaxed">
             Réponds d’ici {dimanche}, {heureLimite} : ta première semaine s’écrit le soir même sur ta réponse ; sans réponse, sur
             celles de ton achat.
           </p>
