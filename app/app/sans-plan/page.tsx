@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BOUTON } from '@/components/app/Ui';
+import { BOUTON, Carte } from '@/components/app/Ui';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { planOuvert } from '@/lib/planAcces';
 import s from '@/components/app/habillage/habillage.module.css';
@@ -39,7 +39,7 @@ export default async function SansPlan() {
         <Titre titre={ouvert ? 'Tu n’as pas encore de plan' : 'Rien à afficher pour l’instant'} />
       </Bandeau>
       <Corps>
-        {ouvert && <Link href="/plan" className={BOUTON}>Construire ma préparation</Link>}
+        {ouvert && <Link href="/plan" className={`${BOUTON} w-full`}>Construire ma préparation</Link>}
         <Compte email={email} />
       </Corps>
     </Page>
@@ -50,9 +50,9 @@ export default async function SansPlan() {
 // compte y mène (décision coach du 20/10/2026).
 function Compte({ email }: { email: string }) {
   return (
-    <div className="pt-6 space-y-2">
-      <p className="text-xs text-gris">Connecté avec {email || 'un compte sans adresse'}. Pas le bon compte ?</p>
+    <Carte className="space-y-2">
+      <p className="text-t-note text-gris">Connecté avec {email || 'un compte sans adresse'}. Pas le bon compte ?</p>
       <Deconnexion />
-    </div>
+    </Carte>
   );
 }
