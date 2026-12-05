@@ -127,7 +127,14 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   assert.doesNotMatch(presentation, MOTS_DES_PLANS);
   assert.match(lire('app/app/me-connecter/page.tsx'), /const SUITES = \['\/app\/coaching', '\/app\/courses\?ajout=1'\];/);
   const visiteur = lire('components/app/courses/Visiteur.tsx');
-  assert.match(visiteur, /dossier === null \? <BlocFiche \/> : null\}\s*<p className=\{s\.note\}>\{PHRASE_COMPTE\}/);
+  assert.match(visiteur, /dossier === null \? <BlocFiche \/> : null\}\s*<EncartCompte \/>/);
+  // Des exemples plus parlants (coach, 05/12/2026) : trois courses sur trois mois, une mini fiche à trois repères, le compte à part.
+  assert.match(presentation, /<SaisonApercu jour=\{jour\} \/>/);
+  assert.match(cal, /etat: 'ouvertes' \},\s*\{[^}]*etat: 'tirage' \},\s*\{[^]*?principale: true, etat: 'dossard'/);
+  assert.match(presentation, /\['Nutrition', '45 à 55 g', 'de glucides par heure'\]/, 'les chiffres du calculateur pour 2 h 15');
+  assert.match(presentation, /valeursDeZone\(3, profilExemple\(\)\)/, 'l’allure tempo des zones de l’exemple');
+  assert.match(presentation, /<h3>Un compte gratuit pour tout garder<\/h3>/);
+  assert.match(presentation, /<Ic p="cadenas" \/>/);
   assert.match(visiteur, /<AllerPlusLoin planOuvert=\{planOuvert\} \/>/);
 });
 
