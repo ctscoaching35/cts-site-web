@@ -431,6 +431,14 @@
 .zone .v b.am { font-size: var(--t-detail); font-weight: 600; color: var(--gris); }
 .zone p { grid-column: 1 / -1; font-size: var(--t-note); line-height: 1.5; color: var(--gris); }
 .zonesTete { display: none; }
+/* Exemples de séances d'une zone : repliés, ouverts d'un clic sous la ligne de la zone. */
+.zoneSeances { grid-column: 1 / -1; }
+.zoneSeances summary { cursor: pointer; width: fit-content; font-size: var(--t-note); font-weight: 700; color: var(--vert-fonce); }
+.zoneSeances summary::marker { color: var(--gris); }
+.zoneSeances ul { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; padding: 10px 12px; list-style: none; border-radius: var(--rayon-champ); background: var(--creme); }
+.zoneSeances li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; font-size: var(--t-note); line-height: 1.45; color: var(--encre); }
+.zoneSeances li b { font-weight: 700; color: var(--gris); }
+.zoneSeances li span:only-child { grid-column: 1 / -1; }
 
 .tests { display: flex; flex-direction: column; margin: -8px 0; padding: 0; list-style: none; }
 .tests li { border-top: 1px solid var(--sauge); }
@@ -640,6 +648,7 @@
   .zones > .zone { border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--bord); }
   .zones > .zone .n { display: contents; }
   .zones > .zone .v span { display: none; }
+  .zones > .zone .zoneSeances { grid-column: 2 / -1; margin-top: 4px; }
   .zonesTete { display: grid; padding-top: 8px; padding-bottom: 8px; font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
   /* La démonstration passe au-dessus des deux colonnes. */
   .profilCote > :not(header):not(.corps) { order: -1; }

@@ -7,6 +7,7 @@ import s from './habillage.module.css';
 import { NOMS_DES_ZONES, ZONES_DU_PROFIL } from '@/lib/app/zonesDuProfil';
 import { decalageSeuil1, kmh, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
 import { NOTE_SEUIL2 } from '../ZonesEtStyle';
+import { exemplesDeSeances, NOTE_EXEMPLES } from '@/lib/app/seancesParZone';
 
 export type ValeurDeZone = { texte: string; connue: boolean };
 
@@ -45,11 +46,21 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
               <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
               <div className={s.v}><span>FC</span><b className={clsx(!v.fc.connue && s.am)}>{v.fc.texte}</b></div>
               <div className={s.v}><span>Allure /km</span><b className={clsx(!v.allure.connue && s.am)}>{v.allure.texte}</b></div>
+              {/* Exemples de séances de la zone (coach, 05/12/2026) : plat, vallonné, côte, tirés de ses gabarits. */}
+              <details className={s.zoneSeances}>
+                <summary>Exemples de séances</summary>
+                <ul>
+                  {exemplesDeSeances(i, v).map((e) => (
+                    <li key={e.terrain + e.texte}>{e.terrain && <b>{e.terrain}</b>}<span>{e.texte}</span></li>
+                  ))}
+                </ul>
+              </details>
             </li>
           );
         })}
       </ul>
       <p className={s.note}><b>Seuil 2.</b> {NOTE_SEUIL2}</p>
+      <p className={s.note}>{NOTE_EXEMPLES}</p>
       <p className={s.note}>Les allures valent sur le plat ; en côte, la FC et le RPE ; en descente, le RPE seul. Le RPE prime toujours.</p>
     </>
   );
