@@ -2,7 +2,7 @@
 /**
  * La retouche 3 de l'app gratuite demandée par le coach le 05/12/2026, « donner envie » : tant que la personne n'a pas fait la chose,
  * elle voit ce que ça donne sur un coureur inventé, marqué « Exemple » ; son vrai rendu le remplace ensuite.
- *   1. l'accueil : un encart par pilier, avec ses zones, un mois de son calendrier et le profil de sa course.
+ *   1. l'accueil : les quatre portes seules (revu le 05/12 : les exemples vivent sur leurs pages, pas sur l'accueil).
  *   2. le profil : avant le premier test, les zones du coureur exemple, affichées comme les vraies ; les siennes ensuite.
  *   3. le calendrier : vide, les mois qui viennent prêts à remplir, et la saison de l'exemple dessinée avec les vraies lignes.
  *   4. la fiche de course : sous le formulaire, la trame de la fiche, chaque rubrique disant ce qui la remplit.
@@ -70,20 +70,17 @@ test('l’exemple : toujours marqué « Exemple », sans mot des plans, dans les
   for (const l of lignes) assert.doesNotMatch(l, /#[0-9a-f]{3,6}\b|rgba?\(/i, `que des jetons : ${l.slice(0, 40)}`);
 });
 
-test('étape 1 : l’accueil du visiteur montre trois encarts d’exemple, chacun marqué et avec son bouton', () => {
+test('étape 1 (revue le 05/12 : « la première page doit être concise ») : l’accueil garde ses quatre portes, sans exemples', () => {
   const accueil = lire('components/app/AccueilGratuit.tsx');
-  const [, encarts] = accueil.match(/<TitreSection titre="Ce que tu obtiens" \/>([\s\S]*?)<div className=\{s\.accueilDuo\}>/);
-  assert.equal(encarts.split('<MarqueExemple />').length - 1, 3, 'trois encarts marqués « Exemple »');
-  for (const [rendu, lien] of [['<ZonesExemple />', '/app/profil'], ['<MoisExemple jour={jour} />', '/app/courses'], ['<CourseExemple />', '/app/courses/nouvelle']]) {
-    assert.ok(encarts.includes(rendu), rendu);
-    assert.ok(encarts.includes(`<Bouton ton="contour" href="${lien}">`), `un bouton secondaire vers ${lien}`);
-  }
-  assert.doesNotMatch(encarts, MOTS_DES_PLANS);
-  assert.match(encarts, /sur un coureur inventé/);
-  // Rien de retiré : les quatre portes, la vitrine de la bibliothèque et le coaching individualisé restent.
+  assert.doesNotMatch(accueil, /Ce que tu obtiens|<MarqueExemple|<ZonesExemple|<MoisExemple|<CourseExemple/, 'les exemples vivent sur leurs pages');
   assert.equal(accueil.split('<CarteCouleur ').length - 1, 4);
   assert.match(accueil, /<TitreSection titre="Dans la bibliothèque" \/>/);
   assert.match(accueil, /<PlaceFixe planOuvert=\{planOuvert\} coachs \/>/);
+  assert.doesNotMatch(accueil, MOTS_DES_PLANS);
+});
+
+test('le fond : les courbes de niveau, sans les ronds (coach, 05/12/2026)', () => {
+  assert.doesNotMatch(css, /ellipse/);
 });
 
 test('étape 2 : le profil sans test montre les zones de l’exemple, marquées ; avec un test, les siennes', () => {
