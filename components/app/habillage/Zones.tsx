@@ -34,7 +34,10 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           Les tiennes prennent leur place dès ton premier test.
         </p>
       )}
+      {/* Une zone par ligne, de la plus facile à la plus dure (coach, 05/12/2026) : sur ordinateur, une seule carte et des
+          colonnes alignées (zone, FC, allure) pour lire la progression de haut en bas ; la note du seuil 2 passe sous la liste. */}
       <ul className={s.zones}>
+        <li className={s.zonesTete} aria-hidden="true"><span /><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span></li>
         {NOMS_DES_ZONES.map((z, i) => {
           const v = valeursDeZone(i, profil);
           return (
@@ -42,11 +45,11 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
               <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
               <div className={s.v}><span>FC</span><b className={clsx(!v.fc.connue && s.am)}>{v.fc.texte}</b></div>
               <div className={s.v}><span>Allure /km</span><b className={clsx(!v.allure.connue && s.am)}>{v.allure.texte}</b></div>
-              {z.nom === 'Seuil 2' && <p>{NOTE_SEUIL2}</p>}
             </li>
           );
         })}
       </ul>
+      <p className={s.note}><b>Seuil 2.</b> {NOTE_SEUIL2}</p>
       <p className={s.note}>Les allures valent sur le plat ; en côte, la FC et le RPE ; en descente, le RPE seul. Le RPE prime toujours.</p>
     </>
   );

@@ -430,6 +430,7 @@
 .zone .v b { display: block; font-size: var(--t-texte); font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
 .zone .v b.am { font-size: var(--t-detail); font-weight: 600; color: var(--gris); }
 .zone p { grid-column: 1 / -1; font-size: var(--t-note); line-height: 1.5; color: var(--gris); }
+.zonesTete { display: none; }
 
 .tests { display: flex; flex-direction: column; margin: -8px 0; padding: 0; list-style: none; }
 .tests li { border-top: 1px solid var(--sauge); }
@@ -633,7 +634,13 @@
   .profilCote > .corps { padding: 0; margin: 0; }
   .profilCote > :not(header):not(.corps) { grid-column: 1 / -1; }
   .profilCote .titreS:first-child { margin-top: 0; }
-  .zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Une zone par ligne dans une seule carte, colonnes alignées : la progression se lit de haut en bas. */
+  .zones { gap: 0; padding: 4px 0; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
+  .zones > .zone, .zonesTete { grid-template-columns: 14px minmax(0, 1.6fr) 64px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0 14px; padding: 12px 22px; }
+  .zones > .zone { border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--bord); }
+  .zones > .zone .n { display: contents; }
+  .zones > .zone .v span { display: none; }
+  .zonesTete { display: grid; padding-top: 8px; padding-bottom: 8px; font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
   /* La démonstration passe au-dessus des deux colonnes. */
   .profilCote > :not(header):not(.corps) { order: -1; }
 
