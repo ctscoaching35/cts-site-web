@@ -76,15 +76,15 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
   if (genre === 'visiteur' && !(demonstration && (compte === '1' || compte === 'vide'))) {
     return (
       <Page className={s.etroite}>
-        <Bandeau sousCarte droite={<CoinGratuit cas="visiteur" />}>
+        <Bandeau droite={<CoinGratuit cas="visiteur" />}>
           <Titre surtitre="Tes courses" titre="Mon calendrier de courses" >
             <p>Une vue d’ensemble de ta saison, et où en sont tes inscriptions.</p>
           </Titre>
         </Bandeau>
-        <Corps monte>
-          <FormulaireMeConnecter calendrier suite="/app/courses" />
+        <Corps>
+          {/* Revu avec le coach le 05/12/2026 : ce que ça donne d'abord (la saison, la fiche), le compte ensuite, le coaching en dernier. */}
           <SaisonExemple jour={jour} />
-          <ListeVisiteur planOuvert={await planOuvert()} />
+          <ListeVisiteur planOuvert={await planOuvert()} compte={<FormulaireMeConnecter calendrier suite="/app/courses" />} />
         </Corps>
       </Page>
     );

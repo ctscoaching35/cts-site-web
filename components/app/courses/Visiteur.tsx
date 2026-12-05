@@ -12,6 +12,8 @@ import { Carte } from '../Ui';
 import clsx from 'clsx';
 import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
+import { BlocSauge } from '../habillage/Briques';
+import { CourseExemple, MarqueExemple } from '../Exemples';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from './ActionsDossier';
 import DossierCourse, { type FicheDeCourse } from './DossierCourse';
@@ -46,7 +48,9 @@ function useDossier() {
 }
 
 // Sous l'invitation à créer son compte (lot 1) : la fiche de course de la visite, et le chemin pour en créer une.
-export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
+// La page Courses du visiteur, revue avec le coach le 05/12/2026 : d'abord l'exemple de saison (page), puis la fiche montrée par son
+// aperçu (CourseExemple, marqué « Exemple ») plutôt que par une phrase, puis le compte (`compte`), le coaching en dernier.
+export function ListeVisiteur({ planOuvert, compte = null }: { planOuvert: boolean; compte?: React.ReactNode }) {
   const [dossier] = useDossier();
   return (
     <>
@@ -66,11 +70,13 @@ export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
         </>
       ) : dossier === null ? (
         <section className={s.carte}>
-          <h3 className={s.cT}>Sa fiche</h3>
-          <p className={s.cP}>Sa trace GPX fait toute la fiche : profil, pentes, type de course, effort du jour J, zones, nutrition, carte à partager.</p>
+          <span className={s.cT}>Sa fiche<MarqueExemple /></span>
+          <BlocSauge><CourseExemple /></BlocSauge>
+          <p className={s.cP}>Importe sa trace GPX : son profil et ses pentes, l’effort à tenir dans tes zones, ta nutrition.</p>
         </section>
       ) : null}
       <Link href="/app/courses/nouvelle" className={clsx(s.btn, dossier ? s.contour : null, s.press)}>{dossier ? 'Une nouvelle course' : 'Créer une fiche de course'}</Link>
+      {compte}
       <AllerPlusLoin planOuvert={planOuvert} />
     </>
   );
