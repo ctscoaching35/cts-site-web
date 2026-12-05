@@ -66,6 +66,8 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
 }
 
 // Illustration (pas une course) : de la ville au sommet, sous forme de profil.
+// Le profil, son ombre et la montagne de fond débordent le cadre à droite jusqu'au bord du bandeau (retouche du 05/12 :
+// sur grand écran, la montagne de fond s'arrêtait net au bord du dessin, en coin carré).
 function Cime() {
   const d = 'M0 128H96C120 128 132 120 150 112S182 118 204 96S236 62 256 70S284 44 304 34S332 16 346 14S374 34 390 44S430 82 480 98S600 124 760 128H1200';
   return (
@@ -75,7 +77,7 @@ function Cime() {
           <rect key={x} x={x} y={y} width={w} height={190 - y} />
         ))}
       </g>
-      <path d="M118 190V124c40-8 70-52 106-60s46 16 76-12 52-24 90-8v146z" fill="#FFFFFF" fillOpacity=".06" />
+      <path d="M118 190V124c40-8 70-52 106-60s46 16 76-12 52-24 90-8C430 60 470 92 540 104S680 122 820 126H1200V190z" fill="#FFFFFF" fillOpacity=".06" />
       <path d={`${d}V190H0z`} fill="#8FD1C3" fillOpacity=".2" />
       <path d="M346 14V190" stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" strokeDasharray="2 5" />
       <path className={s.trace} pathLength={1} d={d} fill="none" stroke="#8FD1C3" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
