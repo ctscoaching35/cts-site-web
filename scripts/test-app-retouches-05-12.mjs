@@ -45,3 +45,34 @@ test('retouche 4 : sur grand écran, la montagne de fond de l’accueil va jusqu
   assert.match(css, /\.cime \{[^}]*overflow: visible/);
   assert.match(css, /\.bandeau \{[^}]*overflow: hidden/);
 });
+
+test('retouche 2 : chaque test a sa page, ses rubriques, la saisie en bas et le lien vers sa fiche', () => {
+  const contenu = lire('lib/app/pagesDesTests.ts');
+  const route = lire('app/app/profil/test/[test]/page.tsx');
+  const profil = lire('components/app/ProfilGratuit.tsx');
+  assert.match(route, /pageDuTest\(test\)/);
+  assert.match(route, /if \(!page\) notFound\(\)/);
+  assert.match(route, /test=\{page\.slug\}/);
+  for (const [slug, no, fiche] of [['vitesse-critique', '01', 'vitesse-critique'], ['parole', '02', 'test-parole'], ['fc-seuil-2', '03', 'frequence-cardiaque']]) {
+    assert.match(contenu, new RegExp(`slug: '${slug}', no: '${no}', titre: '[^']+', fiche: '${fiche}'`), `la page ${slug}`);
+    assert.match(profil, new RegExp(`lienDuTest\\('${slug}'\\)`), `la liste « Les tests » ouvre ${slug}`);
+    assert.ok(lire(`public/bibliotheque/${fiche}.html`).length > 0, `la fiche ${fiche} existe`);
+  }
+  for (const rubrique of ['Le matériel et le terrain', 'Ce que tu relèves', 'Les erreurs à éviter'])
+    assert.equal(contenu.split(`titre: '${rubrique}'`).length - 1, 3, `« ${rubrique} » sur les trois pages`);
+  assert.match(profil, /<Link href=\{`\/app\/bibliotheque\/\$\{page\.fiche\}`\}>La fiche complète ›<\/Link>/);
+  assert.match(profil, /page\.slug === 'vitesse-critique' \? saisieVc : page\.slug === 'parole' \? saisieParole : saisieFc2/);
+  assert.match(profil, /href=\{lienDuTest\(slug\)\}/, 'les cases de la carte ouvrent leur test');
+});
+
+test('retouche 2 : les chiffres des pages sont ceux des fiches', () => {
+  // Les fiches écrivent les espaces insécables en clair ou en entités : on les ramène à des espaces.
+  const plat = (x) => x.replace(/&nbsp;|&#160;|&#8239;|&thinsp;|[\u00a0\u202f\u2009]/g, ' ');
+  const contenu = plat(lire('lib/app/pagesDesTests.ts'));
+  const vc = plat(lire('public/bibliotheque/vitesse-critique.html'));
+  const parole = plat(lire('public/bibliotheque/test-parole.html'));
+  for (const [texte, fiche] of [['15 à 20', vc], ['30 min', vc], ['1 200 m', vc], ['3 600 m', vc], ['3 à 6 mois', vc], ['95 %', vc], ['11,4 km/h', vc],
+    ['35 à 45 minutes', parole], ['0,5 km/h', parole], ['de 1 à 30', parole]])
+    assert.ok(contenu.includes(texte) && fiche.includes(texte), `« ${texte} » vient de la fiche`);
+  assert.match(contenu, /fait une fois ta vitesse critique connue \(test 01\)/, 'la 03 se fait en séance, après la vitesse critique');
+});
