@@ -6,7 +6,6 @@ import clsx from 'clsx';
 import s from './habillage.module.css';
 import { NOMS_DES_ZONES, ZONES_DU_PROFIL } from '@/lib/app/zonesDuProfil';
 import { decalageSeuil1, kmh, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
-import { NOTE_SEUIL2 } from '../ZonesEtStyle';
 import { exemplesDeSeances, NOTE_EXEMPLES } from '@/lib/app/seancesParZone';
 
 export type ValeurDeZone = { texte: string; connue: boolean };
@@ -36,7 +35,7 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
         </p>
       )}
       {/* Une zone par ligne, de la plus facile à la plus dure (coach, 05/12/2026) : sur ordinateur, une seule carte et des
-          colonnes alignées (zone, FC, allure) pour lire la progression de haut en bas ; la note du seuil 2 passe sous la liste. */}
+          colonnes alignées (zone, FC, allure) pour lire la progression de haut en bas ; les exemples de séances suivent, dans leur encart. */}
       <ul className={s.zones}>
         <li className={s.zonesTete} aria-hidden="true"><span /><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span></li>
         {NOMS_DES_ZONES.map((z, i) => {
@@ -46,22 +45,31 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
               <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
               <div className={s.v}><span>FC</span><b className={clsx(!v.fc.connue && s.am)}>{v.fc.texte}</b></div>
               <div className={s.v}><span>Allure /km</span><b className={clsx(!v.allure.connue && s.am)}>{v.allure.texte}</b></div>
-              {/* Exemples de séances de la zone (coach, 05/12/2026) : plat, vallonné, côte, tirés de ses gabarits. */}
-              <details className={s.zoneSeances}>
-                <summary>Exemples de séances</summary>
-                <ul>
-                  {exemplesDeSeances(i, v).map((e) => (
-                    <li key={e.terrain + e.texte}>{e.terrain && <b>{e.terrain}</b>}<span>{e.texte}</span></li>
-                  ))}
-                </ul>
-              </details>
             </li>
           );
         })}
       </ul>
-      <p className={s.note}><b>Seuil 2.</b> {NOTE_SEUIL2}</p>
+      {/* Les exemples de séances, dans un encart à part sous les zones (coach, 05/12/2026) : une carte par zone, le ressenti,
+          la séance sur le plat et en côte avec ses allures ou sa FC, et le conseil de ses gabarits. Remplace les trois notes
+          sous la liste (seuil 2, terrain, exemples) : chaque séance dit elle-même quel repère suivre. */}
+      <div className={s.titreS}><h2>Une séance pour chaque zone</h2></div>
       <p className={s.note}>{NOTE_EXEMPLES}</p>
-      <p className={s.note}>Les allures valent sur le plat ; en côte, la FC et le RPE ; en descente, le RPE seul. Le RPE prime toujours.</p>
+      <ul className={s.seancesZones}>
+        {NOMS_DES_ZONES.map((z, i) => {
+          const ex = exemplesDeSeances(i, valeursDeZone(i, profil));
+          if (!ex) return null;
+          return (
+            <li key={z.nom} className={s.seanceZone}>
+              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
+              <p className={s.ressenti}>{ex.ressenti}</p>
+              <dl>
+                {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
+              </dl>
+              <p className={s.conseil}>{ex.conseil}</p>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }
