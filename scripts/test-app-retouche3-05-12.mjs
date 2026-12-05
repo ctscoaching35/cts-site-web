@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/**
+ * La retouche 3 de l'app gratuite demandée par le coach le 05/12/2026, « donner envie » : tant que la personne n'a pas fait la chose,
+ * elle voit ce que ça donne sur un coureur inventé, marqué « Exemple » ; son vrai rendu le remplace ensuite.
+ *   1. l'accueil : un encart par pilier, avec ses zones, un mois de son calendrier et le profil de sa course.
+ * Lecture des sources et calculs de l'app, sans réseau.
+ *
+ *   node --test scripts/test-app-retouche3-05-12.mjs
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import test from 'node:test';
+
+const RACINE = new URL('..', import.meta.url);
+const lire = (f) => readFileSync(new URL(f, RACINE), 'utf8');
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('@/')) return nextResolve(new URL(`${specifier.slice(2)}.ts`, RACINE).href, context);
+    if (specifier.startsWith('.') && !/\.(ts|json|mjs|js)$/.test(specifier)) return nextResolve(`${specifier}.ts`, context);
+    return nextResolve(specifier, context);
+  },
+});
+const exemple = await import(new URL('lib/app/coureurExemple.ts', RACINE).href);
+const zones = await import(new URL('lib/app/zones.ts', RACINE).href);
+
+// Aucun mot des plans dans ce que l'exemple fait lire (rien des plans avant le lancement).
+const MOTS_DES_PLANS = /\bplans?\b|€|\bprix\b|\bachat|\bachet|\bpaiement|\bpayer/i;
+const css = lire('components/app/habillage/habillage.module.css');
+
+test('l’exemple : ses repères sortent des calculs de l’app, pas de chiffres écrits à la main', () => {
+  const source = lire('lib/app/coureurExemple.ts');
+  assert.match(source, /calculer\(SAISIE_EXEMPLE, ''\)/);
+  const p = exemple.profilExemple();
+  assert.equal(zones.kmh(p.vc_ms), '13,0', 'une vitesse critique de 13 km/h');
+  assert.equal(p.fc_seuil1, 150);
+  assert.equal(p.fc_seuil2, 170);
+  assert.ok(zones.profilCoureur(p), 'son style de coureur se calcule');
+  assert.doesNotMatch(lire('components/app/Exemples.tsx'), /\d{3} à \d{3}|\d:\d\d/, 'aucune FC ni allure écrite dans le rendu');
+});
+
+test('l’exemple : sa course fait 18 km et 540 m de dénivelé, son mois porte deux courses un dimanche', () => {
+  const pts = exemple.profilDeCourseExemple();
+  assert.equal(pts.km.at(-1), exemple.COURSE_EXEMPLE.km);
+  const dplus = pts.altitude_m.reduce((a, alt, i) => a + Math.max(0, i ? alt - pts.altitude_m[i - 1] : 0), 0);
+  assert.equal(Math.round(dplus), exemple.COURSE_EXEMPLE.dplus);
+  assert.equal(pts.altitude_m.at(-1), pts.altitude_m[0], 'une boucle : autant de descente que de montée');
+  assert.equal(pts.plages.at(-1)[1], pts.km.length - 1);
+  for (const [jour, titre] of [['2026-12-05', 'janvier 2027'], ['2027-01-31', 'février 2027'], ['2027-06-15', 'juillet 2027']]) {
+    const m = exemple.moisExemple(jour);
+    assert.equal(m.titre, titre, 'le mois qui vient');
+    for (const c of [m.preparation, m.objectif]) assert.equal(m.cases.indexOf(c.jour) % 7, 6, 'un dimanche, dans le mois');
+    assert.ok(m.preparation.jour < m.objectif.jour);
+  }
+});
+
+test('l’exemple : toujours marqué « Exemple », sans mot des plans, dans les jetons de la trame', () => {
+  const rendus = lire('components/app/Exemples.tsx');
+  assert.match(rendus, /export function MarqueExemple\(\) \{\n  return <span className=\{s\.jm\}>Exemple<\/span>;/);
+  assert.doesNotMatch(rendus, MOTS_DES_PLANS);
+  assert.doesNotMatch(lire('lib/app/coureurExemple.ts').replace(/^\s*(\/\/|\*|\/\*).*$/gm, ''), MOTS_DES_PLANS);
+  const lignes = css.split('\n').filter((l) => /^\.ex[A-Z]|^\.exemples\b/.test(l));
+  assert.ok(lignes.length > 10, 'les styles de l’exemple');
+  for (const l of lignes) assert.doesNotMatch(l, /#[0-9a-f]{3,6}\b|rgba?\(/i, `que des jetons : ${l.slice(0, 40)}`);
+});
+
+test('étape 1 : l’accueil du visiteur montre trois encarts d’exemple, chacun marqué et avec son bouton', () => {
+  const accueil = lire('components/app/AccueilGratuit.tsx');
+  const [, encarts] = accueil.match(/<TitreSection titre="Ce que tu obtiens" \/>([\s\S]*?)<div className=\{s\.accueilDuo\}>/);
+  assert.equal(encarts.split('<MarqueExemple />').length - 1, 3, 'trois encarts marqués « Exemple »');
+  for (const [rendu, lien] of [['<ZonesExemple />', '/app/profil'], ['<MoisExemple jour={jour} />', '/app/courses'], ['<CourseExemple />', '/app/courses/nouvelle']]) {
+    assert.ok(encarts.includes(rendu), rendu);
+    assert.ok(encarts.includes(`<Bouton ton="contour" href="${lien}">`), `un bouton secondaire vers ${lien}`);
+  }
+  assert.doesNotMatch(encarts, MOTS_DES_PLANS);
+  assert.match(encarts, /sur un coureur inventé/);
+  // Rien de retiré : les quatre portes, la vitrine de la bibliothèque et le coaching individualisé restent.
+  assert.equal(accueil.split('<CarteCouleur ').length - 1, 4);
+  assert.match(accueil, /<TitreSection titre="Dans la bibliothèque" \/>/);
+  assert.match(accueil, /<PlaceFixe planOuvert=\{planOuvert\} coachs \/>/);
+});
