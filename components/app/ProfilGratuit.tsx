@@ -113,7 +113,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   );
   const saisieFc2 = (
         <section className={s.carte}>
-          <Numero n="03" titre="Ta FC au seuil 2" />
+          <Numero n="03" titre="La mesure de ta FC au seuil 2" />
           <p className={s.cP}>
             Une fois ta vitesse critique connue, sur le plat : 15 min d’échauffement, puis 2 blocs de 10 minutes à 95 % de ta vitesse critique. Note ta FC en fin de second bloc.
           </p>
@@ -215,7 +215,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
     <ul className={s.tests}>
       <LigneTest no="01" titre="La vitesse critique" detail={profil?.vc_ms != null ? `${allure(profil.vc_ms)} /km` : '3 minutes puis 12 minutes à fond, sur le plat'} fait={profil?.vc_ms != null} etat="à faire" href={lienDuTest('vitesse-critique')} />
       <LigneTest no="02" titre="Le test de la parole" detail={tests.parole ? `${tests.parole.fc_seuil1} bpm` : 'des paliers de 3 minutes : ton seuil 1'} fait={Boolean(tests.parole)} etat="à faire" href={lienDuTest('parole')} />
-      <LigneTest no="03" titre="Ta FC au seuil 2" detail={tests.fc2 ? `${tests.fc2.fc_seuil2} bpm` : 'en séance, une fois le test 01 fait'} fait={Boolean(tests.fc2)} etat={profil?.vc_ms != null ? 'à mesurer' : 'ensuite'} href={lienDuTest('fc-seuil-2')} />
+      <LigneTest no="03" titre="La mesure de ta FC au seuil 2" detail={tests.fc2 ? `${tests.fc2.fc_seuil2} bpm` : 'en séance, une fois le test 01 fait'} fait={Boolean(tests.fc2)} etat={profil?.vc_ms != null ? 'à mesurer' : 'ensuite'} href={lienDuTest('fc-seuil-2')} />
     </ul>
   );
   const visiteur = !compte && aDesTests(tests) && (
@@ -229,7 +229,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       <Bandeau droite={coin}>
         <div className={s.styleC}>
           <span className={s.eyebrow}>Ta carte d’identité de coureur</span>
-          <h1>{!c ? 'Trois repères, deux tests' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
+          <h1>{!c ? 'Trois repères à mesurer' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
           {coureur && (
             <>
               <div className={s.curseur} role="img" aria-label={`Entre rapide et endurant, tu es ${coureur.nom.toLowerCase()}`}>
@@ -242,7 +242,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </>
           )}
           <p>
-            {!c ? 'Deux tests de terrain, sur le plat, sans laboratoire, puis ta FC au seuil 2 relevée en séance.'
+            {!c ? 'Deux tests de terrain et une mesure en séance, sur le plat, sans laboratoire.'
               : coureur ? coureur.texte : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
           </p>
           {cartes}

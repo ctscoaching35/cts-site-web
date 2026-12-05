@@ -98,7 +98,7 @@ export const PAGES_DES_TESTS: PageTest[] = [
     ],
   },
   {
-    slug: 'fc-seuil-2', no: '03', titre: 'Ta FC au seuil 2', fiche: 'frequence-cardiaque',
+    slug: 'fc-seuil-2', no: '03', titre: 'La mesure de ta FC au seuil 2', fiche: 'frequence-cardiaque',
     accroche: 'Une séance, pas un test à fond : elle se fait une fois ta vitesse critique connue (test 01), à la place d’une séance de seuil 2 sur le plat.',
     avant: [
       { titre: 'À quoi elle sert', points: [
