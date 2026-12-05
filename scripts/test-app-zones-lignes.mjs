@@ -36,6 +36,8 @@ test('un encart à part, une carte par zone avec ressenti, séances et conseil',
   assert.match(seances, /3 montées de 10 min/);
   assert.match(seances, /3 × 10 min, 2 min de trot/);
   assert.match(seances, /4 × 6 min, 2 min de trot/);
+  // VO2max en côte : 1 min 30 au plus (décision 9).
+  assert.match(seances, /8 montées de 1 min 30, au RPE 8 seul/);
   assert.equal((seances.match(/terrain: 'Côte courte'/g) || []).length, 2);
   assert.match(zones, /exemplesDeSeances\(i, valeursDeZone\(i, profil\), profil\.vc_ms\)/);
   assert.ok(!zones.includes('<details'));
