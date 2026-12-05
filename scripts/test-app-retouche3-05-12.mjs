@@ -120,8 +120,9 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   // le compte se demande en ajoutant sa première course (la connexion revient sur l'ajout), le coaching en dernier.
   assert.match(page, /<BlocCalendrier jour=\{jour\} \/>\s*<ListeVisiteur planOuvert=\{await planOuvert\(\)\} \/>/);
   const presentation = lire('components/app/courses/PresentationCourses.tsx');
-  assert.equal(presentation.split('<Apport ').length - 1, 6, 'trois lignes par bloc');
-  assert.equal(presentation.split('<MarqueExemple />').length - 1, 2, 'une image marquée « Exemple » par bloc');
+  assert.equal(presentation.split('<Apport ').length - 1, 7, 'trois lignes pour le calendrier, quatre pour la fiche');
+  assert.equal(presentation.split('<MarqueExemple />').length - 1, 1, 'une image « Exemple » pour le calendrier, pas pour la fiche');
+  assert.match(presentation, /titre="Les déterminants de la réussite"/);
   assert.match(presentation, /AJOUT_AVEC_COMPTE = `\/app\/me-connecter\?suite=\$\{encodeURIComponent\('\/app\/courses\?ajout=1'\)\}`/);
   assert.doesNotMatch(presentation.replace(/^\s*(\*|\/\/).*$/gm, ''), /rappel/i, 'rien d’annoncé qui n’existe pas');
   assert.doesNotMatch(presentation, MOTS_DES_PLANS);
@@ -131,8 +132,6 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   // Des exemples plus parlants (coach, 05/12/2026) : trois courses sur trois mois, une mini fiche à trois repères, le compte à part.
   assert.match(presentation, /<SaisonApercu jour=\{jour\} \/>/);
   assert.match(cal, /etat: 'ouvertes' \},\s*\{[^}]*etat: 'tirage' \},\s*\{[^]*?principale: true, etat: 'dossard'/);
-  assert.match(presentation, /\['Nutrition', '45 à 55 g', 'de glucides par heure'\]/, 'les chiffres du calculateur pour 2 h 15');
-  assert.match(presentation, /valeursDeZone\(3, profilExemple\(\)\)/, 'l’allure tempo des zones de l’exemple');
   assert.match(presentation, /<h3>Un compte gratuit pour tout garder<\/h3>/);
   assert.match(presentation, /<Ic p="cadenas" \/>/);
   assert.match(visiteur, /<AllerPlusLoin planOuvert=\{planOuvert\} \/>/);
