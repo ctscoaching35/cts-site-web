@@ -3,6 +3,7 @@
  * La retouche 3 de l'app gratuite demandée par le coach le 05/12/2026, « donner envie » : tant que la personne n'a pas fait la chose,
  * elle voit ce que ça donne sur un coureur inventé, marqué « Exemple » ; son vrai rendu le remplace ensuite.
  *   1. l'accueil : un encart par pilier, avec ses zones, un mois de son calendrier et le profil de sa course.
+ *   2. le profil : avant le premier test, les zones du coureur exemple, affichées comme les vraies ; les siennes ensuite.
  * Lecture des sources et calculs de l'app, sans réseau.
  *
  *   node --test scripts/test-app-retouche3-05-12.mjs
@@ -78,4 +79,19 @@ test('étape 1 : l’accueil du visiteur montre trois encarts d’exemple, chacu
   assert.equal(accueil.split('<CarteCouleur ').length - 1, 4);
   assert.match(accueil, /<TitreSection titre="Dans la bibliothèque" \/>/);
   assert.match(accueil, /<PlaceFixe planOuvert=\{planOuvert\} coachs \/>/);
+});
+
+test('étape 2 : le profil sans test montre les zones de l’exemple, marquées ; avec un test, les siennes', () => {
+  const profil = lire('components/app/ProfilGratuit.tsx');
+  const [sansTest, avecTest] = profil.slice(profil.indexOf('{!c ? ('), profil.indexOf('{c && <AllerPlusLoin')).split(') : (');
+  assert.match(sansTest, /<Zones profil=\{profilExemple\(\)\} exemple \/>/, 'sans test : l’exemple');
+  assert.doesNotMatch(avecTest, /exemple|Exemple/, 'avec un test : plus d’exemple');
+  assert.match(avecTest, /<Zones profil=\{profil!\} \/>/, 'avec un test : ses zones');
+  // « c » vaut dès qu'un test a une valeur : le calcul réussit avec un seul test.
+  assert.match(profil, /const c = calcul && calcul\.ok \? calcul : null;/);
+  const zonesTsx = lire('components/app/habillage/Zones.tsx');
+  assert.match(zonesTsx, /\{exemple \? <span className=\{s\.jm\}>Exemple<\/span> : <span className=\{s\.mq\}>tirées de tes tests<\/span>\}/);
+  assert.match(zonesTsx, /Voici celles d’un coureur inventé : une vitesse critique de \{kmh\(profil\.vc_ms\)\} km\/h, \{profil\.fc_seuil1\} bpm au seuil 1, \{profil\.fc_seuil2\} bpm au seuil 2\./);
+  assert.match(zonesTsx, /Les tiennes prennent leur place dès ton premier test\./);
+  assert.doesNotMatch(zonesTsx, MOTS_DES_PLANS);
 });
