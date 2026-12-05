@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Les retouches de l'app gratuite demandées par le coach le 05/12/2026, après sa navigation :
- *   1. la carte d'identité : « Trois repères, deux tests », la FC au seuil 2 relevée en séance, la case Seuil 2 vide dit « ensuite » ;
+ *   1. la carte d'identité : « Trois repères à mesurer » (deux tests et une mesure en séance), la case Seuil 2 vide dit « ensuite » ;
  *   4. l'accueil sur ordinateur : le bandeau indigo et sa montagne vont jusqu'au bord droit ;
  *   2. une page par test, tirée des fiches validées de la bibliothèque, avec la saisie du résultat et le lien vers la fiche.
  * Lecture des sources, sans réseau.
@@ -15,10 +15,11 @@ import test from 'node:test';
 const RACINE = new URL('..', import.meta.url).pathname;
 const lire = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
 
-test('retouche 1 : la carte d’identité vide annonce trois repères et deux tests, la FC au seuil 2 en séance', () => {
+test('retouche 1 : la carte d’identité vide annonce trois repères à mesurer, deux tests et une mesure en séance', () => {
   const profil = lire('components/app/ProfilGratuit.tsx');
-  assert.match(profil, /'Trois repères, deux tests'/);
-  assert.match(profil, /'Deux tests de terrain, sur le plat, sans laboratoire, puis ta FC au seuil 2 relevée en séance\.'/);
+  assert.match(profil, /'Trois repères à mesurer'/);
+  assert.match(profil, /titre="La mesure de ta FC au seuil 2"/);
+  assert.match(profil, /'Deux tests de terrain et une mesure en séance, sur le plat, sans laboratoire\.'/);
   assert.doesNotMatch(profil, /À remplir en deux tests/);
 });
 
