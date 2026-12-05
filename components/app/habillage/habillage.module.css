@@ -431,18 +431,21 @@
 .zone .v b.am { font-size: var(--t-detail); font-weight: 600; color: var(--gris); }
 .zone p { grid-column: 1 / -1; font-size: var(--t-note); line-height: 1.5; color: var(--gris); }
 .zonesTete { display: none; }
-/* « Une séance pour chaque zone » : une carte par zone sous la liste des zones, le ressenti, les séances par terrain, le conseil. */
-.seancesZones { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.seanceZone { padding: 13px 14px; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
-.seanceZone .n { display: flex; align-items: center; gap: 9px; }
-.seanceZone .n i { display: block; width: 14px; height: 14px; border-radius: 5px; flex: none; }
-.seanceZone .n b { flex: 1; min-width: 0; font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
-.seanceZone .ressenti { margin: 4px 0 0 23px; font-size: var(--t-note); color: var(--gris); }
-.seanceZone dl { display: grid; gap: 8px; margin: 10px 0 0; }
-.seanceZone dl > div { padding: 9px 11px; border-radius: var(--rayon-champ); background: var(--creme); }
-.seanceZone dt { font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert-fonce); }
-.seanceZone dd { margin: 3px 0 0; font-size: var(--t-detail); line-height: 1.45; color: var(--encre); font-variant-numeric: tabular-nums; }
-.seanceZone .conseil { margin-top: 9px; font-size: var(--t-note); line-height: 1.45; color: var(--gris); }
+/* « Une séance pour chaque zone » : une seule carte, une zone par section, les séances les unes sous les autres. */
+.seancesZones { margin: 0; padding: 2px 16px; list-style: none; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
+.seanceZone { padding: 16px 0; }
+.seanceZone + .seanceZone { border-top: 1px solid var(--bord); }
+.seanceZone .n { display: flex; align-items: baseline; gap: 9px; }
+.seanceZone .n i { display: block; align-self: center; width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.seanceZone .n b { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
+.seanceZone .rpe { font-size: var(--t-sur); font-weight: 700; color: var(--gris); white-space: nowrap; }
+.seanceZone .ressenti { flex: 1; min-width: 0; font-size: var(--t-note); color: var(--gris); }
+.seanceZone dl { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0 21px; }
+.seanceZone dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+.seanceZone dt { padding-top: 2px; font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert-fonce); }
+.seanceZone dd { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--encre); font-variant-numeric: tabular-nums; }
+.seanceZone .conseil { margin: 10px 0 0 21px; padding-left: 104px; font-size: var(--t-note); line-height: 1.5; color: var(--gris); font-style: italic; }
+@media (max-width: 520px) { .seanceZone dl > div { grid-template-columns: 1fr; gap: 2px; } .seanceZone .conseil { padding-left: 0; } }
 
 .tests { display: flex; flex-direction: column; margin: -8px 0; padding: 0; list-style: none; }
 .tests li { border-top: 1px solid var(--sauge); }
@@ -652,8 +655,7 @@
   .zones > .zone { border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--bord); }
   .zones > .zone .n { display: contents; }
   .zones > .zone .v span { display: none; }
-  .seanceZone { padding: 16px 22px; }
-  .seanceZone dl { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .seancesZones { padding: 4px 24px; }
   .zonesTete { display: grid; padding-top: 8px; padding-bottom: 8px; font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
   /* La démonstration passe au-dessus des deux colonnes. */
   .profilCote > :not(header):not(.corps) { order: -1; }

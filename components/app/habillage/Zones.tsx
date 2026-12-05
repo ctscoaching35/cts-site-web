@@ -56,12 +56,11 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
       <p className={s.note}>{NOTE_EXEMPLES}</p>
       <ul className={s.seancesZones}>
         {NOMS_DES_ZONES.map((z, i) => {
-          const ex = exemplesDeSeances(i, valeursDeZone(i, profil));
+          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms);
           if (!ex) return null;
           return (
             <li key={z.nom} className={s.seanceZone}>
-              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
-              <p className={s.ressenti}>{ex.ressenti}</p>
+              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span></div>
               <dl>
                 {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
               </dl>

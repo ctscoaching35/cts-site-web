@@ -5,13 +5,16 @@
  * placement dans une semaine. Les allures et les FC sont celles de la ligne de la zone (lib/app/zones.ts) : un repère
  * inconnu est simplement omis.
  */
+import { allure } from './zones';
+
 export type ExempleDeSeance = { terrain: string; texte: string };
 export type SeancesDeLaZone = { ressenti: string; seances: ExempleDeSeance[]; conseil: string };
 type Valeur = { texte: string; connue: boolean };
 
 export const NOTE_EXEMPLES = 'Des exemples, avec tes allures et ta FC. Les durées et le nombre de blocs s’ajustent à ton niveau et à ta course.';
 
-export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }): SeancesDeLaZone | null {
+// vc_ms : la vitesse critique, pour la cible des blocs longs de VO2max (105 à 108 % de la VC, gabarits §2.8).
+export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, vc_ms: number | null = null): SeancesDeLaZone | null {
   const al = v.allure.connue ? `${v.allure.texte} au km, ` : '';
   const fc = v.fc.connue ? `${v.fc.texte} bpm, ` : '';
   switch (i) {
@@ -28,7 +31,6 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }):
       seances: [
         { terrain: 'Sur le plat', texte: `45 min d’un seul tenant, ${al}RPE 3.` },
         { terrain: 'En vallonné', texte: '45 min sur un parcours vallonné, au RPE 3 seul : c’est l’effort qui règle l’allure, pas le relief.' },
-        { terrain: 'En côte', texte: '30 min d’endurance, puis 7 strides en côte de 15 s, RPE 8, en redescendant en marchant.' },
       ],
       conseil: 'Trop lent ne coûte rien, trop vite coûte la séance suivante.',
     };
@@ -59,10 +61,18 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }):
     case 5: return {
       ressenti: 'Un ou deux mots.',
       seances: [
-        { terrain: 'Sur le plat', texte: `10 × 1 min, 1 min de trot entre chaque, ${al}RPE 8.` },
+        { terrain: 'Sur le plat', texte: `4 × 4 min, 2 min 30 de trot entre les blocs, ${vc_ms ? `${allure(vc_ms * 1.05)} à ${allure(vc_ms * 1.08)} au km, ` : ''}RPE 8.` },
         { terrain: 'En côte', texte: '10 montées de 1 min, au RPE 8 seul ; la redescente au trot est ta récupération.' },
       ],
       conseil: 'Vite mais relâché : le trot reste un vrai trot.',
+    };
+    case 6: return {
+      ressenti: 'Très vite, mais relâché.',
+      seances: [
+        { terrain: 'Sur le plat', texte: 'En fin d’endurance, 6 à 8 strides de 20 s : accélère peu à peu jusqu’à une allure rapide mais relâchée, RPE 7 ; 1 min de marche entre chaque.' },
+        { terrain: 'En côte', texte: 'En fin d’endurance, 6 à 8 strides de 10 à 20 s dans une côte, foulée puissante, RPE 8 ; la redescente en marchant.' },
+      ],
+      conseil: 'Jamais à bloc : récupère complètement, et arrête dès que ta vitesse baisse.',
     };
     default: return null;
   }
