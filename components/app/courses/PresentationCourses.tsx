@@ -2,7 +2,8 @@
 
 /**
  * La page Courses du visiteur, revue avec le coach le 05/12/2026 (« rendre ça attractif, pro, épuré ») : comme une app pro sur une page
- * vide, chaque bloc dit en trois lignes ce qu'il apporte, montre une seule image marquée « Exemple », et n'a qu'un bouton. Le compte
+ * vide, chaque bloc dit en quelques lignes ce qu'il apporte et n'a qu'un bouton ; le calendrier montre une image marquée « Exemple »,
+ * la fiche non (une mini fiche ne la représentait pas, coach, 05/12/2026 : elle se découvre en la créant). Le compte
  * se demande au moment où il sert : « Ajouter ma première course » passe par la connexion, puis revient sur l'ajout.
  * Rien d'annoncé qui n'existe pas : les rappels d'inscription ne sont pas codés, ils ne sont pas cités.
  */
@@ -12,11 +13,8 @@ import s from '../habillage/habillage.module.css';
 import { BlocSauge } from '../habillage/Briques';
 import { MarqueExemple } from '../Exemples';
 import { Apport } from '../ProfilGratuit';
-import ProfilCourse from '../ProfilCourse';
 import { SaisonApercu } from '../saison/CalendrierSaison';
-import { valeursDeZone } from '../habillage/Zones';
 import { Ic } from '../habillage/Pieces';
-import { COURSE_EXEMPLE, pentesExemple, profilDeCourseExemple, profilExemple } from '@/lib/app/coureurExemple';
 
 export const AJOUT_AVEC_COMPTE = `/app/me-connecter?suite=${encodeURIComponent('/app/courses?ajout=1')}`;
 
@@ -42,34 +40,12 @@ export function BlocFiche() {
     <section className={s.carte}>
       <ul className={s.points}>
         <Apport picto="fiche" titre="Le profil et les pentes" texte="Lus sur la trace GPX de ta course." />
+        <Apport picto="objectif" titre="Les déterminants de la réussite" texte="Ce qui compte sur cette course, physiquement et techniquement, en montée comme en descente." />
         <Apport picto="pouls" titre="L’allure et la FC à tenir" texte="Dans tes zones, une fois tes tests faits." />
         <Apport picto="nutrition" titre="Ta stratégie de nutrition" texte="Ce que tu bois et ce que tu manges pendant la course." />
       </ul>
-      <BlocSauge titre="Ce que ça donne" droite={<MarqueExemple />}><FicheApercu /></BlocSauge>
       <Link href="/app/courses/nouvelle" className={clsx(s.btn, s.press)}>Créer ma fiche</Link>
     </section>
-  );
-}
-
-// La fiche du coureur inventé, en petit (coach, 05/12/2026) : l'en-tête, le profil, et trois repères tirés de vraies sources :
-// la part de montée de son profil, son allure de tempo (ses zones d'exemple), la nutrition du calculateur de l'app pour 2 h 15
-// (niveau intermédiaire, temps tempéré : 45 à 55 g de glucides, 500 à 700 mL par heure).
-function FicheApercu() {
-  const montee = Math.round(pentesExemple().filter(([cle]) => cle.startsWith('montee')).reduce((a, [, , p]) => a + p, 0));
-  const tempo = valeursDeZone(3, profilExemple()).allure;
-  const tuiles: [string, string, string][] = [
-    ['Montées', `${montee} %`, 'du parcours'],
-    ['Allure tempo', tempo.connue ? tempo.texte : 'RPE 6', tempo.connue ? 'au km, sur le plat' : ''],
-    ['Nutrition', '45 à 55 g', 'de glucides par heure'],
-  ];
-  return (
-    <div className={s.ficheApercu}>
-      <p className={s.ficheApercuTete}><b>{COURSE_EXEMPLE.nom}</b><span>{COURSE_EXEMPLE.km} km · {COURSE_EXEMPLE.dplus} m D+ · {COURSE_EXEMPLE.temps} visées</span></p>
-      <ProfilCourse points={profilDeCourseExemple()} />
-      <ul className={s.tuiles}>
-        {tuiles.map(([nom, valeur, sous]) => <li key={nom}><span>{nom}</span><b>{valeur}</b><small>{sous}</small></li>)}
-      </ul>
-    </div>
   );
 }
 
