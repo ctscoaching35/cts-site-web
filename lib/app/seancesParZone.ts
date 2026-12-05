@@ -37,24 +37,26 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, 
     case 2: return {
       ressenti: 'Des phrases courtes.',
       seances: [
-        { terrain: 'Sur le plat', texte: `3 × 12 min, 2 min d’endurance entre les blocs, ${al}RPE 4-5.` },
-        { terrain: 'En côte', texte: `4 montées de 6 min, ${fc}RPE 5 ; la redescente au trot est ta récupération.` },
+        { terrain: 'Sur le plat', texte: `2 × 20 min, 3 min d’endurance entre les blocs, ${al}RPE 4-5.` },
+        { terrain: 'En côte', texte: `3 montées de 10 min, ${fc}RPE 5 ; la redescente au trot est ta récupération.` },
+        { terrain: 'Côte courte', texte: 'Pas de longue côte : des navettes dans une côte courte, montée et descente au même effort, sans pause.' },
       ],
       conseil: 'Le même effort d’un bloc à l’autre, sans accélérer à la fin.',
     };
     case 3: return {
       ressenti: 'Quelques mots seulement.',
       seances: [
-        { terrain: 'Sur le plat', texte: `2 × 15 min, 3 min de trot entre les blocs, ${al}RPE 6.` },
+        { terrain: 'Sur le plat', texte: `3 × 10 min, 2 min de trot entre les blocs, ${al}RPE 6.` },
         { terrain: 'En côte', texte: `3 montées de 8 min, ${fc}RPE 6 ; la redescente au trot est ta récupération.` },
+        { terrain: 'Côte courte', texte: 'Pas de longue côte : des navettes dans une côte courte, montée et descente au même effort, sans pause.' },
       ],
       conseil: 'Trop dur : allonge la récupération plutôt que de ralentir dans le bloc.',
     };
     case 4: return {
       ressenti: 'Quelques mots, difficilement.',
       seances: [
-        { terrain: 'Sur le plat', texte: `5 × 6 min, 2 min de trot entre les blocs, ${al}RPE 7.` },
-        { terrain: 'En côte', texte: '6 montées de 3 min 30, au RPE 7 seul : sur un effort aussi court, la FC n’a pas le temps de monter.' },
+        { terrain: 'Sur le plat', texte: `4 × 6 min, 2 min de trot entre les blocs, ${al}RPE 7.` },
+        { terrain: 'En côte', texte: '6 montées de 4 min, au RPE 7 seul : sur un effort aussi court, la FC n’a pas le temps de monter.' },
       ],
       conseil: 'La même intensité de la première à la dernière : si la dernière est plus lente, tu es parti trop vite.',
     };
