@@ -24,11 +24,15 @@ test('plus de zones sur deux colonnes sur ordinateur', () => {
 const seances = readFileSync('lib/app/seancesParZone.ts', 'utf8');
 
 test('un encart à part, une carte par zone avec ressenti, séances et conseil', () => {
-  for (let i = 0; i <= 5; i++) assert.match(seances, new RegExp(`case ${i}: return \\{`));
+  for (let i = 0; i <= 6; i++) assert.match(seances, new RegExp(`case ${i}: return \\{`));
   assert.match(seances, /default: return null/);
   assert.match(seances, /3 × 12 min, 2 min d’endurance entre les blocs/);
   assert.match(seances, /6 montées de 3 min 30, au RPE 7 seul/);
   assert.match(zones, /<h2>Une séance pour chaque zone<\/h2>/);
+  // VO2max à plat en blocs longs, à 105-108 % de la VC ; le sprint a ses strides (coach, 05/12/2026).
+  assert.match(seances, /4 × 4 min, 2 min 30 de trot entre les blocs, \$\{vc_ms \? `\$\{allure\(vc_ms \* 1\.05\)\} à \$\{allure\(vc_ms \* 1\.08\)\}/);
+  assert.match(seances, /6 à 8 strides de 10 à 20 s dans une côte/);
+  assert.match(zones, /exemplesDeSeances\(i, valeursDeZone\(i, profil\), profil\.vc_ms\)/);
   assert.ok(!zones.includes('<details'));
 });
 
