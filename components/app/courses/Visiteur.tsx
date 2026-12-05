@@ -12,7 +12,7 @@ import { Carte } from '../Ui';
 import clsx from 'clsx';
 import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
-import { BlocFiche, PHRASE_COMPTE } from './PresentationCourses';
+import { BlocFiche, EncartCompte } from './PresentationCourses';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from './ActionsDossier';
 import DossierCourse, { type FicheDeCourse } from './DossierCourse';
@@ -69,7 +69,7 @@ export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
           <Link href="/app/courses/nouvelle" className={clsx(s.btn, s.contour, s.press)}>Une nouvelle course</Link>
         </>
       ) : dossier === null ? <BlocFiche /> : null}
-      <p className={s.note}>{PHRASE_COMPTE}{' '}<Link href="/app/me-connecter">Créer mon compte ›</Link></p>
+      <EncartCompte />
       <AllerPlusLoin planOuvert={planOuvert} />
     </>
   );

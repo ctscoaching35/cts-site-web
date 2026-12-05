@@ -10,6 +10,7 @@ import { couleurEtat, libelleEtat, type Etat } from '@/lib/app/saison';
 
 export const PICTOS = {
   drapeau: <><path d="M6 21V4" /><path d="M6 5h11l-2.5 3.5L17 12H6" /></>,
+  cadenas: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   coche: <path d="M5 12l4 4L19 7" />,
   agenda: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
   chevron: <path d="M9 6l6 6-6 6" />,

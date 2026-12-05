@@ -222,9 +222,21 @@
 .fil::before { content: ""; position: absolute; top: 0; bottom: 0; left: 73px; width: 2px; background: linear-gradient(180deg, #C9D6C6, #C9D6C6 calc(100% - 40px), rgba(201, 214, 198, 0)); }
 .fil > * { position: relative; }
 /* La carte seule de l'exemple (page Courses du visiteur) : sans le fil ni la date, la carte prend toute la largeur. */
-.filSeul { padding: 4px 0 0; }
-.filSeul::before, .fil.filSeul .etape > .jour, .fil.filSeul .etape > .noeud { display: none; }
-.filSeul .etape { grid-template-columns: 1fr; }
+/* La fiche d'exemple de la page Courses du visiteur et l'encart du compte (coach, 05/12/2026). */
+.ficheApercu { display: grid; gap: 10px; }
+.ficheApercuTete { display: grid; gap: 2px; }
+.ficheApercuTete b { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
+.ficheApercuTete span { font-size: var(--t-detail); color: var(--gris); }
+.tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.tuiles li { display: grid; gap: 2px; align-content: start; padding: 10px; border-radius: var(--rayon-champ); background: var(--blanc); border: 1px solid var(--bord); }
+.tuiles span { font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); }
+.tuiles b { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); line-height: 1.2; }
+.tuiles small { font-size: var(--t-micro); color: var(--gris); line-height: 1.3; }
+.encartCompte { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start; background: var(--sauge); }
+.encartCompte h3 { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
+.encartCompte p { margin-top: 4px; font-size: var(--t-detail); color: var(--gris); line-height: 1.45; }
+.encartCompte > a { grid-column: 1 / -1; }
+.encartPicto { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--vert-fonce); color: var(--blanc); }
 .passeesBtn { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 72px; padding: 0 14px; border: 1px solid #CFDACB; border-radius: 999px; background: var(--creme); color: var(--indigo); font-size: var(--t-detail); font-weight: 700; }
 .passeesBtn .ic { transition: transform .3s var(--doux); }
 .passeesBtn[aria-expanded="true"] .ic { transform: rotate(180deg); }

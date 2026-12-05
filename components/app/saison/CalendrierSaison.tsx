@@ -23,7 +23,7 @@ import {
   aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
   passees, prochainePrincipale, resumeAVenir, silhouette, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
-import { moisExemple, profilDeCourseExemple } from '@/lib/app/coureurExemple';
+import { COURSE_EXEMPLE, moisExemple, PREPARATION_EXEMPLE, profilDeCourseExemple } from '@/lib/app/coureurExemple';
 
 const TYPES: Record<string, string> = NOM_CLASSE;
 
@@ -291,12 +291,28 @@ export function SaisonExemple({ jour, titre = 'Ce que ça donne' }: { jour: stri
   );
 }
 
-// La seule carte de l'objectif de l'exemple (page Courses du visiteur, coach, 05/12/2026) : une image de ce que donne une course.
-export function ObjectifExemple({ jour }: { jour: string }) {
+// Un calendrier d'exemple sur trois mois (page Courses du visiteur, coach, 05/12/2026) : une préparation aux inscriptions ouvertes, une
+// course secondaire au tirage au sort, puis l'objectif, dossard obtenu, avec son profil et son compte à rebours. Quatre semaines entre
+// chaque, toutes un dimanche à venir ; un titre à chaque nouveau mois, comme le vrai fil.
+export function SaisonApercu({ jour }: { jour: string }) {
   const m = moisExemple(jour);
-  const c: Course = { ...COURSE_VIDE, cle: `exemple-${m.objectif.jour}`, source: 'saisie', nom: m.objectif.nom, principale: true, etat: 'dossard',
-    date: `${m.mois}-${String(m.objectif.jour).padStart(2, '0')}`, km: m.objectif.km, dplus: m.objectif.dplus, profil: silhouette(profilDeCourseExemple()) };
-  return <div className={clsx(s.fil, s.filSeul)} aria-hidden="true" inert><Ligne c={c} jour={jour} reperes={false} ouvrir={() => {}} /></div>;
+  const dep = new Date(`${m.mois}-${String(m.preparation.jour).padStart(2, '0')}T12:00:00Z`);
+  const date = (semaines: number) => new Date(dep.getTime() + semaines * 7 * 86400000).toISOString().slice(0, 10);
+  const courses: Course[] = [
+    { ...COURSE_VIDE, cle: 'exemple-1', source: 'saisie', nom: PREPARATION_EXEMPLE.nom, date: date(0), km: PREPARATION_EXEMPLE.km, dplus: PREPARATION_EXEMPLE.dplus, etat: 'ouvertes' },
+    { ...COURSE_VIDE, cle: 'exemple-2', source: 'saisie', nom: 'Ronde des Crêtes', date: date(4), km: 15, dplus: 400, etat: 'tirage' },
+    { ...COURSE_VIDE, cle: 'exemple-3', source: 'saisie', nom: COURSE_EXEMPLE.nom, date: date(8), km: COURSE_EXEMPLE.km, dplus: COURSE_EXEMPLE.dplus,
+      principale: true, etat: 'dossard', profil: silhouette(profilDeCourseExemple()) },
+  ];
+  return (
+    <div className={s.fil} aria-hidden="true" inert>
+      {courses.map((c, i) => {
+        const mois = c.date.slice(0, 7);
+        const titre = i === 0 || courses[i - 1]!.date.slice(0, 7) !== mois;
+        return <div key={c.cle}>{titre && <p className={s.moisT}>{formate(c.date, { month: 'long', year: 'numeric' })}</p>}<Ligne c={c} jour={jour} reperes={false} ouvrir={() => {}} /></div>;
+      })}
+    </div>
+  );
 }
 
 // ─── Une course sur le fil ───────────────────────────────────────────────
