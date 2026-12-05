@@ -2,7 +2,8 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import { Ic, LogoPuce, Photo } from './habillage/Pieces';
-import { CarteCouleur, CartesCouleur, TitreSection } from './habillage/Briques';
+import { BlocSauge, Bouton, CarteCouleur, CartesCouleur, TitreSection } from './habillage/Briques';
+import { CourseExemple, MarqueExemple, MoisExemple, ZonesExemple } from './Exemples';
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
@@ -11,7 +12,11 @@ import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 // piliers, des fiches en vitrine (les vraies), puis la place fixe d'accompagnement avec les deux coachs, et les photos
 // des coachs, toujours en entier. Chaque phrase d'un pilier dit ce qui existe : ni agenda ni e-mail d'ouverture des
 // inscriptions, qui ne sont pas codés.
+// Retouche 3 du coach (05/12/2026, « donner envie ») : sous les quatre portes, un encart par pilier montre ce qu'on obtient, sur un
+// coureur inventé et marqué « Exemple » (components/app/Exemples.tsx) : ses zones, un mois de son calendrier, le profil de sa course.
+// La bibliothèque garde sa vitrine de vraies fiches, le coaching individualisé sa bande de fin.
 export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
+  const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
   return (
     <main className={s.racine}>
       <div className={clsx(s.bandeau, s.heroVisiteur, s.contours)}>
@@ -34,6 +39,32 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
           <CarteCouleur ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
           <CarteCouleur ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport." ou="Lire" />
         </CartesCouleur>
+
+        <TitreSection titre="Ce que tu obtiens" />
+        <p className={s.note}>Trois exemples, sur un coureur inventé. Les tiens les remplacent dès que tu entres tes tests et tes courses.</p>
+        <div className={s.exemples}>
+          <section className={s.carte}>
+            <span className={s.cT}>Ton profil et tes zones<MarqueExemple /></span>
+            <h3 className={s.cH}>Tes sept zones, avec ta FC et ton allure</h3>
+            <BlocSauge><ZonesExemple /></BlocSauge>
+            <p className={s.cP}>Deux tests de terrain et une mesure en séance, sans laboratoire : tu sais à quelle intensité tu cours.</p>
+            <Bouton ton="contour" href="/app/profil">Faire mes tests</Bouton>
+          </section>
+          <section className={s.carte}>
+            <span className={s.cT}>Ton calendrier de courses<MarqueExemple /></span>
+            <h3 className={s.cH}>Ta saison d’un coup d’œil</h3>
+            <BlocSauge><MoisExemple jour={jour} /></BlocSauge>
+            <p className={s.cP}>Tes courses mois par mois, ton objectif en tête, et où en sont tes inscriptions.</p>
+            <Bouton ton="contour" href="/app/courses">Ajouter une course</Bouton>
+          </section>
+          <section className={s.carte}>
+            <span className={s.cT}>Tes fiches de course<MarqueExemple /></span>
+            <h3 className={s.cH}>Ta course, pente par pente</h3>
+            <BlocSauge><CourseExemple /></BlocSauge>
+            <p className={s.cP}>Importe sa trace GPX : son profil, l’effort à tenir dans tes zones, ta nutrition.</p>
+            <Bouton ton="contour" href="/app/courses/nouvelle">Créer ma fiche</Bouton>
+          </section>
+        </div>
 
         {/* Sur ordinateur, les photos se rangent à côté du texte (transparent sous 1024 px). */}
         <div className={s.accueilDuo}>

@@ -914,3 +914,29 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 }
 /* La colonne écrite devant qui reste à l'écran quand elle est courte (.suit) : l'objectif et sa montagne. */
 @media (min-width: 1024px) and (min-height: 860px) { .avecCote.coteDevant.suit > .cote { position: sticky; top: 92px; } }
+
+/* ---------- L'exemple (retouche 3 du coach, 05/12/2026) : ce que la personne obtient, sur un coureur inventé, marqué « Exemple »
+   (la pastille .jm). Dans une carte, sur un bloc sauge ; il laisse la place au vrai rendu dès qu'il existe. Que des jetons. ---------- */
+.exemples { display: grid; gap: var(--pas); }
+.exemples > .carte > .btn { margin-top: auto; }
+.exemples .blocSauge { display: flex; flex-direction: column; justify-content: center; flex: 1; }
+.exZones { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: var(--t-note); color: var(--gris); font-variant-numeric: tabular-nums; }
+.exZones li { display: grid; grid-template-columns: minmax(0, 1fr) 66px 92px; gap: 8px; align-items: center; }
+.exZones b { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; color: var(--indigo); }
+.exZones b i { display: block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.exZones .exTete { font-size: var(--t-micro); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.exCal, .exCourse { display: flex; flex-direction: column; gap: 8px; }
+.exMoisT { font-size: var(--t-note); font-weight: 800; color: var(--indigo); }
+.exMoisT::first-letter { text-transform: uppercase; }
+.exMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: var(--t-sur); font-variant-numeric: tabular-nums; color: var(--gris); }
+.exMois span { display: flex; align-items: center; justify-content: center; height: 26px; border-radius: var(--rayon-champ); background: var(--blanc); }
+.exMois .exJ, .exMois .exVide { background: none; font-weight: 700; }
+.exMois .exPrepa, .exLigne i.exPrepa { background: var(--menthe); color: var(--indigo); font-weight: 800; }
+.exMois .exObjectif, .exLigne i.exObjectif { background: var(--indigo); color: var(--blanc); font-weight: 800; }
+.exLigne { display: flex; align-items: baseline; gap: 7px; font-size: var(--t-note); line-height: 1.35; color: var(--gris); }
+.exLigne i { display: block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.exLigne b { flex: none; font-weight: 800; color: var(--indigo); }
+.exLegende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-sur); color: var(--gris); }
+.exLegende span { display: inline-flex; align-items: center; gap: 5px; }
+.exLegende i { display: block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+@media (min-width: 1024px) { .exemples { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; } }
