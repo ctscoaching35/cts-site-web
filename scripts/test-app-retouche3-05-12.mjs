@@ -116,7 +116,11 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   assert.match(exemple.moisExemple('2026-12-05').mois, /^2027-01$/);
   // Le visiteur, qui n'a pas encore de calendrier, voit le même exemple sous l'invitation à créer son compte.
   const page = lire('app/app/courses/page.tsx');
-  assert.match(page, /<FormulaireMeConnecter calendrier suite="\/app\/courses" \/>\s*<SaisonExemple jour=\{jour\} \/>\s*<ListeVisiteur/);
+  // Revu le 05/12 : ce que ça donne d'abord (la saison, puis la fiche en aperçu), le compte ensuite, le coaching en dernier.
+  assert.match(page, /<SaisonExemple jour=\{jour\} \/>\s*<ListeVisiteur planOuvert=\{await planOuvert\(\)\} compte=\{<FormulaireMeConnecter calendrier suite="\/app\/courses" \/>\} \/>/);
+  const visiteur = lire('components/app/courses/Visiteur.tsx');
+  assert.match(visiteur, /<span className=\{s\.cT\}>Sa fiche<MarqueExemple \/><\/span>\s*<BlocSauge><CourseExemple \/><\/BlocSauge>/);
+  assert.match(visiteur, /\{compte\}\s*<AllerPlusLoin planOuvert=\{planOuvert\} \/>/);
 });
 
 test('étape 4 : « Une nouvelle course » montre la trame de la fiche, chaque rubrique cochée dès que sa valeur est entrée', () => {
