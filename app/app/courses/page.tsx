@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import CoursesPayant from '@/components/app/courses/CoursesPayant';
-import CalendrierSaison from '@/components/app/saison/CalendrierSaison';
+import CalendrierSaison, { SaisonExemple } from '@/components/app/saison/CalendrierSaison';
 import FormulaireMeConnecter from '@/components/app/FormulaireMeConnecter';
 import EnTeteApp, { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
@@ -83,6 +83,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
         </Bandeau>
         <Corps monte>
           <FormulaireMeConnecter calendrier suite="/app/courses" />
+          <SaisonExemple jour={jour} />
           <ListeVisiteur planOuvert={await planOuvert()} />
         </Corps>
       </Page>

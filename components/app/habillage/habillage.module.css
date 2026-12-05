@@ -939,4 +939,11 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 .exLegende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-sur); color: var(--gris); }
 .exLegende span { display: inline-flex; align-items: center; gap: 5px; }
 .exLegende i { display: block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+/* La saison d'exemple, sous un calendrier vide : les vraies lignes du fil, sous leur titre. */
+.exSaison { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.exSaison > .titreS, .exSaison > .note { margin-left: 16px; margin-right: 16px; }
+.corps > .exSaison > .titreS, .corps > .exSaison > .note { margin-left: 0; margin-right: 0; }
+.corps > .exSaison > .fil { padding: 0 0 8px; }
+.corps > .exSaison > .fil::before { left: 57px; }
+@media (min-width: 1024px) { .calCols > .exSaison { grid-column: 1; grid-row: 2; } .calCols > .exSaison > .titreS, .calCols > .exSaison > .note { margin-left: 0; margin-right: 0; } }
 @media (min-width: 1024px) { .exemples { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; } }

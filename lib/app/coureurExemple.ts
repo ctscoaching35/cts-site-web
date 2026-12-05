@@ -53,6 +53,7 @@ export function moisExemple(jour: string) {
   const jours = new Date(Date.UTC(premier.getUTCFullYear(), premier.getUTCMonth() + 1, 0, 12)).getUTCDate();
   const dimanche = 7 - vides;
   return {
+    mois: premier.toISOString().slice(0, 7),
     titre: new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(premier),
     cases: [...Array.from({ length: vides }, () => null), ...Array.from({ length: jours }, (_, i) => i + 1)] as (number | null)[],
     preparation: { jour: dimanche + 7, ...PREPARATION_EXEMPLE },

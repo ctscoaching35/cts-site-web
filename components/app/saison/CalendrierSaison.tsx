@@ -21,8 +21,9 @@ import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCo
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
 import {
   aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
-  passees, prochainePrincipale, resumeAVenir, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
+  passees, prochainePrincipale, resumeAVenir, silhouette, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
+import { moisExemple, profilDeCourseExemple } from '@/lib/app/coureurExemple';
 
 const TYPES: Record<string, string> = NOM_CLASSE;
 
@@ -109,6 +110,8 @@ export default function CalendrierSaison(p: Props) {
   const nbCourues = courues(courses, jour).length;
   const princ = prochainePrincipale(courses, jour);
   const ouverte = page ? courses.find((c) => c.cle === page) ?? null : null;
+  // Le calendrier d'un compte gratuit sans aucune course : prêt à remplir, avec l'exemple de ce qu'il donne.
+  const vide = !coache && courses.length === 0;
 
   async function envoyer(geste: () => Promise<EtatSaison>): Promise<boolean> {
     if (demonstration) return true;
@@ -216,10 +219,17 @@ export default function CalendrierSaison(p: Props) {
           dernierMois = mois;
           return <div key={c.cle}>{titre && <p className={s.moisT}>{mois}</p>}{ligne(c)}</div>;
         })}
-        {disponible && (
+        {/* Retouche 3 du coach (05/12/2026) : un calendrier vide est prêt à remplir, les mois qui viennent chacun avec sa case ; dessous, un exemple. */}
+        {disponible && (vide ? moisQuiViennent(jour).map((mois) => (
+          <div key={mois}>
+            <p className={s.moisT}>{mois}</p>
+            <button type="button" className={clsx(s.ajoutCarte, s.press)} onClick={() => setAjoutVisible(true)}><Ic p="plus" />Ajouter une course</button>
+          </div>
+        )) : (
           <button type="button" className={clsx(s.ajoutCarte, s.press)} onClick={() => setAjoutVisible(true)}><Ic p="plus" />Ajouter une course</button>
-        )}
+        ))}
       </div>
+      {vide && <SaisonExemple jour={jour} />}
 
       <div className={s.calCote}>
       <div className={s.seulOrdi}>
@@ -248,6 +258,35 @@ export default function CalendrierSaison(p: Props) {
 
       {ajoutVisible && <Panneau titre="Ajouter une course" fermer={() => setAjoutVisible(false)} sombre><Ajout coache={coache} jour={jour} ajouter={ajouter} /></Panneau>}
       {message}
+    </div>
+  );
+}
+
+// ─── L'exemple (retouche 3 du coach, 05/12/2026) ─────────────────────────
+// Le mois en cours et les deux suivants, en toutes lettres.
+const moisQuiViennent = (jour: string) => [0, 1, 2].map((n) => {
+  const d = new Date(Date.UTC(Number(jour.slice(0, 4)), Number(jour.slice(5, 7)) - 1 + n, 1, 12));
+  return formate(d.toISOString().slice(0, 10), { month: 'long', year: 'numeric' });
+});
+
+// Ce que donne un calendrier rempli : la saison du coureur inventé (lib/app/coureurExemple.ts), dessinée avec les vraies lignes du fil,
+// marquée « Exemple », sans rien de cliquable. Elle ne se montre qu'à qui n'a encore aucune course.
+export function SaisonExemple({ jour }: { jour: string }) {
+  const m = moisExemple(jour);
+  const course = (c: { jour: number; nom: string; km: number; dplus: number }): Course => (
+    { ...COURSE_VIDE, cle: `exemple-${c.jour}`, source: 'saisie', nom: c.nom, date: `${m.mois}-${String(c.jour).padStart(2, '0')}`, km: c.km, dplus: c.dplus });
+  const courses: Course[] = [
+    { ...course(m.preparation), etat: 'ouvertes' },
+    { ...course(m.objectif), principale: true, etat: 'dossard', profil: silhouette(profilDeCourseExemple()) },
+  ];
+  return (
+    <div className={s.exSaison}>
+      <TitreSection titre="Ce que ça donne" droite={<span className={s.jm}>Exemple</span>} />
+      <p className={s.note}>La saison d’un coureur inventé : une course de préparation, puis son objectif, avec son compte à rebours et où en est son inscription.</p>
+      <div className={s.fil} aria-hidden="true" inert>
+        <p className={s.moisT}>{m.titre}</p>
+        {courses.map((c) => <Ligne key={c.cle} c={c} jour={jour} reperes={false} ouvrir={() => {}} />)}
+      </div>
     </div>
   );
 }
