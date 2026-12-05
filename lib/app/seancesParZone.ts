@@ -64,7 +64,7 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, 
       ressenti: 'Un ou deux mots.',
       seances: [
         { terrain: 'Sur le plat', texte: `4 × 4 min, 2 min 30 de trot entre les blocs, ${vc_ms ? `${allure(vc_ms * 1.05)} à ${allure(vc_ms * 1.08)} au km, ` : ''}RPE 8.` },
-        { terrain: 'En côte', texte: '10 montées de 1 min, au RPE 8 seul ; la redescente au trot est ta récupération.' },
+        { terrain: 'En côte', texte: '8 montées de 1 min 30, au RPE 8 seul ; la redescente au trot est ta récupération.' },
       ],
       conseil: 'Vite mais relâché : le trot reste un vrai trot.',
     };
