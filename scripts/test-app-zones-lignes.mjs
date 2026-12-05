@@ -10,9 +10,9 @@ test('une ligne d’en-tête nomme les colonnes : zone, RPE, FC, allure', () => 
   assert.match(zones, /zonesTete[\s\S]*Zone[\s\S]*RPE[\s\S]*FC[\s\S]*Allure \/km/);
 });
 
-test('la note du seuil 2 passe sous la liste, plus dans une carte', () => {
-  assert.ok(!zones.includes("z.nom === 'Seuil 2'"));
-  assert.match(zones, /<\/ul>\s*<p className=\{s\.note\}><b>Seuil 2\.<\/b> \{NOTE_SEUIL2\}<\/p>/);
+test('plus de notes sous la liste des zones : chaque séance dit quel repère suivre', () => {
+  assert.ok(!zones.includes('NOTE_SEUIL2'));
+  assert.ok(!zones.includes('Les allures valent sur le plat'));
 });
 
 test('plus de zones sur deux colonnes sur ordinateur', () => {
@@ -23,16 +23,17 @@ test('plus de zones sur deux colonnes sur ordinateur', () => {
 // Exemples de séances par zone (validés par le coach le 05/12/2026).
 const seances = readFileSync('lib/app/seancesParZone.ts', 'utf8');
 
-test('chaque zone a ses exemples, plat puis côte, et ils s’affichent sous la zone', () => {
-  for (let i = 0; i <= 6; i++) assert.match(seances, new RegExp(`case ${i}: return`));
+test('un encart à part, une carte par zone avec ressenti, séances et conseil', () => {
+  for (let i = 0; i <= 5; i++) assert.match(seances, new RegExp(`case ${i}: return \\{`));
+  assert.match(seances, /default: return null/);
   assert.match(seances, /3 × 12 min, 2 min d’endurance entre les blocs/);
-  assert.match(seances, /6 montées de 3 min 30, RPE 7 seul/);
-  assert.match(seances, /Pas de séance à part : les strides sont dans l’endurance/);
-  assert.match(zones, /<summary>Exemples de séances<\/summary>/);
+  assert.match(seances, /6 montées de 3 min 30, au RPE 7 seul/);
+  assert.match(zones, /<h2>Une séance pour chaque zone<\/h2>/);
+  assert.ok(!zones.includes('<details'));
 });
 
 test('un repère inconnu est omis, rien des plans', () => {
-  assert.match(seances, /v\.allure\.connue \? `\$\{v\.allure\.texte\}, ` : ''/);
+  assert.match(seances, /v\.allure\.connue \? `\$\{v\.allure\.texte\} au km, ` : ''/);
   assert.match(seances, /v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm, ` : ''/);
   assert.ok(!/\bplans?\b|prix|achat/i.test(seances.replace(/^\s*(\*|\/\/).*$/gm, '')));
 });
