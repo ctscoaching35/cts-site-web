@@ -418,6 +418,7 @@
 .repere small { font-size: var(--t-sur); font-weight: 600; line-height: 1.3; color: var(--sur-indigo); overflow-wrap: anywhere; }
 .repere.am { border-style: dashed; border-color: var(--ambre); }
 .repere.am b { font-size: var(--t-texte); line-height: 1.6; color: var(--ambre); letter-spacing: 0; }
+.repere.ens b { font-size: var(--t-texte); line-height: 1.6; color: var(--sur-indigo-discret); letter-spacing: 0; }
 
 .zones { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .zone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; padding: 11px 14px; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--sauge); }

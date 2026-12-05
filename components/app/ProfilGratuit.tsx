@@ -158,7 +158,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       {reperes.map(([titre, valeur, unite, test]) => valeur ? (
         <div key={titre} className={s.repere}><span>{titre}</span><b>{valeur}</b><small>{unite}</small></div>
       ) : (
-        <button key={titre} type="button" onClick={ouvrir} className={clsx(s.repere, s.am, s.press)}><span>{titre}</span><b>à mesurer</b><small>{test} ›</small></button>
+        <button key={titre} type="button" onClick={ouvrir} className={clsx(s.repere, titre === 'Seuil 2' ? s.ens : s.am, s.press)}><span>{titre}</span><b>{titre === 'Seuil 2' ? 'ensuite' : 'à mesurer'}</b><small>{test} ›</small></button>
       ))}
     </div>
   );
@@ -180,7 +180,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       <Bandeau droite={coin}>
         <div className={s.styleC}>
           <span className={s.eyebrow}>Ta carte d’identité de coureur</span>
-          <h1>{!c ? 'À remplir en deux tests' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
+          <h1>{!c ? 'Trois repères, deux tests' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
           {coureur && (
             <>
               <div className={s.curseur} role="img" aria-label={`Entre rapide et endurant, tu es ${coureur.nom.toLowerCase()}`}>
@@ -193,7 +193,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </>
           )}
           <p>
-            {!c ? 'Deux tests de terrain, sur le plat, sans laboratoire. Ils donnent tes repères, tes zones et ton style de coureur.'
+            {!c ? 'Deux tests de terrain, sur le plat, sans laboratoire, puis ta FC au seuil 2 relevée en séance.'
               : coureur ? coureur.texte : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
           </p>
           {cartes}
