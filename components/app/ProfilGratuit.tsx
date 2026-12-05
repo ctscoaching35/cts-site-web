@@ -11,6 +11,7 @@ import {
   type Calcul, type Saisie, type TestsGratuits,
 } from '@/lib/app/profilGratuit';
 import { allure, profilCoureur } from '@/lib/app/zones';
+import { profilExemple } from '@/lib/app/coureurExemple';
 import { AllerPlusLoin } from './AllerPlusLoin';
 import { lienDuTest, pageDuTest, type PageTest, type SlugTest } from '@/lib/app/pagesDesTests';
 import s from './habillage/habillage.module.css';
@@ -263,6 +264,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </section>
             <div className={s.titreS}><h2>Les tests</h2></div>
             <section className={s.carte}>{listeDesTests}</section>
+            {/* Retouche 3 du coach (05/12/2026) : avant le premier test, les zones d'un coureur exemple ; dès qu'un test a une valeur, les siennes. */}
+            <Zones profil={profilExemple()} exemple />
             <Link href="/app/bibliotheque/zones" className={clsx(s.rang, s.press)}>
               <span className={clsx(s.rond, s.m)}><Ic p="livre" taille="m" /></span>
               <span className={s.txt}><span className={s.eyebrow}>Pour comprendre</span><b>Domaines et zones d’intensité</b><span>Les quatre domaines d’effort, et comment savoir dans lequel tu cours.</span></span>

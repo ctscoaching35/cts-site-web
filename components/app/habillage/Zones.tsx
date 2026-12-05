@@ -5,7 +5,7 @@
 import clsx from 'clsx';
 import s from './habillage.module.css';
 import { NOMS_DES_ZONES, ZONES_DU_PROFIL } from '@/lib/app/zonesDuProfil';
-import { decalageSeuil1, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
+import { decalageSeuil1, kmh, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
 import { NOTE_SEUIL2 } from '../ZonesEtStyle';
 
 export type ValeurDeZone = { texte: string; connue: boolean };
@@ -22,10 +22,18 @@ export function valeursDeZone(i: number, profil: Profil): { fc: ValeurDeZone; al
   };
 }
 
-export default function Zones({ profil }: { profil: Profil }) {
+// exemple : avant le premier test (retouche 3 du coach, 05/12/2026), les zones du coureur inventé de lib/app/coureurExemple.ts, affichées
+// comme les vraies et marquées « Exemple » ; une phrase dit de quels repères elles sortent, et qu'elles laissent la place aux siennes.
+export default function Zones({ profil, exemple = false }: { profil: Profil; exemple?: boolean }) {
   return (
     <>
-      <div className={s.titreS}><h2>Tes zones</h2><span className={s.mq}>tirées de tes tests</span></div>
+      <div className={s.titreS}><h2>Tes zones</h2>{exemple ? <span className={s.jm}>Exemple</span> : <span className={s.mq}>tirées de tes tests</span>}</div>
+      {exemple && profil.vc_ms !== null && (
+        <p className={s.note}>
+          Voici celles d’un coureur inventé : une vitesse critique de {kmh(profil.vc_ms)} km/h, {profil.fc_seuil1} bpm au seuil 1, {profil.fc_seuil2} bpm au seuil 2.
+          Les tiennes prennent leur place dès ton premier test.
+        </p>
+      )}
       <ul className={s.zones}>
         {NOMS_DES_ZONES.map((z, i) => {
           const v = valeursDeZone(i, profil);
