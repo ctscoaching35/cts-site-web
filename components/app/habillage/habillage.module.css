@@ -232,7 +232,7 @@
 .tuiles span { font-size: var(--t-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); }
 .tuiles b { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); line-height: 1.2; }
 .tuiles small { font-size: var(--t-micro); color: var(--gris); line-height: 1.3; }
-.encartCompte { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start; background: var(--sauge); }
+.carte.encartCompte { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: start; background: var(--sauge); }
 .encartCompte h3 { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
 .encartCompte p { margin-top: 4px; font-size: var(--t-detail); color: var(--gris); line-height: 1.45; }
 .encartCompte > a { grid-column: 1 / -1; }
