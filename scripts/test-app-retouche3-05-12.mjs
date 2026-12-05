@@ -4,6 +4,7 @@
  * elle voit ce que ça donne sur un coureur inventé, marqué « Exemple » ; son vrai rendu le remplace ensuite.
  *   1. l'accueil : un encart par pilier, avec ses zones, un mois de son calendrier et le profil de sa course.
  *   2. le profil : avant le premier test, les zones du coureur exemple, affichées comme les vraies ; les siennes ensuite.
+ *   3. le calendrier : vide, les mois qui viennent prêts à remplir, et la saison de l'exemple dessinée avec les vraies lignes.
  * Lecture des sources et calculs de l'app, sans réseau.
  *
  *   node --test scripts/test-app-retouche3-05-12.mjs
@@ -94,4 +95,22 @@ test('étape 2 : le profil sans test montre les zones de l’exemple, marquées 
   assert.match(zonesTsx, /Voici celles d’un coureur inventé : une vitesse critique de \{kmh\(profil\.vc_ms\)\} km\/h, \{profil\.fc_seuil1\} bpm au seuil 1, \{profil\.fc_seuil2\} bpm au seuil 2\./);
   assert.match(zonesTsx, /Les tiennes prennent leur place dès ton premier test\./);
   assert.doesNotMatch(zonesTsx, MOTS_DES_PLANS);
+});
+
+test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’exemple ; rempli, plus d’exemple', () => {
+  const cal = lire('components/app/saison/CalendrierSaison.tsx');
+  assert.match(cal, /const vide = !coache && courses\.length === 0;/, 'vide : un compte gratuit sans aucune course');
+  assert.match(cal, /\{vide && <SaisonExemple jour=\{jour\} \/>\}/, 'l’exemple ne se montre que vide');
+  assert.match(cal, /disponible && \(vide \? moisQuiViennent\(jour\)\.map\(/, 'les mois qui viennent, chacun avec sa case');
+  assert.match(cal, /const moisQuiViennent = \(jour: string\) => \[0, 1, 2\]\.map\(/);
+  const ex = cal.slice(cal.indexOf('export function SaisonExemple'), cal.indexOf('// ─── Une course sur le fil'));
+  assert.match(ex, /<TitreSection titre="Ce que ça donne" droite=\{<span className=\{s\.jm\}>Exemple<\/span>\} \/>/);
+  assert.match(ex, /<div className=\{s\.fil\} aria-hidden="true" inert>/, 'rien de cliquable dans l’exemple');
+  assert.match(ex, /<Ligne key=\{c\.cle\} c=\{c\}/, 'les vraies lignes du fil');
+  assert.match(ex, /moisExemple\(jour\)/);
+  assert.doesNotMatch(ex, MOTS_DES_PLANS);
+  assert.match(exemple.moisExemple('2026-12-05').mois, /^2027-01$/);
+  // Le visiteur, qui n'a pas encore de calendrier, voit le même exemple sous l'invitation à créer son compte.
+  const page = lire('app/app/courses/page.tsx');
+  assert.match(page, /<FormulaireMeConnecter calendrier suite="\/app\/courses" \/>\s*<SaisonExemple jour=\{jour\} \/>\s*<ListeVisiteur/);
 });
