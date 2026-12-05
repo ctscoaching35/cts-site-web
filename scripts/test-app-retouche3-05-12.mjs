@@ -5,6 +5,7 @@
  *   1. l'accueil : un encart par pilier, avec ses zones, un mois de son calendrier et le profil de sa course.
  *   2. le profil : avant le premier test, les zones du coureur exemple, affichées comme les vraies ; les siennes ensuite.
  *   3. le calendrier : vide, les mois qui viennent prêts à remplir, et la saison de l'exemple dessinée avec les vraies lignes.
+ *   4. la fiche de course : sous le formulaire, la trame de la fiche, chaque rubrique disant ce qui la remplit.
  * Lecture des sources et calculs de l'app, sans réseau.
  *
  *   node --test scripts/test-app-retouche3-05-12.mjs
@@ -48,6 +49,9 @@ test('l’exemple : sa course fait 18 km et 540 m de dénivelé, son mois porte 
   assert.equal(Math.round(dplus), exemple.COURSE_EXEMPLE.dplus);
   assert.equal(pts.altitude_m.at(-1), pts.altitude_m[0], 'une boucle : autant de descente que de montée');
   assert.equal(pts.plages.at(-1)[1], pts.km.length - 1);
+  const pentes = exemple.pentesExemple();
+  assert.equal(pentes.length, 5);
+  assert.equal(Math.round(pentes.reduce((a, x) => a + x[2], 0)), 100, 'la répartition des pentes couvre toute la distance');
   for (const [jour, titre] of [['2026-12-05', 'janvier 2027'], ['2027-01-31', 'février 2027'], ['2027-06-15', 'juillet 2027']]) {
     const m = exemple.moisExemple(jour);
     assert.equal(m.titre, titre, 'le mois qui vient');
@@ -104,7 +108,10 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   assert.match(cal, /disponible && \(vide \? moisQuiViennent\(jour\)\.map\(/, 'les mois qui viennent, chacun avec sa case');
   assert.match(cal, /const moisQuiViennent = \(jour: string\) => \[0, 1, 2\]\.map\(/);
   const ex = cal.slice(cal.indexOf('export function SaisonExemple'), cal.indexOf('// ─── Une course sur le fil'));
-  assert.match(ex, /<TitreSection titre="Ce que ça donne" droite=\{<span className=\{s\.jm\}>Exemple<\/span>\} \/>/);
+  assert.match(ex, /titre = 'Ce que ça donne'/);
+  assert.match(ex, /<TitreSection titre=\{titre\} droite=\{<span className=\{s\.jm\}>Exemple<\/span>\} \/>/);
+  assert.doesNotMatch(ex, /s\.ex[A-Z]/, 'les lignes du calendrier, sans style à elles');
+  assert.match(cal, /<div className=\{s\.sousFil\}>\s*\{vide && <SaisonExemple jour=\{jour\} \/>\}/, 'sous le fil sur téléphone, dans la colonne sur ordinateur');
   assert.match(ex, /<div className=\{s\.fil\} aria-hidden="true" inert>/, 'rien de cliquable dans l’exemple');
   assert.match(ex, /<Ligne key=\{c\.cle\} c=\{c\}/, 'les vraies lignes du fil');
   assert.match(ex, /moisExemple\(jour\)/);
@@ -113,4 +120,25 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   // Le visiteur, qui n'a pas encore de calendrier, voit le même exemple sous l'invitation à créer son compte.
   const page = lire('app/app/courses/page.tsx');
   assert.match(page, /<FormulaireMeConnecter calendrier suite="\/app\/courses" \/>\s*<SaisonExemple jour=\{jour\} \/>\s*<ListeVisiteur/);
+});
+
+test('étape 4 : « Une nouvelle course » montre la trame de la fiche, chaque rubrique cochée dès que sa valeur est entrée', () => {
+  const f = lire('components/app/courses/FormulaireCourse.tsx');
+  const trame = f.slice(f.indexOf('<TitreSection titre="Ce que ta fiche contient" />'), f.indexOf('// Une rubrique de la trame'));
+  for (const [no, [titre, prete]] of [
+    ['Le profil de la course et ses pentes', 'Boolean(fichier)'],
+    ['Le type de ta course', 'Boolean(fichier) || Boolean(saisie.distance.trim() && saisie.dplus.trim())'],
+    ['Ton effort le jour J', 'Boolean(saisie.temps.trim())'],
+    ['Tes FC et tes allures', 'Boolean(reperes)'],
+    ['Ta nutrition en course', 'false'],
+  ].entries()) assert.ok(trame.includes(`<Rubrique no={${no + 1}} prete={${prete}} titre="${titre}"`), titre);
+  for (const entree of ['Avec sa trace GPX', 'sa distance et son D+', 'Avec ton temps visé', 'Avec tes tests', 'avec son calculateur'])
+    assert.ok(trame.includes(entree), `ce qu’il faut entrer : ${entree}`);
+  assert.match(trame, /<BlocSauge titre="Le profil d’une course" droite=\{<MarqueExemple \/>\}><CourseExemple \/><\/BlocSauge>/);
+  assert.doesNotMatch(trame, MOTS_DES_PLANS);
+  assert.match(f, /<span className=\{s\.rondP\}>\{prete \? <Ic p="coche" taille="m" \/> : no\}<\/span>/, 'le numéro, puis la coche');
+  assert.ok(!f.includes('s.vide'), 'pas de cercle ambre en pointillé (famille 1)');
+  // La trame ne se montre que sur la page d'une nouvelle course, pas dans le formulaire posé sur la page d'une course du calendrier.
+  assert.ok(f.indexOf('if (depart) {') < f.indexOf('Ce que ta fiche contient'));
+  assert.equal(f.split('Ce que ta fiche contient').length - 1, 1);
 });
