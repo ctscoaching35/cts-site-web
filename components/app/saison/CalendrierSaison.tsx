@@ -229,7 +229,6 @@ export default function CalendrierSaison(p: Props) {
           <button type="button" className={clsx(s.ajoutCarte, s.press)} onClick={() => setAjoutVisible(true)}><Ic p="plus" />Ajouter une course</button>
         ))}
       </div>
-      {vide && <SaisonExemple jour={jour} />}
 
       <div className={s.calCote}>
       <div className={s.seulOrdi}>
@@ -239,6 +238,7 @@ export default function CalendrierSaison(p: Props) {
         )}
       </div>
       <div className={s.sousFil}>
+        {vide && <SaisonExemple jour={jour} />}
         {p.sansDate?.map((d) => (
           <Link key={d.id} href={`/app/courses/${d.id}`} className={s.rang}>
             <span className={s.txt}><b>{d.nom}</b><span>Fiche de course, sans date</span></span><Ic p="chevron" />
@@ -270,8 +270,8 @@ const moisQuiViennent = (jour: string) => [0, 1, 2].map((n) => {
 });
 
 // Ce que donne un calendrier rempli : la saison du coureur inventé (lib/app/coureurExemple.ts), dessinée avec les vraies lignes du fil,
-// marquée « Exemple », sans rien de cliquable. Elle ne se montre qu'à qui n'a encore aucune course.
-export function SaisonExemple({ jour }: { jour: string }) {
+// marquée « Exemple », sans rien de cliquable, sans aucun style à elle. Elle ne se montre qu'à qui n'a encore aucune course.
+export function SaisonExemple({ jour, titre = 'Ce que ça donne' }: { jour: string; titre?: string }) {
   const m = moisExemple(jour);
   const course = (c: { jour: number; nom: string; km: number; dplus: number }): Course => (
     { ...COURSE_VIDE, cle: `exemple-${c.jour}`, source: 'saisie', nom: c.nom, date: `${m.mois}-${String(c.jour).padStart(2, '0')}`, km: c.km, dplus: c.dplus });
@@ -280,14 +280,14 @@ export function SaisonExemple({ jour }: { jour: string }) {
     { ...course(m.objectif), principale: true, etat: 'dossard', profil: silhouette(profilDeCourseExemple()) },
   ];
   return (
-    <div className={s.exSaison}>
-      <TitreSection titre="Ce que ça donne" droite={<span className={s.jm}>Exemple</span>} />
+    <>
+      <TitreSection titre={titre} droite={<span className={s.jm}>Exemple</span>} />
       <p className={s.note}>La saison d’un coureur inventé : une course de préparation, puis son objectif, avec son compte à rebours et où en est son inscription.</p>
       <div className={s.fil} aria-hidden="true" inert>
         <p className={s.moisT}>{m.titre}</p>
         {courses.map((c) => <Ligne key={c.cle} c={c} jour={jour} reperes={false} ouvrir={() => {}} />)}
       </div>
-    </div>
+    </>
   );
 }
 

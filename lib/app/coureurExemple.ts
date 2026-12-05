@@ -44,6 +44,15 @@ export function profilDeCourseExemple() {
   return { pas_km: PAS_EXEMPLE, km, altitude_m, plages, secteurs: null };
 }
 
+// La répartition de ses pentes, en part de la distance, de la descente raide à la montée raide (le format que dessine RepartitionPentes).
+const LIBELLES_PENTE: [cle: string, libelle: string][] = [
+  ['descente_raide', 'Descente raide'], ['descente', 'Descente'], ['vallonne', 'Vallonné'], ['montee', 'Montée'], ['montee_raide', 'Montée raide'],
+];
+export function pentesExemple(): [string, string, number][] {
+  const total = SECTEURS_EXEMPLE.reduce((a, [km]) => a + km, 0);
+  return LIBELLES_PENTE.map(([cle, libelle]) => [cle, libelle, (SECTEURS_EXEMPLE.filter((x) => x[2] === cle).reduce((a, [km]) => a + km, 0) / total) * 100]);
+}
+
 // Son calendrier : le mois qui suit « jour » (AAAA-MM-JJ), semaine du lundi au dimanche, avec deux courses, une de préparation le
 // deuxième dimanche et son objectif le quatrième. cases : les jours du mois, précédés des cases vides de la première semaine.
 export function moisExemple(jour: string) {

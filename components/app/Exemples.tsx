@@ -1,14 +1,15 @@
 /**
  * Les rendus du coureur « Exemple » (retouche 3 du coach, 05/12/2026) : ce que la personne obtient une fois ses tests faits, ses
  * courses entrées, sa fiche créée. Toujours marqués « Exemple », toujours remplacés par son vrai rendu dès qu'il existe. Les chiffres
- * viennent de lib/app/coureurExemple.ts, donc des calculs de l'app.
+ * viennent de lib/app/coureurExemple.ts, donc des calculs de l'app. Dessinés avec les codes de la trame (ses jetons, ses cartes, ses
+ * blocs sauge, sa pastille) : sur les pages, les exemples sont les composants mêmes de l'app (<Zones exemple>, <SaisonExemple>).
  */
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
 import ProfilCourse from './ProfilCourse';
+import RepartitionPentes from './RepartitionPentes';
 import { valeursDeZone } from './habillage/Zones';
-import { COULEURS_PENTE } from '@/lib/app/charte';
-import { COURSE_EXEMPLE, moisExemple, profilDeCourseExemple, profilExemple } from '@/lib/app/coureurExemple';
+import { COURSE_EXEMPLE, moisExemple, pentesExemple, profilDeCourseExemple, profilExemple } from '@/lib/app/coureurExemple';
 import { NOMS_DES_ZONES } from '@/lib/app/zonesDuProfil';
 
 // La marque de tout rendu d'exemple : la pastille menthe.
@@ -57,17 +58,13 @@ export function MoisExemple({ jour }: { jour: string }) {
   );
 }
 
-const LEGENDE = [['montee_raide', 'montée raide'], ['montee', 'montée'], ['vallonne', 'vallonné'], ['descente', 'descente'], ['descente_raide', 'descente raide']] as const;
-
-// Le profil de sa course, coloré par pente, et ses trois chiffres.
+// Sa course : ses chiffres, son profil coloré par pente et la répartition de ses pentes, dessinés par les composants de la fiche.
 export function CourseExemple() {
   return (
     <div className={s.exCourse}>
       <p className={s.exMoisT}>{COURSE_EXEMPLE.nom} · {mesure(COURSE_EXEMPLE)} · {COURSE_EXEMPLE.temps} visées</p>
       <ProfilCourse points={profilDeCourseExemple()} />
-      <p className={s.exLegende} aria-hidden="true">
-        {LEGENDE.map(([cle, libelle]) => <span key={cle}><i style={{ background: COULEURS_PENTE[cle] }} />{libelle}</span>)}
-      </p>
+      <RepartitionPentes pentes={pentesExemple()} />
     </div>
   );
 }

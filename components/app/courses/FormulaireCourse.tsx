@@ -16,6 +16,7 @@ import { Ic } from '../habillage/Pieces';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 import { BlocSauge, TitreSection } from '../habillage/Briques';
+import { CourseExemple, MarqueExemple } from '../Exemples';
 
 // La nouvelle course (maquette « Course » validée le 16/11/2026) : sa trace GPX, ou sa distance et son D+ ; sa date ; le temps visé.
 // Le navigateur appelle le moteur directement (la trace peut dépasser les 4,5 Mo que le serveur du site relaie ; le moteur ne
@@ -198,7 +199,36 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
           {blocReperes}
           {fin}
         </form>
+        {/* Retouche 3 du coach (05/12/2026) : la trame de la fiche, rubrique par rubrique, avec ce qu'il faut entrer pour la remplir ;
+            chaque rubrique se coche dès que sa valeur est là. Dessous, le profil d'une course d'exemple. */}
+        <TitreSection titre="Ce que ta fiche contient" />
+        <section className={s.carte}>
+          <p className={s.cP}>Sa trame, rubrique par rubrique : chacune se remplit avec ce que tu entres ici.</p>
+          <ul className={s.points}>
+            <Rubrique no={1} prete={Boolean(fichier)} titre="Le profil de la course et ses pentes"
+              texte="Avec sa trace GPX : l’altitude au fil des kilomètres, chaque portion colorée selon sa pente." />
+            <Rubrique no={2} prete={Boolean(fichier) || Boolean(saisie.distance.trim() && saisie.dplus.trim())} titre="Le type de ta course"
+              texte="Avec sa trace, ou sa distance et son D+ : son dénivelé par kilomètre, et ce qu’elle demande à ton corps." />
+            <Rubrique no={3} prete={Boolean(saisie.temps.trim())} titre="Ton effort le jour J"
+              texte="Avec ton temps visé : l’effort à tenir selon le terrain, sur le plat, en côte et en descente." />
+            <Rubrique no={4} prete={Boolean(reperes)} titre="Tes FC et tes allures"
+              texte="Avec tes tests : tes zones dans la fiche. Sans test, elle se lit sans tes FC ni tes allures." />
+            <Rubrique no={5} prete={false} titre="Ta nutrition en course"
+              texte="Une fois la fiche créée, avec son calculateur : glucides, boisson, sodium et caféine, heure par heure." />
+          </ul>
+          <BlocSauge titre="Le profil d’une course" droite={<MarqueExemple />}><CourseExemple /></BlocSauge>
+        </section>
       </Corps>
     </Page>
+  );
+}
+
+// Une rubrique de la trame de la fiche : son numéro, puis la coche dès que ce qui la remplit est entré.
+function Rubrique({ no, prete, titre, texte }: { no: number; prete: boolean; titre: string; texte: string }) {
+  return (
+    <li>
+      <span className={s.rondP}>{prete ? <Ic p="coche" taille="m" /> : no}</span>
+      <div><b>{titre}</b><span className={s.t}>{texte}</span></div>
+    </li>
   );
 }

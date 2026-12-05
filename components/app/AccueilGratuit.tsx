@@ -14,6 +14,7 @@ import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 // inscriptions, qui ne sont pas codés.
 // Retouche 3 du coach (05/12/2026, « donner envie ») : sous les quatre portes, un encart par pilier montre ce qu'on obtient, sur un
 // coureur inventé et marqué « Exemple » (components/app/Exemples.tsx) : ses zones, un mois de son calendrier, le profil de sa course.
+// De nouveaux blocs, dessinés avec les codes de la trame (précision du coach du 05/12) : cartes, blocs sauge, pastille, jetons.
 // La bibliothèque garde sa vitrine de vraies fiches, le coaching individualisé sa bande de fin.
 export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
   const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
