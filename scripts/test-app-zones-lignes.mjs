@@ -19,3 +19,20 @@ test('plus de zones sur deux colonnes sur ordinateur', () => {
   assert.ok(!/\.zones \{ display: grid; grid-template-columns: repeat\(2/.test(css));
   assert.match(css, /\.zonesTete \{ display: none; \}/);
 });
+
+// Exemples de séances par zone (validés par le coach le 05/12/2026).
+const seances = readFileSync('lib/app/seancesParZone.ts', 'utf8');
+
+test('chaque zone a ses exemples, plat puis côte, et ils s’affichent sous la zone', () => {
+  for (let i = 0; i <= 6; i++) assert.match(seances, new RegExp(`case ${i}: return`));
+  assert.match(seances, /3 × 12 min, 2 min d’endurance entre les blocs/);
+  assert.match(seances, /6 montées de 3 min 30, RPE 7 seul/);
+  assert.match(seances, /Pas de séance à part : les strides sont dans l’endurance/);
+  assert.match(zones, /<summary>Exemples de séances<\/summary>/);
+});
+
+test('un repère inconnu est omis, rien des plans', () => {
+  assert.match(seances, /v\.allure\.connue \? `\$\{v\.allure\.texte\}, ` : ''/);
+  assert.match(seances, /v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm, ` : ''/);
+  assert.ok(!/\bplans?\b|prix|achat/i.test(seances.replace(/^\s*(\*|\/\/).*$/gm, '')));
+});
