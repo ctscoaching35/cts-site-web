@@ -34,3 +34,14 @@ test('retouche 1 : la case Seuil 2 vide dit « ensuite », sans le pointillé am
     assert.doesNotMatch(l, /#[0-9a-f]{3,6}\b|rgba?\(/i, 'que des jetons');
   }
 });
+
+test('retouche 4 : sur grand écran, la montagne de fond de l’accueil va jusqu’au bord droit, sans coin carré', () => {
+  const accueil = lire('components/app/AccueilGratuit.tsx');
+  assert.doesNotMatch(accueil, /90-8v146z/, 'la montagne ne s’arrête plus net au bord du dessin');
+  assert.match(accueil, /fill="#FFFFFF" fillOpacity="\.06"/);
+  const fond = accueil.match(/<path d="(M118 190[^"]*)" fill="#FFFFFF" fillOpacity="\.06"/)[1];
+  assert.match(fond, /H1200V190z$/, 'elle déborde à droite comme le tracé (H1200), le bandeau la coupe à son bord');
+  const css = lire('components/app/habillage/habillage.module.css');
+  assert.match(css, /\.cime \{[^}]*overflow: visible/);
+  assert.match(css, /\.bandeau \{[^}]*overflow: hidden/);
+});
