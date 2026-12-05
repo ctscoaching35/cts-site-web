@@ -12,9 +12,11 @@ import {
 } from '@/lib/app/profilGratuit';
 import { allure, profilCoureur } from '@/lib/app/zones';
 import { AllerPlusLoin } from './AllerPlusLoin';
+import { lienDuTest, pageDuTest, type PageTest, type SlugTest } from '@/lib/app/pagesDesTests';
 import s from './habillage/habillage.module.css';
 import { Ic } from './habillage/Pieces';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
+import { Carte, TitreSection } from './habillage/Briques';
 import Zones from './habillage/Zones';
 
 // Le profil de l'app gratuite (maquette « Profil » validée le 16/11/2026, textes mot pour mot) : les
@@ -26,9 +28,11 @@ import Zones from './habillage/Zones';
 
 export const CONSENTEMENT_FC = 'J’accepte que City to Summit garde ces valeurs dans mon compte, seulement pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 
-export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvrirTest, email, planOuvert = false }: {
+// test : la page d'un seul test (/app/profil/test/<slug>, retouche du coach du 05/12/2026), son protocole détaillé tiré des
+// fiches (lib/app/pagesDesTests.ts) et, en bas, la saisie de son résultat ; une fois enregistré, retour au profil.
+export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvrirTest, email, planOuvert = false, test }: {
   compte: boolean; gardee: { tests: TestsGratuits } | null; consentementDonne: boolean; ouvrirTest: boolean;
-  email?: string; planOuvert?: boolean;
+  email?: string; planOuvert?: boolean; test?: SlugTest;
 }) {
   const router = useRouter();
   const depart: Saisie = gardee ? saisieDepuis(gardee.tests) : SAISIE_VIDE;
@@ -72,6 +76,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       setStatut(r.message);
       router.refresh();
     } else garderBrouillon(saisie);
+    if (test) { router.push('/app/profil'); return; }
     setCalcul(c);
     setEtape('resultat');
   }
@@ -79,6 +84,85 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   useEffect(() => { window.scrollTo(0, 0); }, [etape]);
 
   const coin = <CoinGratuit cas={compte ? 'gratuit' : 'visiteur'} email={email} />;
+  const saisieVc = (
+        <section className={s.carte}>
+          <Numero n="01" titre="La vitesse critique" />
+          <p className={s.cP}>
+            Sur le plat, le même jour : <strong>3 minutes à fond</strong>, 30 minutes de récupération, puis <strong>12 minutes à fond</strong>. Note la distance de chaque effort. D’autres durées marchent : chaque effort de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.
+          </p>
+          <div className={s.deux}>
+            <Champ id="e1t" titre="Effort 1 · min" valeur={saisie.e1t} onChange={champ('e1t')} placeholder="3" />
+            <Champ id="e1d" titre="Distance · m" valeur={saisie.e1d} onChange={champ('e1d')} placeholder="1020" />
+            <Champ id="e2t" titre="Effort 2 · min" valeur={saisie.e2t} onChange={champ('e2t')} placeholder="12" />
+            <Champ id="e2d" titre="Distance · m" valeur={saisie.e2d} onChange={champ('e2d')} placeholder="3480" />
+          </div>
+          <p className={s.aide}>Ce test montre ton style de coureur, ramené à un test de référence.</p>
+        </section>
+  );
+  const saisieParole = (
+        <section className={s.carte}>
+          <Numero n="02" titre="Le test de la parole" />
+          <p className={s.cP}>
+            Des paliers de 3 minutes sur le plat, de plus en plus rapides. Les 30 dernières secondes de chaque palier, compte à voix haute de 1 à 30. Au premier palier où ta respiration te coupe, note ta FC et ton allure : c’est ton seuil 1.
+          </p>
+          <div className={s.deux}>
+            <Champ id="fc1" titre="FC au palier · bpm" valeur={saisie.fc1} onChange={champ('fc1')} placeholder="152" />
+            <Champ id="al1" titre="Allure · min/km" valeur={saisie.al1} onChange={champ('al1')} placeholder="4:30" inputMode="text" />
+          </div>
+        </section>
+  );
+  const saisieFc2 = (
+        <section className={s.carte}>
+          <Numero n="03" titre="Ta FC au seuil 2" />
+          <p className={s.cP}>
+            Une fois ta vitesse critique connue, sur le plat : 15 min d’échauffement, puis 2 blocs de 10 minutes à 95 % de ta vitesse critique. Note ta FC en fin de second bloc.
+          </p>
+          <Champ id="fc2" titre="FC en fin de bloc · bpm" valeur={saisie.fc2} onChange={champ('fc2')} placeholder="facultatif" />
+        </section>
+  );
+  const basDuFormulaire = (
+    <>
+          {compte && !consentementDonne && aDesFc(saisie) && (
+            <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
+              <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>{CONSENTEMENT_FC}</span>
+            </label>
+          )}
+          {erreur && <p role="alert" className={s.err}>{erreur}</p>}
+          <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>Calculer mes zones</button>
+          <p className={s.aide}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
+    </>
+  );
+
+  const page = test ? pageDuTest(test) : undefined;
+  if (page) {
+    const vcConnue = Boolean(calcul?.ok && calcul.profil.vc_ms != null) || [saisie.e1t, saisie.e1d, saisie.e2t, saisie.e2d].every((v) => v.trim() !== '');
+    return (
+      <Page className={s.etroite}>
+        <Bandeau retour={{ href: '/app/profil', libelle: 'Retour à mon profil' }}>
+          <Titre surtitre={`Test ${page.no} · ta carte d’identité de coureur`} titre={page.titre}>
+            <p>{page.accroche}</p>
+          </Titre>
+        </Bandeau>
+        <Corps>
+          <DetailDuTest page={page} vcMs={calcul?.ok ? calcul.profil.vc_ms : null} />
+          <TitreSection titre="Ton résultat" />
+          {page.slug === 'fc-seuil-2' && !vcConnue ? (
+            <Carte>
+              <p className={s.cP}>Cette séance se cale sur ta vitesse critique : fais d’abord le test 01.</p>
+              <Link href={lienDuTest('vitesse-critique')} className={clsx(s.btn, s.press)}>Le test 01</Link>
+            </Carte>
+          ) : (
+            <form onSubmit={valider} className="flex flex-col gap-3.5">
+              {page.slug === 'vitesse-critique' ? saisieVc : page.slug === 'parole' ? saisieParole : saisieFc2}
+              {basDuFormulaire}
+            </form>
+          )}
+          <p className={s.note}><Link href={`/app/bibliotheque/${page.fiche}`}>La fiche complète ›</Link></p>
+        </Corps>
+      </Page>
+    );
+  }
   if (etape === 'test') {
     return (
       <Page className={s.etroite}>
@@ -95,48 +179,13 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
         </header>
         <Corps>
           <form onSubmit={valider} className="flex flex-col gap-3.5">
-            <section className={s.carte}>
-              <Numero n="01" titre="La vitesse critique" />
-              <p className={s.cP}>
-                Sur le plat, le même jour : <strong>3 minutes à fond</strong>, 30 minutes de récupération, puis <strong>12 minutes à fond</strong>. Note la distance de chaque effort. D’autres durées marchent : chaque effort de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.
-              </p>
-              <div className={s.deux}>
-                <Champ id="e1t" titre="Effort 1 · min" valeur={saisie.e1t} onChange={champ('e1t')} placeholder="3" />
-                <Champ id="e1d" titre="Distance · m" valeur={saisie.e1d} onChange={champ('e1d')} placeholder="1020" />
-                <Champ id="e2t" titre="Effort 2 · min" valeur={saisie.e2t} onChange={champ('e2t')} placeholder="12" />
-                <Champ id="e2d" titre="Distance · m" valeur={saisie.e2d} onChange={champ('e2d')} placeholder="3480" />
-              </div>
-              <p className={s.aide}>Ce test montre ton style de coureur, ramené à un test de référence.</p>
-            </section>
+            {saisieVc}
 
-            <section className={s.carte}>
-              <Numero n="02" titre="Le test de la parole" />
-              <p className={s.cP}>
-                Des paliers de 3 minutes sur le plat, de plus en plus rapides. Les 30 dernières secondes de chaque palier, compte à voix haute de 1 à 30. Au premier palier où ta respiration te coupe, note ta FC et ton allure : c’est ton seuil 1.
-              </p>
-              <div className={s.deux}>
-                <Champ id="fc1" titre="FC au palier · bpm" valeur={saisie.fc1} onChange={champ('fc1')} placeholder="152" />
-                <Champ id="al1" titre="Allure · min/km" valeur={saisie.al1} onChange={champ('al1')} placeholder="4:30" inputMode="text" />
-              </div>
-            </section>
+            {saisieParole}
 
-            <section className={s.carte}>
-              <Numero n="03" titre="Ta FC au seuil 2" />
-              <p className={s.cP}>
-                Une fois ta vitesse critique connue, sur le plat : 15 min d’échauffement, puis 2 blocs de 10 minutes à 95 % de ta vitesse critique. Note ta FC en fin de second bloc.
-              </p>
-              <Champ id="fc2" titre="FC en fin de bloc · bpm" valeur={saisie.fc2} onChange={champ('fc2')} placeholder="facultatif" />
-            </section>
+            {saisieFc2}
 
-            {compte && !consentementDonne && aDesFc(saisie) && (
-              <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-                <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                <span>{CONSENTEMENT_FC}</span>
-              </label>
-            )}
-            {erreur && <p role="alert" className={s.err}>{erreur}</p>}
-            <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>Calculer mes zones</button>
-            <p className={s.aide}>Ces repères informent, ils ne remplacent pas un avis médical personnalisé.</p>
+            {basDuFormulaire}
           </form>
         </Corps>
       </Page>
@@ -148,25 +197,25 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const coureur = profil ? profilCoureur(profil) : null;
   const conseils = coureur && coureur.coefficient < 0.9 ? CONSEILS_GRATUITS.rapide : CONSEILS_GRATUITS.endurant;
   const tests = c?.tests ?? {};
-  const reperes: [string, string | null, string, string][] = [
-    ['Seuil 1', profil?.fc_seuil1 != null ? String(profil.fc_seuil1) : null, 'bpm · test de la parole', 'test de la parole'],
-    ['Vitesse critique', profil?.vc_ms != null ? allure(profil.vc_ms) : null, 'min/km · ton seuil 2 en allure', '3 et 12 minutes'],
-    ['Seuil 2', profil?.fc_seuil2 != null ? String(profil.fc_seuil2) : null, 'bpm · mesurée en séance', 'en séance, sur le plat'],
+  const reperes: [string, string | null, string, string, SlugTest][] = [
+    ['Seuil 1', profil?.fc_seuil1 != null ? String(profil.fc_seuil1) : null, 'bpm · test de la parole', 'test de la parole', 'parole'],
+    ['Vitesse critique', profil?.vc_ms != null ? allure(profil.vc_ms) : null, 'min/km · ton seuil 2 en allure', '3 et 12 minutes', 'vitesse-critique'],
+    ['Seuil 2', profil?.fc_seuil2 != null ? String(profil.fc_seuil2) : null, 'bpm · mesurée en séance', 'en séance, sur le plat', 'fc-seuil-2'],
   ];
   const cartes = (
     <div className={s.reperes}>
-      {reperes.map(([titre, valeur, unite, test]) => valeur ? (
+      {reperes.map(([titre, valeur, unite, test, slug]) => valeur ? (
         <div key={titre} className={s.repere}><span>{titre}</span><b>{valeur}</b><small>{unite}</small></div>
       ) : (
-        <button key={titre} type="button" onClick={ouvrir} className={clsx(s.repere, titre === 'Seuil 2' ? s.ens : s.am, s.press)}><span>{titre}</span><b>{titre === 'Seuil 2' ? 'ensuite' : 'à mesurer'}</b><small>{test} ›</small></button>
+        <Link key={titre} href={lienDuTest(slug)} className={clsx(s.repere, titre === 'Seuil 2' ? s.ens : s.am, s.press)}><span>{titre}</span><b>{titre === 'Seuil 2' ? 'ensuite' : 'à mesurer'}</b><small>{test} ›</small></Link>
       ))}
     </div>
   );
   const listeDesTests = (
     <ul className={s.tests}>
-      <LigneTest no="01" titre="La vitesse critique" detail={profil?.vc_ms != null ? `${allure(profil.vc_ms)} /km` : '3 minutes puis 12 minutes à fond, sur le plat'} fait={profil?.vc_ms != null} etat="à faire" ouvrir={ouvrir} />
-      <LigneTest no="02" titre="Le test de la parole" detail={tests.parole ? `${tests.parole.fc_seuil1} bpm` : 'des paliers de 3 minutes : ton seuil 1'} fait={Boolean(tests.parole)} etat="à faire" ouvrir={ouvrir} />
-      <LigneTest no="03" titre="Ta FC au seuil 2" detail={tests.fc2 ? `${tests.fc2.fc_seuil2} bpm` : 'en séance, une fois le test 01 fait'} fait={Boolean(tests.fc2)} etat={profil?.vc_ms != null ? 'à mesurer' : 'ensuite'} ouvrir={ouvrir} />
+      <LigneTest no="01" titre="La vitesse critique" detail={profil?.vc_ms != null ? `${allure(profil.vc_ms)} /km` : '3 minutes puis 12 minutes à fond, sur le plat'} fait={profil?.vc_ms != null} etat="à faire" href={lienDuTest('vitesse-critique')} />
+      <LigneTest no="02" titre="Le test de la parole" detail={tests.parole ? `${tests.parole.fc_seuil1} bpm` : 'des paliers de 3 minutes : ton seuil 1'} fait={Boolean(tests.parole)} etat="à faire" href={lienDuTest('parole')} />
+      <LigneTest no="03" titre="Ta FC au seuil 2" detail={tests.fc2 ? `${tests.fc2.fc_seuil2} bpm` : 'en séance, une fois le test 01 fait'} fait={Boolean(tests.fc2)} etat={profil?.vc_ms != null ? 'à mesurer' : 'ensuite'} href={lienDuTest('fc-seuil-2')} />
     </ul>
   );
   const visiteur = !compte && aDesTests(tests) && (
@@ -283,14 +332,46 @@ function Champ({ id, titre, valeur, onChange, placeholder, inputMode = 'numeric'
   );
 }
 
-function LigneTest({ no, titre, detail, fait, etat, ouvrir }: { no: string; titre: string; detail: string; fait: boolean; etat: string; ouvrir: () => void }) {
+function LigneTest({ no, titre, detail, fait, etat, href }: { no: string; titre: string; detail: string; fait: boolean; etat: string; href: string }) {
   return (
     <li>
-      <button type="button" className={s.test} onClick={ouvrir}>
+      <Link href={href} className={clsx(s.test, s.press)}>
         <span className={s.no}>{no}</span>
         <span>{titre}<span className={s.d}>{detail}</span></span>
         {fait ? <span className={s.fait2}><Ic p="coche" taille="xs" />fait</span> : <span className={s.etatTest}>{etat}</span>}
-      </button>
+      </Link>
     </li>
+  );
+}
+
+// Le détail d'un test, rubrique par rubrique (lib/app/pagesDesTests.ts) : pourquoi, avec quoi, l'échauffement, le déroulé pas à pas
+// avec son exemple, ce qu'on relève, les erreurs, quand le refaire. vcMs : la vitesse critique connue, pour l'allure des blocs du test 03.
+function DetailDuTest({ page, vcMs }: { page: PageTest; vcMs: number | null }) {
+  const rubrique = (r: PageTest['avant'][number]) => (
+    <Carte key={r.titre} surtitre={r.titre}>
+      {r.points.map((p) => <p key={p} className={s.cP}>{p}</p>)}
+    </Carte>
+  );
+  return (
+    <>
+      {page.avant.map(rubrique)}
+      <TitreSection titre="Le déroulé" />
+      <Carte surtitre="L’échauffement"><p className={s.cP}>{page.echauffement}</p></Carte>
+      <Carte surtitre="Le test, pas à pas">
+        <ul className={s.points}>
+          {page.protocole.map((e, i) => (
+            <li key={e.quoi}>
+              <span className={s.rondP}>{i + 1}</span>
+              <div><b>{e.quoi}</b><span className={s.t}>{e.consigne}</span></div>
+            </li>
+          ))}
+        </ul>
+        {page.slug === 'fc-seuil-2' && vcMs != null && (
+          <p className={s.cP}>Pour toi, 95 % de ta vitesse critique : <strong>{allure(vcMs * 0.95)} /km</strong>.</p>
+        )}
+        <p className={s.aide}>Exemple : {page.exemple}</p>
+      </Carte>
+      {page.apres.map(rubrique)}
+    </>
   );
 }
