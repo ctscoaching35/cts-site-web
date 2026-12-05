@@ -221,6 +221,10 @@
 .fil { position: relative; padding: 14px 16px 28px; }
 .fil::before { content: ""; position: absolute; top: 0; bottom: 0; left: 73px; width: 2px; background: linear-gradient(180deg, #C9D6C6, #C9D6C6 calc(100% - 40px), rgba(201, 214, 198, 0)); }
 .fil > * { position: relative; }
+/* La carte seule de l'exemple (page Courses du visiteur) : sans le fil ni la date, la carte prend toute la largeur. */
+.filSeul { padding: 4px 0 0; }
+.filSeul::before, .fil.filSeul .etape > .jour, .fil.filSeul .etape > .noeud { display: none; }
+.filSeul .etape { grid-template-columns: 1fr; }
 .passeesBtn { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 72px; padding: 0 14px; border: 1px solid #CFDACB; border-radius: 999px; background: var(--creme); color: var(--indigo); font-size: var(--t-detail); font-weight: 700; }
 .passeesBtn .ic { transition: transform .3s var(--doux); }
 .passeesBtn[aria-expanded="true"] .ic { transform: rotate(180deg); }

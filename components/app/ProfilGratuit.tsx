@@ -305,7 +305,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   );
 }
 
-function Apport({ picto, titre, texte }: { picto: 'zones' | 'pouls' | 'fiche' | 'eclair'; titre: string; texte: string }) {
+export function Apport({ picto, titre, texte }: { picto: Parameters<typeof Ic>[0]['p']; titre: string; texte: string }) {
   return (
     <li>
       <span className={s.rondP}><Ic p={picto} taille="m" /></span>

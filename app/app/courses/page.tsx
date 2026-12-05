@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import CoursesPayant from '@/components/app/courses/CoursesPayant';
-import CalendrierSaison, { SaisonExemple } from '@/components/app/saison/CalendrierSaison';
-import FormulaireMeConnecter from '@/components/app/FormulaireMeConnecter';
+import CalendrierSaison from '@/components/app/saison/CalendrierSaison';
 import EnTeteApp, { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import s from '@/components/app/habillage/habillage.module.css';
 import { ListeVisiteur } from '@/components/app/courses/Visiteur';
+import { BlocCalendrier } from '@/components/app/courses/PresentationCourses';
 import { comptePayant, genreCourses, titreCourses } from '@/lib/app/accesCourses';
 import { lireAcces } from '@/lib/app/acces';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
@@ -77,14 +77,14 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
     return (
       <Page className={s.etroite}>
         <Bandeau droite={<CoinGratuit cas="visiteur" />}>
-          <Titre surtitre="Tes courses" titre="Mon calendrier de courses" >
-            <p>Une vue d’ensemble de ta saison, et où en sont tes inscriptions.</p>
+          <Titre surtitre="Tes courses" titre="Ta saison, course par course" >
+            <p>Ton calendrier, et la fiche de chaque course.</p>
           </Titre>
         </Bandeau>
         <Corps>
-          {/* Revu avec le coach le 05/12/2026 : ce que ça donne d'abord (la saison, la fiche), le compte ensuite, le coaching en dernier. */}
-          <SaisonExemple jour={jour} />
-          <ListeVisiteur planOuvert={await planOuvert()} compte={<FormulaireMeConnecter calendrier suite="/app/courses" />} />
+          {/* Revu avec le coach le 05/12/2026 : deux blocs, trois lignes, une image, un bouton ; le compte au moment d'enregistrer. */}
+          <BlocCalendrier jour={jour} />
+          <ListeVisiteur planOuvert={await planOuvert()} />
         </Corps>
       </Page>
     );

@@ -12,8 +12,7 @@ import { Carte } from '../Ui';
 import clsx from 'clsx';
 import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
-import { BlocSauge } from '../habillage/Briques';
-import { CourseExemple, MarqueExemple } from '../Exemples';
+import { BlocFiche, PHRASE_COMPTE } from './PresentationCourses';
 import { Bandeau, Corps, Page, Titre } from '../habillage/Bandeau';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from './ActionsDossier';
 import DossierCourse, { type FicheDeCourse } from './DossierCourse';
@@ -49,12 +48,12 @@ function useDossier() {
 
 // Sous l'invitation à créer son compte (lot 1) : la fiche de course de la visite, et le chemin pour en créer une.
 // La page Courses du visiteur, revue avec le coach le 05/12/2026 : d'abord l'exemple de saison (page), puis la fiche montrée par son
-// aperçu (CourseExemple, marqué « Exemple ») plutôt que par une phrase, puis le compte (`compte`), le coaching en dernier.
-export function ListeVisiteur({ planOuvert, compte = null }: { planOuvert: boolean; compte?: React.ReactNode }) {
+// trois lignes et son aperçu (components/app/courses/PresentationCourses.tsx), la phrase du compte, le coaching en dernier.
+export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
   const [dossier] = useDossier();
   return (
     <>
-      <div className={s.titreS}><h2>Comprendre ta course</h2></div>
+      <div className={s.titreS}><h2>Ta fiche de course</h2></div>
       {dossier ? (
         <>
           <Link href={`/app/courses/${ID_VISITEUR}`} className={clsx(s.rang, s.press)}>
@@ -67,16 +66,10 @@ export function ListeVisiteur({ planOuvert, compte = null }: { planOuvert: boole
             <Ic p="chevron" />
           </Link>
           <p className={s.note}>Sans compte, une seule course à la fois, le temps de cette visite : une nouvelle fiche remplace celle-ci.</p>
+          <Link href="/app/courses/nouvelle" className={clsx(s.btn, s.contour, s.press)}>Une nouvelle course</Link>
         </>
-      ) : dossier === null ? (
-        <section className={s.carte}>
-          <span className={s.cT}>Sa fiche<MarqueExemple /></span>
-          <BlocSauge><CourseExemple /></BlocSauge>
-          <p className={s.cP}>Importe sa trace GPX : son profil et ses pentes, l’effort à tenir dans tes zones, ta nutrition.</p>
-        </section>
-      ) : null}
-      <Link href="/app/courses/nouvelle" className={clsx(s.btn, dossier ? s.contour : null, s.press)}>{dossier ? 'Une nouvelle course' : 'Créer une fiche de course'}</Link>
-      {compte}
+      ) : dossier === null ? <BlocFiche /> : null}
+      <p className={s.note}>{PHRASE_COMPTE}{' '}<Link href="/app/me-connecter">Créer mon compte ›</Link></p>
       <AllerPlusLoin planOuvert={planOuvert} />
     </>
   );

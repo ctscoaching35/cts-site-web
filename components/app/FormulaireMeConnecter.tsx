@@ -181,7 +181,9 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
     {/* Le corps des pages (trame, §5) : une seule carte pour ce qui se fait, les deux accords en blocs sauge, le bouton vert au bout ;
         ce qui est gardé, dans sa section, en trois blocs sauge. */}
     <form onSubmit={demander} className={s.carte}>
-        {suite && <p className="text-t-texte font-semibold text-indigo leading-relaxed">Pour demander le coaching, ton adresse e-mail doit être vérifiée : c’est le rôle du code. Ta demande t’attend juste après.</p>}
+        {suite && <p className="text-t-texte font-semibold text-indigo leading-relaxed">{suite.startsWith('/app/courses')
+          ? 'Ton calendrier et tes fiches se gardent dans ton compte gratuit : ton e-mail suffit, sans mot de passe. Ta première course t’attend juste après.'
+          : 'Pour demander le coaching, ton adresse e-mail doit être vérifiée : c’est le rôle du code. Ta demande t’attend juste après.'}</p>}
         <label className={s.champ}>
           Ton e-mail
           <input type="email" required autoComplete="email" placeholder="toi@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />

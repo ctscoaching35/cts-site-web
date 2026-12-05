@@ -291,6 +291,14 @@ export function SaisonExemple({ jour, titre = 'Ce que ça donne' }: { jour: stri
   );
 }
 
+// La seule carte de l'objectif de l'exemple (page Courses du visiteur, coach, 05/12/2026) : une image de ce que donne une course.
+export function ObjectifExemple({ jour }: { jour: string }) {
+  const m = moisExemple(jour);
+  const c: Course = { ...COURSE_VIDE, cle: `exemple-${m.objectif.jour}`, source: 'saisie', nom: m.objectif.nom, principale: true, etat: 'dossard',
+    date: `${m.mois}-${String(m.objectif.jour).padStart(2, '0')}`, km: m.objectif.km, dplus: m.objectif.dplus, profil: silhouette(profilDeCourseExemple()) };
+  return <div className={clsx(s.fil, s.filSeul)} aria-hidden="true" inert><Ligne c={c} jour={jour} reperes={false} ouvrir={() => {}} /></div>;
+}
+
 // ─── Une course sur le fil ───────────────────────────────────────────────
 // reperes : « Fiche à compléter » se dit à qui peut la créer (le compte gratuit) ; « Fiche prête », à qui en a une.
 function Ligne({ c, jour, reperes, ouvrir }: { c: Course; jour: string; reperes: boolean; ouvrir: () => void }) {
