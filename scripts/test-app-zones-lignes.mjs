@@ -40,7 +40,9 @@ test('un encart à part, une carte par zone avec ressenti, séances et conseil',
   assert.match(seances, /8 montées de 1 min 30, au RPE 8 seul/);
   assert.equal((seances.match(/terrain: 'Côte courte'/g) || []).length, 2);
   assert.match(zones, /exemplesDeSeances\(i, valeursDeZone\(i, profil\), profil\.vc_ms\)/);
-  assert.ok(!zones.includes('<details'));
+  // Déroulant (coach, 06/12/2026 : « plus fluide, moins lourd ») : un accordéon sans script, une seule zone ouverte à la fois.
+  assert.match(zones, /<details name="seances-par-zone">/);
+  assert.ok(!zones.includes('<details open'), 'fermées par défaut');
 });
 
 test('un repère inconnu est omis, rien des plans', () => {
