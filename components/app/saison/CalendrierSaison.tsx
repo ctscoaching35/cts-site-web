@@ -316,7 +316,7 @@ export function SaisonApercu({ jour }: { jour: string }) {
 }
 
 // ─── Une course sur le fil ───────────────────────────────────────────────
-// reperes : « Fiche à compléter » se dit à qui peut la créer (le compte gratuit) ; « Fiche prête », à qui en a une.
+// reperes : « Créer la fiche » se dit à qui peut la créer (le compte gratuit) ; « Fiche prête », à qui en a une.
 function Ligne({ c, jour, reperes, ouvrir }: { c: Course; jour: string; reperes: boolean; ouvrir: () => void }) {
   const passee = estPassee(c, jour);
   const ouverture = texteOuverture(c);
@@ -348,7 +348,7 @@ function Ligne({ c, jour, reperes, ouvrir }: { c: Course; jour: string; reperes:
           <span className={s.nom}>{c.nom}</span>
           <span className={s.meta}>{mesure(c)}</span>
           {resultat}
-          {(c.fiche || reperes) && <span className={s.repLigne}><RepereFiche prete={Boolean(c.fiche)} /></span>}
+          {(c.fiche || reperes) && <span className={s.repLigne}><RepereFiche prete={Boolean(c.fiche)} mise /></span>}
           <span className={clsx(s.mini, !c.profil && s.sansProfil)}>{c.profil && <Silhouette hauteurs={c.profil} w={54} h={34} />}<span className={s.jm}>{compte}</span></span>
         </span>
       ) : (
@@ -469,7 +469,7 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
           <div><dt>Dénivelé +</dt><dd>{c.dplus != null ? `${c.dplus.toLocaleString('fr-FR')} m` : '—'}</dd></div>
           {passee ? <div><dt>Temps</dt><dd>{c.tempsS ? texteTemps(c.tempsS) : '—'}</dd></div>
             : c.resume?.temps ? <div><dt>Temps visé</dt><dd>{c.resume.temps}</dd></div>
-              : aCreer ? <div><dt>Temps visé</dt><dd className={s.vide}>à remplir</dd></div>
+              : aCreer ? <div><dt>Temps visé</dt><dd className={s.vide}>—</dd></div>
                 : <div><dt>Départ dans</dt><dd>{jm} {jm > 1 ? 'jours' : 'jour'}</dd></div>}
         </dl>
         {c.profil && <div className={s.sil}><Silhouette hauteurs={c.profil} w={390} h={60} /></div>}

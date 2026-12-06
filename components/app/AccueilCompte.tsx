@@ -43,7 +43,7 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
               <span>
                 <span className={s.h2}>{pro.nom}</span>
                 <span className={s.meta}>{formate(pro.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {mesure(pro)}</span>
-                <span className={s.reps}>{pro.etat && <PastilleEtat etat={pro.etat} />}{disponible && <RepereFiche prete={Boolean(pro.fiche)} />}</span>
+                <span className={s.reps}>{pro.etat && <PastilleEtat etat={pro.etat} />}{disponible && <RepereFiche prete={Boolean(pro.fiche)} mise={Boolean(pro.principale)} />}</span>
               </span>
               <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>
             </Link>

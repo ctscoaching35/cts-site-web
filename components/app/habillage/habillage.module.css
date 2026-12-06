@@ -501,7 +501,8 @@
 
 .rep { display: inline-flex; align-items: center; gap: 5px; width: fit-content; min-height: 22px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
 .rep.ok { background: var(--vert); color: var(--blanc); }
-.rep.af { background: var(--ambre-fond); color: var(--ambre-texte); border: 1.5px dashed var(--ambre); }
+.rep.neutre { background: transparent; color: var(--gris); border: 1.5px solid var(--bord, #D9DDD6); }
+.rep.mise { background: var(--sauge); color: var(--vert-fonce); border: 1.5px solid var(--vert); }
 .repLigne { grid-column: 1; display: block; margin-top: 4px; }
 .calFrise { padding: 0 12px; }
 .legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 4px 0; font-size: var(--t-sur); font-weight: 600; color: var(--sur-indigo-discret); }

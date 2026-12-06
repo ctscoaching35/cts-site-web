@@ -160,10 +160,10 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
     const connue = Boolean(depart.distance && depart.dplus);
     return (
       <>
-        <TitreSection titre="Sa fiche" droite={<span className={s.mq}>à compléter</span>} />
+        <TitreSection titre="Sa fiche" />
         <form onSubmit={valider} className={s.carte}>
-          <b className={s.cH}>{connue ? 'Il manque une information' : 'Il manque quelques informations'}</b>
-          <p className={s.cP}>Le reste vient de ton calendrier. Remplis ici, la fiche se crée tout de suite.</p>
+          <b className={s.cH}>Pour créer sa fiche</b>
+          <p className={s.cP}>Le reste vient de ton calendrier. Ajoute ce qui sert à la fiche : elle se crée tout de suite. Rien ne presse, ta course reste dans ton calendrier sans elle.</p>
           <ul className={s.reste}>
             <li><span className={s.co}><Ic p="coche" taille="xs" /></span><div><b>Son nom et sa date</b><small>{depart.resume}</small></div></li>
             {connue && (
@@ -173,8 +173,8 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
               </li>
             )}
           </ul>
-          {!connue && <BlocSauge titre="Sa distance et son dénivelé" aFaire>{champsMesure}</BlocSauge>}
-          <BlocSauge titre="Ton temps visé" aFaire={!saisie.temps.trim()}>{champTemps}</BlocSauge>
+          {!connue && <BlocSauge titre="Sa distance et son dénivelé">{champsMesure}</BlocSauge>}
+          <BlocSauge titre="Ton temps visé">{champTemps}</BlocSauge>
           {blocTrace(false)}
           {blocReperes}
           {fin}
