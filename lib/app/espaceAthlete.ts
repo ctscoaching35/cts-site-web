@@ -1,7 +1,7 @@
 /**
  * L'accès d'un athlète coaché à l'app (CTS_NOLIO_CADRAGE.md, T6, décision coach du 19/10/2026) : sur sa fiche, son
  * coach donne une adresse et l'invite ; le site lui crée un compte (ou reprend le sien, s'il a déjà acheté un plan),
- * le relie à sa fiche et lui envoie le lien de l'app ; il s'y connecte par un code. Il voit son tableau de bord :
+ * le relie à sa fiche et lui envoie le lien de l'app ; il s'y connecte par un code. Il retrouve l'app :
  * ses objectifs, leur trame, ses graphiques, ses fiches. Côté serveur seulement. Le texte de l'e-mail est un
  * BROUILLON, à valider par le coach.
  */
@@ -47,8 +47,8 @@ async function envoyerLien(email: string, nom: string) {
   const lienApp = `${site.url}/app`;
   const prenom = nom.trim().split(/\s+/)[0] ?? nom;
   const paragraphes = [
-    'Ton coach t’ouvre ton espace CTS : ton tableau de bord, la vue d’ensemble de ta préparation, ta fiche de course '
-      + 'et les fiches de la bibliothèque. Tes séances restent dans Nolio.',
+    'Ton coach t’ouvre ton espace CTS : l’app, avec ton calendrier de courses, tes fiches de course et la bibliothèque. '
+      + 'Dans ton profil, complète « Ton profil de traileur » : ton coach s’en sert pour écrire tes semaines. Tes séances restent dans Nolio.',
     'Pour te connecter, l’app te demande cette adresse e-mail, puis t’y envoie un code à 6 chiffres. Ajoute-la à '
       + 'l’écran d’accueil de ton téléphone : elle te montre comment à la première ouverture.',
   ];

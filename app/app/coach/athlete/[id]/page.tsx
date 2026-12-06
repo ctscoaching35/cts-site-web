@@ -591,7 +591,7 @@ export default async function PageAthlete({ params, searchParams }: {
         </section>
       )}
       {entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />}
-      {/* Page épurée (03/12/2026) : ses zones et son style, ce qu'il lit dans son app, quittent sa carte pour « Réglages ». */}
+      {/* Page épurée (03/12/2026) : ses zones et son style quittent sa carte pour « Réglages ». */}
       {zonesEtStyle && (
         <section id="ce-qu-il-lit" className="py-4 space-y-5 scroll-mt-6">
           <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.ceQuIlLit}</h3>
@@ -904,8 +904,8 @@ export default async function PageAthlete({ params, searchParams }: {
             <h3 className="text-sm font-bold">Dans l’app</h3>
             <p className="text-sm leading-relaxed text-gris">
               {adresse
-                ? `Son espace est ouvert (${adresse}) : son tableau de bord, ses données, son profil, la bibliothèque. Ses séances restent dans Nolio.`
-                : `${prenom} n’a pas encore accès à l’app. Invité, il reçoit un code à cette adresse pour s’y connecter, et voit son tableau de bord, ses données, son profil et la bibliothèque. Ses séances restent dans Nolio.`}
+                ? `Son espace est ouvert (${adresse}) : l’app gratuite (calendrier, fiches de course, bibliothèque) et « Ton profil de traileur », qu’il complète lui-même. Ses séances restent dans Nolio.`
+                : `${prenom} n’a pas encore accès à l’app. Invité, il reçoit un code à cette adresse pour s’y connecter, et retrouve l’app gratuite (calendrier, fiches de course, bibliothèque) et « Ton profil de traileur », qu’il complète lui-même. Ses séances restent dans Nolio.`}
             </p>
             <InvitationApp athleteId={a.id} adresse={adresse} gardee={a.email_app} />
             {a.compte_id && (

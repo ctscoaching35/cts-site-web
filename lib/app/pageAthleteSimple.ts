@@ -52,7 +52,7 @@ export const TEXTES_PAGE_ATHLETE = {
   modifierProfil: 'Modifier son profil',
   saisirTest: MOTS_DU_COACH.simple.test.geste,
   modifierReperes: 'Modifier ses repères',
-  ceQuIlLit: 'Ce qu’il lit dans son app',
+  ceQuIlLit: 'Ses zones et son style',
   // (c)
   objectifs: 'Ses objectifs',
   aucunObjectif: 'Aucun pour l’instant.',
