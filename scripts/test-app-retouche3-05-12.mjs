@@ -86,14 +86,17 @@ test('le fond : les courbes de niveau, sans les ronds (coach, 05/12/2026)', () =
 test('étape 2 : le profil sans test montre les zones de l’exemple, marquées ; avec un test, les siennes', () => {
   const profil = lire('components/app/ProfilGratuit.tsx');
   const [sansTest, avecTest] = profil.slice(profil.indexOf('{!c ? ('), profil.indexOf('{c && !apres && <AllerPlusLoin')).split(') : (');
-  assert.match(sansTest, /<Zones profil=\{profilExemple\(\)\} exemple \/>/, 'sans test : l’exemple');
+  assert.match(sansTest, /<Zones profil=\{profilExemple\(\)\} exemple sansSeances=\{Boolean\(apres\)\} \/>/, 'sans test : l’exemple');
   assert.doesNotMatch(avecTest, /exemple|Exemple/, 'avec un test : plus d’exemple');
-  assert.match(avecTest, /<Zones profil=\{profil!\} \/>/, 'avec un test : ses zones');
+  assert.match(avecTest, /<Zones profil=\{profil!\} sansSeances=\{Boolean\(apres\)\} \/>/, 'avec un test : ses zones');
   // « c » vaut dès qu'un test a une valeur : le calcul réussit avec un seul test.
   assert.match(profil, /const c = calcul && calcul\.ok \? calcul : null;/);
   const zonesTsx = lire('components/app/habillage/Zones.tsx');
   assert.match(zonesTsx, /\{exemple \? <span className=\{s\.jm\}>Exemple<\/span> : <span className=\{s\.mq\}>tirées de tes tests<\/span>\}/);
   assert.match(zonesTsx, /Voici celles d’un coureur inventé : une vitesse critique de \{kmh\(profil\.vc_ms\)\} km\/h, \{profil\.fc_seuil1\} bpm au seuil 1, \{profil\.fc_seuil2\} bpm au seuil 2\./);
+  // Un coaché (06/12/2026) : ni « Une séance pour chaque zone » (son coach les écrit), « Ton profil de traileur » vient juste après ses zones.
+  assert.match(zonesTsx, /\{!sansSeances && \(/);
+  assert.match(zonesTsx, /sansSeances = false/);
   assert.match(zonesTsx, /Les tiennes prennent leur place dès ton premier test\./);
   assert.doesNotMatch(zonesTsx, MOTS_DES_PLANS);
 });
