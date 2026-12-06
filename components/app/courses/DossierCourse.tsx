@@ -88,11 +88,11 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       <div className={s.groupe}>
         <TitreSection titre={r.determinants.titre} />
         <section className={s.carte}>
-          <ul className={s.points}>
-            {determinantsCourts(r).map((d) => (
-              <li key={d.cle} className="py-2">
-                <strong className="block text-indigo">{d.nom}</strong>
-                <span className="text-t-note text-gris leading-snug">{d.phrase}</span>
+          <ul className="px-1">
+            {determinantsCourts(r).map((d, i) => (
+              <li key={d.cle} className={clsx('py-3', i > 0 && 'border-t border-bord')}>
+                <div className="font-bold text-indigo">{d.nom}</div>
+                <div className="mt-0.5 text-t-note text-gris leading-snug">{d.phrase}</div>
               </li>
             ))}
           </ul>
