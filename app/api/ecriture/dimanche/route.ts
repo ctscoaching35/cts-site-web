@@ -13,6 +13,9 @@ import { supabaseConfigure } from '@/lib/app/supabase';
 // CRON_SECRET ; sans lui, rien ne part. Sous la 8.x, trois passages le dimanche soir (vercel.json, deux heures d'écart : une tâche de
 // l'offre gratuite part dans l'heure prévue, jamais deux en même temps) : le premier, puis deux reprises qui ne font que
 // ce qui manque (décision coach du 20/10/2026). Sous la v1, deux : vers 21 h, puis vers 22 h en filet (décision 211 du coach, heure de Paris). Le coach n'est prévenu qu'après la dernière, de ce qui reste.
+// PAUSE (décision 384 du coach, 06/12/2026) : le coach écrit lui-même les semaines de ses coachés, « en manuel pour le moment ». Le passage du dimanche
+// n'écrit plus aucune semaine ni saison de fond. Pour le rétablir : CTS_PAUSE_COACHES=non (Vercel) ou, dans le code, retirer ce garde.
+const enPause = () => process.env.CTS_PAUSE_COACHES?.trim().toLowerCase() !== 'non';
 export const dynamic = 'force-dynamic';
 // Une semaine par athlète, quelques secondes chacune.
 export const maxDuration = 300;
@@ -22,7 +25,7 @@ const DERNIERE = DERNIERE_ECRITURE_DU_DIMANCHE_8X;
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return new Response('Refusé', { status: 401 });
-  if (!supabaseConfigure()) return Response.json({ semaines: [] });
+  if (enPause() || !supabaseConfigure()) return Response.json({ semaines: [] });
   // L'en-tête de la planification de Vercel (absent d'un appel à la main) et l'heure : vercel.json lance cette route à des heures UTC qui servent la 8.x (17, 19 et 21 h) et la v1
   // (19, 20 et 21 h UTC, dont deux seulement tombent à 21 h et 22 h à Paris selon la saison, décision 211) ; chaque moteur ignore les lancements qui ne sont pas les siens.
   const planif = request.headers.get('x-vercel-cron-schedule');
