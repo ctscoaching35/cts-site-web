@@ -53,10 +53,10 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
             <div className={s.prochaine}>
               <span className={s.eyebrow}>Ta saison</span>
               <span>
-                <span className={s.h2}>{enAttente ? 'Pas de course en vue' : courses.length ? 'Aucune course à venir' : disponible ? 'Ajoute ta première course' : 'Aucune course pour l’instant'}</span>
+                <span className={s.h2}>{enAttente ? 'Pas de course en vue' : courses.length ? 'Rien à l’horizon pour l’instant' : disponible ? 'Ajoute ta première course' : 'Aucune course pour l’instant'}</span>
                 <span className={s.meta}>{!disponible ? 'Le dossier d’une course, avec sa date, la place dans ta saison.'
                   : enAttente ? 'Tes courses à venir sont notées « pas pris » : ajoute celle que tu vises.'
-                  : courses.length ? 'Ajoute la prochaine à ta saison.' : 'Un nom et une date suffisent pour commencer ta saison.'}</span>
+                  : courses.length ? 'Une course en tête ? Ajoute-la, on s’occupe du compte à rebours.' : 'Un nom et une date suffisent pour commencer ta saison.'}</span>
               </span>
             </div>
           )}

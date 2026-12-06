@@ -21,12 +21,12 @@ export const AJOUT_AVEC_COMPTE = `/app/me-connecter?suite=${encodeURIComponent('
 export function BlocCalendrier({ jour }: { jour: string }) {
   return (
     <>
-      <div className={s.titreS}><h2>Ton calendrier de courses</h2></div>
+      <div className={s.titreS}><h2>Ta saison, en un coup d’œil</h2></div>
       <section className={s.carte}>
         <ul className={s.points}>
-          <Apport picto="agenda" titre="Tes objectifs et tes préparations" texte="Tes objectifs majeurs et tes courses de préparation, mois par mois." />
+          <Apport picto="agenda" titre="Tes objectifs et tes préparations" texte="Tes objectifs et tes courses de préparation, mois par mois." />
           <Apport picto="coche" titre="Où en est chaque inscription" texte="À venir, ouvertes, tirage au sort, liste d’attente, dossard obtenu." />
-          <Apport picto="drapeau" titre="Le compte à rebours" texte="Les jours qui restent jusqu’à ta course." />
+          <Apport picto="drapeau" titre="Le compte à rebours" texte="Les jours qui restent jusqu’à ta course, calculés pour toi." />
         </ul>
         <BlocSauge titre="Ce que ça donne" droite={<MarqueExemple />}><SaisonApercu jour={jour} /></BlocSauge>
         <Link href={AJOUT_AVEC_COMPTE} className={clsx(s.btn, s.press)}>Ajouter ma première course</Link>
@@ -55,8 +55,8 @@ export function EncartCompte() {
     <section className={clsx(s.carte, s.encartCompte)}>
       <span className={s.encartPicto}><Ic p="cadenas" /></span>
       <div>
-        <h3>Un compte gratuit pour tout garder</h3>
-        <p>Ton calendrier et tes fiches, sur ton téléphone et ton ordinateur. Ton e-mail suffit, sans mot de passe.</p>
+        <h3>Garde tout, partout</h3>
+        <p>Ton calendrier et tes fiches, sur ton téléphone comme sur ton ordinateur. Ton e-mail suffit : pas de mot de passe à retenir.</p>
       </div>
       <Link href="/app/me-connecter" className={clsx(s.btn, s.contour, s.press)}>Créer mon compte</Link>
     </section>

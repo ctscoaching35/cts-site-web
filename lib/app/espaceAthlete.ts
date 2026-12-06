@@ -47,8 +47,8 @@ async function envoyerLien(email: string, nom: string) {
   const lienApp = `${site.url}/app`;
   const prenom = nom.trim().split(/\s+/)[0] ?? nom;
   const paragraphes = [
-    'Ton coach t’ouvre ton espace CTS : l’app, avec ton calendrier de courses, tes fiches de course et la bibliothèque. '
-      + 'Dans ton profil, complète « Ton profil de traileur » : ton coach s’en sert pour écrire tes semaines. Tes séances restent dans Nolio.',
+    'Ton espace CTS est ouvert : ton calendrier de courses, tes fiches de course et la bibliothèque t’attendent. '
+      + 'Un seul truc à faire : remplir « Ton profil de traileur » dans ton profil, ton coach s’en sert pour écrire tes semaines. Tes séances, elles, restent dans Nolio.',
     'Pour te connecter, l’app te demande cette adresse e-mail, puis t’y envoie un code à 6 chiffres. Ajoute-la à '
       + 'l’écran d’accueil de ton téléphone : elle te montre comment à la première ouverture.',
   ];

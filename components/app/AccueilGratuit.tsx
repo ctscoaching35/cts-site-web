@@ -25,7 +25,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
         <div className={s.heroTxt}>
           <span className={s.eyebrow}>City to Summit</span>
           <h1>Connais ton profil. Comprends ta course.</h1>
-          <p>Tes tests, tes zones, ce que ta course demande à ton corps : les repères de deux kinés, en accès libre.</p>
+          <p>Quelques tests, tes zones, et ce que ta course te demande vraiment : les repères de deux kinés, offerts.</p>
         </div>
         <Cime />
       </div>
