@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { entreeDe } from '../lib/app/entree.ts';
+import { registerHooks } from 'node:module';
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    try { return nextResolve(specifier, context); } catch (e) {
+      if (specifier.startsWith('.') && !specifier.endsWith('.ts')) return nextResolve(`${specifier}.ts`, context);
+      throw e;
+    }
+  },
+});
+const { entreeDe } = await import('../lib/app/entree.ts');
 
 const base = { athleteId: 'a', nolio: true, accord: true, programmation: 'auto', objectif: null, aujourdhui: '2026-12-06' };
 test('« Son entrée » : plus d’étape « week-end dans Nolio »', () => {
