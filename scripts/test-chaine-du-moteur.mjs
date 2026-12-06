@@ -50,6 +50,8 @@ registerHooks({
   },
 });
 process.env.CRON_SECRET = 'secret-d-essai';
+// La pause des coachés (décision 384) est la valeur par défaut ; ces essais éprouvent la chaîne quand elle est levée.
+process.env.CTS_PAUSE_COACHES = 'non';
 const route = async (chemin) => (await import(pathToFileURL(`${RACINE}app/api/${chemin}/route.ts`).href)).GET;
 // planif : l'en-tête de la planification de Vercel (absent d'un appel à la main) ; maintenant : l'instant simulé (ISO, UTC) ; echec : les passages rendent une erreur.
 const appeler = async (chemin, { v9, secret = 'secret-d-essai', planif = null, maintenant = null, echec = false }) => {
@@ -273,4 +275,16 @@ test('« Annuler » et l’aperçu du dimanche, que le contrat du moteur v1 ne p
   const e = readFileSync(`${RACINE}lib/app/ecriture.ts`, 'utf8');
   assert.match(e, /export async function annulerAjustements\([^\n]*\n[^\n]*\n\s+if \(await moteurEstV9\(\)\) throw new Error\('« Annuler » n’existe pas sous le moteur v1/);
   assert.match(e, /export async function apercuDuDimanche\([^\n]*\n[^\n]*\n\s+if \(await moteurEstV9\(\)\) throw new Error\('L’aperçu du dimanche n’est pas encore porté sous le moteur v1/);
+});
+
+test('pause des coachés (décision 384) : par défaut, le passage du dimanche ne lance rien, sous aucun moteur', async () => {
+  const avant = process.env.CTS_PAUSE_COACHES;
+  delete process.env.CTS_PAUSE_COACHES;
+  try {
+    for (const v9 of [false, true]) {
+      const r = await appeler('ecriture/dimanche', { v9 });
+      assert.deepEqual(r.brut, []);
+      assert.deepEqual(r.corps, { semaines: [] });
+    }
+  } finally { process.env.CTS_PAUSE_COACHES = avant; }
 });
