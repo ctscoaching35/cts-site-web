@@ -6,6 +6,7 @@ import TestVcCoach from '@/components/app/TestVcCoach';
 import VoletModifier from '@/components/app/VoletModifier';
 import { renommerAthlete } from '@/lib/app/actionsCoaching';
 import { allureDepuisVitesse } from '@/lib/app/allureCoach';
+import { lireNotes } from '@/lib/app/notesDatees';
 import { derniereModif, etiquetteModif, type DossierLu } from '@/lib/app/dossier';
 import { A_REMPLIR, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
 import c from './carteIdentite.module.css';
@@ -91,24 +92,12 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
 }
 
 // « Ce que tu décides » : ses notes, pour le coach seul (lecture, puis « Modifier »). Dans la carte d'identité (8.x) et, sous la 9.x, en bas de la page épurée.
-export function BlocNotes({ athleteId, dossier, essai = false }: { athleteId: string; dossier: DossierLu; essai?: boolean }) {
-  const notes = dossier.fiche.notes_coach?.trim() ?? '';
+export function BlocNotes({ athleteId, dossier }: { athleteId: string; dossier: DossierLu; essai?: boolean }) {
+  const modif = derniereModif(dossier.dernieres, 'notes_coach');
+  const notes = lireNotes(dossier.fiche.notes_coach, modif?.le ? modif.le.slice(0, 10) : null);
   return (
     <Carte surtitre="Ce que tu décides">
-      <VoletModifier essai={essai} lecture={
-        <dl className={c.lignes}>
-          <div className={c.ligne}>
-            <dt className={c.libelle}>Tes notes, pour toi seul</dt>
-            <dd className={`${c.valeur} ${c.texteLibre}`}>
-              {notes || <span className={c.vide}>{A_REMPLIR}</span>}
-              {notes && etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach')) && (
-                <small className={c.petit}>{etiquetteModif(derniereModif(dossier.dernieres, 'notes_coach'))}</small>)}
-            </dd>
-          </div>
-        </dl>
-      }>
-        <NotesCoach athleteId={athleteId} texte={notes} />
-      </VoletModifier>
+      <NotesCoach athleteId={athleteId} notes={notes} />
     </Carte>
   );
 }

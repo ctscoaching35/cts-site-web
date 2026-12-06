@@ -22,6 +22,7 @@ import { moteurEstV9 } from './moteurEnLigne';
 import { QUESTIONS_COACHING } from './coachingRegles';
 import { clientService } from './supabase';
 import { modifierDossier, modifierLesChamps, noterPourLeCoach } from './dossier';
+import { ajouterNote, ecrireNotes, effacerNote, jourParis, lireNotes, type NoteDatee } from './notesDatees';
 
 // avertissement : une ligne sous le résultat, quand ce qui s'enregistre sort de l'habituel (le test de vitesse critique).
 export type EtatCoach = { message: string; ok: boolean; avertissement?: string } | null;
@@ -409,12 +410,33 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
     ...(vc.avertissement ? { avertissement: vc.avertissement } : {}) };
 }
 
-// Ses notes (carte d'identité, « Ce que tu décides ») : un texte libre que le coach seul lit, gardé dans le dossier de sa fiche
-// (champ `notes_coach`, « par toi »). Refusé si la fiche n'est pas à ce coach.
-export async function enregistrerNotesCoach(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
+// Ses notes (carte d'identité, « Ce que tu décides ») : plusieurs notes datées, la plus récente en haut, que le coach seul lit, gardées
+// dans le dossier de sa fiche (champ `notes_coach`, « par toi », une note par bloc : lib/app/notesDatees.ts). Refusé si la fiche n'est
+// pas à ce coach.
+async function notesDeLaFiche(coachId: string, athleteId: string): Promise<{ ok: true; notes: NoteDatee[] } | { ok: false }> {
+  const { data } = await clientService().from('athletes_coaches').select('notes_coach').eq('id', athleteId).eq('coach_id', coachId).maybeSingle();
+  if (!data) return { ok: false };
+  return { ok: true, notes: lireNotes(typeof data.notes_coach === 'string' ? data.notes_coach : null, null) };
+}
+
+export async function ajouterNoteCoach(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
   const coach = await coachConnecte();
   if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
-  const r = await noterPourLeCoach(clientService(), coach.compteId, athleteId, String(form.get('notes') ?? ''), coach.compteId);
+  const texte = String(form.get('note') ?? '').trim();
+  if (!texte) return { ok: false, message: 'Écris ta note avant de l’ajouter.' };
+  const cur = await notesDeLaFiche(coach.compteId, athleteId);
+  if (!cur.ok) return { ok: false, message: 'Athlète introuvable.' };
+  const r = await noterPourLeCoach(clientService(), coach.compteId, athleteId, ecrireNotes(ajouterNote(cur.notes, texte, jourParis())), coach.compteId);
   if (r.ok) revalidatePath(`/app/coach/athlete/${athleteId}`);
-  return r;
+  return r.ok ? { ok: true, message: 'Note ajoutée.' } : r;
+}
+
+export async function effacerNoteCoach(athleteId: string, indice: number): Promise<EtatCoach> {
+  const coach = await coachConnecte();
+  if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
+  const cur = await notesDeLaFiche(coach.compteId, athleteId);
+  if (!cur.ok) return { ok: false, message: 'Athlète introuvable.' };
+  const r = await noterPourLeCoach(clientService(), coach.compteId, athleteId, ecrireNotes(effacerNote(cur.notes, indice)), coach.compteId);
+  if (r.ok) revalidatePath(`/app/coach/athlete/${athleteId}`);
+  return r.ok ? { ok: true, message: 'Note effacée.' } : r;
 }
