@@ -6,7 +6,7 @@ import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
 import { aDesTests, type TestsGratuits } from '@/lib/app/profilGratuit';
-import { formate, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
+import { aVenir, formate, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
 import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
@@ -23,6 +23,8 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
   suite?: string;
 }) {
   const pro = prochaine(courses, jour);
+  // Des courses à venir, mais toutes « pas prises » : ni « prochaine course », ni « aucune course à venir » (le résumé à côté en compte).
+  const enAttente = !pro && aVenir(courses, jour).length > 0;
   const calendrier = `/app/courses${suite ? `?${suite}` : ''}`;
   // La page de la prochaine course : sa fiche, ou ce qu'il faut remplir pour l'obtenir.
   const saPage = pro ? `/app/courses?c=${encodeURIComponent(pro.cle)}${suite ? `&${suite}` : ''}` : calendrier;
@@ -51,8 +53,9 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
             <div className={s.prochaine}>
               <span className={s.eyebrow}>Ta saison</span>
               <span>
-                <span className={s.h2}>{courses.length ? 'Aucune course à venir' : disponible ? 'Ajoute ta première course' : 'Aucune course pour l’instant'}</span>
+                <span className={s.h2}>{enAttente ? 'Pas de course en vue' : courses.length ? 'Aucune course à venir' : disponible ? 'Ajoute ta première course' : 'Aucune course pour l’instant'}</span>
                 <span className={s.meta}>{!disponible ? 'Le dossier d’une course, avec sa date, la place dans ta saison.'
+                  : enAttente ? 'Tes courses à venir sont notées « pas pris » : ajoute celle que tu vises.'
                   : courses.length ? 'Ajoute la prochaine à ta saison.' : 'Un nom et une date suffisent pour commencer ta saison.'}</span>
               </span>
             </div>
