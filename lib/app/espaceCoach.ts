@@ -450,7 +450,7 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
     }
     const entree = entreeDe({
       athleteId: a.id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(a.nolio_athlete_id && avecAccord.has(a.nolio_athlete_id)),
-      programmation: a.programmation, dimanchesJusqua: a.questionnaires?.jusqua ?? null, aujourdhui: jour,
+      programmation: a.programmation, aujourdhui: jour, fond: Boolean(infosFond) && !o,
       objectif: o && avenir ? { plan_id: o.plan_id, ecrit, demarre, prevu: (p?.depart_prevu as string | null) ?? null } : null,
     });
     return {

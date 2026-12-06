@@ -1,8 +1,7 @@
 /**
  * L'entrée d'un athlète coaché (décision coach du 22/10/2026, « la carte Son entrée » ; CTS_NOLIO_CADRAGE.md dans le
  * dépôt du moteur) : ce qu'il faut, dans l'ordre, pour que ses semaines s'écrivent seules — relié à Nolio, son accord
- * de lecture, son objectif (le questionnaire de « Nouvel objectif » remplit son profil quand il n'est pas connu), ses
- * dimanches dans Nolio (posés par le passage de 18 h 30), son départ. Chaque étape se coche d'elle-même, d'après la
+ * de lecture, son objectif (le questionnaire de « Nouvel objectif » remplit son profil quand il n'est pas connu), son départ (les questionnaires et le Hooper du week-end se posent seuls : plus d'étape à cocher, 06/12/2026). Chaque étape se coche d'elle-même, d'après la
  * base. Programmé à la main : ni objectif ni départ à faire. Le calcul seul, sans lecture.
  */
 import { dateLongue } from './plan';
@@ -19,11 +18,13 @@ export const NOTE_AVANT_DE_DEMARRER = 'Avant de démarrer, retire de son Nolio t
 export function entreeDe(x: {
   athleteId: string; nolio: boolean; accord: boolean; programmation: 'auto' | 'main';
   objectif: { plan_id: string; ecrit: boolean; demarre: boolean; prevu: string | null } | null;
-  dimanchesJusqua: string | null; aujourdhui: string; courseA?: { id: string; nom: string } | null;
+  dimanchesJusqua?: string | null; aujourdhui: string; courseA?: { id: string; nom: string } | null;
+  // Une saison de fond tourne : elle tient lieu d'objectif et de départ (coach, 06/12/2026 : « sans démarré dans Nolio, on est en saison de fond »).
+  fond?: boolean;
 }): Entree {
   const { nolio, accord, objectif: o } = x;
   const main = x.programmation === 'main';
-  const dimanches = Boolean(x.dimanchesJusqua && x.dimanchesJusqua >= x.aujourdhui);
+  const enFond = Boolean(x.fond && !o);
   const parti = Boolean(o && (!o.ecrit || o.demarre || o.prevu));
   const etapes: EtapeEntree[] = [
     { cle: 'nolio', titre: 'Relié à Nolio', fait: nolio, action: nolio ? undefined : { texte: 'Associer ›', href: '#son-nolio' } },
@@ -34,17 +35,14 @@ export function entreeDe(x: {
         : 'Une fois son compte Nolio associé, envoie-lui le message d’accord dans Nolio.' },
     main
       ? { cle: 'objectif', titre: 'Programmé à la main', fait: true, detail: 'Tu écris ses séances dans Nolio : rien à écrire ici.' }
+      : enFond ? { cle: 'objectif', titre: 'Saison de fond en cours', fait: true, detail: 'Ses semaines s’écrivent seules, en attendant son prochain objectif.' }
       : { cle: 'objectif', titre: 'Son objectif', fait: Boolean(o),
         detail: o ? undefined : x.courseA ? `${x.courseA.nom} est dans Nolio : son objectif se crée déjà rempli.`
           : 'Son profil se remplit avec son premier objectif.',
         action: o ? undefined : x.courseA
           ? { texte: 'Créer l’objectif ›', href: `/app/coach/nouveau?athlete=${x.athleteId}&course=${x.courseA.id}` }
           : { texte: '+ Nouvel objectif', href: `/app/coach/nouveau?athlete=${x.athleteId}` } },
-    { cle: 'dimanches', titre: 'Son week-end dans Nolio', fait: dimanches,
-      detail: dimanches ? `Questionnaire du samedi et Hooper du ${dateLongue(x.dimanchesJusqua as string, true)} en place ; chaque soir, le site prépare le week-end qui vient.`
-        : nolio ? 'Questionnaire et Hooper : ils partent au passage de 18 h 30, rien à faire.'
-          : 'Questionnaire et Hooper : ils partiront une fois Nolio relié.' },
-    main
+    main || enFond
       ? { cle: 'depart', titre: 'Rien à démarrer', fait: true }
       : { cle: 'depart', titre: 'Démarré dans Nolio', fait: parti,
         detail: o?.prevu && !o.demarre ? `Démarre le ${dateLongue(o.prevu, true)}.` : undefined,

@@ -196,11 +196,12 @@ export default async function PageAthlete({ params, searchParams }: {
   const ancienPlan = a.mode === 'plan';
   const aLaMain = a.programmation === 'main' || ancienPlan;
   // Page épurée (03/12/2026) : « Son point du dimanche » n'est plus sur la page ; ce qu'il signale (arrêt, douleur, fatigue, silence) est dans « À contacter » (lib/app/identiteAthlete.ts).
+  const saisonsEnCours = (plans ?? []).some((p) => (p.parametres as { fond?: unknown } | null)?.fond);
   const entree = entreeDe({
     athleteId: a.id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(accord), programmation: aLaMain ? 'main' : 'auto',
     objectif: prochain ? { plan_id: prochain, ecrit: Boolean(pp?.parametres), demarre: Boolean(pp?.demarre_le),
       prevu: (pp?.depart_prevu as string | null) ?? null } : null,
-    dimanchesJusqua: a.questionnaires?.jusqua ?? null, aujourdhui: jour, courseA,
+    aujourdhui: jour, courseA, fond: saisonsEnCours,
   });
   // Une course B devient une préparation de son objectif en cours, à partir de lundi prochain et avant sa course.
   const lundiProchain = ajouterJours(jour, 7 - ((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
