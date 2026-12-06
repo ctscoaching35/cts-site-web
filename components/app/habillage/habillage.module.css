@@ -440,7 +440,13 @@
 .zonesTete { display: none; }
 /* « Une séance pour chaque zone » : une seule carte, une zone par section, les séances les unes sous les autres. */
 .seancesZones { margin: 0; padding: 2px 16px; list-style: none; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
-.seanceZone { padding: 16px 0; }
+.seanceZone { padding: 0; }
+.seanceZone summary { list-style: none; cursor: pointer; padding: 16px 0; }
+.seanceZone summary::-webkit-details-marker { display: none; }
+.seanceZone details[open] summary { padding-bottom: 6px; }
+.seanceZone .chev { flex: none; align-self: center; width: 8px; height: 8px; margin-left: 4px; border-right: 2px solid var(--gris); border-bottom: 2px solid var(--gris); transform: rotate(45deg); transition: transform .15s; }
+.seanceZone details[open] .chev { transform: rotate(-135deg); }
+.seanceZone details > .conseil { margin-bottom: 16px; }
 .seanceZone + .seanceZone { border-top: 1px solid var(--bord); }
 .seanceZone .n { display: flex; align-items: baseline; gap: 9px; }
 .seanceZone .n i { display: block; align-self: center; width: 12px; height: 12px; border-radius: 4px; flex: none; }

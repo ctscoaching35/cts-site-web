@@ -60,11 +60,16 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           if (!ex) return null;
           return (
             <li key={z.nom} className={s.seanceZone}>
-              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span></div>
-              <dl>
-                {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
-              </dl>
-              <p className={s.conseil}>{ex.conseil}</p>
+              {/* Un accordéon sans script (coach, 06/12/2026 : « plus fluide, moins lourd ») : une zone fermée par défaut, une seule ouverte à la fois (même `name`). */}
+              <details name="seances-par-zone">
+                <summary>
+                  <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span><span className={s.chev} aria-hidden="true" /></div>
+                </summary>
+                <dl>
+                  {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
+                </dl>
+                <p className={s.conseil}>{ex.conseil}</p>
+              </details>
             </li>
           );
         })}
