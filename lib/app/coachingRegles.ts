@@ -268,11 +268,9 @@ export function lireDemande(
   const ville = texte(o.ville, 80);
   if (!ville) return manque('ta ville');
   if (!dans(Q.avantAppel.depuisChoix, o.course_depuis)) return manque('depuis combien de temps tu cours');
-  let experience: Experience | null = options.experienceConnue;
-  if (!experience) {
-    if (!estExperience(o.experience_trail)) return manque('ton expérience en trail');
-    experience = o.experience_trail;
-  }
+  // Le niveau déclaré (Débutant, Intermédiaire, Confirmé) n'est plus demandé (le coach, 06/12/2026 : la demande reste générale, le précis vit dans « Ton profil de
+  // traileur ») ; une demande d'avant qui le porte se lit encore.
+  const experience: Experience | null = options.experienceConnue ?? (estExperience(o.experience_trail) ? o.experience_trail : null);
   if (!dans(Q.semaine.seancesChoix, o.seances)) return manque('ton nombre de séances par semaine');
   // Le volume et la plus longue sortie, en durée : la même lecture que le questionnaire du plan (lireTemps) ; sous 45 min, aucun refus ni avertissement (02/12, le coach).
   const volume = texte(o.volume_hebdo_actuel, 20);
