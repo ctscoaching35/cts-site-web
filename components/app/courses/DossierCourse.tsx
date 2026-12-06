@@ -13,6 +13,7 @@ import { BlocSauge, TitreSection } from '../habillage/Briques';
 import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
 import { LIEN } from '../Ui';
 import { nomDeLaCourse, pentesPourBarres, type Dossier } from '@/lib/app/courseLibre';
+import { determinantsCourts } from '@/lib/app/determinantsCourts';
 import { dateLongue } from '@/lib/app/plan';
 import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
 
@@ -87,12 +88,14 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
       <div className={s.groupe}>
         <TitreSection titre={r.determinants.titre} />
         <section className={s.carte}>
-          <BlocSauge titre={r.determinants.physio.titre}><Puces puces={r.determinants.physio.puces} /></BlocSauge>
-          {r.determinants.mecanique ? (
-            <BlocSauge titre={r.determinants.mecanique.titre}><Puces puces={r.determinants.mecanique.puces} /></BlocSauge>
-          ) : r.determinants.sans_trace && (
-            <BlocSauge titre="La mécanique de la course"><p>{r.determinants.sans_trace}</p></BlocSauge>
-          )}
+          <ul className={s.points}>
+            {determinantsCourts(r).map((d) => (
+              <li key={d.cle} className="py-2">
+                <strong className="block text-indigo">{d.nom}</strong>
+                <span className="text-t-note text-gris leading-snug">{d.phrase}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
 
