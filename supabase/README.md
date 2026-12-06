@@ -33,6 +33,10 @@ qui ne laissent chacun lire que ce qui est à lui.
   >
   > Il est valable une heure. Si tu n'as rien demandé, ignore cet e-mail.
 
+- **Authentication › Emails › Confirm signup** : le MÊME code que « Magic Link » (sujet « Ton code de connexion CTS »,
+  corps « Ton code pour ouvrir ton espace CTS : {{ .Token }} », avec Save). Une adresse nouvelle reçoit ce modèle-là, pas
+  « Magic Link » : resté par défaut (anglais, un lien), un nouveau visiteur ne reçoit jamais son code (constaté le 06/12/2026
+  sur le site en ligne, corrigé le jour même par le coach).
 - **Authentication › URL Configuration › Site URL** : `http://localhost:3000` pendant la
   construction (l'adresse du site au lancement).
 
