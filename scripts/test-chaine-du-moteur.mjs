@@ -78,11 +78,12 @@ test('le passage du dimanche soir : sous la 8.x, les saisons de fond puis le pas
   assert.deepEqual(v1.corps.semaines, [{ plan: 'b', quoi: 'v1', erreur: null }]);
 });
 
-test('la passe du lundi : sous la 8.x, celle d’avant (240 s) ; sous la 9.x, celle du moteur v1', async () => {
+// PAUSE (décision 384 du coach, 06/12/2026) : le coach écrit lui-même les semaines de ses coachés ; la passe du lundi ne fait plus rien, sous aucun moteur.
+test('la passe du lundi : en pause, aucun passage ne part, sous la 8.x comme sous la 9.x', async () => {
   const avant = await appeler('ecriture/lundi', { v9: false });
-  assert.deepEqual(avant.brut.map(([n, a]) => [n, a]), [['ecriture.passageDuLundi', 240_000]]);
+  assert.deepEqual(avant.brut, []);
   const v1 = await appeler('ecriture/lundi', { v9: true });
-  assert.deepEqual(v1.brut, [['passagesV9.passageDuLundiV9', 240_000]]);
+  assert.deepEqual(v1.brut, []);
 });
 
 test('le questionnaire du dimanche matin : sous la 8.x, RIEN (le questionnaire du samedi est celui de la fiche) ; sous la 9.x, la chaîne du moteur v1', async () => {
