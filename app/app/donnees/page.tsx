@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { lireAcces } from '@/lib/app/acces';
 import Link from 'next/link';
 import { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
@@ -25,6 +27,9 @@ export const metadata: Metadata = { title: 'Tes données' };
 // Q15 (décision coach du 05/11/2026 au soir, « A ») : les trois graphiques sur les mêmes semaines, les 10 dernières et la
 // semaine en cours ; le volume garde en plus ses 3 semaines à venir.
 export default async function MesDonnees({ searchParams }: { searchParams: Recherche }) {
+  // Un coaché voit l'app gratuite (décision du coach du 06/12/2026) : l'ancien écran de préparation n'est plus atteignable ; il reste dans le code.
+  const acces = await lireAcces();
+  if (acces.coache && acces.cas === 'gratuit') redirect('/app');
   const ctx = await contexte(searchParams, { sansObjectif: true });
   const d = await donneesTableau(ctx);
   // Un coaché : toute sa saison, d'un objectif à l'autre, ses courses en repère (décision coach du 20/10/2026).

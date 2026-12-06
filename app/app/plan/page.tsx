@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { lireAcces } from '@/lib/app/acces';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import clsx from 'clsx';
@@ -62,6 +63,9 @@ async function mesObjectifs() {
 // autres objectifs du compte (OM2). Plus de jalons (Q9, « A ») : la montagne et les piliers disent l'avancée, les badges la
 // célèbrent.
 export default async function Objectif({ searchParams }: { searchParams: Recherche }) {
+  // Un coaché voit l'app gratuite (décision du coach du 06/12/2026) : l'ancien écran de préparation n'est plus atteignable ; il reste dans le code.
+  const acces = await lireAcces();
+  if (acces.coache && acces.cas === 'gratuit') redirect('/app');
   const ctx = await contexte(searchParams, { sansObjectif: true });
   const r = await searchParams;
   // Un coaché sans objectif : son accueil, qui dit aussi qu'une demande est partie.

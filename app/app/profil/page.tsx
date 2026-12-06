@@ -28,6 +28,7 @@ import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { planOuvert } from '@/lib/planAcces';
 import ProfilGratuit from '@/components/app/ProfilGratuit';
+import ProfilTraileur from '@/components/app/ProfilTraileur';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
 
@@ -53,6 +54,12 @@ const FICHES_TESTS: [string, string, string][] = [
   ['fc_seuil2', 'Ta FC au seuil 2', 'frequence-cardiaque'],
 ];
 
+// Le profil d'un coaché inventé, pour la démonstration (?coache=1) : la plus longue sortie manque, pour montrer « À compléter ».
+const PROFIL_TRAILEUR_DEMO: Record<string, string | string[]> = {
+  cote_min: '12', critere_intensite: 'regulier', critere_denivele: 'parfois', jours_disponibles: ['mardi', 'jeudi', 'samedi', 'dimanche'],
+  jour_sl: 'dimanche', freq_hebdo: '4', volume_hebdo_actuel: '4h30', trail_montees: 'fort', trail_descentes: 'faible', trail_technique: 'neutre', trail_fin: 'fort',
+};
+
 export default async function MonProfil({ searchParams }: { searchParams: Recherche }) {
   // Les mots du questionnaire de la semaine : « Ta semaine prochaine » sous la 8.x, « Ton point du dimanche » sous le moteur 9.0.
   const v9 = await moteurEstV9().catch(() => false);
@@ -62,12 +69,19 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     let gardee = acces.cas === 'gratuit' && acces.compteId ? await profilDuCompteGratuit(acces.compteId) : null;
     const recherche = await searchParams;
     // La démonstration (développement seulement) : ?compte=1 montre la carte d'un profil inventé, après les tests.
-    if (!supabaseConfigure() && demonstrationOuverte() && recherche.compte === '1') {
+    if (!supabaseConfigure() && demonstrationOuverte() && (recherche.compte === '1' || recherche.coache === '1')) {
       gardee = { tests: await testsDeDemonstration(), consentementFc: true, liste: false } as unknown as NonNullable<typeof gardee>;
     }
+    // Un coaché (06/12/2026) : l'app gratuite, plus « Ton profil de traileur » sous ses tests. En démonstration : ?coache=1.
+    const coacheEnDemo = !supabaseConfigure() && demonstrationOuverte() && recherche.coache === '1';
+    let apres = null;
+    if (acces.coache || coacheEnDemo) {
+      const sien = coacheEnDemo ? PROFIL_TRAILEUR_DEMO : await monProfilDEntrainement().catch(() => null) ?? {};
+      apres = <ProfilTraileur profil={sien} pointDuDimanche={v9} manquants={aCompleter(sien, true).map((e) => e.cle)} />;
+    }
     return (
-      <ProfilGratuit compte={acces.cas === 'gratuit'} gardee={gardee ? { tests: gardee.tests } : null} email={acces.email}
-        consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={recherche.test === '1'} planOuvert={await planOuvert()} />
+      <ProfilGratuit compte={acces.cas === 'gratuit' || coacheEnDemo} gardee={gardee ? { tests: gardee.tests } : null} email={acces.email}
+        consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={recherche.test === '1'} planOuvert={await planOuvert()} apres={apres} />
     );
   }
   const ctx = await contexte(searchParams, { sansObjectif: true });

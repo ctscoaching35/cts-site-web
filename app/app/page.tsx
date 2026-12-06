@@ -30,16 +30,18 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
     const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
     // La démonstration (développement seulement) : ?compte=1 montre l'accueil d'un compte gratuit rempli, ?compte=vide un
     // compte neuf.
-    const demo = !supabaseConfigure() && demonstrationOuverte() ? (await searchParams).compte : undefined;
+    const recherche0 = await searchParams;
+    // ?coache=1 : l'accueil d'un coaché (le même, avec son prénom), en démonstration seulement.
+    const demo = !supabaseConfigure() && demonstrationOuverte() ? (recherche0.compte ?? (recherche0.coache === '1' ? '1' : undefined)) : undefined;
     if (demo === '1' || demo === 'vide') {
       const rempli = demo === '1';
-      return <AccueilCompte initiales="C" courses={rempli ? await coursesDeDemonstration(jour) : []} disponible
+      return <AccueilCompte initiales="C" prenom={recherche0.coache === '1' ? 'Camille' : null} courses={rempli ? await coursesDeDemonstration(jour) : []} disponible
         dossiers={rempli ? 1 : 0} tests={rempli ? await testsDeDemonstration() : {}} jour={jour} familles={familles} planOuvert={plans} suite={`compte=${demo}`} />;
     }
     if (acces.cas === 'gratuit' && acces.compteId) {
       const [saison, profil, dossiers] = await Promise.all([
         saisonDuCompte(acces.compteId, true), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
-      return <AccueilCompte initiales={(acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} courses={saison.courses}
+      return <AccueilCompte initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
         disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} />;
     }
     return <AccueilGratuit familles={familles} planOuvert={plans} />;

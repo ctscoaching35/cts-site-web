@@ -27,7 +27,7 @@ const anneeParis = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Eu
 // Envoyer (ou mettre à jour) sa demande. Un compte gratuit seulement : un coaché, un acheteur, un visiteur n'ont pas ce geste.
 export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDemande> {
   const acces = await lireAcces();
-  if (acces.cas !== 'gratuit' || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
+  if (acces.cas !== 'gratuit' || acces.coache || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
   const supabase = await clientServeur();
   const lue = lireDemande(entree, {
     experienceConnue: null, // l'expérience du profil n'existe plus dans l'app gratuite : la demande la redemande
@@ -65,7 +65,7 @@ export async function envoyerDemandeCoaching(entree: unknown): Promise<EtatDeman
 // « Effacer ma demande » : le compte efface la sienne (les règles de la base : seulement la sienne).
 export async function effacerMaDemande(): Promise<EtatDemande> {
   const acces = await lireAcces();
-  if (acces.cas !== 'gratuit' || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
+  if (acces.cas !== 'gratuit' || acces.coache || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
   const { error } = await (await clientServeur()).from('demandes_coaching').delete().eq('compte_id', acces.compteId);
   if (error) {
     console.error('Effacer ma demande :', error.message);

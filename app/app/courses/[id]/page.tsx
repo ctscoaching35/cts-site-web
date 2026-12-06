@@ -57,7 +57,7 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
           effacerStrategie={modifiable ? <EffacerStrategie action={effacerStrategieDossier.bind(null, id)} /> : null}
           pied={(
             <>
-              {modifiable && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
+              {modifiable && !acces.coache && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
               {genre === 'ancien' && (
                 <Carte>
                   <p className="text-t-detail text-gris leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>

@@ -12,8 +12,10 @@ import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
 // saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
 // ni fiche « prête » ou « à compléter » : rien de cela n'est codé.
-export default function AccueilCompte({ initiales, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '' }: {
+export default function AccueilCompte({ initiales, prenom = null, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '' }: {
   initiales: string; courses: Course[];
+  // Son prénom, quand on le connaît (un coaché : celui de sa fiche) : « Bonjour Camille » ; rien sinon (décision du coach du 06/12/2026).
+  prenom?: string | null;
   // Faux quand la table du calendrier manque : l'ajout est masqué.
   disponible: boolean;
   dossiers: number; tests: TestsGratuits; jour: string; familles: Famille[]; planOuvert: boolean;
@@ -33,7 +35,7 @@ export default function AccueilCompte({ initiales, courses, disponible, dossiers
           <LogoPuce href="/app" />
           <Pastille href="/app/compte" initiales={initiales} />
         </div>
-        <h1 className="sr-only">Accueil</h1>
+        <h1 className={prenom ? s.bonjour : 'sr-only'}>{prenom ? `Bonjour ${prenom}` : 'Accueil'}</h1>
         <div className={clsx(s.zonePro, s.zoneCompte)}>
           {pro ? (
             <Link href={saPage} className={clsx(s.prochaine, s.press)}>

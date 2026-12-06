@@ -31,9 +31,11 @@ export const CONSENTEMENT_FC = 'J’accepte que City to Summit garde ces valeurs
 
 // test : la page d'un seul test (/app/profil/test/<slug>, retouche du coach du 05/12/2026), son protocole détaillé tiré des
 // fiches (lib/app/pagesDesTests.ts) et, en bas, la saisie de son résultat ; une fois enregistré, retour au profil.
-export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvrirTest, email, planOuvert = false, test }: {
+export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvrirTest, email, planOuvert = false, test, apres = null }: {
   compte: boolean; gardee: { tests: TestsGratuits } | null; consentementDonne: boolean; ouvrirTest: boolean;
   email?: string; planOuvert?: boolean; test?: SlugTest;
+  // Sous les tests : la carte « Ton profil de traileur » d'un coaché (coach, 06/12/2026) ; il n'a alors pas l'invitation au coaching.
+  apres?: React.ReactNode;
 }) {
   const router = useRouter();
   const depart: Saisie = gardee ? saisieDepuis(gardee.tests) : SAISIE_VIDE;
@@ -160,6 +162,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </form>
           )}
           <p className={s.note}><Link href={`/app/bibliotheque/${page.fiche}`}>La fiche complète ›</Link></p>
+        {apres}
         </Corps>
       </Page>
     );
@@ -188,6 +191,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
 
             {basDuFormulaire}
           </form>
+        {apres}
         </Corps>
       </Page>
     );
@@ -298,8 +302,9 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             </section>
           </>
         )}
-        {c && <AllerPlusLoin planOuvert={planOuvert} titre="Un plan qui part de ce profil, et de ce que tu cours chaque semaine." texte="" lienTexte="Voir le plan et le coaching"
+        {c && !apres && <AllerPlusLoin planOuvert={planOuvert} titre="Un plan qui part de ce profil, et de ce que tu cours chaque semaine." texte="" lienTexte="Voir le plan et le coaching"
           sansPlan={{ titre: 'Tes zones sont prêtes. Pour les faire travailler chaque semaine : un coaching individualisé.', lienTexte: 'Voir le coaching' }} />}
+      {apres}
       </Corps>
     </Page>
   );

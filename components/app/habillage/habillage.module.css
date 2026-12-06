@@ -967,3 +967,6 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 .exLigne i { display: block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .exLigne b { flex: none; font-weight: 800; color: var(--indigo); }
 @media (min-width: 1024px) { .exemples { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; } }
+
+/* « Bonjour <prénom> » en tête de l'accueil d'un compte dont on connaît le prénom (coach, 06/12/2026). */
+.bonjour { padding: 2px 4px 10px; font-size: var(--t-fort); font-weight: 700; color: var(--blanc); }

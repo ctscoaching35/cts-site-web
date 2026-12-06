@@ -20,6 +20,8 @@ export const dynamic = 'force-dynamic';
 // (expérience, tests, courses) n'est pas redemandé.
 export default async function Coaching({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
   const acces = await pageGratuite();
+  // Un coaché n'a plus rien à demander (coach, 06/12/2026) : son accueil.
+  if (acces.coache) redirect('/app');
   // La démonstration (développement seulement) : ?compte=1 montre le formulaire, avec des courses inventées ; l'envoi n'y fait rien.
   if (!supabaseConfigure() && demonstrationOuverte() && (await searchParams).compte === '1') {
     return (
