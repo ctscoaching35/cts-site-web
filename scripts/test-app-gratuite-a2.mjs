@@ -105,9 +105,12 @@ test('la santé avec la case : le texte et le consentement ; la case sans texte 
   assert.equal(regles.lireDemande({ ...ENVOI(), consentement_sante: 'true' }, OPTIONS).demande.sante, null);
 });
 
-test('l’expérience du profil n’est pas redemandée ni redonnée ; sans profil, elle est exigée', () => {
+test('le niveau déclaré n’est plus demandé (coach, 06/12/2026) ; une ancienne demande qui le porte se lit encore', () => {
   const sans = { ...ENVOI(), experience_trail: '' };
-  assert.equal(regles.lireDemande(sans, OPTIONS).ok, false);
+  const r = regles.lireDemande(sans, OPTIONS);
+  assert.ok(r.ok, 'la demande passe sans niveau');
+  assert.equal(r.demande.reponses.experience_trail, null);
+  assert.equal(regles.lireDemande({ ...ENVOI(), experience_trail: 'confirme' }, OPTIONS).demande.reponses.experience_trail, 'confirme');
   const connue = regles.lireDemande(sans, { ...OPTIONS, experienceConnue: 'confirme' });
   assert.ok(connue.ok);
   assert.equal(connue.demande.reponses.experience_trail, null);
