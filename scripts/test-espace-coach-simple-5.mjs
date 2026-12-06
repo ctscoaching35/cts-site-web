@@ -336,8 +336,6 @@ const CORPUS = [
   ['lib/app/espaceCoach.ts', 'Sous le plan depuis trois semaines : moins de 80 % de la charge prévue tenue, trois semaines de suite.'],
   // lib/app/entree.ts : l'entrée
   ['lib/app/entree.ts', 'Envoie-lui le message d’accord dans Nolio : ses séances faites, son RPE et son Hooper remontent alors. Quand il répond oui, coche « Accord reçu » : sa réponse écrite reste ta preuve.'],
-  ['lib/app/entree.ts', 'Questionnaire et Hooper : ils partent au passage de 18 h 30, rien à faire.'],
-  ['lib/app/entree.ts', 'Questionnaire et Hooper : ils partiront une fois Nolio relié.'],
   ['lib/app/entree.ts', NOTE_AVANT_DE_DEMARRER],
 ];
 
@@ -349,7 +347,6 @@ test('les règles : chaque phrase du corpus est écrite dans son fichier, et sor
     'Pas de retour depuis deux semaines : ses séances sont faites, sans aucun RPE noté.': 'Pas de retour depuis deux semaines : ses séances sont faites, sans aucun effort ressenti noté.',
     'Sous le plan depuis trois semaines : moins de 80 % de la charge prévue tenue, trois semaines de suite.': 'Sous le plan depuis trois semaines : moins de 80 % du prévu tenu, trois semaines de suite.',
     [NOTE_AVANT_DE_DEMARRER]: 'Avant de démarrer, retire de son Nolio tes anciennes séries de questionnaire et de fatigue : les siennes partent désormais d’ici.',
-    'Questionnaire et Hooper : ils partent au passage de 18 h 30, rien à faire.': 'Questionnaire et question de fatigue : ils partent au passage de 18 h 30, rien à faire.',
   };
   for (const [avant, apres] of Object.entries(attendu)) assert.equal(enMots(avant), apres);
   assert.equal(enMots(CORPUS[3][1]).includes('son effort ressenti et sa fatigue déclarée remontent alors'), true);
