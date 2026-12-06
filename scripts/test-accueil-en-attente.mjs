@@ -7,5 +7,5 @@ test('l’accueil ne dit jamais « Aucune course à venir » quand le résumé e
   const src = readFileSync(new URL('../components/app/AccueilCompte.tsx', import.meta.url), 'utf8');
   assert.match(src, /const enAttente = !pro && aVenir\(courses, jour\)\.length > 0;/);
   assert.match(src, /enAttente \? 'Pas de course en vue'/);
-  assert.ok(src.indexOf("enAttente ? 'Pas de course en vue'") < src.indexOf("'Aucune course à venir'"), 'le cas « en attente » passe avant');
+  assert.ok(src.indexOf("enAttente ? 'Pas de course en vue'") < src.indexOf("'Rien à l’horizon pour l’instant'"), 'le cas « en attente » passe avant');
 });

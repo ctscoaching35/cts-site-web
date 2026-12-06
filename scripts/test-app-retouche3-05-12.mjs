@@ -135,7 +135,7 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   // Des exemples plus parlants (coach, 05/12/2026) : trois courses sur trois mois, une mini fiche à trois repères, le compte à part.
   assert.match(presentation, /<SaisonApercu jour=\{jour\} \/>/);
   assert.match(cal, /etat: 'ouvertes' \},\s*\{[^}]*etat: 'tirage' \},\s*\{[^]*?principale: true, etat: 'dossard'/);
-  assert.match(presentation, /<h3>Un compte gratuit pour tout garder<\/h3>/);
+  assert.match(presentation, /<h3>Garde tout, partout<\/h3>/);
   assert.match(presentation, /<Ic p="cadenas" \/>/);
   assert.match(visiteur, /<AllerPlusLoin planOuvert=\{planOuvert\} \/>/);
 });
