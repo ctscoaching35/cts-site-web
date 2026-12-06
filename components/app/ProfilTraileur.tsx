@@ -18,7 +18,7 @@ export default function ProfilTraileur({ profil, manquants, pointDuDimanche }: {
       <TitreSection titre="Ton profil de traileur" droite={manquants.length > 0 ? <span className={clsx(s.jm)}>{manquants.length} à compléter</span> : undefined} />
       <section className={s.carte}>
         <p className={s.note}>Ce dont ton coach a besoin pour écrire tes semaines. Tu le modifies quand ta vie change : il le retrouve tout de suite.</p>
-        <ProfilAthlete pourMoi profil={profil} manquants={manquants} pointDuDimanche={pointDuDimanche} rafraichir />
+        <ProfilAthlete pourMoi profil={profil} manquants={manquants} pointDuDimanche={pointDuDimanche} semaineDuCoach rafraichir />
       </section>
     </div>
   );

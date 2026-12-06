@@ -27,8 +27,8 @@ const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dim
 // LE CORPS DES PAGES (docs/TRAME_VISUELLE.md, 03/12/2026) : dans le profil du coaché (moi), chaque groupe de questions est un bloc sauge, une
 // question courte se répond par des pastilles (.chip) et non par une liste déroulante, et le repère d'un champ à compléter n'est plus qu'un
 // point ambre (le bloc « À compléter » de la page les nomme déjà). La fiche que remplit le coach garde ses listes (et son « Pas renseigné »).
-export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [] }: {
-  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean; manquants?: string[];
+export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [], semaineDuCoach = false }: {
+  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean; manquants?: string[]; semaineDuCoach?: boolean;
 }) {
   const [etat, action, enCours] = useActionState<EtatCoach, FormData>(
     pourMoi || !athleteId ? modifierMonProfil : enregistrerProfil.bind(null, athleteId), null);
@@ -129,7 +129,7 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
         <legend className={titre}>{moi ? 'Ta semaine habituelle' : 'Sa semaine habituelle'}</legend>
         <p className={moi ? aide : 'text-xs text-gris leading-relaxed'}>
           {moi
-            ? motsDuQuestionnaire('profilSemaineMoi', pointDuDimanche)
+            ? (semaineDuCoach ? 'Ta semaine de tous les jours : ton coach s’en sert pour écrire tes semaines.' : motsDuQuestionnaire('profilSemaineMoi', pointDuDimanche))
             : motsDuQuestionnaire('profilSemaineSon', pointDuDimanche)}
         </p>
         <div {...ancre('jours_disponibles')} className={`${question} scroll-mt-24`}>Jours disponibles{repere('jours_disponibles')}</div>

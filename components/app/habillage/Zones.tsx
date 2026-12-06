@@ -24,7 +24,7 @@ export function valeursDeZone(i: number, profil: Profil): { fc: ValeurDeZone; al
 
 // exemple : avant le premier test (retouche 3 du coach, 05/12/2026), les zones du coureur inventé de lib/app/coureurExemple.ts, affichées
 // comme les vraies et marquées « Exemple » ; une phrase dit de quels repères elles sortent, et qu'elles laissent la place aux siennes.
-export default function Zones({ profil, exemple = false }: { profil: Profil; exemple?: boolean }) {
+export default function Zones({ profil, exemple = false, sansSeances = false }: { profil: Profil; exemple?: boolean; sansSeances?: boolean }) {
   return (
     <>
       <div className={s.titreS}><h2>Tes zones</h2>{exemple ? <span className={s.jm}>Exemple</span> : <span className={s.mq}>tirées de tes tests</span>}</div>
@@ -49,6 +49,8 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           );
         })}
       </ul>
+      {!sansSeances && (
+        <>
       {/* Les exemples de séances, dans un encart à part sous les zones (coach, 05/12/2026) : une carte par zone, le ressenti,
           la séance sur le plat et en côte avec ses allures ou sa FC, et le conseil de ses gabarits. Remplace les trois notes
           sous la liste (seuil 2, terrain, exemples) : chaque séance dit elle-même quel repère suivre. */}
@@ -74,6 +76,8 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           );
         })}
       </ul>
+        </>
+      )}
     </>
   );
 }

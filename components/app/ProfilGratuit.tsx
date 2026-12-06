@@ -269,7 +269,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             <div className={s.titreS}><h2>Les tests</h2></div>
             <section className={s.carte}>{listeDesTests}</section>
             {/* Retouche 3 du coach (05/12/2026) : avant le premier test, les zones d'un coureur exemple ; dès qu'un test a une valeur, les siennes. */}
-            <Zones profil={profilExemple()} exemple />
+            <Zones profil={profilExemple()} exemple sansSeances={Boolean(apres)} />
+            {apres}
             <Link href="/app/bibliotheque/zones" className={clsx(s.rang, s.press)}>
               <span className={clsx(s.rond, s.m)}><Ic p="livre" taille="m" /></span>
               <span className={s.txt}><span className={s.eyebrow}>Pour comprendre</span><b>Domaines et zones d’intensité</b><span>Les quatre domaines d’effort, et comment savoir dans lequel tu cours.</span></span>
@@ -288,7 +289,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
                 <p className={s.aide}>{CONSEILS_GRATUITS.note}</p>
               </section>
             )}
-            <Zones profil={profil!} />
+            <Zones profil={profil!} sansSeances={Boolean(apres)} />
+            {apres}
             <Link href="/app/courses" className={clsx(s.rang, s.press)}>
               <span className={clsx(s.rond, s.n)}><Ic p="fiche" taille="m" /></span>
               <span className={s.txt}><span className={s.eyebrow}>Ensuite</span><b>Comprendre ta course</b><span>Tes repères servent maintenant dans tes fiches de course.</span></span>
@@ -304,7 +306,6 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
         )}
         {c && !apres && <AllerPlusLoin planOuvert={planOuvert} titre="Un plan qui part de ce profil, et de ce que tu cours chaque semaine." texte="" lienTexte="Voir le plan et le coaching"
           sansPlan={{ titre: 'Tes zones sont prêtes. Pour les faire travailler chaque semaine : un coaching individualisé.', lienTexte: 'Voir le coaching' }} />}
-      {apres}
       </Corps>
     </Page>
   );
