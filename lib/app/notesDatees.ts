@@ -1,6 +1,6 @@
 /**
  * Les notes du coach sur un athlète, datées (coach, 06/12/2026) : plusieurs notes, la plus récente en haut, une date à chacune,
- * « Effacer » par note. Sans migration : tout reste dans le champ texte `notes_coach`, une note par bloc, chaque bloc commençant
+ * « Effacer » par note. Sans migration : tout reste dans le champ texte des notes du dossier, une note par bloc, chaque bloc commençant
  * par une ligne « §§ AAAA-MM-JJ ». Un ancien texte sans ligne de date devient la première (la plus ancienne) note, datée de sa
  * dernière modification quand on la connaît.
  */
