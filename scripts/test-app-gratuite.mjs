@@ -133,7 +133,7 @@ test('en coupe, un compte sans plan reste sur « Sans plan » : l’app gratuite
 
 test('invitation : un compte sans plan est « gratuit » avec le cookie, « normal » sans', async () => {
   poser({ mode: 'invitation', session: { sub: 'u1', email: 'a@b.fr' }, cookies: { cts_essai: 'mot-secret' } });
-  assert.deepEqual(await (await frais('acces')).lireAcces(), { cas: 'gratuit', mode: 'invitation', compteId: 'u1', email: 'a@b.fr' });
+  assert.deepEqual(await (await frais('acces')).lireAcces(), { cas: 'gratuit', mode: 'invitation', compteId: 'u1', email: 'a@b.fr', coache: false, prenom: null });
   poser({ mode: 'invitation', session: { sub: 'u1', email: 'a@b.fr' } });
   assert.equal((await (await frais('acces')).lireAcces()).cas, 'normal');
   poser({ mode: 'invitation', cookies: { cts_essai: 'mot-secret' } });
@@ -142,12 +142,15 @@ test('invitation : un compte sans plan est « gratuit » avec le cookie, « norm
   assert.equal((await (await frais('acces')).lireAcces()).cas, 'connexion');
 });
 
-test('ouvert : l’acheteur (un plan), le coaché (une fiche) et le coach ne passent pas en gratuit', async () => {
+test('ouvert : l’acheteur (un plan) et le coach ne passent pas en gratuit ; le coaché (une fiche) y passe, marqué coaché (coach, 06/12/2026)', async () => {
   const session = { sub: 'u1', email: 'a@b.fr' };
   poser({ mode: 'ouvert', session, plans: [{ id: 'p1' }] });
   assert.equal((await (await frais('acces')).lireAcces()).cas, 'normal');
-  poser({ mode: 'ouvert', session, fiche: { id: 'f1' } });
-  assert.equal((await (await frais('acces')).lireAcces()).cas, 'normal');
+  poser({ mode: 'ouvert', session, fiche: { id: 'f1', nom: 'Camille Durand' } });
+  const coache = await (await frais('acces')).lireAcces();
+  assert.equal(coache.cas, 'gratuit');
+  assert.equal(coache.coache, true);
+  assert.equal(coache.prenom, 'Camille');
   poser({ mode: 'ouvert', session, coach: true });
   assert.equal((await (await frais('acces')).lireAcces()).cas, 'normal');
   poser({ mode: 'ouvert', session });

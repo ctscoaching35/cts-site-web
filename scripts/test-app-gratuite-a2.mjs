@@ -288,7 +288,7 @@ test('accepter : si l’espace ne s’ouvre pas, la fiche créée repart et la d
   assert.equal(m.base.tables.demandes_coaching[0].statut, 'ouverte');
 });
 
-test('après l’acceptation, l’ancien compte gratuit est vu comme coaché (lireAcces : « normal »), ses données gratuites restent', async () => {
+test('après l’acceptation, l’ancien compte gratuit est vu comme coaché (lireAcces : « gratuit » marqué coaché, 06/12/2026), ses données gratuites restent', async () => {
   const m = poser({ coach: null, tables: { demandes_coaching: [DEMANDE()], profils_gratuits: [PROFIL()] } });
   const acces = await frais('acces');
   assert.equal((await acces.lireAcces()).cas, 'gratuit');
@@ -299,7 +299,9 @@ test('après l’acceptation, l’ancien compte gratuit est vu comme coaché (li
   // La même personne, une nouvelle visite.
   m.coach = null;
   const acces2 = await frais('acces');
-  assert.equal((await acces2.lireAcces()).cas, 'normal');
+  const apres = await acces2.lireAcces();
+  assert.equal(apres.cas, 'gratuit');
+  assert.equal(apres.coache, true);
   assert.equal(m.base.tables.profils_gratuits.length, 1);
   // Et le formulaire n'est plus pour lui : le geste est refusé.
   const a2 = await frais('actionsDemandesCoaching');

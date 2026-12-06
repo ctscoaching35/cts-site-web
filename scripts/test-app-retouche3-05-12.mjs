@@ -85,7 +85,7 @@ test('le fond : les courbes de niveau, sans les ronds (coach, 05/12/2026)', () =
 
 test('étape 2 : le profil sans test montre les zones de l’exemple, marquées ; avec un test, les siennes', () => {
   const profil = lire('components/app/ProfilGratuit.tsx');
-  const [sansTest, avecTest] = profil.slice(profil.indexOf('{!c ? ('), profil.indexOf('{c && <AllerPlusLoin')).split(') : (');
+  const [sansTest, avecTest] = profil.slice(profil.indexOf('{!c ? ('), profil.indexOf('{c && !apres && <AllerPlusLoin')).split(') : (');
   assert.match(sansTest, /<Zones profil=\{profilExemple\(\)\} exemple \/>/, 'sans test : l’exemple');
   assert.doesNotMatch(avecTest, /exemple|Exemple/, 'avec un test : plus d’exemple');
   assert.match(avecTest, /<Zones profil=\{profil!\} \/>/, 'avec un test : ses zones');
