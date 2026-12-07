@@ -9,3 +9,10 @@ test('l’accueil ne dit jamais « Aucune course à venir » quand le résumé e
   assert.match(src, /enAttente \? 'Pas de course en vue'/);
   assert.ok(src.indexOf("enAttente ? 'Pas de course en vue'") < src.indexOf("'Rien à l’horizon pour l’instant'"), 'le cas « en attente » passe avant');
 });
+
+test('un coaché n’a pas l’encart « Aller plus loin » (coaching, plans) sur son accueil (coach, 07/12/2026)', () => {
+  const src = readFileSync(new URL('../components/app/AccueilCompte.tsx', import.meta.url), 'utf8');
+  assert.match(src, /\{!coache && <PlaceFixe planOuvert=\{planOuvert\} \/>\}/);
+  const page = readFileSync(new URL('../app/app/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /coache=\{Boolean\(acces\.coache\)\}/);
+});
