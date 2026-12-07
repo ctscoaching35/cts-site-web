@@ -9,7 +9,7 @@ import { TitreSection } from './habillage/Briques';
 import h from './habillage/habillage.module.css';
 import { TEXTES_PAGE_ATHLETE } from '@/lib/app/pageAthleteSimple';
 
-// LA PAGE D'UN COACHÉ PENDANT LA PAUSE (coach, 07/12/2026, maquette validée) : ce qui est à voir, ses réponses du dimanche, ce qui fait tourner le moteur, ses objectifs, ses notes.
+// LA PAGE D'UN COACHÉ PENDANT LA PAUSE (coach, 07/12/2026, maquette validée) : ce qui est à voir, ses réponses du dimanche, ses objectifs, puis repliés ce qui fait tourner le moteur et ses zones, enfin ses notes.
 type Props = {
   aVoir: ComponentProps<typeof PointsPourLui>;
   point: ComponentProps<typeof SonPointDuDimanche> | null;
@@ -37,6 +37,11 @@ export default function PageAthleteEnPause({ aVoir, point, savoir, objectifs, co
     <div className={h.principal}>
       <PointsPourLui {...aVoir} titre="À voir" />
       {point && <SonPointDuDimanche {...point} />}
+      <section className={h.groupe}>
+        <TitreSection titre={TEXTES_PAGE_ATHLETE.objectifs} />
+        <Carte className="!p-5"><ObjectifsAVerifier {...objectifs} plat /></Carte>
+      </section>
+      {courses}
       {/* Repliés (coach, 07/12/2026 : « pas besoin de voir en première intention ») ; un lien vers l'un de leurs champs les rouvre (OuvrirLeReglage). */}
       {savoir && <Volet titre={savoir.titre}><CarteSavoir {...savoir} sansTitre /></Volet>}
       {zones && (
@@ -44,11 +49,6 @@ export default function PageAthleteEnPause({ aVoir, point, savoir, objectifs, co
           <Carte id="ce-qu-il-lit" className="!p-5 space-y-5 scroll-mt-6">{zones}</Carte>
         </Volet>
       )}
-      <section className={h.groupe}>
-        <TitreSection titre={TEXTES_PAGE_ATHLETE.objectifs} />
-        <Carte className="!p-5"><ObjectifsAVerifier {...objectifs} plat /></Carte>
-      </section>
-      {courses}
       {notes && (
         <section className={h.groupe}>
           <TitreSection titre={TEXTES_PAGE_ATHLETE.notes} />
