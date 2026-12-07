@@ -52,3 +52,8 @@ test('un repère inconnu est omis, rien des plans', () => {
   assert.match(seances, /v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm, ` : ''/);
   assert.ok(!/\bplans?\b|prix|achat/i.test(seances.replace(/^\s*(\*|\/\/).*$/gm, '')));
 });
+
+test('EF : la borne de FC de la zone sur le plat et en vallonné, omise si elle est inconnue (coach, 07/12/2026)', () => {
+  assert.match(seances, /45 min d’un seul tenant, \$\{al\}\$\{fc\}RPE 3/);
+  assert.match(seances, /45 min sur un parcours vallonné, \$\{fc\}RPE 3 : c’est l’effort/);
+});
