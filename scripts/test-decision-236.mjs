@@ -150,15 +150,15 @@ test('S36 : un dossier mal formé dit qu’il n’a pas pu être gardé, et quoi
 // ─── S51 ────────────────────────────────────────────────────────────────────────────────────────
 
 test('S51 : « Écris ta plus longue côte en minutes, par exemple 12. » pour la demande et le coaché, « Écris sa plus longue côte… » pour le coach', () => {
-  assert.equal(cote.TEXTES_COTE.illisible, 'Écris ta plus longue côte en minutes, par exemple 12.');
-  assert.equal(cote.TEXTES_COTE.illisibleSa, 'Écris sa plus longue côte en minutes, par exemple 12.');
+  assert.equal(cote.TEXTES_COTE.illisible, 'Écris ta plus longue côte en minutes (12) ou en minutes et secondes (3\'30, 3 min 30), sans virgule.');
+  assert.equal(cote.TEXTES_COTE.illisibleSa, 'Écris sa plus longue côte en minutes (12) ou en minutes et secondes (3\'30, 3 min 30), sans virgule.');
   assert.ok(!('illisibleCoache' in cote.TEXTES_COTE), 'une clé de moins : la voix du coach n’est plus nécessaire');
   assert.ok(!MACHINE.test(cote.TEXTES_COTE.illisible) && !MACHINE.test(cote.TEXTES_COTE.illisibleSa));
   // Où elles sortent : le profil du coaché (« ton »), la fiche vue par le coach (« son »). La demande ne pose plus la côte (02/12/2026).
   const f = new FormData();
   for (const [k, v] of Object.entries({ anciennete: '2_5', entrainement: 'plan', jours_disponibles: ['mardi', 'jeudi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '3' })) for (const x of [].concat(v)) f.append(k, x);
-  assert.equal(profil.lireProfil(f, 'ton', null, {}).erreur, 'Écris ta plus longue côte en minutes, par exemple 12.');
-  assert.equal(profil.lireProfil(f, 'son', null, {}).erreur, 'Écris sa plus longue côte en minutes, par exemple 12.');
+  assert.equal(profil.lireProfil(f, 'ton', null, {}).erreur, cote.TEXTES_COTE.illisible);
+  assert.equal(profil.lireProfil(f, 'son', null, {}).erreur, cote.TEXTES_COTE.illisibleSa);
 });
 
 // ─── S77, R1, R2, L1 à L3 : la page de confidentialité ──────────────────────────────────────────

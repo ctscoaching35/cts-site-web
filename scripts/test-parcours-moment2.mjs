@@ -124,7 +124,7 @@ test('avant d’enregistrer : une côte, une distance ou une semaine qui ne tien
   const trail = { route: false };
   assert.equal(C.erreurDeLaCarte(a, trail), null);
   assert.equal(C.erreurDeLaCarte(C.valeursDeLaCarte({ fiche: null, intake: null, champs: {}, courseDate: '', fc1: null, fc2: null }), trail), null, 'une carte vide s’enregistre');
-  assert.equal(C.erreurDeLaCarte({ ...a, cote_min: 'douze' }, null), 'Écris sa plus longue côte en minutes, par exemple 12.');
+  assert.equal(C.erreurDeLaCarte({ ...a, cote_min: 'douze' }, null), 'Écris sa plus longue côte en minutes (12) ou en minutes et secondes (3\'30, 3 min 30), sans virgule.');
   for (const x of [{ distance_km: 'trente' }, { distance_km: '0' }, { dplus_m: '-5' }]) assert.equal(C.erreurDeLaCarte({ ...a, ...x }, trail), C.TEXTES_CARTE.distanceIllisible, JSON.stringify(x));
   assert.equal(C.erreurDeLaCarte({ ...a, jour_sl: 'lundi' }, trail), C.TEXTES_CARTE.joursEtSortieLongue);
   for (const freq_hebdo of ['4', '0', '1,5', 'x']) assert.equal(C.erreurDeLaCarte({ ...a, freq_hebdo }, trail), C.TEXTES_CARTE.tropDeSeances, freq_hebdo);
@@ -156,7 +156,7 @@ test('sa fiche : les champs remplis changent, rien ne s’efface ; son niveau ga
   const ancien = { niveau: 'confirme', niveau_coach: 'confirme', cout_trail: 'montee', terrain: 'pentu', cote_min: '8', tapis: 'oui', jours_disponibles: ['mardi'], jour_sl: 'mardi', freq_hebdo: '1' };
   const rien = C.profilAvecLaCarte(ancien, C.lireSaisieCoureur(formulaire([])));
   assert.deepEqual(rien.profil, ancien);
-  const lu = C.profilAvecLaCarte(ancien, C.lireSaisieCoureur(formulaire(C.champsDuCoureur(C.completer(avant(), { cote_min: '1,2' }), true))));
+  const lu = C.profilAvecLaCarte(ancien, C.lireSaisieCoureur(formulaire(C.champsDuCoureur(C.completer(avant(), { cote_min: "1'12" }), true))));
   assert.deepEqual(lu.profil, {
     niveau: 'confirme', niveau_coach: 'confirme', cout_trail: 'montee', terrain: 'vallonne', cote_min: '1.2', tapis: 'non', critere_intensite: 'parfois',
     jours_disponibles: ['mardi', 'jeudi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '3',

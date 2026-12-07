@@ -65,7 +65,7 @@ test('lireCote : des minutes et des secondes, au dixième (vu en ligne le 26/11/
   assert.equal(cote.lireCote("12'45"), 12.8);
   assert.equal(cote.lireCote('0:45'), 1, 'sous 1 min, le plancher');
   assert.equal(cote.coteMaxDe('1min30'), '1m30');
-  assert.equal(cote.coteEnClair('1:30'), '1,5 min');
+  assert.equal(cote.coteEnClair('1:30'), '1 min 30');
   for (const brut of ['1:75', '1min90', '1:3', '1,5min30', '1 30', '1:30:00', '300:00', 'min30', '1h30', '1m30'])
     assert.equal(cote.lireCote(brut), null, brut);
 });
@@ -89,7 +89,7 @@ test('terrainDeLaCote : les quatre valeurs que lit le moteur en ligne, et rien q
 
 test('coteEnClair : « 12 min », « 1,5 min », « 1 min » sous le plancher ; rien quand elle manque', () => {
   assert.equal(cote.coteEnClair('12'), '12 min');
-  assert.equal(cote.coteEnClair(1.5), '1,5 min');
+  assert.equal(cote.coteEnClair(1.5), '1 min 30');
   assert.equal(cote.coteEnClair('0,5'), '1 min', 'ce que lit le moteur');
   assert.equal(cote.coteEnClair('aucune'), null);
   assert.equal(cote.coteEnClair(''), null);
@@ -110,7 +110,7 @@ test('la 9.0 lit les minutes (cote_min, d’au moins 1) ; leur tranche (cote_max
 test('la question est celle du coach (23/11/2026), mot pour mot, la même partout', () => {
   assert.equal(cote.TEXTES_COTE.question,
     'Ta plus longue côte près de chez toi : combien de minutes pour la monter de bas en haut, en trottinant à ton allure d’endurance (tu peux parler), sans t’arrêter ? Si elle est trop raide pour trottiner, compte en marchant vite. Si tu ne sais pas, chronomètre-la à ta prochaine sortie.');
-  assert.equal(cote.TEXTES_COTE.aide, 'Pas de vraie côte ? Pense à un pont, une rampe de parking ou des escaliers.');
+  assert.equal(cote.TEXTES_COTE.aide, 'Écris-la en minutes, ou en minutes et secondes : 12, 3\'30 ou 3 min 30. Pas de vraie côte ? Pense à un pont, une rampe de parking ou des escaliers.');
   assert.ok(!('aucune' in cote.TEXTES_COTE) && !('sansCoteSon' in cote.TEXTES_COTE), '« je n’ai pas de côte » n’est plus une réponse (24/11/2026)');
   assert.ok(!('SANS_COTE' in cote));
   assert.equal(cote.TEXTES_COTE.tapis, 'As-tu accès à un tapis de course qui monte ?');
@@ -175,13 +175,13 @@ test('fiche : sa côte en minutes est gardée, avec l’ancien terrain qu’elle
   assert.ok(r.profil, r.erreur);
   assert.equal(r.profil.cote_min, '12');
   assert.equal(r.profil.terrain, 'tres_pentu');
-  const virgule = profilLu({ cote_min: '4,5' });
+  const virgule = profilLu({ cote_min: "4'30" });
   assert.equal(virgule.profil.cote_min, '4.5');
   assert.equal(virgule.profil.terrain, 'intermediaire');
 });
 
 test('fiche : sous 1 min, le profil garde 1 min (le plancher du moteur) ; « pas de côte » n’est plus une réponse', () => {
-  for (const brut of ['0,5', '0']) {
+  for (const brut of ["0'30", '0']) {
     const r = profilLu({ cote_min: brut });
     assert.equal(r.profil.cote_min, '1', brut);
     assert.equal(r.profil.terrain, 'vallonne', brut);
@@ -219,12 +219,12 @@ test('fiche, carte du coach, demande : « 1min30 » s’enregistre en 1,5 ; ce q
 test('les champs de la côte sont des champs de texte : un champ numérique vidait « 1min30 » sans rien dire', () => {
   for (const [fichier, repere] of [['components/plan/Questionnaire.tsx', 'id="cote"'], ['components/app/ProfilAthlete.tsx', 'name="cote_min"']]) {
     const ligne = lire(fichier).split('\n').find((l) => l.includes(repere) && l.includes('<input'));
-    assert.ok(ligne?.includes('type="text"') && ligne.includes('inputMode="decimal"'), fichier);
+    assert.ok(ligne?.includes('type="text"') && ligne.includes('inputMode="text"'), fichier);
   }
   // L'achat : la côte illisible bloque l'envoi et se dit, sous le champ aussi.
   const q = lire('components/plan/Questionnaire.tsx');
-  assert.ok(q.includes("ref={(el) => el?.setCustomValidity(c.cote_min.trim() && lireCote(c.cote_min) === null ? textes.cote.illisible : '')}"));
-  assert.ok(q.includes('{(coteQuittee || tente) && c.cote_min.trim() && lireCote(c.cote_min) === null && <p role="alert"'));
+  assert.ok(q.includes("ref={(el) => el?.setCustomValidity(c.cote_min.trim() && lireCoteSaisie(c.cote_min) === null ? textes.cote.illisible : '')}"));
+  assert.ok(q.includes('{(coteQuittee || tente) && c.cote_min.trim() && lireCoteSaisie(c.cote_min) === null && <p role="alert"'));
   // La carte du coach et les deux formulaires disent le refus.
   assert.ok(lire('components/app/CarteSavoir.tsx').includes('const erreur = erreurDeLaCarte(apres, modifiable);'));
   assert.ok(lire('components/app/ProfilAthlete.tsx').includes('{etat?.message && <p'));
@@ -292,4 +292,15 @@ test('coaching : le formulaire ne pose plus la côte, le coach lit celle d’une
   const f = lire('components/app/FormulaireCoaching.tsx');
   assert.ok(!f.includes('Cote') && !f.includes('cote_min'), 'plus de question sur la côte');
   assert.ok(lire('lib/app/demandeEnSections.ts').includes('enClair.cote(r.cote_min)'));
+});
+
+// Coach, 07/12/2026 : on tape « 3'30 » ou « 3 min 30 », jamais « 3,5 » (3 min 30 ou 3 min 50 ?). Une valeur déjà gardée (3.5) se lit toujours.
+test('la saisie de la côte : minutes entières ou minutes et secondes, pas de décimale ; l\'affichage dit minutes et secondes', () => {
+  for (const brut of ['12', '3\'30', '3min30', '3 min 30', '3:30', '0\'30']) assert.notEqual(cote.lireCoteSaisie(brut), null, brut);
+  for (const brut of ['3,5', '3.5', '3,5 min', '12,5']) assert.equal(cote.lireCoteSaisie(brut), null, brut);
+  assert.equal(cote.lireCote('3.5'), 3.5, 'une valeur déjà gardée se lit');
+  assert.equal(cote.coteAEcrire(3.5), "3'30");
+  assert.equal(cote.coteAEcrire('12'), '12');
+  assert.equal(cote.coteEnClair('3.7'), '3 min 40');
+  assert.equal(cote.coteEnClair('3.3'), '3 min 20');
 });
