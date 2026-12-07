@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import { enregistrerProfilGratuit } from '@/lib/app/actionsGratuit';
 import { brouillonVide, garderBrouillon, lireBrouillon } from '@/lib/app/brouillonGratuit';
 import {
-  CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculer, saisieDepuis,
+  CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculDesTests, calculer, saisieDepuis,
   type Calcul, type Saisie, type TestsGratuits,
 } from '@/lib/app/profilGratuit';
 import { allure, profilCoureur } from '@/lib/app/zones';
@@ -41,7 +41,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
 }) {
   const router = useRouter();
   const depart: Saisie = gardee ? saisieDepuis(gardee.tests) : SAISIE_VIDE;
-  const calculDepart = gardee ? calculer(depart, '') : null;
+  const calculDepart = gardee ? calculDesTests(gardee.tests) : null;
   const [saisie, setSaisie] = useState<Saisie>(depart);
   const [calcul, setCalcul] = useState<Calcul | null>(calculDepart?.ok ? calculDepart : null);
   // La carte d'abord, même vide ; « ?test=1 » ouvre la saisie.
@@ -236,7 +236,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       <Bandeau droite={coin}>
         <div className={s.styleC}>
           <span className={s.eyebrow}>Ta carte d’identité de coureur</span>
-          <h1>{!c ? 'Trois repères à mesurer' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
+          <h1>{!c ? 'Trois repères à mesurer' : coureur ? coureur.nom : profil?.vc_ms != null ? 'Tes repères' : 'Il reste ta vitesse critique'}</h1>
           {coureur && (
             <>
               <div className={s.curseur} role="img" aria-label={`Entre rapide et endurant, tu es ${coureur.nom.toLowerCase()}`}>
@@ -250,7 +250,9 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
           )}
           <p>
             {!c ? 'Deux tests de terrain et une mesure en séance, sur le plat, sans laboratoire.'
-              : coureur ? coureur.texte : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
+              : coureur ? coureur.texte
+              : profil?.vc_ms != null ? 'Ton style de coureur, plutôt rapide ou plutôt endurant, se lit sur les deux efforts du test de vitesse critique : entre-les pour le voir.'
+                : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
           </p>
           {cartes}
           {!c && <button type="button" onClick={ouvrir} className={clsx(s.btn, s.clair, s.press)}>Entrer mon premier test</button>}

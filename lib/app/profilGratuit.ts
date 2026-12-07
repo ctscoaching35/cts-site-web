@@ -92,6 +92,10 @@ export const profilDesTests = (t: TestsGratuits): Profil => ({
   fc_seuil2: t.fc2?.fc_seuil2 ?? null, fc_seuil2_le: t.fc2?.le ?? null,
 });
 
+// Ce qui s'affiche au départ : les tests gardés, tels quels. Pas relus depuis les champs du formulaire : une valeur venue de la fiche
+// d'un coaché (son coach, son Nolio) n'a pas ses deux efforts, et la relire champ par champ la perdait (coach, 07/12/2026).
+export const calculDesTests = (t: TestsGratuits): Calcul | null => (aDesTests(t) ? { ok: true, tests: t, profil: profilDesTests(t) } : null);
+
 const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // Ce qui est gardé, remis dans les champs du formulaire.
 export function saisieDepuis(t: TestsGratuits): Saisie {
