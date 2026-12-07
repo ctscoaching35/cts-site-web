@@ -55,3 +55,9 @@ test('ses zones restent sur sa page, repliées sous la carte', () => {
   assert.match(readFileSync(new URL('../app/app/coach/athlete/[id]/page.tsx', import.meta.url), 'utf8'), /zones=\{zonesEtStyle\}/);
   assert.match(readFileSync(new URL('../components/app/PageAthleteEnPause.tsx', import.meta.url), 'utf8'), /Ses zones et son style de coureur/);
 });
+
+test('ce qui fait tourner le moteur est replié, comme les zones', () => {
+  const p = readFileSync(new URL('../components/app/PageAthleteEnPause.tsx', import.meta.url), 'utf8');
+  assert.match(p, /<Volet titre=\{savoir\.titre\}><CarteSavoir \{\.\.\.savoir\} sansTitre \/><\/Volet>/);
+  assert.doesNotMatch(p, /<details[^>]*\bopen\b/);
+});
