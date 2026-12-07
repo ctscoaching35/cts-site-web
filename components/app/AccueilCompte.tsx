@@ -5,7 +5,7 @@ import { Ic, LogoPuce, Pastille, Photo, PastilleEtat, RepereFiche, type PICTOS }
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
-import { aDesTests, type TestsGratuits } from '@/lib/app/profilGratuit';
+import type { TestsGratuits } from '@/lib/app/profilGratuit';
 import { aVenir, formate, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
 import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 
@@ -91,8 +91,8 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
         <div className={s.titreS}><h2>Tes quatre outils</h2></div>
         <div className={s.grilleOutils}>
         <Outil href={calendrier} ton="n" picto="agenda" titre="Mon calendrier de courses" etat={etatCalendrier(courses, jour)} />
-        <Outil href={aDesTests(tests) ? '/app/profil' : '/app/profil?test=1'} ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
-        <Outil href={dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
+        <Outil href="/app/profil" ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
+        <Outil href={pro ? saPage : dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
         <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches" />
         </div>
 

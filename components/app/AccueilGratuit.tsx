@@ -33,7 +33,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
       <div className={clsx(s.corps, s.monte)}>
         <CartesCouleur>
           <CarteCouleur ton="n" picto="agenda" href="/app/courses" titre="Mon calendrier de courses" texte="Une vue d’ensemble de ta saison, et où en sont tes inscriptions." ou="Voir ma saison" />
-          <CarteCouleur ton="v" picto="test" href="/app/profil?test=1" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain définissent tes zones et ton style de coureur." ou="Faire un test" />
+          <CarteCouleur ton="v" picto="test" href="/app/profil" titre="Ma carte d’identité de coureur" texte="Tes tests de terrain définissent tes zones et ton style de coureur." ou="Voir ma carte" />
           <CarteCouleur ton="m" picto="fiche" href="/app/courses/nouvelle" titre="Comprendre ma course" texte="Sa fiche à partir de la trace GPX : pentes, effort à tenir, nutrition." ou="Importer ma trace" />
           <CarteCouleur ton="b" picto="livre" href="/app/bibliotheque" titre="La bibliothèque" texte="Des fiches courtes de deux kinés du sport." ou="Lire" />
         </CartesCouleur>
