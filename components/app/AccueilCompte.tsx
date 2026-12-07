@@ -12,7 +12,7 @@ import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
 // saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
 // ni fiche « prête » ou « à compléter » : rien de cela n'est codé.
-export default function AccueilCompte({ initiales, prenom = null, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '' }: {
+export default function AccueilCompte({ initiales, prenom = null, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '', coache = false }: {
   initiales: string; courses: Course[];
   // Son prénom, quand on le connaît (un coaché : celui de sa fiche) : « Bonjour Camille » ; rien sinon (décision du coach du 06/12/2026).
   prenom?: string | null;
@@ -21,6 +21,8 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
   dossiers: number; tests: TestsGratuits; jour: string; familles: Famille[]; planOuvert: boolean;
   // La démonstration locale : le paramètre gardé sur les liens vers le calendrier.
   suite?: string;
+  // Un coaché (07/12/2026) : il est déjà suivi par CTS, l'encart « Aller plus loin » (coaching, plans) disparaît.
+  coache?: boolean;
 }) {
   const pro = prochaine(courses, jour);
   // Des courses à venir, mais toutes « pas prises » : ni « prochaine course », ni « aucune course à venir » (le résumé à côté en compte).
@@ -109,7 +111,7 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
         </div>
         </div>
 
-        <PlaceFixe planOuvert={planOuvert} />
+        {!coache && <PlaceFixe planOuvert={planOuvert} />}
       </div>
     </main>
   );
