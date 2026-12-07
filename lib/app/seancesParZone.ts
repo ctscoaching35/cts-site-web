@@ -37,34 +37,36 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, 
     case 2: return {
       ressenti: 'Des phrases courtes.',
       seances: [
-        { terrain: 'Sur le plat', texte: `2 × 20 min, 3 min d’endurance entre les blocs, ${al}RPE 4-5.` },
+        { terrain: 'Sur le plat', texte: `20 / 15 / 10 min, 3 min d’endurance entre les blocs, de plus en plus vite : le premier en bas de ta fourchette, le dernier en haut${v.allure.connue ? ` (${v.allure.texte} au km)` : ''}, RPE 4-5.` },
         { terrain: 'En côte', texte: `3 montées de 10 min, ${fc}RPE 5 ; la redescente au trot est ta récupération.` },
-        { terrain: 'Côte courte', texte: 'Pas de longue côte : des navettes dans une côte courte, montée et descente au même effort, sans pause.' },
+        { terrain: 'Traileur citadin (côte d’1 min)', texte: 'Pas de longue côte : des navettes de 12 / 10 / 8 min dans ta côte, montée et descente au même effort, sans pause, un peu plus vite à chaque bloc, RPE 4-5.' },
       ],
       conseil: 'Le même effort d’un bloc à l’autre, sans accélérer à la fin.',
     };
     case 3: return {
       ressenti: 'Quelques mots seulement.',
       seances: [
-        { terrain: 'Sur le plat', texte: `3 × 10 min, 2 min de trot entre les blocs, ${al}RPE 6.` },
+        { terrain: 'Sur le plat', texte: `Pyramide 5 / 8 / 10 / 8 / 5 min, 2 min de trot entre les blocs, ${al}RPE 6.` },
         { terrain: 'En côte', texte: `3 montées de 8 min, ${fc}RPE 6 ; la redescente au trot est ta récupération.` },
-        { terrain: 'Côte courte', texte: 'Pas de longue côte : des navettes dans une côte courte, montée et descente au même effort, sans pause.' },
+        { terrain: 'Traileur citadin (côte d’1 min)', texte: 'Pas de longue côte : des navettes en pyramide de 3 / 5 / 7 / 5 / 3 min dans ta côte, montée et descente au même effort, sans pause, RPE 6.' },
       ],
       conseil: 'Trop dur : allonge la récupération plutôt que de ralentir dans le bloc.',
     };
     case 4: return {
       ressenti: 'Quelques mots, difficilement.',
       seances: [
-        { terrain: 'Sur le plat', texte: `4 × 6 min, 2 min de trot entre les blocs, ${al}RPE 7.` },
-        { terrain: 'En côte', texte: '6 montées de 4 min, au RPE 7 seul : sur un effort aussi court, la FC n’a pas le temps de monter.' },
+        { terrain: 'Sur le plat', texte: `Pyramide 4 / 6 / 8 / 6 / 4 min, 2 min de trot entre les blocs, ${al}RPE 7.` },
+        { terrain: 'En côte', texte: '5 montées de 4 min, au RPE 7 seul : sur un effort aussi court, la FC n’a pas le temps de monter.' },
+        { terrain: 'Traileur citadin (côte d’1 min)', texte: '2 × (10 montées d’1 min dans ta côte au RPE 7, redescente au RPE 3) : 20 min à l’allure du seuil 2.' },
       ],
       conseil: 'La même intensité de la première à la dernière : si la dernière est plus lente, tu es parti trop vite.',
     };
     case 5: return {
       ressenti: 'Un ou deux mots.',
       seances: [
-        { terrain: 'Sur le plat', texte: `4 × 4 min, 2 min 30 de trot entre les blocs, ${vc_ms ? `${allure(vc_ms * 1.05)} à ${allure(vc_ms * 1.08)} au km, ` : ''}RPE 8.` },
-        { terrain: 'En côte', texte: '8 montées de 1 min 30, au RPE 8 seul ; la redescente au trot est ta récupération.' },
+        { terrain: 'Sur le plat', texte: `Blocs décroissants 4 / 3 / 2 / 1 min, trot de 3 min, puis 2 min 30, puis 2 min entre les blocs, ${vc_ms ? `${allure(vc_ms * 1.05)} à ${allure(vc_ms * 1.08)} au km, ` : ''}RPE 8.` },
+        { terrain: 'En côte', texte: '2 séries de 6 montées d’1 min, au RPE 8 seul ; la redescente au trot est ta récupération, 3 min de trot entre les séries.' },
+        { terrain: 'Traileur citadin (côte d’1 min)', texte: 'Les mêmes 2 × (6 × 1 min) dans ta côte, au RPE 8 seul, redescente au trot, 3 min de trot entre les séries : 12 min de VO2max.' },
       ],
       conseil: 'Vite mais relâché : le trot reste un vrai trot.',
     };
