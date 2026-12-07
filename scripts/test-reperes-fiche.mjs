@@ -1,5 +1,6 @@
 // Le pont entre l'app d'un coaché et sa fiche (coach, 07/12/2026) : la valeur la plus récente l'emporte, dans les deux sens.
 //   node --test scripts/test-reperes-fiche.mjs
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -50,4 +51,26 @@ test('à l’affichage : une valeur de la fiche que le compte n’a pas apparaî
   assert.equal(vu.fc2.fc_seuil2, 170);
   const t = { fc2: { fc_seuil2: 169, le: '2026-12-01' } };
   assert.equal(testsAvecLaFiche(t, null), t);
+});
+
+test('le profil affiche les tests gardés tels quels : des valeurs venues de la fiche, sans efforts, ne se perdent pas (coach, 07/12/2026)', async () => {
+  const { calculDesTests, saisieDepuis } = await import('../lib/app/profilGratuit.ts');
+  const t = { vc: { efforts: [{ duree_s: 0, distance_m: 0 }, { duree_s: 0, distance_m: 0 }], vc_ms: 4.87, d_prime_m: 0, le: '2026-10-25' },
+    parole: { fc_seuil1: 158, v_seuil1_ms: 4, le: '2026-10-22' }, fc2: { fc_seuil2: 175, le: '2026-10-27' } };
+  const c = calculDesTests(t);
+  assert.equal(c?.ok, true);
+  assert.equal(c.profil.vc_ms, 4.87);
+  assert.equal(c.profil.fc_seuil1, 158);
+  assert.equal(c.profil.fc_seuil2, 175);
+  assert.equal(c.profil.vc_le, '2026-10-25');
+  // L'ancienne voie (relire les champs du formulaire) perdait la vitesse puis refusait la FC au seuil 2.
+  const { calculer } = await import('../lib/app/profilGratuit.ts');
+  assert.equal(calculer(saisieDepuis(t), '').ok, false);
+  assert.equal(calculDesTests({}), null);
+});
+
+test('une vitesse critique venue de la fiche, sans les deux efforts : la carte ne dit pas qu’il reste à la mesurer (coach, 07/12/2026)', () => {
+  const src = readFileSync(new URL('../components/app/ProfilGratuit.tsx', import.meta.url), 'utf8');
+  assert.match(src, /calculDesTests\(gardee\.tests\)/);
+  assert.match(src, /profil\?\.vc_ms != null \? 'Tes repères' : 'Il reste ta vitesse critique'/);
 });
