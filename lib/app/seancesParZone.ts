@@ -27,7 +27,7 @@ export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, 
       conseil: 'C’est une récupération, pas un entraînement : en cas de doute, raccourcis.',
     };
     case 1: return {
-      ressenti: 'Une conversation aisée, du début à la fin.',
+      ressenti: 'Une conversation aisée.',
       seances: [
         { terrain: 'Sur le plat', texte: `45 min d’un seul tenant, ${al}RPE 3.` },
         { terrain: 'En vallonné', texte: '45 min sur un parcours vallonné, au RPE 3 seul : c’est l’effort qui règle l’allure, pas le relief.' },
