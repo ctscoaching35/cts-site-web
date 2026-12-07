@@ -65,7 +65,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
   // Sous la 9.x (décision 241, moment 3) : un mot par coaché (lib/app/unMot.ts), sans nouvel appel à Nolio.
   const mots = espace.mots;
   // Coaching en pause (07/12/2026) : un nom et son prochain objectif, rien d'autre au-dessus de « Réglages ».
-  const pause = coachesEnPause();
+  const pause = v9 && coachesEnPause();
   const enTeteEnPause: { urgents?: number; phrase?: string } = pause ? { urgents: 0, phrase: 'tes athlètes et leur prochain objectif' } : {};
   const objectifs = pause ? await prochainsObjectifs(mots.map((l) => l.id), jour).catch(() => new Map<string, { nom: string; date: string }>()) : null;
   // Sous la 9.x, la clé de l'API Nolio qui manque n'est plus dite au coach : pas de carte « Dans Nolio », une ligne au journal.
