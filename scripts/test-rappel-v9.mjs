@@ -46,9 +46,10 @@ export const lireLaDerniereSemaine = async (_s, planId) => structuredClone(globa
 export const garderLEtat = async () => {}; export const garderLeQuestionnairePose = async () => {}; export const garderLesReponsesLues = async () => {};
 export const garderUneEcriture = async () => {}; export const lireLeQuestionnairePose = async () => null;`,
   '/lib/app/parametresPlanV9.ts': 'export const parametresDuObjectifV9 = async () => globalThis.__parametres;',
-  '/lib/app/pointALaMain.ts': 'export const poserLesPointsALaMain = async () => []; export const poserLesPointsDuFilet = async () => []; export const rappelerLesALaMain = async () => [];',
+  '/lib/app/pointALaMain.ts': 'export const poserLesPointsALaMain = async () => []; export const poserLesPointsDuFilet = async () => []; export const poserLesPointsDeFinDeSemaine = async () => []; export const rappelerLesALaMain = async () => [];',
   '/lib/app/moteurEnLigne.ts': 'export const moteurEstV9 = async () => true; export const moteurAuMoins91 = async () => globalThis.__v91 === true;',
 };
+process.env.CTS_PAUSE_COACHES = 'non'; // le questionnaire d'avant la pause du coaching (07/12/2026)
 registerHooks({
   resolve(specifier, context, nextResolve) {
     let r;

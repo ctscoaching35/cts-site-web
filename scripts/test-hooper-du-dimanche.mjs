@@ -28,7 +28,7 @@ export const appelNolio = async (methode, chemin, corps) => {
   '/lib/app/coaching.ts': 'export const destinataire = async (usr) => ({ moi: false, usr });',
   '/lib/app/ecriture.ts': "export const QUESTIONNAIRE_SEMAINE = { name: 'Ta semaine prochaine', items: [{ question: 'Combien de jours ?', type: 'choice' }] };",
   '/lib/app/anciens.ts': 'export const estAncien = () => false; export const enAttenteDeProfil = () => false;',
-  '/lib/app/questionnaireSamedi.ts': "export const QUESTION_OUVERTE = 'Une information à remonter à ton coach ?';",
+  '/lib/app/questionnaireSamedi.ts': "export const QUESTION_OUVERTE = 'Une information à remonter à ton coach ?'; export const QUESTION_RETOUR = 'Un retour pour moi ?';",
   '/lib/app/supabase.ts': `
 export const clientService = () => ({ from: (table) => {
   const chaine = new Proxy({}, { get: (_, k) => {

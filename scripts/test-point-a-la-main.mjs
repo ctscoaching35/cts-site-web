@@ -10,6 +10,8 @@ import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
+// Le point d'avant la pause du coaching (07/12/2026) : il revient avec CTS_PAUSE_COACHES=non. La pause a ses essais (test-point-de-fin-de-semaine.mjs).
+process.env.CTS_PAUSE_COACHES = 'non';
 const RACINE = new URL('..', import.meta.url).pathname;
 const piece = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 const PIECES = {
