@@ -77,6 +77,9 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             </Carte>
           </div>
           <div className={s.cote}>
+            {/* Installer l'app (coach, 07/12/2026) : le bouton, ou le geste propre à l'appareil, aussi dans la nouvelle app. */}
+            <TitreSection titre="L’app" />
+            <Installation titre="Installer l’app" />
             <TitreSection titre="Ta connexion" />
             <Carte><Deconnexion contour /></Carte>
             <Suppression />

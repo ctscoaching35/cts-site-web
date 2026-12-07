@@ -111,6 +111,13 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
         </div>
         </div>
 
+        {/* Installer l'app, depuis l'accueil (coach, 07/12/2026) : mène à la carte « Installer l'app » de son compte. */}
+        <Link href={`/app/compte${suite ? `?${suite}` : ''}#installer`} className={clsx(s.rang, s.press)}>
+          <span className={clsx(s.rond, s.m)}><Ic p="bas" taille="m" /></span>
+          <span className={s.txt}><b>Installer l’app</b><span>Sur ton téléphone ou ton ordinateur, en un geste.</span></span>
+          <Ic p="chevron" />
+        </Link>
+
         {!coache && <PlaceFixe planOuvert={planOuvert} />}
       </div>
     </main>
