@@ -14,7 +14,7 @@
 import { enAttenteDeProfil, estAncien } from './anciens';
 import { destinataire } from './coaching';
 import { QUESTIONNAIRE_SEMAINE, type Compte } from './ecriture';
-import { QUESTION_OUVERTE } from './questionnaireSamedi';
+import { QUESTION_OUVERTE, QUESTION_RETOUR } from './questionnaireSamedi';
 import { appelNolio, listeNolio, refusNolio } from './nolio';
 import { ajouterJours } from './plan';
 import { clientService } from './supabase';
@@ -187,7 +187,7 @@ export async function noterLeMot(ficheIds: string[], qui: string): Promise<void>
   const resultats = (await listeNolio<{ id: string; name?: string; date_start: string; is_confirmed?: boolean; items?: { question: string; value: unknown }[] }>(
     `real/quiz_results/?date_from=${ajouterJours(aujourdhui, -2)}&date_to=${aujourdhui}${qui}`).catch(() => [])).filter((r) => r.is_confirmed !== false);
   const mot = resultats.filter((r) => r.name === QUESTIONNAIRE_SEMAINE.name
-    && (r.items ?? []).some((i) => i.question === QUESTION_OUVERTE && typeof i.value === 'string' && i.value.trim()))
+    && (r.items ?? []).some((i) => (i.question === QUESTION_OUVERTE || i.question === QUESTION_RETOUR) && typeof i.value === 'string' && i.value.trim()))
     .map((r) => r.date_start.slice(0, 10)).sort().pop();
   if (!mot) return;
   const service = clientService();

@@ -25,7 +25,8 @@ import {
   ecrireLaSemaineDuLundi, ecrireOuReprendre, passeDuLundiSurUnPlan, pointSansReponse, poserLeQuestionnaireDuDimanche, type ContextePlan, type Resultat, type SortDeLaSemaine,
 } from './passeUnPlanV9';
 import { rappelActif } from './rappelDimanche';
-import { poserLesPointsALaMain, poserLesPointsDuFilet, rappelerLesALaMain } from './pointALaMain';
+import { coachesEnPause } from './pauseCoaches';
+import { poserLesPointsALaMain, poserLesPointsDeFinDeSemaine, poserLesPointsDuFilet, rappelerLesALaMain } from './pointALaMain';
 import { moteurAuMoins91 } from './moteurEnLigne';
 import { seanceTenueActive } from './seanceTenue';
 import { heureDuRappelV9, joursDesSeancesNonRemontees, messageDuRappelV9, TEXTE_RAPPEL_V9_VALIDE } from './rappelDimancheV9';
@@ -235,16 +236,19 @@ export const passageDuLundiV9 = (budgetMs = 240_000, jour = aujourdhuiParis()): 
 export async function questionnaireDuMatinV9(budgetMs = 120_000, jour = aujourdhuiParis()): Promise<Compte[]> {
   if (jourDeLaSemaine(jour) !== 0) return [];
   const debut = Date.now();
-  const aLaMain = await poserLesPointsALaMain(jour, Math.min(60_000, budgetMs));
+  // Coaching en pause (07/12/2026) : tous les coachés reçoivent le point de fin de semaine, et aucun ne reçoit celui de son plan.
+  const pause = coachesEnPause();
+  const aLaMain = pause ? await poserLesPointsDeFinDeSemaine(jour, Math.min(200_000, budgetMs)) : await poserLesPointsALaMain(jour, Math.min(60_000, budgetMs));
   // Les coachés que leur plan a servis ; les autres reçoivent le point du filet (lib/app/pointALaMain.ts), pour qui une minute est gardée.
   const servis = new Set<string>();
   const plans = await passer(Math.max(0, budgetMs - (Date.now() - debut) - 60_000), 'questionnaire non posé', async (c, o) => {
+    if (pause && o.coache) return null;
     const r = await poserLeQuestionnaireDuDimanche(c, jour);
     const dejaPose = c.derniere?.lundi === ajouterJours(jour, -6) && Boolean(c.derniere.questionnaire?.nolio_id);
     if (o.coache && o.nolioAthlete && (r || dejaPose)) servis.add(o.nolioAthlete);
     return r;
   });
-  const filet = await poserLesPointsDuFilet(jour, servis, Math.max(0, budgetMs - (Date.now() - debut)));
+  const filet = pause ? [] : await poserLesPointsDuFilet(jour, servis, Math.max(0, budgetMs - (Date.now() - debut)));
   const comptes = [...plans, ...aLaMain, ...filet];
   // Au journal, des nombres seulement : de quoi savoir le lundi qui a reçu quoi, sans nom ni identifiant.
   const nb = (t: Compte[]) => t.filter((x) => !x.erreur && /posé/.test(x.quoi) && !/non posé/.test(x.quoi)).length;

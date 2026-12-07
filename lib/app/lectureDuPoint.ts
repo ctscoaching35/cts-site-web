@@ -5,11 +5,11 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { destinataire } from './coaching';
-import { lireReponsesDimanche, NOM_DU_QUESTIONNAIRE, type ItemRepondu, type ReponsesDimanche } from './dimancheV9';
+import { lireReponsesDimanche, NOM_DU_QUESTIONNAIRE, QUESTION_NOTE, type ItemRepondu, type ReponsesDimanche } from './dimancheV9';
 import type { Point } from './espaceParAthlete';
 import { listeNolio } from './nolio';
 import { ajouterJours } from './plan';
-import { QUESTION_OUVERTE } from './questionnaireSamedi';
+import { QUESTION_OUVERTE, QUESTION_RETOUR } from './questionnaireSamedi';
 import { MOTEUR_ECRIT } from './stockageV9';
 
 const aujourdhuiParis = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
@@ -25,7 +25,14 @@ export async function reponsesAuPoint(usr: string, du: string, au: string, nolio
 }
 
 // Ce que sa page montre : sa dernière réponse des 10 derniers jours ; null sans réponse. La cause d'un arrêt avec son accord de lecture seulement ; `mot` : il a écrit à la question ouverte (le texte se lit dans Nolio).
-export type PointLu = { date: string; reponses: ReponsesDimanche; mot: boolean };
+export type PointLu = { date: string; reponses: ReponsesDimanche; mot: boolean; note?: number | null };
+// La note de sa semaine (0 à 10), lue à l'ouverture de la page, jamais gardée (point de fin de semaine, 07/12/2026). Son retour écrit reste dans Nolio, comme avant.
+const noteDe = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v.replace(',', '.')) : NaN;
+  return Number.isFinite(n) && n >= 0 && n <= 10 ? n : null;
+};
+const aEcrit = (items: ItemRepondu[]): boolean =>
+  items.some((i) => (i.question === QUESTION_OUVERTE || i.question === QUESTION_RETOUR) && typeof i.value === 'string' && i.value.trim() !== '');
 export async function lireSonPoint(usr: string, accord: boolean, nolioId?: string | null, aujourdhui = aujourdhuiParis()): Promise<PointLu | null> {
   const [dernier] = await reponsesAuPoint(usr, ajouterJours(aujourdhui, -10), aujourdhui, nolioId);
   if (!dernier) return null;
@@ -33,7 +40,8 @@ export async function lireSonPoint(usr: string, accord: boolean, nolioId?: strin
   return {
     date: dernier.date_start.slice(0, 10),
     reponses: lireReponsesDimanche(items, { version: 'normale', accord }).reponses,
-    mot: items.some((i) => i.question === QUESTION_OUVERTE && typeof i.value === 'string' && i.value.trim() !== ''),
+    mot: aEcrit(items),
+    note: noteDe(items.find((i) => i.question === QUESTION_NOTE)?.value),
   };
 }
 

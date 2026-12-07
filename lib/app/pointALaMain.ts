@@ -7,11 +7,12 @@
  */
 import { enAttenteDeProfil, estAncien } from './anciens';
 import { destinataire } from './coaching';
-import { HEURE_D_ENVOI, questionnaireDuDimanche } from './dimancheV9';
+import { HEURE_D_ENVOI, questionnaireDeFinDeSemaine, questionnaireDuDimanche } from './dimancheV9';
 import type { Compte } from './ecriture';
 import type { DimanchesCoache } from './hooperDuDimanche';
 import { reponsesAuPoint } from './lectureDuPoint';
 import { appelNolio, refusNolio } from './nolio';
+import { coachesEnPause } from './pauseCoaches';
 import { texteDuRappelV9 } from './rappelDimancheV9';
 import { relireEtGarder, seuilsSuivi } from './suivi';
 import { clientService } from './supabase';
@@ -77,13 +78,16 @@ async function pourChacun(budgetMs: number, quoi: string, faire: (f: Fiche) => P
 const poserSonPoint = async (f: Fiche, jour: string): Promise<string | null> => {
   if (f.questionnaires?.point?.jour === jour) return null;
   const d = await destinataire(f.nolio_athlete_id);
-  const quiz = questionnaireDuDimanche({ version: 'normale', coache: true, accord: await aSonAccord(f), aLaMain: true });
+  const quiz = coachesEnPause() ? questionnaireDeFinDeSemaine() : questionnaireDuDimanche({ version: 'normale', coache: true, accord: await aSonAccord(f), aLaMain: true });
   const r = await appelNolio('POST', 'planned/quizzes/', { ...quiz, date_start: jour, hour_start: HEURE_D_ENVOI, ...(d.moi ? {} : { athletes: [d.usr] }) });
   if (r.statut !== 201 && r.statut !== 200) throw new Error(refusNolio(r, 'le questionnaire du dimanche'));
   await garder(f, { point: { jour, nolio_id: String(r.corps?.id ?? '') || null } });
   return 'point du dimanche posé';
 };
 export const poserLesPointsALaMain = (jour: string, budgetMs = 60_000): Promise<Compte[]> => pourChacun(budgetMs, 'point du dimanche à la main non posé', (f) => poserSonPoint(f, jour), aSonPointALaMain);
+// Coaching en pause : le même point à TOUS les coachés reliés, quel que soit leur réglage (aucun ne passe plus par le questionnaire du moteur).
+export const poserLesPointsDeFinDeSemaine = (jour: string, budgetMs = 60_000): Promise<Compte[]> =>
+  pourChacun(budgetMs, 'point de fin de semaine non posé', (f) => poserSonPoint(f, jour), coacheRelie, 'en pause');
 // servis : les athlètes que le passage de leur plan a servis (identifiants Nolio).
 export const poserLesPointsDuFilet = (jour: string, servis: Set<string>, budgetMs = 60_000): Promise<Compte[]> =>
   pourChacun(budgetMs, 'point du dimanche (filet) non posé', async (f) => (servis.has(f.nolio_athlete_id) ? null : poserSonPoint(f, jour)), estPourLeFilet, 'filet');

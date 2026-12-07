@@ -21,7 +21,7 @@
  * « fatigue » n'est pas écrite (le coach la donne : `ligneEffet`, vide ici).
  */
 import {
-  lireArret, lireJours, lireJourSl, lireNombre, normaliser, QUESTION_JOURS, QUESTION_NB, QUESTION_OUVERTE, QUESTION_SL_AVANT,
+  lireArret, lireJours, lireJourSl, lireNombre, normaliser, QUESTION_JOURS, QUESTION_NB, QUESTION_OUVERTE, QUESTION_RETOUR, QUESTION_SL_AVANT,
   type Arret,
 } from './questionnaireSamedi';
 
@@ -188,6 +188,19 @@ export function questionnaireDuDimanche({ version, cles = [], premiere = false, 
   return { name: NOM_DU_QUESTIONNAIRE, description, items };
 }
 
+// LE POINT DE FIN DE SEMAINE, COACHING EN PAUSE (textes validés par le coach le 07/12/2026) : quatre questions, que le coach lit lui-même ; le moteur n'en lit rien.
+export const DESCRIPTION_FIN_DE_SEMAINE = 'Deux minutes après ta dernière sortie : je lis tes réponses pour préparer ta semaine.';
+export const QUESTION_NOTE = 'Comment s’est passée ta semaine d’entraînement ? (0 : très mal, 10 : très bien)';
+export const QUESTION_SEANCES_VOULUES = 'Combien de séances veux-tu faire la semaine prochaine ?';
+export function questionnaireDeFinDeSemaine(): QuestionnaireDimanche {
+  return { name: NOM_DU_QUESTIONNAIRE, description: DESCRIPTION_FIN_DE_SEMAINE, items: [
+    { question: QUESTION_NOTE, type: 'number', is_mandatory: true, unit: 'sur 10' },
+    { question: QUESTION_JOURS, type: 'multiple_choices', is_mandatory: true, choices: { choices: LIBELLES_JOURS } },
+    { question: QUESTION_SEANCES_VOULUES, type: 'number', is_mandatory: true, unit: 'séances' },
+    { question: QUESTION_RETOUR, type: 'long_text', is_mandatory: false },
+  ] };
+}
+
 // ─── Les réponses, pour le moteur ───────────────────────────────────────────────────────────────────
 
 // `reponses` de `POST /v1/semaine` (contrat 9.0). Un champ non lu est ABSENT, jamais deviné ; `semaines_arret` : 1 à 5 (5 : plus de 4).
@@ -272,7 +285,7 @@ export function lireReponsesDimanche(items: ItemRepondu[], { version, cles = [],
   }, (x) => { reponses.cles_pas_faites = x; });
 
   lire('jours', QUESTION_JOURS, lireJours, (x) => { reponses.jours = x; });
-  lire('nb_seances', [QUESTION_SEANCES, QUESTION_NB], lireNombre, (x) => { reponses.nb_seances = x; });
+  lire('nb_seances', [QUESTION_SEANCES, QUESTION_NB, QUESTION_SEANCES_VOULUES], lireNombre, (x) => { reponses.nb_seances = x; });
   lire('jour_sl', QUESTION_SL_AVANT, lireJourSl, (x) => { reponses.jour_sl = x; });
   return { reponses, illisibles };
 }

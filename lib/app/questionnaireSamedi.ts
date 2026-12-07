@@ -47,6 +47,8 @@ const ARRETS: Arret[] = ['non', 'quelques_jours', 'semaine'];
 // La question ouverte des coachés, posée après les quatre autres : avant l'arrêt, elle était la quatrième ; une réponse d'avant sa
 // question d'arrêt la garde à cette place, et elle ne se lit jamais comme l'arrêt.
 export const QUESTION_OUVERTE = 'Une information à remonter à ton coach ?';
+// La question ouverte du point de fin de semaine, coaching en pause (validée par le coach le 07/12/2026).
+export const QUESTION_RETOUR = 'Un retour pour moi ?';
 
 // Le questionnaire du samedi (décision coach du 19/10/2026, question 13 ; le samedi depuis le 24/10/2026, pour laisser
 // le week-end), lu par le passage du dimanche soir : trois questions courtes. Sans `order` :
