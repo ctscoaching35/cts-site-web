@@ -20,19 +20,29 @@ type Props = {
   notes: ComponentProps<typeof BlocNotes> | null;
 };
 
+function Volet({ titre, children }: { titre: string; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-14 flex items-center justify-between gap-3 rounded-bloc bg-blanc px-5 text-sm font-bold text-indigo">
+        {titre}
+        <span aria-hidden className="text-lg text-vert transition-transform group-open:rotate-90">›</span>
+      </summary>
+      <div className="pt-3">{children}</div>
+    </details>
+  );
+}
+
 export default function PageAthleteEnPause({ aVoir, point, savoir, objectifs, courses, zones, notes }: Props) {
   return (
     <div className={h.principal}>
       <PointsPourLui {...aVoir} titre="À voir" />
       {point && <SonPointDuDimanche {...point} />}
-      {savoir && <CarteSavoir {...savoir} />}
+      {/* Repliés (coach, 07/12/2026 : « pas besoin de voir en première intention ») ; un lien vers l'un de leurs champs les rouvre (OuvrirLeReglage). */}
+      {savoir && <Volet titre={savoir.titre}><CarteSavoir {...savoir} sansTitre /></Volet>}
       {zones && (
-        <Carte id="ce-qu-il-lit" className="!p-5 scroll-mt-6">
-          <details>
-            <summary className="min-h-11 flex items-center cursor-pointer text-sm font-bold text-indigo">Ses zones et son style de coureur</summary>
-            <div className="pt-3 space-y-5">{zones}</div>
-          </details>
-        </Carte>
+        <Volet titre="Ses zones et son style de coureur">
+          <Carte id="ce-qu-il-lit" className="!p-5 space-y-5 scroll-mt-6">{zones}</Carte>
+        </Volet>
       )}
       <section className={h.groupe}>
         <TitreSection titre={TEXTES_PAGE_ATHLETE.objectifs} />

@@ -56,7 +56,7 @@ const appeler = async (geste: () => Promise<EtatCoach>): Promise<{ ok: boolean; 
 };
 
 export default function CarteSavoir({
-  athleteId, titre, nom, email, aujourdhui, manquants, valeurs, niveau, objectif, reperes, allures, aideDuTest, aideDesReperes, lecture = null, plusDeReperes = null,
+  athleteId, titre, nom, email, aujourdhui, manquants, valeurs, niveau, objectif, reperes, allures, aideDuTest, aideDesReperes, lecture = null, plusDeReperes = null, sansTitre = false,
 }: {
   athleteId: string; nom: string; email: string; aujourdhui: string;
   // Le repère en tête et les champs qui manquent (lib/app/pageAthleteSimple.ts, etatDeLaCarte).
@@ -71,6 +71,8 @@ export default function CarteSavoir({
   lecture?: React.ReactNode; plusDeReperes?: React.ReactNode;
   // Son titre, « Ce qui fait tourner le moteur » (TEXTES_PAGE_ATHLETE.moteur), donné par la page : ce composant du navigateur ne lit pas lib/app/pageAthleteSimple.ts (il tire du serveur).
   titre: string;
+  // Dans un volet qui porte déjà son titre (components/app/PageAthleteEnPause.tsx).
+  sansTitre?: boolean;
 }) {
   const t = TEXTES_CARTE;
   const router = useRouter();
@@ -236,7 +238,7 @@ export default function CarteSavoir({
   return (
     // « son-profil » : l'adresse que prennent « Son profil › » et la revue du dimanche.
     <section className={h.groupe}>
-    <TitreSection titre={titre} />
+    {!sansTitre && <TitreSection titre={titre} />}
     <Carte id="son-profil" className="!p-5 space-y-4 scroll-mt-6">
       {lecture}
 
