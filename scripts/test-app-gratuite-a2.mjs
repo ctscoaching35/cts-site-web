@@ -576,7 +576,7 @@ test('la migration : une demande par compte, la santé jamais sans consentement,
 test('les textes validés : la voix « je », City to Summit en toutes lettres', () => {
   const regles = readFileSync(`${RACINE}lib/app/coachingRegles.ts`, 'utf8');
   const plusLoin = readFileSync(`${RACINE}app/app/aller-plus-loin/page.tsx`, 'utf8');
-  assert.match(regles, /pour que je comprenne où tu en es, puis je t’appelle/);
+  assert.match(regles, /comprendre où tu en es et ce que tu vises, puis on t’appelle/);
   assert.match(regles, /attentes: 'Ce que tu attends d’un coach'/);
   for (const source of [regles, plusLoin]) assert.doesNotMatch(source, /vous pouvez travailler|le coach comprenne|Un mot pour le coach/);
   for (const f of ['lib/app/actionsGratuit.ts', 'lib/app/actionsZones.ts'])
