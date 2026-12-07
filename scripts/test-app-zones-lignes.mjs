@@ -57,3 +57,12 @@ test('EF : la borne de FC de la zone sur le plat et en vallonné, omise si elle 
   assert.match(seances, /45 min d’un seul tenant, \$\{al\}\$\{fc\}RPE 3/);
   assert.match(seances, /45 min sur un parcours vallonné, \$\{fc\}RPE 3 : c’est l’effort/);
 });
+
+test('la FC se donne pour les blocs de 6 min et plus (à lire dès la 3e minute), le RPE seul en dessous (coach, 07/12/2026)', () => {
+  assert.match(seances, /const lue = v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm \(à lire à partir de la 3e minute\), `/);
+  assert.match(seances, /\$\{lue\}RPE 4-5/);
+  assert.match(seances, /surLesLongs\('8 et 10 min', '5 min'\)/);
+  assert.match(seances, /surLesLongs\('6 et 8 min', '4 min'\)/);
+  assert.match(seances, /Ta FC monte lentement : ne la chasse pas/);
+  assert.equal((seances.match(/n’a pas le temps de monter/g) || []).length >= 4, true);
+});
