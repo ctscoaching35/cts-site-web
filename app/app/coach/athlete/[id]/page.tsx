@@ -645,7 +645,7 @@ export default async function PageAthlete({ params, searchParams }: {
     <PageAthleteEnPause
       aVoir={{ lignes: lignesAVoir(lignesAFaire), accordRecu: donnerLAccord, contacter: noteBasse ? [noteBasse, ...contacter] : contacter }}
       point={sonPoint && a.nolio_athlete_id ? { point: sonPoint, usr: a.nolio_athlete_id } : null}
-      savoir={carte ? { ...carte.savoir, lecture: null, plusDeReperes: contenuReperes } : null}
+      savoir={carte ? { ...carte.savoir, lecture: <Lignes lignes={lignesDuMoteur} />, plusDeReperes: contenuReperes } : null}
       objectifs={{ athleteId: a.id, lignes: lignesObjectifs, jour }}
       courses={coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
       notes={dossier ? { athleteId: a.id, dossier } : null} />
