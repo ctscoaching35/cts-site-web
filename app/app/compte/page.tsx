@@ -63,7 +63,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             <span className={s.txtId}>
               <span className={s.eyebrow}>Connecté avec</span>
               <b>{email || 'un compte sans adresse'}</b>
-              <span className={s.etiq}>Compte gratuit</span>
+              <span className={s.etiq}>{acces.coache ? 'Compte coaché' : 'Compte gratuit'}</span>
             </span>
           </div>
         </Bandeau>

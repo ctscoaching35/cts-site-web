@@ -11,7 +11,7 @@ import { lireBibliotheque } from '@/lib/app/bibliotheque';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
 import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
 import { coursesDeDemonstration, testsDeDemonstration } from '@/lib/app/demonstrationSaison';
-import { saisonDuCompte } from '@/lib/app/saisonDonnees';
+import { saisonDuCompteOuvert } from '@/lib/app/saisonDonnees';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { planOuvert } from '@/lib/planAcces';
 import { contexte, lien, objectifAVenir, type Recherche } from '@/lib/app/contexte';
@@ -40,7 +40,7 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
     }
     if (acces.cas === 'gratuit' && acces.compteId) {
       const [saison, profil, dossiers] = await Promise.all([
-        saisonDuCompte(acces.compteId, true), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
+        saisonDuCompteOuvert(acces, searchParams), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
       return <AccueilCompte initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
         disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} />;
     }
