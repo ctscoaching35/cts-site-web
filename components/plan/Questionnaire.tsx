@@ -5,7 +5,7 @@ import { compterEtape, porteDuRefus } from '@/lib/mesure';
 import clsx from 'clsx';
 import ApercuPlan from './ApercuPlan';
 import CriteresEntree from './CriteresEntree';
-import { coteEnClair, lireCote } from '@/lib/cote';
+import { coteEnClair, lireCoteSaisie } from '@/lib/cote';
 import { CRITERES_BRANCHES, criteresDe, TITRE_SECTION_CRITERES, titreReponse } from '@/lib/criteres';
 import { type Apercu, type ApercuGarde, apercuGardeValide, apercuPourCeParcours, CLE_CACHE_APERCU, classerReponse, empreinteApercu, jourParis, MESSAGE_APERCU_INDISPONIBLE, PHRASE_AUTRE_JOUR, type ResultatApercu, retirerIdentite } from '@/lib/apercu';
 import { etatDeLaVente, lirePrerequisDeLAchat, messagesDesPrerequis, type PrerequisAchat } from '@/lib/prerequis';
@@ -1059,12 +1059,12 @@ export default function Questionnaire({
         <div role="group" aria-labelledby="cote-titre">
           <p id="cote-titre" className="font-bold text-indigo mb-3 leading-relaxed">{textes.cote.question}</p>
           <div className="flex items-center gap-2">
-            <input type="text" id="cote" inputMode="decimal" aria-labelledby="cote-titre" aria-describedby="cote-aide"
+            <input type="text" id="cote" inputMode="text" placeholder="3'30" aria-labelledby="cote-titre" aria-describedby="cote-aide"
               className={clsx(inputCls, '!w-28')} required value={c.cote_min} onChange={(e) => maj('cote_min')(e.target.value)} onBlur={() => setCoteQuittee(true)}
-              ref={(el) => el?.setCustomValidity(c.cote_min.trim() && lireCote(c.cote_min) === null ? textes.cote.illisible : '')} />
+              ref={(el) => el?.setCustomValidity(c.cote_min.trim() && lireCoteSaisie(c.cote_min) === null ? textes.cote.illisible : '')} />
             <span className="text-indigo">{textes.cote.unite}</span>
           </div>
-          {(coteQuittee || tente) && c.cote_min.trim() && lireCote(c.cote_min) === null && <p role="alert" className="mt-2 text-sm text-[#8A5E10]">{textes.cote.illisible}</p>}
+          {(coteQuittee || tente) && c.cote_min.trim() && lireCoteSaisie(c.cote_min) === null && <p role="alert" className="mt-2 text-sm text-[#8A5E10]">{textes.cote.illisible}</p>}
           <p id="cote-aide" className={aideCls}>{textes.cote.aide}</p>
         </div>
         {/* Le tapis qui monte (FT3-1, décision coach du 01/11/2026) : facultatif, posé à tous (23/11/2026), plus seulement avec une

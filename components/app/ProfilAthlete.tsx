@@ -11,6 +11,7 @@ import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TITRE_C
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { textes } from '@/lib/plan';
 import { QUESTIONS_COACHING as Q } from '@/lib/app/coachingRegles';
+import { coteAEcrire } from '@/lib/cote';
 import { ancreDuChamp, TEXTES_A_COMPLETER } from '@/lib/app/aCompleter';
 import { BOUTON, CHAMP } from './Ui';
 import s from './habillage/habillage.module.css';
@@ -94,8 +95,8 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
       <fieldset {...ancre('cote_min')} className="space-y-1.5 scroll-mt-24">
         <legend className={moi ? question : 'text-xs font-semibold text-indigo leading-relaxed'}>{moi ? textes.cote.question : textes.cote.sa}{repere('cote_min')}</legend>
         <div className="flex items-center gap-2">
-          <input name="cote_min" type="text" inputMode="decimal" aria-label={textes.cote.sa}
-            defaultValue={String(profil.cote_min ?? '')} required className={`${champ} !mt-0 !w-24`} />
+          <input name="cote_min" type="text" inputMode="text" placeholder="3'30" aria-label={textes.cote.sa}
+            defaultValue={coteAEcrire(profil.cote_min) ?? String(profil.cote_min ?? '')} required className={`${champ} !mt-0 !w-24`} />
           <span className={moi ? 'text-t-detail text-indigo' : 'text-xs text-indigo'}>{textes.cote.unite}</span>
         </div>
         {moi && <p className={aide}>{textes.cote.aide}</p>}
