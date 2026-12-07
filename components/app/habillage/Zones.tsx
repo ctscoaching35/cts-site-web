@@ -15,9 +15,11 @@ export function valeursDeZone(i: number, profil: Profil): { fc: ValeurDeZone; al
   const fc = texteFc(ligne.fc, profil)?.replace(/^FC (de )?/, '') ?? null;
   const al = texteAllureLigne(ligne, profil, decalageSeuil1(profil, ZONES_DU_PROFIL))?.replace('/km', '')
     .replace(/^Plus lent que (.+)$/, '$1 et plus lent') ?? null;
+  // VO2max : sa ligne n'a pas de FC, mais ses séances disent « au-dessus du seuil 2 » (coach, 07/12/2026) : la liste dit la même chose.
+  const auDessus = i === 5 && !fc && profil.fc_seuil2 ? `au-dessus de ${profil.fc_seuil2}` : null;
   const attendue = Boolean(ligne.allure_vc || ligne.allure_sous_vc !== undefined);
   return {
-    fc: fc ? { texte: fc, connue: true } : { texte: ligne.fc ? 'à mesurer' : 'RPE seul', connue: false },
+    fc: fc ? { texte: fc, connue: true } : auDessus ? { texte: auDessus, connue: true } : { texte: ligne.fc ? 'à mesurer' : 'RPE seul', connue: false },
     allure: al ? { texte: al, connue: true } : { texte: attendue && profil.vc_ms === null ? 'à mesurer' : 'RPE seul', connue: false },
   };
 }

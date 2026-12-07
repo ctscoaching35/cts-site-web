@@ -71,3 +71,7 @@ test('VO2max : « FC au-dessus du seuil 2 », atteinte seulement en fin de séan
   assert.equal((seances.match(/\$\{auDessus\}/g) || []).length, 3);
   assert.match(seances, /const auDessus = fc_seuil2 \? `, FC au-dessus de \$\{fc_seuil2\} bpm : la cinétique du VO2max/);
 });
+
+test('la liste des zones donne au VO2max « au-dessus du seuil 2 », comme ses séances (coach, 07/12/2026)', () => {
+  assert.match(zones, /i === 5 && !fc && profil\.fc_seuil2 \? `au-dessus de \$\{profil\.fc_seuil2\}`/);
+});
