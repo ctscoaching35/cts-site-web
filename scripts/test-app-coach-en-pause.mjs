@@ -39,9 +39,9 @@ test('sa page, en pause : ni lancement, ni programmation, ni lecture du moteur',
   const p = lire('app/app/coach/athlete/[id]/page.tsx');
   const bloc = lire('components/app/PageAthleteEnPause.tsx');
   assert.doesNotMatch(bloc, /LancerSaPreparation|Sa programmation/);
-  // Ses informations pour le moteur se lisent sans rien ouvrir (la carte était vide sans elles, vu à l'aperçu le 07/12/2026).
+  // Ses informations pour le moteur sont données à la carte, repliée (la carte était vide sans elles, vu à l'aperçu le 07/12/2026).
   assert.match(p, /lecture: <Lignes lignes=\{\[\.\.\.lignesDuMoteur, \.\.\.lignesDeSaSemaine\(a\.profil\)\]\} \/>/);
-  assert.match(bloc, /<PointsPourLui [\s\S]*<CarteSavoir [\s\S]*<ObjectifsAVerifier [\s\S]*<BlocNotes /);
+  assert.match(bloc, /<PointsPourLui [\s\S]*<ObjectifsAVerifier [\s\S]*<CarteSavoir [\s\S]*<BlocNotes /);
   assert.match(p, /\{!pause && \(\s*<section[\s\S]{0,300}Sa programmation/);
 });
 
