@@ -1,4 +1,9 @@
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
+import PageAthleteEnPause from '@/components/app/PageAthleteEnPause';
+import { lireSonPoint } from '@/lib/app/lectureDuPoint';
+import { coachesEnPause } from '@/lib/app/pauseCoaches';
+import { lignesAVoir, noteAVoir } from '@/lib/app/aVoirEnPause';
+import { prochainsObjectifs } from '@/lib/app/prochainsObjectifs';
 import Link from 'next/link';
 import { formatRouteDe } from '@/lib/app/route';
 import clsx from 'clsx';
@@ -623,14 +628,30 @@ export default async function PageAthlete({ params, searchParams }: {
     ...(carte && !carte.savoir.objectif && !carte.savoir.complet ? [{ cle: 'carte', libelle: carte.savoir.repere, ancre: carte.savoir.manquants.includes('semaine') ? 'champ-semaine' : 'son-profil' }] : []),
   ] : [];
   const contacter = v9 && dossier ? signauxAContacter(dossier, jour) : [];
+  // COACHING EN PAUSE (coach, 07/12/2026) : en haut, seulement ce qui demande son œil (santé et signaux, sa demande, ce qui empêche de le lire, une semaine notée 4 ou moins), puis ses réponses du dimanche.
+  const pause = v9 && coachesEnPause();
+  const poseLe = (a as { questionnaires?: { point?: { nolio_id?: string | null } } | null }).questionnaires?.point?.nolio_id ?? null;
+  const sonPoint = pause && a.nolio_athlete_id ? await lireSonPoint(a.nolio_athlete_id, Boolean(accord), poseLe, jour).catch(() => 'illisible' as const) : null;
+  const noteBasse = sonPoint && sonPoint !== 'illisible' ? noteAVoir(sonPoint.note, sonPoint.date) : null;
+  const prochainObjectif = pause ? (await prochainsObjectifs([a.id], jour).catch(() => null))?.get(a.id) ?? null : null;
   // Trame visuelle, famille 3 : sous la 9.x, sur ordinateur, sa carte d'identité accompagne à droite ce qui se fait à gauche ; sur téléphone et sous la 8.x, elle reste en tête.
   const identite = dossier && (
     <CarteIdentite athleteId={a.id} dossier={dossier} profil={profil} indice={indice} titres={mots.reperes} aujourdhui={jour} pointDuDimanche={v9}
       course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible,
         modifiee: (coursePrincipale.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null} />
   );
+  // Le corps de sa page pendant la pause (components/app/PageAthleteEnPause.tsx).
+  const corpsEnPause = pause && (
+    <PageAthleteEnPause
+      aVoir={{ lignes: lignesAVoir(lignesAFaire), accordRecu: donnerLAccord, contacter: noteBasse ? [noteBasse, ...contacter] : contacter }}
+      point={sonPoint && a.nolio_athlete_id ? { point: sonPoint, usr: a.nolio_athlete_id } : null}
+      savoir={carte ? { ...carte.savoir, lecture: null, plusDeReperes: contenuReperes } : null}
+      objectifs={{ athleteId: a.id, lignes: lignesObjectifs, jour }}
+      courses={coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
+      notes={dossier ? { athleteId: a.id, dossier } : null} />
+  );
   return (
-    <CadreCoach actif="athletes" urgents={espace.urgents} titre={a.nom} surtitre={sousLeNom || 'Athlète'} retour={{ href: '/app/coach', libelle: 'Mes athlètes' }}
+    <CadreCoach actif="athletes" urgents={pause ? 0 : espace.urgents} titre={a.nom} surtitre={(pause ? prochainObjectif && `${prochainObjectif.nom} · ${dateLongue(prochainObjectif.date, true)} · ${jMoins(jour, prochainObjectif.date)}` : sousLeNom) || 'Athlète'} retour={{ href: '/app/coach', libelle: 'Mes athlètes' }}
       sous={<>
         {etat && (
           <span className={clsx('inline-flex items-center gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-full', PASTILLE_COULEUR[couleur])}>
@@ -659,6 +680,8 @@ export default async function PageAthlete({ params, searchParams }: {
         </>
       )}>
 
+      {corpsEnPause}
+      {!pause && (<>
       {!v9 && identite}
 
       {v9 ? (
@@ -870,6 +893,8 @@ export default async function PageAthlete({ params, searchParams }: {
 
       {/* « Réglages », replié (décision coach du 04/11/2026) : ce qui se règle une fois. */}
       {/* Sous la 9.x, un lien qui mène à un réglage (« Son compte Nolio », « Retirer cet athlète », sa semaine passée, ses courses…) ouvre « Réglages » : sixième étape, décision 220 du coach, 24/11/2026, suite. */}
+      </>)}
+
       {v9 && <OuvrirLeReglage />}
       <details id="reglages" open={reglagesOuverts} className="group bg-blanc rounded-bloc border border-indigo/[0.08] scroll-mt-6">
         <summary className="cursor-pointer list-none min-h-14 px-5 flex items-center justify-between gap-3">
@@ -877,7 +902,10 @@ export default async function PageAthlete({ params, searchParams }: {
           <span className="text-xs text-gris">{v9 ? `${TEXTES_PAGE_ATHLETE.reglagesSous} ` : 'sa programmation, l’app, son compte Nolio, son accord '}<span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
         </summary>
         <div className="px-5 pb-5 divide-y divide-indigo/[0.07]">
+          {!pause && (<>
           {v9 && sectionEtat}
+          </>)}
+          {!pause && (
           <section className="py-4 space-y-3">
             <h3 className="text-sm font-bold">Sa programmation</h3>
             <p className="text-sm leading-relaxed text-gris">
@@ -902,6 +930,7 @@ export default async function PageAthlete({ params, searchParams }: {
               </>
             )}
           </section>
+          )}
 
           <section className="py-4 space-y-3">
             <h3 className="text-sm font-bold">Dans l’app</h3>
@@ -968,7 +997,9 @@ export default async function PageAthlete({ params, searchParams }: {
             </section>
           )}
 
+          {!pause && (<>
           {v9 && sectionsEnPlus}
+          </>)}
           <section id="retirer" className="py-4 scroll-mt-6">
             <details open={horsEquipe} className="text-t-detail text-gris">
               <summary className="cursor-pointer inline-flex items-center min-h-10 font-bold text-indigo">Retirer cet athlète</summary>

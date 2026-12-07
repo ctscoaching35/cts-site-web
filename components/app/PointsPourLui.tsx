@@ -18,10 +18,11 @@ import { motsDuCoach } from '@/lib/app/motsDuCoach';
 // PAGE ÉPURÉE (03/12/2026, plan validé par le coach : « Oui, avec A ») : la seule zone ambre de la page. Ses points d'aujourd'hui, puis « À contacter » (lib/app/identiteAthlete.ts,
 // signauxAContacter) et « À compléter » (champsManquants, chaque libellé mène à sa ligne de « Ce qui fait tourner le moteur ») ; rien du tout s'il n'y a rien.
 export type ChampDuDossier = { cle: string; libelle: string; ancre: string };
-export default function PointsPourLui({ lignes, accordRecu, contacter = [], manques = [] }: {
+export default function PointsPourLui({ lignes, accordRecu, contacter = [], manques = [], titre }: {
+  titre?: string;
   lignes: LigneAFaire[]; accordRecu?: () => Promise<void>; contacter?: { cle: string; texte: string }[]; manques?: ChampDuDossier[];
 }) {
-  const t = TEXTES_PAGE_ATHLETE;
+  const t = { ...TEXTES_PAGE_ATHLETE, ...(titre ? { aFaire: titre } : {}) };
   const enMots = motsDuCoach(true).enMots;
   const n = lignes.length;
   const ligne = 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 border-t first:border-t-0 border-indigo/[0.07] scroll-mt-6';

@@ -25,6 +25,7 @@ function LePoint({ point, usr }: { point: PointLu | null | 'illisible'; usr: str
   const semaines = r.semaines_arret ? (r.semaines_arret === 5 ? 'plus de 4 semaines' : `${r.semaines_arret} semaine${r.semaines_arret > 1 ? 's' : ''}`) : null;
   const arret = r.arret === 'semaine' ? `toute la semaine${semaines ? `, depuis ${semaines}` : ''}` : r.arret === 'quelques_jours' ? 'quelques jours' : r.arret === 'non' ? 'aucun' : null;
   const lignes: [string, string | null][] = [
+    ['Sa semaine', point.note != null ? `${String(point.note).replace('.', ',')}/10` : null],
     ['Jours', r.jours?.length ? r.jours.join(', ') : null],
     ['Séances', r.nb_seances ? String(r.nb_seances) : null],
     ['Sortie longue', r.jour_sl ?? null],
