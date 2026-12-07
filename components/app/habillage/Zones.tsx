@@ -58,7 +58,7 @@ export default function Zones({ profil, exemple = false, sansSeances = false }: 
       <p className={s.note}>{NOTE_EXEMPLES}</p>
       <ul className={s.seancesZones}>
         {NOMS_DES_ZONES.map((z, i) => {
-          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms);
+          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms, profil.fc_seuil2);
           if (!ex) return null;
           return (
             <li key={z.nom} className={s.seanceZone}>

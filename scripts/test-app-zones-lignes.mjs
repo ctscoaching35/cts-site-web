@@ -37,11 +37,11 @@ test('un encart à part, une carte par zone avec ressenti, séances et conseil',
   assert.match(seances, /Pyramide 5 \/ 8 \/ 10 \/ 8 \/ 5 min, 2 min de trot/);
   assert.match(seances, /Pyramide 4 \/ 6 \/ 8 \/ 6 \/ 4 min, 2 min de trot/);
   // VO2max en côte : des montées d'1 min, 2 séries de 6 (coach, 07/12/2026) ; la côte d'1 min a sa ligne en Seuil 1, Tempo, Seuil 2 et VO2max.
-  assert.match(seances, /2 séries de 6 montées d’1 min, au RPE 8\$\{enRetard\('sur les dernières montées'\)\}/);
+  assert.match(seances, /2 séries de 6 montées d’1 min, au RPE 8\$\{auDessus\}/);
   assert.match(seances, /2 × \(10 montées d’1 min dans ta côte au RPE 7, redescente au RPE 3\)/);
   assert.equal((seances.match(/terrain: 'Traileur citadin \(côte d’1 min\)'/g) || []).length, 4);
   assert.ok(!seances.includes('Côte courte'));
-  assert.match(zones, /exemplesDeSeances\(i, valeursDeZone\(i, profil\), profil\.vc_ms\)/);
+  assert.match(zones, /exemplesDeSeances\(i, valeursDeZone\(i, profil\), profil\.vc_ms, profil\.fc_seuil2\)/);
   // Déroulant (coach, 06/12/2026 : « plus fluide, moins lourd ») : un accordéon sans script, une seule zone ouverte à la fois.
   assert.match(zones, /<details name="seances-par-zone">/);
   assert.ok(!zones.includes('<details open'), 'fermées par défaut');
@@ -62,7 +62,12 @@ test('la FC se donne sur les blocs longs dès la 3e minute, et sur les blocs cou
   assert.match(seances, /const lue = v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm \(à lire à partir de la 3e minute\), `/);
   assert.match(seances, /\$\{lue\}RPE 4-5/);
   assert.match(seances, /tu l’atteins plutôt en 2e partie de séance/);
-  assert.equal((seances.match(/enRetard\('/g) || []).length, 8);
+  assert.equal((seances.match(/enRetard\('/g) || []).length, 5);
   assert.ok(!seances.includes('surLesLongs'));
   assert.ok(!seances.includes('n’a pas le temps de monter'));
+});
+
+test('VO2max : « FC au-dessus du seuil 2 », atteinte seulement en fin de séance ; sans seuil 2 connu, rien (coach, 07/12/2026)', () => {
+  assert.equal((seances.match(/\$\{auDessus\}/g) || []).length, 3);
+  assert.match(seances, /const auDessus = fc_seuil2 \? `, FC au-dessus de \$\{fc_seuil2\} bpm : la cinétique du VO2max/);
 });
