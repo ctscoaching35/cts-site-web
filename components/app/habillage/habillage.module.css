@@ -459,6 +459,8 @@
 .seanceZone dd { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--encre); font-variant-numeric: tabular-nums; }
 .seanceZone .conseil { margin: 10px 0 0 21px; padding-left: 104px; font-size: var(--t-note); line-height: 1.5; color: var(--gris); font-style: italic; }
 @media (max-width: 520px) { .seanceZone dl > div { grid-template-columns: 1fr; gap: 2px; } .seanceZone .conseil { padding-left: 0; } }
+/* Téléphone : le nom et le RPE sur une ligne, le ressenti dessous sur toute la largeur (« Une conversation aisée. » passait sous le RPE, coach, 07/12/2026). */
+@media (max-width: 520px) { .seanceZone .n { flex-wrap: wrap; row-gap: 2px; } .seanceZone .n b { flex: 1; min-width: 0; } .seanceZone .ressenti { order: 9; flex: 1 0 100%; padding-left: 21px; } }
 
 .tests { display: flex; flex-direction: column; margin: -8px 0; padding: 0; list-style: none; }
 .tests li { border-top: 1px solid var(--sauge); }
