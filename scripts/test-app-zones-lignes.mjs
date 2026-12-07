@@ -27,7 +27,7 @@ test('un encart à part, une carte par zone avec ressenti, séances et conseil',
   for (let i = 0; i <= 6; i++) assert.match(seances, new RegExp(`case ${i}: return \\{`));
   assert.match(seances, /default: return null/);
   assert.match(seances, /20 \/ 15 \/ 10 min, 3 min d’endurance entre les blocs/);
-  assert.match(seances, /5 montées de 4 min, au RPE 7 seul/);
+  assert.match(seances, /5 montées de 4 min, au RPE 7\$\{enRetard\('en fin de montée'\)\}/);
   assert.match(zones, /<h2>Une séance pour chaque zone<\/h2>/);
   // VO2max à plat en blocs longs, à 105-108 % de la VC ; le sprint a ses strides (coach, 05/12/2026).
   assert.match(seances, /Blocs décroissants 4 \/ 3 \/ 2 \/ 1 min, trot de 3 min, puis 2 min 30, puis 2 min entre les blocs, \$\{vc_ms \? `\$\{allure\(vc_ms \* 1\.05\)\} à \$\{allure\(vc_ms \* 1\.08\)\}/);
@@ -37,7 +37,7 @@ test('un encart à part, une carte par zone avec ressenti, séances et conseil',
   assert.match(seances, /Pyramide 5 \/ 8 \/ 10 \/ 8 \/ 5 min, 2 min de trot/);
   assert.match(seances, /Pyramide 4 \/ 6 \/ 8 \/ 6 \/ 4 min, 2 min de trot/);
   // VO2max en côte : des montées d'1 min, 2 séries de 6 (coach, 07/12/2026) ; la côte d'1 min a sa ligne en Seuil 1, Tempo, Seuil 2 et VO2max.
-  assert.match(seances, /2 séries de 6 montées d’1 min, au RPE 8 seul/);
+  assert.match(seances, /2 séries de 6 montées d’1 min, au RPE 8\$\{enRetard\('sur les dernières montées'\)\}/);
   assert.match(seances, /2 × \(10 montées d’1 min dans ta côte au RPE 7, redescente au RPE 3\)/);
   assert.equal((seances.match(/terrain: 'Traileur citadin \(côte d’1 min\)'/g) || []).length, 4);
   assert.ok(!seances.includes('Côte courte'));
@@ -58,11 +58,11 @@ test('EF : la borne de FC de la zone sur le plat et en vallonné, omise si elle 
   assert.match(seances, /45 min sur un parcours vallonné, \$\{fc\}RPE 3 : c’est l’effort/);
 });
 
-test('la FC se donne pour les blocs de 6 min et plus (à lire dès la 3e minute), le RPE seul en dessous (coach, 07/12/2026)', () => {
+test('la FC se donne sur les blocs longs dès la 3e minute, et sur les blocs courts en 2e partie de séance (coach, 07/12/2026 : la règle des 6 min ne tient pas)', () => {
   assert.match(seances, /const lue = v\.fc\.connue \? `\$\{v\.fc\.texte\} bpm \(à lire à partir de la 3e minute\), `/);
   assert.match(seances, /\$\{lue\}RPE 4-5/);
-  assert.match(seances, /surLesLongs\('8 et 10 min', '5 min'\)/);
-  assert.match(seances, /surLesLongs\('6 et 8 min', '4 min'\)/);
-  assert.match(seances, /Ta FC monte lentement : ne la chasse pas/);
-  assert.equal((seances.match(/n’a pas le temps de monter/g) || []).length >= 4, true);
+  assert.match(seances, /tu l’atteins plutôt en 2e partie de séance/);
+  assert.equal((seances.match(/enRetard\('/g) || []).length, 8);
+  assert.ok(!seances.includes('surLesLongs'));
+  assert.ok(!seances.includes('n’a pas le temps de monter'));
 });
