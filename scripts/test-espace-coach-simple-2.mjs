@@ -534,13 +534,15 @@ test('aucun texte nouveau n’est lu par un athlète : le fichier et les trois c
   const grep = (motif, ...dossiers) => execFileSync('grep', ['-rlE', motif, ...dossiers], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
   // « Mes athlètes » (un mot par coaché, 241) en lit la vérification de l'objectif (lib/app/motsDesCoaches.ts), pour le coach seul.
   assert.deepEqual(grep("from '[^']*pageAthleteSimple'", 'app', 'components', 'lib').concat(grep("from '\\./pageAthleteSimple'", 'lib')).sort().filter((f, i, a) => a.indexOf(f) === i), [
-    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/espaceCoach.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PointsPourLui.tsx',
+    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/espaceCoach.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PageAthleteEnPause.tsx', 'components/app/PointsPourLui.tsx',
   ].sort());
   // La carte et son calcul ne sont lus que par l'espace coach : la page, la carte, les gestes du coach.
   assert.deepEqual(grep("from '[^']*carteSavoir'", 'app', 'components', 'lib'), [PAGE, 'components/app/CarteSavoir.tsx', 'lib/app/actionsCoaching.ts'].sort());
   for (const nom of ['CarteSavoir', 'LancerSaPreparation', 'ObjectifsAVerifier', 'PointsPourLui']) {
     const lecteurs = grep(`components/app/${nom}'`, 'app', 'components', 'lib');
-    assert.deepEqual(lecteurs, [PAGE], `${nom} : lu par la page de l’athlète du coach seulement`);
+    // La page pendant la pause du coaching (07/12/2026) n'est elle-même lue que par la page du coach.
+    assert.deepEqual(lecteurs.filter((f) => f !== 'components/app/PageAthleteEnPause.tsx'), [PAGE], `${nom} : lu par la page de l’athlète du coach seulement`);
+    assert.deepEqual(grep("components/app/PageAthleteEnPause'", 'app', 'components', 'lib'), [PAGE]);
   }
   // Les composants partagés avec l'app de l'athlète n'ont reçu aucun texte : ils ne lisent pas le fichier des textes.
   for (const f of ['components/app/ZonesEtStyle.tsx', 'components/app/CarteEntree.tsx', 'components/app/ProfilAthlete.tsx', 'components/app/PointsCoach.tsx']) assert.ok(!source(f).includes('pageAthleteSimple'), f);

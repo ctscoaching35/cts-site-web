@@ -597,7 +597,7 @@ test('les composants partagés avec l’app de l’athlète ne changent pas de m
   for (const f of lecteurs.filter((x) => x.startsWith('components/'))) {
     const nom = f.replace('components/app/', '').replace('.tsx', '');
     const importeurs = grep(`components/app/${nom}'|'\\./${nom}'`, 'app', 'components', 'lib').filter((x) => x !== f);
-    assert.ok(importeurs.every((x) => x.startsWith('app/app/coach/') || lecteurs.includes(x) || x === 'components/app/SemaineQuiArrive.tsx'), `${nom} : ${importeurs.join(', ')}`);
+    assert.ok(importeurs.every((x) => x.startsWith('app/app/coach/') || lecteurs.includes(x) || x === 'components/app/SemaineQuiArrive.tsx' || x === 'components/app/PageAthleteEnPause.tsx'), `${nom} : ${importeurs.join(', ')}`);
   }
   // CarteEntree et PointsPourLui n'ont qu'un lecteur : la page de l'athlète du coach.
   assert.deepEqual(grep("components/app/(CarteEntree|PointsPourLui)'", 'app', 'components', 'lib'), [ATHLETE]);

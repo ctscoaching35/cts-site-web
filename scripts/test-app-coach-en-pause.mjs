@@ -24,3 +24,21 @@ test('la liste : le nom et l’objectif seulement ; ni mot d’attente, ni « à
 test('le menu, en pause : « Mes athlètes » (et « Demandes », posé à part)', () => {
   assert.match(lire('components/app/CadreCoach.tsx'), /coachesEnPause\(\) \? liens\.filter\(\(\[cle\]\) => cle === 'athletes'\) : liens/);
 });
+
+test('« À voir » : la santé, les signaux, sa demande et ce qui empêche de le lire ; rien de ce que le moteur attend', async () => {
+  const { lignesAVoir, noteAVoir } = await import('../lib/app/aVoirEnPause.ts');
+  const p = (niveau, genre) => ({ type: 'point', point: { niveau, genre } });
+  const vues = lignesAVoir([p('sante', 'hooper'), p('sante', 'mot'), p('bloque', 'demande'), p('bloque', 'semaine'), p('arrive', 'test'), { type: 'profil' }]);
+  assert.deepEqual(vues.map((l) => l.point.genre), ['hooper', 'mot', 'demande']);
+  assert.equal(noteAVoir(4, '2026-12-06').texte, 'semaine notée 4/10');
+  assert.equal(noteAVoir(5, '2026-12-06'), null);
+  assert.equal(noteAVoir(null, '2026-12-06'), null);
+});
+
+test('sa page, en pause : ni lancement, ni programmation, ni lecture du moteur', () => {
+  const p = lire('app/app/coach/athlete/[id]/page.tsx');
+  const bloc = lire('components/app/PageAthleteEnPause.tsx');
+  assert.doesNotMatch(bloc, /LancerSaPreparation|lignesDuMoteur|Sa programmation/);
+  assert.match(bloc, /<PointsPourLui [\s\S]*<CarteSavoir [\s\S]*<ObjectifsAVerifier [\s\S]*<BlocNotes /);
+  assert.match(p, /\{!pause && \(\s*<section[\s\S]{0,300}Sa programmation/);
+});
