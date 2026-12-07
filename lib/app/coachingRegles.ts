@@ -15,7 +15,7 @@ import { estExperience, EXPERIENCES, type Experience } from './profilGratuit';
 type Choix = { cle: string; titre: string };
 export const QUESTIONS_COACHING = {
   titre: 'Demander le coaching',
-  intro: 'Quelques questions pour que je comprenne où tu en es, puis je t’appelle pour voir si on peut travailler ensemble. Aucun paiement ici. Cinq minutes au plus.',
+  intro: 'Nous sommes deux kinés du sport, Juliette et Romain. Quelques questions pour comprendre où tu en es et ce que tu vises, puis on t’appelle pour voir si on peut travailler ensemble. Aucun paiement ici, cinq minutes au plus.',
   dejaConnu: 'Repris de ton compte : tes tests, ton expérience et tes courses sont joints à ta demande, tu ne les redonnes pas.',
   // Ta semaine : le nombre de séances, puis le volume et la plus longue sortie EN DURÉE, comme au questionnaire du plan (lib/plan.ts : même saisie, même lecture).
   semaine: {
@@ -73,10 +73,10 @@ export const QUESTIONS_COACHING = {
   // Les sections de la demande, dans l'ordre (02/12/2026) : 01 Qui tu es, 02 Ton expérience, 03 Ta semaine, 04 Tes objectifs, 05 Ce que tu attends du coaching,
   // 06 Ta santé, 07 Pour l'appel (la montre et Nolio ne sont plus demandés depuis le 02/12/2026 ; les textes restent pour lire une ancienne demande).
   sections: { qui: 'Qui tu es', experience: 'Ton expérience', attentes: 'Ce que tu attends du coaching' },
-  // Avant l'appel : pour que je prépare notre appel ; rien de tout cela ne part au moteur.
+  // Avant l'appel : pour qu'on prépare notre appel ; rien de tout cela ne part au moteur.
   avantAppel: {
     titre: 'Avant l’appel',
-    intro: 'Ces réponses sont pour moi : je les lis avant de t’appeler.',
+    intro: 'Ces réponses sont pour nous : on les lit avant de t’appeler.',
     naissance: 'Année de naissance',
     ville: 'Ville',
     depuis: 'Depuis combien de temps tu cours ?',
