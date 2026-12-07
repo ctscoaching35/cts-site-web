@@ -96,8 +96,8 @@ const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(Math.roun
 // Ce qui est gardé, remis dans les champs du formulaire.
 export function saisieDepuis(t: TestsGratuits): Saisie {
   return {
-    e1t: t.vc ? minutesSecondes(t.vc.efforts[0].duree_s) : '', e1d: t.vc ? String(Math.round(t.vc.efforts[0].distance_m)) : '',
-    e2t: t.vc ? minutesSecondes(t.vc.efforts[1].duree_s) : '', e2d: t.vc ? String(Math.round(t.vc.efforts[1].distance_m)) : '',
+    e1t: t.vc?.efforts[0].duree_s ? minutesSecondes(t.vc.efforts[0].duree_s) : '', e1d: t.vc?.efforts[0].distance_m ? String(Math.round(t.vc.efforts[0].distance_m)) : '',
+    e2t: t.vc?.efforts[1].duree_s ? minutesSecondes(t.vc.efforts[1].duree_s) : '', e2d: t.vc?.efforts[1].distance_m ? String(Math.round(t.vc.efforts[1].distance_m)) : '',
     fc1: t.parole ? String(t.parole.fc_seuil1) : '',
     al1: t.parole?.v_seuil1_ms ? minutesSecondes(1000 / t.parole.v_seuil1_ms) : '',
     fc2: t.fc2 ? String(t.fc2.fc_seuil2) : '',

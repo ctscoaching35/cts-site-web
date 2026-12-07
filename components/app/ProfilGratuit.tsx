@@ -27,6 +27,8 @@ import Zones from './habillage/Zones';
 // Un visiteur voit son résultat sans rien enregistrer (le calcul tourne ici, dans son navigateur ; son brouillon ne
 // dépasse pas l'onglet) ; un compte gratuit l'enregistre dans son compte.
 
+// Un coaché (07/12/2026) : ses valeurs vont aussi à ses coachs et dans son Nolio (texte à faire valider par le coach).
+export const CONSENTEMENT_FC_COACHE = 'J’accepte que City to Summit garde ces valeurs dans mon compte et les partage avec mes coachs et dans mon Nolio, pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 export const CONSENTEMENT_FC = 'J’accepte que City to Summit garde ces valeurs dans mon compte, seulement pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 
 // test : la page d'un seul test (/app/profil/test/<slug>, retouche du coach du 05/12/2026), son protocole détaillé tiré des
@@ -128,7 +130,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
           {compte && !consentementDonne && aDesFc(saisie) && (
             <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
               <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{CONSENTEMENT_FC}</span>
+              <span>{apres ? CONSENTEMENT_FC_COACHE : CONSENTEMENT_FC}</span>
             </label>
           )}
           {erreur && <p role="alert" className={s.err}>{erreur}</p>}
