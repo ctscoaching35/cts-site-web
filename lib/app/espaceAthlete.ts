@@ -46,7 +46,8 @@ async function envoyerLien(email: string, nom: string) {
     console.warn('Lien de l’app non envoyé : BREVO_API_KEY absente.');
     return;
   }
-  const lienApp = `${site.url}/app`;
+  // Droit à « Me connecter » (07/12/2026) : l'app étant ouverte à tous, /app montre l'accueil d'un visiteur à qui n'est pas connecté ; un compte déjà connecté y va à son accueil.
+  const lienApp = `${site.url}/app/me-connecter`;
   const prenom = nom.trim().split(/\s+/)[0] ?? nom;
   const paragraphes = [
     'Ton espace CTS est ouvert : ton calendrier de courses, tes fiches de course et la bibliothèque t’attendent. '
