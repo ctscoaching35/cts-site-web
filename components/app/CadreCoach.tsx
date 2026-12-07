@@ -1,3 +1,4 @@
+import { coachesEnPause } from '@/lib/app/pauseCoaches';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Deconnexion } from './BoutonsCompte';
@@ -31,6 +32,8 @@ export default async function CadreCoach({ actif: demande, urgents = 0, titre, s
 }) {
   const v9 = await moteurEstV9().catch(() => false);
   const liens = liensDuMenu(v9);
+  // Coaching en pause (07/12/2026) : « Mes athlètes » et « Demandes » seulement.
+  const montres = coachesEnPause() ? liens.filter(([cle]) => cle === 'athletes') : liens;
   const actif = rubriqueActive(demande, v9);
   const pastille = rubriqueDeLaPastille(v9);
   return (
@@ -40,7 +43,7 @@ export default async function CadreCoach({ actif: demande, urgents = 0, titre, s
           <div className={clsx(s.heroTop, s.coach)}>
             <LogoPuce href="/app/coach" />
             <nav aria-label="Espace coach" className={s.menuCoach}>
-              {liens.map(([cle, titreDuLien, href]) => (
+              {montres.map(([cle, titreDuLien, href]) => (
                 <Link key={cle} href={href} aria-current={cle === actif ? 'page' : undefined}>
                   <span>{titreDuLien}</span>
                   {cle === pastille && urgents > 0 && (

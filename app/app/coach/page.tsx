@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import ListeDesAthletes from '@/components/app/ListeDesAthletes';
+import { coachesEnPause } from '@/lib/app/pauseCoaches';
+import { prochainsObjectifs } from '@/lib/app/prochainsObjectifs';
 import { notFound } from 'next/navigation';
 import AFaire from '@/components/app/AFaire';
 import CadreCoach from '@/components/app/CadreCoach';
@@ -61,17 +64,24 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
   const lignes = v9 ? espace.lignes.map((e) => ({ ...e, etiquettes: etiquettesSansAFaire(e.points, e.moteur) })) : espace.lignes;
   // Sous la 9.x (décision 241, moment 3) : un mot par coaché (lib/app/unMot.ts), sans nouvel appel à Nolio.
   const mots = espace.mots;
+  // Coaching en pause (07/12/2026) : un nom et son prochain objectif, rien d'autre au-dessus de « Réglages ».
+  const pause = coachesEnPause();
+  const enTeteEnPause: { urgents?: number; phrase?: string } = pause ? { urgents: 0, phrase: 'tes athlètes et leur prochain objectif' } : {};
+  const objectifs = pause ? await prochainsObjectifs(mots.map((l) => l.id), jour).catch(() => new Map<string, { nom: string; date: string }>()) : null;
   // Sous la 9.x, la clé de l'API Nolio qui manque n'est plus dite au coach : pas de carte « Dans Nolio », une ligne au journal.
   const carteNolio = !(!nolioConfigure() && !montrerLInfra(v9, 'La clé de l’API Nolio manque dans Vercel (NOLIO_API_KEY).'));
   return (
     <CadreCoach actif="athletes" urgents={espace.urgents} titre="Mes athlètes" surtitre={dateLongue(jour)}
       /* Maquette validée par le coach le 08/11/2026 ; sous la 9.x (décision 241, moment 1), « Nouveau coaché » est un seul écran ; sous la 8.x, le questionnaire d'avant. */
       phrase={v9 ? TEXTES_A_FAIRE.sousTitre : 'tes athlètes un par un, ceux qui t’attendent en tête'}
-      action={<Bouton ton="clair" court href={v9 ? '/app/coach/nouveau-coache' : '/app/coach/nouveau'}>+ Ajouter un athlète</Bouton>}>
+      action={<Bouton ton="clair" court href={v9 ? '/app/coach/nouveau-coache' : '/app/coach/nouveau'}>+ Ajouter un athlète</Bouton>}
+      {...enTeteEnPause}>
 
       {/* Lot A2 de l'app gratuite : une demande de coaching attend (rien tant que l'app gratuite est coupée). */}
       <CarteDemandes />
 
+      {pause && <ListeDesAthletes lignes={mots.map((l) => ({ id: l.id, nom: l.nom, objectif: objectifs?.get(l.id) ?? null }))} />}
+      {!pause && (<>
       {bilan && !v9 && (
         <Link href="/app/coach/urgent" className="flex items-center justify-between gap-3 bg-indigo text-blanc rounded-bouton p-4">
           <span className="text-sm">
@@ -90,6 +100,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
           du 04/11/2026 est à passer dans Supabase.
         </p>
       )}
+      </>)}
 
       {/* Sous la 9.x, rien d'autre que la liste sur la page (décision 241) : les anciens athlètes et « Dans Nolio » sont repliés dans « Réglages ». */}
       {(() => {
