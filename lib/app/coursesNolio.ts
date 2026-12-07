@@ -13,6 +13,8 @@ import { appelNolio, listeNolio } from './nolio';
 export type CourseNolio = {
   id: string; nom: string; date: string; distance_km: number | null; dplus_m: number | null; dmoins_m: number | null;
   chrono: string | null; type: 'a' | 'b' | null;
+  // « app » : posée dans le calendrier de son app (lib/app/coursesDeSonApp.ts), pas dans Nolio.
+  origine?: 'app';
 };
 type Mesure = { value?: number | null } | null | undefined;
 type Brute = { id: string; name?: string; date_start: string; duration?: Mesure; distance?: Mesure; elevation_gain?: Mesure;

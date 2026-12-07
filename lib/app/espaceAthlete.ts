@@ -24,6 +24,8 @@ export async function ouvrirEspace(coachId: string, athlete: { id: string; nom: 
   await service.from('comptes').upsert({ id: compteId, nom: athlete.nom }, { onConflict: 'id', ignoreDuplicates: true });
   const { error } = await service.from('athletes_coaches').update({ compte_id: compteId }).eq('id', athlete.id).eq('coach_id', coachId);
   if (error) throw new Error(`fiche : ${error.message}`);
+  // Un compte déjà ouvert (app gratuite) arrive avec ses tests : ils montent dans la fiche. Sans effet sur l'ouverture s'il échoue.
+  await import('./reperesDeLaFiche').then((m) => m.testsDuCompteVersLaFiche(compteId)).catch(() => null);
   await envoyerLien(email, athlete.nom);
 }
 

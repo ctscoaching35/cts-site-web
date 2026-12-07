@@ -11,6 +11,7 @@ import { exigerCoach } from '@/lib/app/nolio';
 import { questionnairePrerempli, reponsesDe } from '@/lib/app/coaching';
 import { demandeDuCoach } from '@/lib/app/demandes';
 import { courseNolio } from '@/lib/app/coursesNolio';
+import { courseDeSonApp } from '@/lib/app/coursesDeSonApp';
 import { demandeDeLAthlete } from '@/lib/app/demandesCoaching';
 import { courseDeLaDemande } from '@/lib/app/demandePreremplie';
 import { lignesDuProfil, profilDeLaFiche } from '@/lib/app/profilEntrainement';
@@ -53,7 +54,11 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
   const traceDonnee = Boolean(pm?.plage_dominante || pm?.bande_majeure);
   // Une course de Nolio, depuis sa fiche (« Créer l'objectif », décision coach du 22/10/2026) : la course déjà remplie.
   const usr = suite?.athlete.nolio_athlete_id;
-  const c = usr && !demande && typeof r.course === 'string' ? await courseNolio(usr, r.course).catch(() => null) : null;
+  const courseDemandee = !demande && typeof r.course === 'string' ? r.course : null;
+  // Ou une course du calendrier de son app (« app_… »), lue seulement dans le compte de cette fiche.
+  const c = courseDemandee?.startsWith('app_')
+    ? (suite?.athlete.compte_id ? await courseDeSonApp(suite.athlete.compte_id, courseDemandee).catch(() => null) : null)
+    : usr && courseDemandee ? await courseNolio(usr, courseDemandee).catch(() => null) : null;
   const deNolio = c ? {
     course_nom: c.nom, date_course: c.date, ...(c.distance_km ? { distance_km: String(c.distance_km) } : {}),
     ...(c.dplus_m ? { dplus_m: String(c.dplus_m) } : {}), ...(c.dmoins_m ? { dmoins_m: String(c.dmoins_m) } : {}),
@@ -102,7 +107,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
                 ? 'Il est en route : les semaines déjà écrites restent, les suivantes suivront tes réponses. Sa date, sa distance et son format ne changent plus. Sa charge est celle de son départ : corrige-la seulement si elle était fausse, la suite s’ajuste déjà chaque dimanche sur ce qu’il fait.'
                 : 'Tout se modifie. Un départ déjà programmé s’annule : tu redémarreras l’objectif après.'}${traceDonnee ? ' Sa trace est gardée si tu n’en donnes pas d’autre.' : ''}`
               : ''}
-            {!aModifier && deNolio ? `${c?.nom} vient de Nolio : la course est remplie, relis ${routeNolio ? 'sa date et le chrono visé' : 'sa distance, son dénivelé et le temps visé'}. ` : ''}
+            {!aModifier && deNolio ? `${c?.nom} vient ${c?.origine === 'app' ? 'de son app' : 'de Nolio'} : la course est remplie, relis ${routeNolio ? 'sa date et le chrono visé' : 'sa distance, son dénivelé et le temps visé'}. ` : ''}
             {aModifier ? '' : demande
               ? `Sa demande du ${new Date(demande.cree_le).toLocaleDateString('fr-FR')} : ${court ? 'relis ses réponses, corrige si besoin, et lance l’objectif' : 'son profil de coureur d’abord, prérempli de sa demande ; sa course ensuite'}.${demande.gpx_chemin ? ' Sa trace part avec la demande.' : ''}`
               : court && suite?.nolio

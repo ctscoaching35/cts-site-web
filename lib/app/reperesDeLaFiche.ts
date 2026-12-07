@@ -61,3 +61,17 @@ export async function reperesVersLaFiche(compteId: string, tests: TestsGratuits)
     return sans;
   }
 }
+
+// Un compte qui avait déjà ses tests (app gratuite) et prend un coaching : ses valeurs montent dans sa fiche à l'ouverture de son espace
+// (décision du coach du 07/12/2026). Sa vitesse critique toujours ; ses FC et l'allure du test de la parole avec son consentement FC.
+export async function testsDuCompteVersLaFiche(compteId: string): Promise<Pont> {
+  try {
+    const { jointesDuCompte } = await import('./demandesCoaching');
+    const j = await jointesDuCompte(compteId);
+    const tests: TestsGratuits = j.consentementFc ? j.tests : { ...(j.tests.vc ? { vc: j.tests.vc } : {}) } as TestsGratuits;
+    return await reperesVersLaFiche(compteId, tests);
+  } catch (e) {
+    console.error('Tests du compte vers sa fiche :', e instanceof Error ? e.message : e);
+    return { fiche: false, ecrit: false, nolio: false };
+  }
+}
