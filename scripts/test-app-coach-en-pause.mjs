@@ -40,7 +40,18 @@ test('sa page, en pause : ni lancement, ni programmation, ni lecture du moteur',
   const bloc = lire('components/app/PageAthleteEnPause.tsx');
   assert.doesNotMatch(bloc, /LancerSaPreparation|Sa programmation/);
   // Ses informations pour le moteur se lisent sans rien ouvrir (la carte était vide sans elles, vu à l'aperçu le 07/12/2026).
-  assert.match(p, /lecture: <Lignes lignes=\{lignesDuMoteur\} \/>, plusDeReperes: contenuReperes/);
+  assert.match(p, /lecture: <Lignes lignes=\{\[\.\.\.lignesDuMoteur, \.\.\.lignesDeSaSemaine\(a\.profil\)\]\} \/>/);
   assert.match(bloc, /<PointsPourLui [\s\S]*<CarteSavoir [\s\S]*<ObjectifsAVerifier [\s\S]*<BlocNotes /);
   assert.match(p, /\{!pause && \(\s*<section[\s\S]{0,300}Sa programmation/);
+});
+
+test('sa semaine, à la suite : volume, séances, jours, sortie longue ; sans réponse, « à remplir »', async () => {
+  const { lignesDeSaSemaine } = await import('../lib/app/aVoirEnPause.ts');
+  assert.deepEqual(lignesDeSaSemaine({ volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2h', freq_hebdo: '4', jours_disponibles: ['mardi', 'dimanche'], jour_sl: 'dimanche' }).map((l) => l.valeur), ['4h30', '2h', '4', 'mardi, dimanche', 'dimanche']);
+  assert.deepEqual(lignesDeSaSemaine(null).map((l) => l.valeur), [null, null, null, null, null]);
+});
+
+test('ses zones restent sur sa page, repliées sous la carte', () => {
+  assert.match(readFileSync(new URL('../app/app/coach/athlete/[id]/page.tsx', import.meta.url), 'utf8'), /zones=\{zonesEtStyle\}/);
+  assert.match(readFileSync(new URL('../components/app/PageAthleteEnPause.tsx', import.meta.url), 'utf8'), /Ses zones et son style de coureur/);
 });
