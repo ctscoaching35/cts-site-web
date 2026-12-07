@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import { enregistrerProfilGratuit } from '@/lib/app/actionsGratuit';
 import { brouillonVide, garderBrouillon, lireBrouillon } from '@/lib/app/brouillonGratuit';
 import {
-  CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculer, saisieDepuis,
+  CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculDesTests, calculer, saisieDepuis,
   type Calcul, type Saisie, type TestsGratuits,
 } from '@/lib/app/profilGratuit';
 import { allure, profilCoureur } from '@/lib/app/zones';
@@ -27,6 +27,8 @@ import Zones from './habillage/Zones';
 // Un visiteur voit son résultat sans rien enregistrer (le calcul tourne ici, dans son navigateur ; son brouillon ne
 // dépasse pas l'onglet) ; un compte gratuit l'enregistre dans son compte.
 
+// Un coaché (07/12/2026) : ses valeurs vont aussi à ses coachs et dans son Nolio (texte à faire valider par le coach).
+export const CONSENTEMENT_FC_COACHE = 'J’accepte que City to Summit garde ces valeurs dans mon compte et les partage avec mes coachs et dans mon Nolio, pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 export const CONSENTEMENT_FC = 'J’accepte que City to Summit garde ces valeurs dans mon compte, seulement pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 
 // test : la page d'un seul test (/app/profil/test/<slug>, retouche du coach du 05/12/2026), son protocole détaillé tiré des
@@ -39,7 +41,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
 }) {
   const router = useRouter();
   const depart: Saisie = gardee ? saisieDepuis(gardee.tests) : SAISIE_VIDE;
-  const calculDepart = gardee ? calculer(depart, '') : null;
+  const calculDepart = gardee ? calculDesTests(gardee.tests) : null;
   const [saisie, setSaisie] = useState<Saisie>(depart);
   const [calcul, setCalcul] = useState<Calcul | null>(calculDepart?.ok ? calculDepart : null);
   // La carte d'abord, même vide ; « ?test=1 » ouvre la saisie.
@@ -128,7 +130,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
           {compte && !consentementDonne && aDesFc(saisie) && (
             <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
               <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{CONSENTEMENT_FC}</span>
+              <span>{apres ? CONSENTEMENT_FC_COACHE : CONSENTEMENT_FC}</span>
             </label>
           )}
           {erreur && <p role="alert" className={s.err}>{erreur}</p>}
@@ -234,7 +236,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       <Bandeau droite={coin}>
         <div className={s.styleC}>
           <span className={s.eyebrow}>Ta carte d’identité de coureur</span>
-          <h1>{!c ? 'Trois repères à mesurer' : coureur ? coureur.nom : 'Il reste ta vitesse critique'}</h1>
+          <h1>{!c ? 'Trois repères à mesurer' : coureur ? coureur.nom : profil?.vc_ms != null ? 'Tes repères' : 'Il reste ta vitesse critique'}</h1>
           {coureur && (
             <>
               <div className={s.curseur} role="img" aria-label={`Entre rapide et endurant, tu es ${coureur.nom.toLowerCase()}`}>
@@ -248,7 +250,9 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
           )}
           <p>
             {!c ? 'Deux tests de terrain et une mesure en séance, sur le plat, sans laboratoire.'
-              : coureur ? coureur.texte : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
+              : coureur ? coureur.texte
+              : profil?.vc_ms != null ? 'Ton style de coureur, plutôt rapide ou plutôt endurant, se lit sur les deux efforts du test de vitesse critique : entre-les pour le voir.'
+                : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
           </p>
           {cartes}
           {!c && <button type="button" onClick={ouvrir} className={clsx(s.btn, s.clair, s.press)}>Entrer mon premier test</button>}
@@ -269,12 +273,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             <div className={s.titreS}><h2>Les tests</h2></div>
             <section className={s.carte}>{listeDesTests}</section>
             {/* Retouche 3 du coach (05/12/2026) : avant le premier test, les zones d'un coureur exemple ; dès qu'un test a une valeur, les siennes. */}
-            <Zones profil={profilExemple()} exemple />
-            <Link href="/app/bibliotheque/zones" className={clsx(s.rang, s.press)}>
-              <span className={clsx(s.rond, s.m)}><Ic p="livre" taille="m" /></span>
-              <span className={s.txt}><span className={s.eyebrow}>Pour comprendre</span><b>Domaines et zones d’intensité</b><span>Les quatre domaines d’effort, et comment savoir dans lequel tu cours.</span></span>
-              <Ic p="chevron" />
-            </Link>
+            <Zones profil={profilExemple()} exemple sansSeances={Boolean(apres)} />
+            {apres}
           </>
         ) : (
           <>
@@ -288,7 +288,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
                 <p className={s.aide}>{CONSEILS_GRATUITS.note}</p>
               </section>
             )}
-            <Zones profil={profil!} />
+            <Zones profil={profil!} sansSeances={Boolean(apres)} />
+            {apres}
             <Link href="/app/courses" className={clsx(s.rang, s.press)}>
               <span className={clsx(s.rond, s.n)}><Ic p="fiche" taille="m" /></span>
               <span className={s.txt}><span className={s.eyebrow}>Ensuite</span><b>Comprendre ta course</b><span>Tes repères servent maintenant dans tes fiches de course.</span></span>
@@ -304,7 +305,6 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
         )}
         {c && !apres && <AllerPlusLoin planOuvert={planOuvert} titre="Un plan qui part de ce profil, et de ce que tu cours chaque semaine." texte="" lienTexte="Voir le plan et le coaching"
           sansPlan={{ titre: 'Tes zones sont prêtes. Pour les faire travailler chaque semaine : un coaching individualisé.', lienTexte: 'Voir le coaching' }} />}
-      {apres}
       </Corps>
     </Page>
   );

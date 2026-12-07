@@ -6,7 +6,7 @@
  * questionnaire. Une seule règle de lecture et de vérification, pour le coach et pour l'athlète. Côté serveur seulement.
  */
 import { listeDesPoints, pointsSaisis, TEXTES_TRAIL } from './pointsTrail';
-import { coteEnClair, lireCote, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
+import { coteEnClair, lireCoteSaisie, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
 import { CRITERES, estReponseCritere, titreReponse } from '@/lib/criteres';
 import { API_URL, lireTemps, textes } from '@/lib/plan';
 import { CLES_GARDEES } from './avantAppel';
@@ -144,7 +144,7 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     .map((k) => [k, ancien![k] as string]));
   const niveau = typeof niveauGarde.niveau === 'string' ? niveauGarde.niveau : '';
   // La plus longue côte, en minutes (23/11/2026), d'au moins 1 (24/11/2026) ; l'ancien terrain, que lit le moteur en ligne, s'en déduit.
-  const cote = lireCote(form.get('cote_min'));
+  const cote = lireCoteSaisie(form.get('cote_min'));
   const terrain = terrainDeLaCote(cote);
   // Le tapis qui monte (FT3-1) : facultatif, « oui » ou rien.
   const tapis = form.get('tapis') === 'oui';

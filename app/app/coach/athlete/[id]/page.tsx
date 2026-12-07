@@ -42,6 +42,7 @@ import {
 import { reponsesReprises, valeursDeLaCarte } from '@/lib/app/carteSavoir';
 import { lireGpx } from '@/lib/app/gpxV9';
 import { coursesDansNolio, pasEncoreIci, type CourseNolio } from '@/lib/app/coursesNolio';
+import { coursesDeSonApp, sansCellesDeNolio } from '@/lib/app/coursesDeSonApp';
 import { estUneCourseEnPreparation, TEXTES_CACHES, testsLusDisponibles } from '@/lib/app/cacherSousLaV1';
 import { semainesSansSaisonPasPartie } from '@/lib/app/reessayerDeSaison';
 import { espaceDuCoach } from '@/lib/app/mesAthletes';
@@ -186,8 +187,10 @@ export default async function PageAthlete({ params, searchParams }: {
   // ni course de préparation à leur date.
   const dejaIci = new Set([...a.objectifs.map((o) => o.course_date), ...(plans ?? []).flatMap((p) =>
     (((p.parametres as Record<string, unknown> | null)?.courses_secondaires ?? []) as CourseSecondaire[]).map((c) => c.date))]);
-  const coursesPosees = a.nolio_athlete_id && relie
-    ? pasEncoreIci(await coursesDansNolio(a.nolio_athlete_id).catch(() => []), dejaIci) : [];
+  const dansNolio = a.nolio_athlete_id && relie ? await coursesDansNolio(a.nolio_athlete_id).catch(() => [] as CourseNolio[]) : [];
+  // Et celles que le coaché pose dans le calendrier de son app (décision du 07/12/2026), sauf celles déjà dans Nolio à la même date.
+  const dansSonApp = a.compte_id ? sansCellesDeNolio(await coursesDeSonApp(a.compte_id).catch(() => [] as CourseNolio[]), dansNolio) : [];
+  const coursesPosees = pasEncoreIci([...dansNolio, ...dansSonApp].sort((x, y) => x.date.localeCompare(y.date)), dejaIci);
   const courseA = coursesPosees.find((c) => c.type === 'a') ?? null;
   // Son entrée (décision coach du 22/10/2026), sur son prochain objectif.
   const pp = prochain ? parPlan.get(prochain) : undefined;
@@ -490,8 +493,8 @@ export default async function PageAthlete({ params, searchParams }: {
   const BOUTON_COURSE = 'inline-flex items-center min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold whitespace-nowrap';
   const contenuCoursesNolio = (
     <>
-      <Surtitre>Ses courses dans Nolio</Surtitre>
-      <p className="text-t-detail leading-relaxed text-gris">Celles posées dans Nolio, par toi ou par l’athlète, et pas encore ici.</p>
+      <Surtitre>Ses courses à venir</Surtitre>
+      <p className="text-t-detail leading-relaxed text-gris">Celles posées dans Nolio ou dans le calendrier de son app, par toi ou par l’athlète, et pas encore ici.</p>
       {coursesNolio.map((c) => {
         const preparation = enPreparation(c);
         const lienObjectif = `/app/coach/nouveau?athlete=${a.id}&course=${c.id}${formatRouteDe(c.distance_km, c.dplus_m, c.nom) ? '&discipline=route' : ''}`;
@@ -504,7 +507,7 @@ export default async function PageAthlete({ params, searchParams }: {
             <span className="flex-[1_1_180px] min-w-0">
               <span className="block text-sm font-bold">{c.nom}</span>
               <span className="block text-xs text-gris">
-                {[c.type === 'a' ? 'objectif A' : c.type === 'b' ? 'course B' : null,
+                {[c.origine === 'app' ? 'posée dans son app' : null, c.type === 'a' ? 'objectif A' : c.type === 'b' ? 'course B' : null,
                   c.distance_km ? `${c.distance_km} km` : 'distance à saisir', c.dplus_m ? mots.dplus(String(c.dplus_m)) : null].filter(Boolean).join(' · ')}
               </span>
             </span>

@@ -5,13 +5,13 @@
  * journalisé.
  */
 import type { Acces } from './acces';
-import { lien, plansDuCompte, type Contexte } from './contexte';
+import { contexte, lien, plansDuCompte, type Contexte, type Recherche } from './contexte';
 import { datesDesFiches } from './demonstration';
 import { coursesDeDemonstration } from './demonstrationSaison';
 import { dossiersDuCompte, type LigneDossier } from './dossiersGratuit';
 import { COURSE_VIDE, fusionner, silhouette, trier, type Course, type LigneSaison } from './saison';
 import { clientServeur, clientService } from './supabase';
-import { fichesDePreparation, type DonneesTableau } from './tableauDuPlan';
+import { donneesTableau, fichesDePreparation, type DonneesTableau } from './tableauDuPlan';
 
 export type Saison = { courses: Course[]; sansDate: LigneDossier[]; disponible: boolean };
 
@@ -78,4 +78,15 @@ export async function saisonDuCoache(ctx: Contexte, d: DonneesTableau, mode: Acc
     compteId ? saisonDuCompte(compteId, mode !== 'coupe') : { courses: [], sansDate: [], disponible: false },
   ]);
   return { ...siennes, courses: trier([...connues, ...siennes.courses]) };
+}
+
+// La saison d'un compte connecté quand l'app gratuite est ouverte pour lui (coach, 07/12/2026 : « j'ai rentré l'adresse, je n'ai pas ma
+// course »). Un COACHÉ y trouve, en plus de ses courses, ce que son coaching connaît (objectif, préparations) : sans cela, ouvrir l'app
+// gratuite lui cachait ses objectifs. Tout autre compte : ses courses seules, comme avant.
+export async function saisonDuCompteOuvert(acces: Acces, recherche: Recherche): Promise<Saison> {
+  if (acces.coache) {
+    const ctx = await contexte(recherche, { sansObjectif: true }).catch(() => null);
+    if (ctx?.coache) return saisonDuCoache(ctx, await donneesTableau(ctx), acces.mode);
+  }
+  return saisonDuCompte(acces.compteId ?? '', true);
 }

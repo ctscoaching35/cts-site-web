@@ -105,9 +105,12 @@ test('la santé avec la case : le texte et le consentement ; la case sans texte 
   assert.equal(regles.lireDemande({ ...ENVOI(), consentement_sante: 'true' }, OPTIONS).demande.sante, null);
 });
 
-test('l’expérience du profil n’est pas redemandée ni redonnée ; sans profil, elle est exigée', () => {
+test('le niveau déclaré n’est plus demandé (coach, 06/12/2026) ; une ancienne demande qui le porte se lit encore', () => {
   const sans = { ...ENVOI(), experience_trail: '' };
-  assert.equal(regles.lireDemande(sans, OPTIONS).ok, false);
+  const r = regles.lireDemande(sans, OPTIONS);
+  assert.ok(r.ok, 'la demande passe sans niveau');
+  assert.equal(r.demande.reponses.experience_trail, null);
+  assert.equal(regles.lireDemande({ ...ENVOI(), experience_trail: 'confirme' }, OPTIONS).demande.reponses.experience_trail, 'confirme');
   const connue = regles.lireDemande(sans, { ...OPTIONS, experienceConnue: 'confirme' });
   assert.ok(connue.ok);
   assert.equal(connue.demande.reponses.experience_trail, null);
@@ -573,7 +576,7 @@ test('la migration : une demande par compte, la santé jamais sans consentement,
 test('les textes validés : la voix « je », City to Summit en toutes lettres', () => {
   const regles = readFileSync(`${RACINE}lib/app/coachingRegles.ts`, 'utf8');
   const plusLoin = readFileSync(`${RACINE}app/app/aller-plus-loin/page.tsx`, 'utf8');
-  assert.match(regles, /pour que je comprenne où tu en es, puis je t’appelle/);
+  assert.match(regles, /comprendre où tu en es et ce que tu vises, puis on t’appelle/);
   assert.match(regles, /attentes: 'Ce que tu attends d’un coach'/);
   for (const source of [regles, plusLoin]) assert.doesNotMatch(source, /vous pouvez travailler|le coach comprenne|Un mot pour le coach/);
   for (const f of ['lib/app/actionsGratuit.ts', 'lib/app/actionsZones.ts'])

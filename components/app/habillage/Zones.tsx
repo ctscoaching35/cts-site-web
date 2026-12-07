@@ -15,16 +15,18 @@ export function valeursDeZone(i: number, profil: Profil): { fc: ValeurDeZone; al
   const fc = texteFc(ligne.fc, profil)?.replace(/^FC (de )?/, '') ?? null;
   const al = texteAllureLigne(ligne, profil, decalageSeuil1(profil, ZONES_DU_PROFIL))?.replace('/km', '')
     .replace(/^Plus lent que (.+)$/, '$1 et plus lent') ?? null;
+  // VO2max : sa ligne n'a pas de FC, mais ses séances disent « au-dessus du seuil 2 » (coach, 07/12/2026) : la liste dit la même chose.
+  const auDessus = i === 5 && !fc && profil.fc_seuil2 ? `au-dessus de ${profil.fc_seuil2}` : null;
   const attendue = Boolean(ligne.allure_vc || ligne.allure_sous_vc !== undefined);
   return {
-    fc: fc ? { texte: fc, connue: true } : { texte: ligne.fc ? 'à mesurer' : 'RPE seul', connue: false },
+    fc: fc ? { texte: fc, connue: true } : auDessus ? { texte: auDessus, connue: true } : { texte: ligne.fc ? 'à mesurer' : 'RPE seul', connue: false },
     allure: al ? { texte: al, connue: true } : { texte: attendue && profil.vc_ms === null ? 'à mesurer' : 'RPE seul', connue: false },
   };
 }
 
 // exemple : avant le premier test (retouche 3 du coach, 05/12/2026), les zones du coureur inventé de lib/app/coureurExemple.ts, affichées
 // comme les vraies et marquées « Exemple » ; une phrase dit de quels repères elles sortent, et qu'elles laissent la place aux siennes.
-export default function Zones({ profil, exemple = false }: { profil: Profil; exemple?: boolean }) {
+export default function Zones({ profil, exemple = false, sansSeances = false }: { profil: Profil; exemple?: boolean; sansSeances?: boolean }) {
   return (
     <>
       <div className={s.titreS}><h2>Tes zones</h2>{exemple ? <span className={s.jm}>Exemple</span> : <span className={s.mq}>tirées de tes tests</span>}</div>
@@ -49,6 +51,8 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           );
         })}
       </ul>
+      {!sansSeances && (
+        <>
       {/* Les exemples de séances, dans un encart à part sous les zones (coach, 05/12/2026) : une carte par zone, le ressenti,
           la séance sur le plat et en côte avec ses allures ou sa FC, et le conseil de ses gabarits. Remplace les trois notes
           sous la liste (seuil 2, terrain, exemples) : chaque séance dit elle-même quel repère suivre. */}
@@ -56,19 +60,26 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
       <p className={s.note}>{NOTE_EXEMPLES}</p>
       <ul className={s.seancesZones}>
         {NOMS_DES_ZONES.map((z, i) => {
-          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms);
+          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms, profil.fc_seuil2);
           if (!ex) return null;
           return (
             <li key={z.nom} className={s.seanceZone}>
-              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span></div>
-              <dl>
-                {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
-              </dl>
-              <p className={s.conseil}>{ex.conseil}</p>
+              {/* Un accordéon sans script (coach, 06/12/2026 : « plus fluide, moins lourd ») : une zone fermée par défaut, une seule ouverte à la fois (même `name`). */}
+              <details name="seances-par-zone">
+                <summary>
+                  <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span><span className={s.chev} aria-hidden="true" /></div>
+                </summary>
+                <dl>
+                  {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
+                </dl>
+                <p className={s.conseil}>{ex.conseil}</p>
+              </details>
             </li>
           );
         })}
       </ul>
+        </>
+      )}
     </>
   );
 }

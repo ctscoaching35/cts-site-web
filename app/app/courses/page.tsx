@@ -34,9 +34,10 @@ export const dynamic = 'force-dynamic';
 export default async function Courses({ searchParams }: { searchParams: Recherche }) {
   const acces = await lireAcces();
   const genre = genreCourses(acces);
-  if (genre !== 'visiteur' && genre !== 'gratuit') {
+  // Un coaché, même quand l'app gratuite est ouverte pour lui, garde sa saison de coaché (07/12/2026) : ses objectifs s'y trouvent.
+  if ((genre !== 'visiteur' && genre !== 'gratuit') || (genre === 'gratuit' && acces.coache && supabaseConfigure())) {
     // Qui n'a ni plan ni fiche de coaché : introuvable (un compte payant sans rien à lire va à son accueil, comme avant).
-    if (!(await comptePayant(acces))) {
+    if (!acces.coache && !(await comptePayant(acces))) {
       if (genre === 'ancien') redirect('/app');
       notFound();
     }

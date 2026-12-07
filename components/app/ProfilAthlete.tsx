@@ -11,6 +11,7 @@ import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TITRE_C
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { textes } from '@/lib/plan';
 import { QUESTIONS_COACHING as Q } from '@/lib/app/coachingRegles';
+import { coteAEcrire } from '@/lib/cote';
 import { ancreDuChamp, TEXTES_A_COMPLETER } from '@/lib/app/aCompleter';
 import { BOUTON, CHAMP } from './Ui';
 import s from './habillage/habillage.module.css';
@@ -27,8 +28,8 @@ const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dim
 // LE CORPS DES PAGES (docs/TRAME_VISUELLE.md, 03/12/2026) : dans le profil du coaché (moi), chaque groupe de questions est un bloc sauge, une
 // question courte se répond par des pastilles (.chip) et non par une liste déroulante, et le repère d'un champ à compléter n'est plus qu'un
 // point ambre (le bloc « À compléter » de la page les nomme déjà). La fiche que remplit le coach garde ses listes (et son « Pas renseigné »).
-export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [] }: {
-  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean; manquants?: string[];
+export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafraichir = false, pointDuDimanche = false, manquants = [], semaineDuCoach = false }: {
+  athleteId?: string; profil: Record<string, string | string[]>; pourMoi?: boolean; rafraichir?: boolean; pointDuDimanche?: boolean; manquants?: string[]; semaineDuCoach?: boolean;
 }) {
   const [etat, action, enCours] = useActionState<EtatCoach, FormData>(
     pourMoi || !athleteId ? modifierMonProfil : enregistrerProfil.bind(null, athleteId), null);
@@ -94,8 +95,8 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
       <fieldset {...ancre('cote_min')} className="space-y-1.5 scroll-mt-24">
         <legend className={moi ? question : 'text-xs font-semibold text-indigo leading-relaxed'}>{moi ? textes.cote.question : textes.cote.sa}{repere('cote_min')}</legend>
         <div className="flex items-center gap-2">
-          <input name="cote_min" type="text" inputMode="decimal" aria-label={textes.cote.sa}
-            defaultValue={String(profil.cote_min ?? '')} required className={`${champ} !mt-0 !w-24`} />
+          <input name="cote_min" type="text" inputMode="text" placeholder="3'30" aria-label={textes.cote.sa}
+            defaultValue={coteAEcrire(profil.cote_min) ?? String(profil.cote_min ?? '')} required className={`${champ} !mt-0 !w-24`} />
           <span className={moi ? 'text-t-detail text-indigo' : 'text-xs text-indigo'}>{textes.cote.unite}</span>
         </div>
         {moi && <p className={aide}>{textes.cote.aide}</p>}
@@ -129,7 +130,7 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
         <legend className={titre}>{moi ? 'Ta semaine habituelle' : 'Sa semaine habituelle'}</legend>
         <p className={moi ? aide : 'text-xs text-gris leading-relaxed'}>
           {moi
-            ? motsDuQuestionnaire('profilSemaineMoi', pointDuDimanche)
+            ? (semaineDuCoach ? 'Ta semaine de tous les jours : ton coach s’en sert pour écrire tes semaines.' : motsDuQuestionnaire('profilSemaineMoi', pointDuDimanche))
             : motsDuQuestionnaire('profilSemaineSon', pointDuDimanche)}
         </p>
         <div {...ancre('jours_disponibles')} className={`${question} scroll-mt-24`}>Jours disponibles{repere('jours_disponibles')}</div>

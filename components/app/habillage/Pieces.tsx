@@ -54,9 +54,11 @@ export function Pastille({ initiales, href }: { initiales: string; href: string 
   return <Link href={href} className={s.avatar} aria-label="Ton compte">{initiales}</Link>;
 }
 
-// Où en est la fiche d'une course (maquette v5).
-export function RepereFiche({ prete }: { prete: boolean }) {
-  return <span className={clsx(s.rep, prete ? s.ok : s.af)}><Ic p={prete ? 'coche' : 'fiche'} taille="xs" />{prete ? 'Fiche prête' : 'Fiche à compléter'}</span>;
+// Où en est la fiche d'une course (maquette v5). La fiche est une option, jamais un manque (coach, 06/12/2026) : sans fiche, une pastille
+// neutre « Créer la fiche » ; sur un objectif (`mise`), la même, mise en avant. Plus d'orange ni de « à compléter ».
+export function RepereFiche({ prete, mise = false }: { prete: boolean; mise?: boolean }) {
+  if (prete) return <span className={clsx(s.rep, s.ok)}><Ic p="coche" taille="xs" />Fiche prête</span>;
+  return <span className={clsx(s.rep, mise ? s.mise : s.neutre)}><Ic p="fiche" taille="xs" />{mise ? 'Créer ma fiche ›' : 'Créer la fiche'}</span>;
 }
 
 export function PastilleEtat({ etat }: { etat: Etat }) {

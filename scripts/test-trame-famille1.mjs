@@ -43,13 +43,13 @@ test('l’ajout d’une course : l’inscription en pastilles, plus de liste dé
   assert.match(ajout, /className=\{s\.chip\} role="radio" aria-checked=\{v\.etat === cle\}/);
 });
 
-test('« Nouvelle course » et la fiche à compléter : une carte, des blocs sauge, un seul bouton vert, le point ambre sur ce qui manque', () => {
+test('« Nouvelle course » et la création de la fiche : une carte, des blocs sauge, un seul bouton vert, plus de point ambre ni de « à compléter » (coach, 06/12/2026 : la fiche est une option)', () => {
   const p = lire('components/app/courses/FormulaireCourse.tsx');
   assert.equal(compter(p, /<form onSubmit=\{valider\} className=\{s\.carte\}>/g), 2, 'la carte est le formulaire, dans les deux cas');
   assert.equal(compter(p, /type="submit"/g), 1);
   for (const titre of ['Sa trace GPX', 'Tes repères', 'Ton temps visé', 'Sa distance et son dénivelé']) assert.ok(p.includes(`<BlocSauge titre="${titre}"`), titre);
-  assert.match(p, /<BlocSauge titre="Ton temps visé" aFaire=\{!saisie\.temps\.trim\(\)\}>/);
-  assert.match(p, /<TitreSection titre="Sa fiche" droite=\{<span className=\{s\.mq\}>à compléter<\/span>\} \/>/);
+  assert.ok(!p.includes('aFaire') && !p.includes('à compléter</span>') && !p.includes('Il manque'), 'aucun mot ni point d’alerte');
+  assert.match(p, /<TitreSection titre="Sa fiche" \/>/);
   // Les cercles ambre en pointillé ont disparu : une ligne de la liste est cochée, ce qui manque est un bloc.
   assert.ok(!p.includes('s.vide'));
 });

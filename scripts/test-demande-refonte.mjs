@@ -146,10 +146,10 @@ test('l’ordre du formulaire (02/12) : qui tu es, expérience, semaine, objecti
   assert.ok(ordre.every((n, i) => n > 0 && (i === 0 || n > ordre[i - 1])), 'champs dans l’ordre');
 });
 
-test('les textes : voix « je », aucune mention de l’IA, aucune invitation d’acheteur à échanger avec le coach', () => {
+test('les textes : voix « on » (deux coachs), aucune mention de l’IA, aucune invitation d’acheteur à échanger avec le coach', () => {
   const tout = JSON.stringify(regles.QUESTIONS_COACHING);
   assert.doesNotMatch(tout, /\bIA\b|intelligence artificielle|algorithme/i);
-  assert.match(regles.QUESTIONS_COACHING.avantAppel.intro, /pour moi/);
+  assert.match(regles.QUESTIONS_COACHING.avantAppel.intro, /pour nous/);
 });
 
 // ─── Une demande d'avant : lue sans erreur ─────────────────────────────────────────────────────────────────────────────────

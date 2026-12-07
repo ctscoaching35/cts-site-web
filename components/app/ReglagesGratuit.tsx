@@ -48,7 +48,7 @@ export function MaDemande({ envoyeeLe }: { envoyeeLe: string }) {
   if (etat === 'effacee') return <BlocSauge titre={QUESTIONS_COACHING.compte.titre}><p role="status" className="text-t-texte font-semibold text-vert-fonce">{message}</p></BlocSauge>;
   return (
     <BlocSauge titre={QUESTIONS_COACHING.compte.titre}>
-      <p className="text-t-texte text-gris leading-relaxed">{QUESTIONS_COACHING.compte.envoyeeLe(envoyeeLe)} Le coach t’appelle dans la semaine.</p>
+      <p className="text-t-texte text-gris leading-relaxed">{QUESTIONS_COACHING.compte.envoyeeLe(envoyeeLe)} On t’appelle dans la semaine.</p>
       <p className="text-t-note text-gris leading-relaxed">{QUESTIONS_COACHING.effacement}</p>
       {message && <p role="alert" className="text-t-texte text-danger">{message}</p>}
       <div className="flex flex-wrap gap-2.5">

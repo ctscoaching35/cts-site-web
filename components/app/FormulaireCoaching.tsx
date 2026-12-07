@@ -175,7 +175,6 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
 
       <Section n="02" titre={Q.sections.experience}>
         <Un nom="depuis" titre={Q.avantAppel.depuis} choix={Q.avantAppel.depuisChoix} valeur={v.course_depuis} onChange={pose('course_depuis')} />
-        {!experienceConnue && <Un nom="experience" titre={Q.avantAppel.experience} choix={titreExperience} valeur={v.experience_trail} onChange={(x) => pose('experience_trail')(x as Experience)} large sous={PHRASE_SOUS_LA_GRILLE} />}
         <Zone id="marquantes" titre={Q.avantAppel.marquantes} valeur={v.courses_marquantes} onChange={pose('courses_marquantes')} aideTexte={Q.avantAppel.marquantesAide} />
       </Section>
 

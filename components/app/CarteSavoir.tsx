@@ -249,7 +249,7 @@ export default function CarteSavoir({
               <h3 className={SECTION}>{t.leCoureur}</h3>
               <div id="geste-profil" className="space-y-3 scroll-mt-6">
                 <label className={clsx(LIBELLE, manque('cote'))}>{TEXTES_COTE.sa}
-                  <input value={v.cote_min} onChange={(e) => maj('cote_min', e.target.value)} inputMode="decimal" className={clsx(CHAMP, '!w-28 block')} />
+                  <input value={v.cote_min} onChange={(e) => maj('cote_min', e.target.value)} inputMode="text" placeholder="3'30" className={clsx(CHAMP, '!w-28 block')} />
                 </label>
                 <div role="radiogroup" aria-label={t.tapis} className={clsx('space-y-1.5', manque('tapis'))}>
                   <span className={LIBELLE}>{t.tapis}</span>

@@ -31,15 +31,15 @@ export const TEXTES_COTE = {
     'Ta plus longue côte près de chez toi : combien de minutes pour la monter de bas en haut, en trottinant à ton allure d’endurance (tu peux parler), sans t’arrêter ? Si elle est trop raide pour trottiner, compte en marchant vite. Si tu ne sais pas, chronomètre-la à ta prochaine sortie.',
   unite: 'minutes',
   // Sous la question (le coach, 24/11/2026) : l'aide de qui n'a pas de vraie côte.
-  aide: 'Pas de vraie côte ? Pense à un pont, une rampe de parking ou des escaliers.',
+  aide: 'Écris-la en minutes, ou en minutes et secondes : 12, 3\'30 ou 3 min 30. Pas de vraie côte ? Pense à un pont, une rampe de parking ou des escaliers.',
   // Posée à tous, plus seulement avec une côte de moins de 5 min (23/11/2026).
   tapis: 'As-tu accès à un tapis de course qui monte ?',
   // TEXTES : BROUILLONS, à faire valider par le coach.
   // Décision 236 (S51) : une consigne, la même pour qui demande le coaching et pour le coaché ; `illisibleSa` pour le coach, sur la fiche.
-  illisible: 'Écris ta plus longue côte en minutes, par exemple 12.',
+  illisible: 'Écris ta plus longue côte en minutes (12) ou en minutes et secondes (3\'30, 3 min 30), sans virgule.',
   // La fiche du coaché, dite par le coach.
   sa: 'Sa plus longue côte, en minutes',
-  illisibleSa: 'Écris sa plus longue côte en minutes, par exemple 12.',
+  illisibleSa: 'Écris sa plus longue côte en minutes (12) ou en minutes et secondes (3\'30, 3 min 30), sans virgule.',
 };
 
 // Des minutes et des secondes (vu en ligne le 26/11/2026 : « 1min30 » comptait comme une côte absente) : « 1min30 », « 1 min 30 », « 1'30 », « 1’30" » (un ou deux chiffres de secondes) et « 1:30 »
@@ -88,8 +88,32 @@ export function terrainDeLaCote(v: unknown): Terrain | null {
   return t ? TERRAIN_DE_COTE[t] : null;
 }
 
-// La réponse en clair, telle que le moteur la lit : « 12 min », « 1,5 min » ; null si elle ne se lit pas ou manque.
+// Ce que tape quelqu'un (coach, 07/12/2026) : des minutes entières ou des minutes et secondes (« 12 », « 3\'30 », « 3min30 »), jamais « 3,5 » ni
+// « 3.5 » (3 min 30 ou 3 min 50 ?). Une valeur déjà gardée (« 3.5 ») se lit toujours par `lireCote` : seule la saisie est stricte.
+export function lireCoteSaisie(v: unknown): number | null {
+  if (typeof v === 'string' && /^\s*\d+\s*[.,]\s*\d+\s*(?:min|minutes?)?\s*$/i.test(v)) return null;
+  return lireCote(v);
+}
+
+const minutesEtSecondes = (c: number): [number, number] => {
+  let m = Math.floor(c);
+  let s = Math.round(((c - m) * 60) / 5) * 5;
+  if (s === 60) { m += 1; s = 0; }
+  return [m, s];
+};
+
+// La réponse en clair : « 12 min », « 3 min 30 » (les secondes au plus proche de 5) ; null si elle ne se lit pas ou manque.
 export function coteEnClair(v: unknown): string | null {
   const c = lireCote(v);
-  return c === null ? null : `${String(c).replace('.', ',')} min`;
+  if (c === null) return null;
+  const [m, s] = minutesEtSecondes(c);
+  return s ? `${m} min ${s}` : `${m} min`;
+}
+
+// Pour le champ de saisie : « 12 » ou « 3\'30 » ; null si elle ne se lit pas.
+export function coteAEcrire(v: unknown): string | null {
+  const c = lireCote(v);
+  if (c === null) return null;
+  const [m, s] = minutesEtSecondes(c);
+  return s ? `${m}'${String(s).padStart(2, '0')}` : String(m);
 }

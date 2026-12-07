@@ -5,7 +5,7 @@
  * par « Modifier l’objectif » (app/app/coach/athletes/route.ts). Ses jours, sa sortie longue et son nombre de séances sont ceux de l’objectif, recopiés sur sa fiche. Un champ laissé vide n’efface rien.
  * Les textes sont lus par le coach seul.
  */
-import { lireCote, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
+import { lireCote, lireCoteSaisie, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
 import { estReponseCritere } from '@/lib/criteres';
 import { POINTS_TRAIL, pointsSaisis, pointsTrail, type ValeursTrail } from './pointsTrail';
 import { champsVides, FORMATS_ROUTE, intakePourApi, type Champs } from '@/lib/plan';
@@ -145,7 +145,7 @@ export function erreurDeSemaine(jours: string[], jourSl: string, freq: string): 
 
 // `objectif` : null quand la carte n’en a pas à modifier (aucun à venir, ou envoyé en entier).
 export function erreurDeLaCarte(v: ValeursDeLaCarte, objectif: { route: boolean } | null): string | null {
-  if (v.cote_min && lireCote(v.cote_min) === null) return TEXTES_COTE.illisibleSa;
+  if (v.cote_min && lireCoteSaisie(v.cote_min) === null) return TEXTES_COTE.illisibleSa;
   if (!objectif) return null;
   if (!objectif.route) {
     const km = nombre(v.distance_km);
@@ -245,7 +245,7 @@ export function profilAvecLaCarte(avant: Profil | null | undefined, s: SaisieCou
   const profil: Profil = { ...(avant ?? {}) };
   profil.niveau = profil.niveau || 'intermediaire';
   if (s.cote_min) {
-    const cote = lireCote(s.cote_min);
+    const cote = lireCoteSaisie(s.cote_min);
     if (cote === null) return { erreur: TEXTES_COTE.illisibleSa };
     profil.cote_min = String(cote);
   }

@@ -440,7 +440,13 @@
 .zonesTete { display: none; }
 /* « Une séance pour chaque zone » : une seule carte, une zone par section, les séances les unes sous les autres. */
 .seancesZones { margin: 0; padding: 2px 16px; list-style: none; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
-.seanceZone { padding: 16px 0; }
+.seanceZone { padding: 0; }
+.seanceZone summary { list-style: none; cursor: pointer; padding: 16px 0; }
+.seanceZone summary::-webkit-details-marker { display: none; }
+.seanceZone details[open] summary { padding-bottom: 6px; }
+.seanceZone .chev { flex: none; align-self: center; width: 8px; height: 8px; margin-left: 4px; border-right: 2px solid var(--gris); border-bottom: 2px solid var(--gris); transform: rotate(45deg); transition: transform .15s; }
+.seanceZone details[open] .chev { transform: rotate(-135deg); }
+.seanceZone details > .conseil { margin-bottom: 16px; }
 .seanceZone + .seanceZone { border-top: 1px solid var(--bord); }
 .seanceZone .n { display: flex; align-items: baseline; gap: 9px; }
 .seanceZone .n i { display: block; align-self: center; width: 12px; height: 12px; border-radius: 4px; flex: none; }
@@ -453,6 +459,8 @@
 .seanceZone dd { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--encre); font-variant-numeric: tabular-nums; }
 .seanceZone .conseil { margin: 10px 0 0 21px; padding-left: 104px; font-size: var(--t-note); line-height: 1.5; color: var(--gris); font-style: italic; }
 @media (max-width: 520px) { .seanceZone dl > div { grid-template-columns: 1fr; gap: 2px; } .seanceZone .conseil { padding-left: 0; } }
+/* Téléphone : le nom et le RPE sur une ligne, le ressenti dessous sur toute la largeur (« Une conversation aisée. » passait sous le RPE, coach, 07/12/2026). */
+@media (max-width: 520px) { .seanceZone .n { flex-wrap: wrap; row-gap: 2px; } .seanceZone .n b { flex: 1; min-width: 0; } .seanceZone .ressenti { order: 9; flex: 1 0 100%; padding-left: 21px; } }
 
 .tests { display: flex; flex-direction: column; margin: -8px 0; padding: 0; list-style: none; }
 .tests li { border-top: 1px solid var(--sauge); }
@@ -501,7 +509,8 @@
 
 .rep { display: inline-flex; align-items: center; gap: 5px; width: fit-content; min-height: 22px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
 .rep.ok { background: var(--vert); color: var(--blanc); }
-.rep.af { background: var(--ambre-fond); color: var(--ambre-texte); border: 1.5px dashed var(--ambre); }
+.rep.neutre { background: transparent; color: var(--gris); border: 1.5px solid var(--bord, #D9DDD6); }
+.rep.mise { background: var(--sauge); color: var(--vert-fonce); border: 1.5px solid var(--vert); }
 .repLigne { grid-column: 1; display: block; margin-top: 4px; }
 .calFrise { padding: 0 12px; }
 .legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 4px 0; font-size: var(--t-sur); font-weight: 600; color: var(--sur-indigo-discret); }

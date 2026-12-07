@@ -118,8 +118,12 @@ export async function enregistrerProfilGratuit(entree: { saisie: unknown; consen
   }
   // Ses attributs suivent chez Brevo, s'il est inscrit ; un échec ne bloque rien.
   if (acces.email) await majListeSiInscrit(acces.compteId, acces.email);
+  // Un coaché (07/12/2026) : ses repères vont aussi dans sa fiche, que son coach lit, et ses zones dans son Nolio.
+  // Importé à l'appel : ce pont tire la lecture dans Nolio et l'écriture des zones, que le profil d'un simple compte n'a pas à charger.
+  const pont = await import('./reperesDeLaFiche').then((m) => m.reperesVersLaFiche(acces.compteId!, calcul.tests)).catch(() => ({ fiche: false, ecrit: false, nolio: false }));
   revalidatePath('/app', 'layout');
-  return { ok: true, message: 'C’est enregistré.' };
+  return { ok: true, message: pont.fiche
+    ? `C’est enregistré : tes coachs le voient${pont.nolio ? ' et tes zones se mettent à jour dans Nolio' : ''}.` : 'C’est enregistré.' };
 }
 
 // La case « les e-mails de City to Summit » de Compte : s'inscrire ou se désinscrire. La date de l'accord est gardée avec le
