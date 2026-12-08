@@ -16,3 +16,8 @@ test('le menu dit « L’app » ; le bloc ne dit rien des plans', () => {
   const bloc = c.slice(c.indexOf('export const appOffre'), c.indexOf('export const hero'));
   assert.doesNotMatch(bloc, /\bplans?\b|coach/i);
 });
+
+test('l’aperçu est une capture de l’app, présente dans le site', () => {
+  assert.match(lire('lib/content.ts'), /image: '\/apercu-app-accueil\.jpg'/);
+  assert.ok(readFileSync(new URL('../public/apercu-app-accueil.jpg', import.meta.url)).length > 10000);
+});
