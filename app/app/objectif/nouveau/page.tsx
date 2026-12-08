@@ -105,7 +105,8 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
             <ProfilAthlete profil={await profilDeLaFiche(fiche.id)} pourMoi rafraichir pointDuDimanche={v9} />
           </Carte>
         ) : fiche
-          ? <Questionnaire coach demande court={court} athleteId={fiche.id} initial={initial} discipline={route ? 'route' : 'trail'} noteCharge={noteCharge} />
+          // Son adresse part avec les réponses : le moteur l'exige à la vérification et le questionnaire ne la demande pas à un coaché (08/12/2026) ; la demande ne la garde pas (app/app/objectif/demande/route.ts).
+          ? <Questionnaire coach demande emailCoach={String(data?.claims?.email ?? '')} court={court} athleteId={fiche.id} initial={initial} discipline={route ? 'route' : 'trail'} noteCharge={noteCharge} />
           : <Questionnaire initial={initial} />}
     </Cadre>
   );

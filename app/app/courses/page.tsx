@@ -47,13 +47,17 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
     if (ctx.coache) {
       const coche = (await searchParams).c;
       const saison = await saisonDuCoache(ctx, d, acces.mode);
+      // L'app ouverte pour lui (08/12/2026, retour d'un coaché) : il crée ses fiches comme tout compte (trace GPX, temps visé, nutrition) ; son accueil l'y invitait sans qu'il le puisse.
+      const peutCreer = genre === 'gratuit' && Boolean(acces.coache) && Boolean(acces.compteId);
+      const gardee = peutCreer ? await profilDuCompteGratuit(acces.compteId!) : null;
       return (
         <>
           {ctx.demonstration && <Demonstration ctx={ctx} />}
           <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={ctx.jour} coache
             courseOuverte={typeof coche === 'string' ? coche : null}
             demonstration={ctx.demonstration} accueil={lien('/app', ctx)} compte={{ href: lien('/app/compte', ctx), initiales: initiales(ctx.plan.athlete.nom) }}
-            creerDossier={null} proposerObjectif={lien('/app/objectif/nouveau', ctx)} />
+            creerDossier={peutCreer ? '/app/courses/nouvelle' : null} proposerObjectif={lien('/app/objectif/nouveau', ctx)}
+            creationDeFiche={gardee ? { profil: { tests: gardee.tests, avecFc: gardee.consentementFc }, demonstration: null } : null} />
         </>
       );
     }
