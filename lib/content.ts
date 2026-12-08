@@ -27,7 +27,26 @@ export const nav = [
 
 // L'app des athlètes (décision coach du 20/10/2026 : « Mon espace » sur le site, un chemin permanent pour qui ne l'a pas
 // installée ou a perdu l'e-mail d'invitation) ; derrière, la connexion par e-mail et code.
-export const espace = { label: 'Mon espace', href: '/app' };
+// « L'app » depuis le 09/12/2026 (coach : l'app est présentée depuis le site) ; « Mon espace » avant.
+export const espace = { label: 'L’app', href: '/app' };
+
+// Le bloc de l'accueil qui présente l'app gratuite (components/BlocApp.tsx, maquette validée le 09/12/2026). La course de l'aperçu est inventée.
+export const appOffre = {
+  eyebrow: 'L’app CTS · gratuite',
+  title: 'Ta saison de trail, dans ta poche',
+  subtitle: 'Comprends ton profil de coureur et ta course, même loin de la montagne.',
+  points: [
+    { titre: 'Ta saison', texte: 'Tes courses, tes dossards, le compte à rebours.' },
+    { titre: 'Ton profil de coureur', texte: 'Ta vitesse critique, tes zones, ton style.' },
+    { titre: 'Ta fiche de course', texte: 'Avec la trace GPX : pentes, effort à tenir, nutrition.' },
+  ],
+  cta: 'Ouvrir l’app',
+  note: 'Tu essaies sans compte. Ton e-mail suffit pour tout garder.',
+  apercu: {
+    surtitre: 'Ta prochaine course', course: 'Trail des Crêtes', mesure: '32 km · 1 000 m D+', jours: '61',
+    outils: ['Mon calendrier de courses', 'Ma carte d’identité de coureur', 'Comprendre ma course', 'La bibliothèque'],
+  },
+};
 
 export const hero = {
   badge: 'Atteins tes sommets',

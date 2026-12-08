@@ -1,6 +1,7 @@
 import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
 import Problem from '@/components/Problem';
+import BlocApp from '@/components/BlocApp';
 import About from '@/components/About';
 import Offer from '@/components/Offer';
 import BlocPlans from '@/components/BlocPlans';
@@ -17,6 +18,7 @@ export default function HomePage() {
         <Hero />
         <Problem />
         <About />
+        <BlocApp />
         <Offer />
         <BlocPlans />
         <Testimonials />
