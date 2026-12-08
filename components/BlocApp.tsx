@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Reveal from './Reveal';
 import { appOffre, espace } from '@/lib/content';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
@@ -32,26 +33,10 @@ export default function BlocApp() {
           </Reveal>
         </div>
 
-        {/* Un aperçu dessiné de l'accueil de l'app : du décor, que les lecteurs d'écran ne lisent pas. */}
         <Reveal delay={0.2}>
-          <div aria-hidden className="mx-auto w-[280px] rounded-[2.5rem] bg-indigo p-3 shadow-2xl">
-            <div className="rounded-[2rem] bg-sand overflow-hidden">
-              <div className="bg-indigo text-white px-5 pt-8 pb-6">
-                <span className="eyebrow text-teal-light block mb-2 !text-[10px]">{b.apercu.surtitre}</span>
-                <div className="text-xl font-extrabold leading-tight">{b.apercu.course}</div>
-                <div className="text-xs text-white/70 mt-1">{b.apercu.mesure}</div>
-                <div className="mt-3 text-6xl font-black text-teal-light leading-none">
-                  {b.apercu.jours}<span className="ml-2 text-xs font-bold tracking-cts uppercase text-white/70">jours</span>
-                </div>
-              </div>
-              <div className="p-3 pb-6 space-y-2">
-                {b.apercu.outils.map((o) => (
-                  <div key={o} className="flex items-center justify-between gap-2 bg-white px-3 py-3 text-xs font-bold text-indigo">
-                    {o}<span className="text-teal">›</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="mx-auto w-[280px] sm:w-[320px] rounded-[2.75rem] bg-indigo p-3 shadow-2xl">
+            <Image src={b.apercu.image} alt={b.apercu.alt} width={b.apercu.largeur} height={b.apercu.hauteur}
+              sizes="320px" className="block w-full h-auto rounded-[2.1rem]" />
           </div>
         </Reveal>
       </div>

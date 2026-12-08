@@ -30,7 +30,7 @@ export const nav = [
 // « L'app » depuis le 09/12/2026 (coach : l'app est présentée depuis le site) ; « Mon espace » avant.
 export const espace = { label: 'L’app', href: '/app' };
 
-// Le bloc de l'accueil qui présente l'app gratuite (components/BlocApp.tsx, maquette validée le 09/12/2026). La course de l'aperçu est inventée.
+// Le bloc de l'accueil qui présente l'app gratuite (components/BlocApp.tsx, maquette validée le 09/12/2026). L'aperçu montre des données inventées.
 export const appOffre = {
   eyebrow: 'L’app CTS · gratuite',
   title: 'Ta saison de trail, dans ta poche',
@@ -42,10 +42,8 @@ export const appOffre = {
   ],
   cta: 'Ouvrir l’app',
   note: 'Tu essaies sans compte. Ton e-mail suffit pour tout garder.',
-  apercu: {
-    surtitre: 'Ta prochaine course', course: 'Trail des Crêtes', mesure: '32 km · 1 000 m D+', jours: '61',
-    outils: ['Mon calendrier de courses', 'Ma carte d’identité de coureur', 'Comprendre ma course', 'La bibliothèque'],
-  },
+  // Une capture de l'accueil de l'app en démonstration (courses et tests inventés), prise le 09/12/2026 : à refaire quand l'accueil change.
+  apercu: { image: '/apercu-app-accueil.jpg', largeur: 1000, hauteur: 1800, alt: 'L’accueil de l’app CTS : la prochaine course et son compte à rebours, la saison et les quatre outils.' },
 };
 
 export const hero = {
