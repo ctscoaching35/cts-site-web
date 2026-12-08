@@ -43,7 +43,7 @@ export const appOffre = {
   cta: 'Ouvrir l’app',
   note: 'Tu essaies sans compte. Ton e-mail suffit pour tout garder.',
   // Une capture de l'accueil de l'app en démonstration (courses et tests inventés), prise le 09/12/2026 : à refaire quand l'accueil change.
-  apercu: { image: '/apercu-app-accueil.jpg', largeur: 1000, hauteur: 1800, alt: 'L’accueil de l’app CTS : la prochaine course et son compte à rebours, la saison et les quatre outils.' },
+  apercu: { image: '/apercu-app-accueil-2.jpg', largeur: 1000, hauteur: 1800, alt: 'L’accueil de l’app CTS : la prochaine course et son compte à rebours, la saison et les quatre outils.' },
 };
 
 export const hero = {
