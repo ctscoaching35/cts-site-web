@@ -14,3 +14,8 @@ test('un coaché, app ouverte, crée ses fiches depuis la page de sa course', ()
 test('la demande d’objectif d’un coaché part avec son adresse', () => {
   assert.match(lire('app/app/objectif/nouveau/page.tsx'), /<Questionnaire coach demande emailCoach=\{String\(data\?\.claims\?\.email \?\? ''\)\}/);
 });
+
+test('ce que lit le coaché : son coach voit sa course, et pas le relevé Nolio écrit pour le coach', () => {
+  assert.match(lire('components/app/saison/CalendrierSaison.tsx'), /const RESTE_ICI = 'Ton coach la voit aussi\.';/);
+  assert.doesNotMatch(lire('app/app/objectif/nouveau/page.tsx'), /noteCharge/);
+});
