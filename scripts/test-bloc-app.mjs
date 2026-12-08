@@ -18,6 +18,10 @@ test('le menu dit « L’app » ; le bloc ne dit rien des plans', () => {
 });
 
 test('l’aperçu est une capture de l’app, présente dans le site', () => {
-  assert.match(lire('lib/content.ts'), /image: '\/apercu-app-accueil\.jpg'/);
-  assert.ok(readFileSync(new URL('../public/apercu-app-accueil.jpg', import.meta.url)).length > 10000);
+  assert.match(lire('lib/content.ts'), /image: '\/apercu-app-accueil-2\.jpg'/);
+  assert.ok(readFileSync(new URL('../public/apercu-app-accueil-2.jpg', import.meta.url)).length > 10000);
+});
+
+test('« Créer la fiche » se lit sur la carte sombre de la prochaine course', () => {
+  assert.match(lire('components/app/habillage/habillage.module.css'), /\.prochaine \.rep\.neutre \{ color: var\(--blanc\);/);
 });
