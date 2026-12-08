@@ -50,7 +50,8 @@ type Props = {
 
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
 const AIDE_SECONDAIRE = 'Une course de préparation, sur le chemin de ton objectif.';
-const RESTE_ICI = 'Elle reste dans ton app : ton coach ne la reçoit pas.';
+// Depuis le 07/12/2026, son coach la lit sur sa page (lib/app/coursesDeSonApp.ts).
+const RESTE_ICI = 'Ton coach la voit aussi.';
 
 // Les colonnes de la base, vues comme les champs d'une course (la démonstration change la liste sans rien enregistrer).
 const appliquer = (c: Course, k: Colonnes): Course => ({

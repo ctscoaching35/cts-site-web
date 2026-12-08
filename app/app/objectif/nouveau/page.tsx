@@ -46,14 +46,12 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
   }
   let initial: Record<string, string | string[]>;
   let depuisNolio = false;
-  let noteCharge: string | null = null;
   // PO1 : un coaché qui a déjà un objectif garde son profil ; seules sa charge du moment et sa course se demandent.
   let court = false;
   if (fiche) {
     const suite = await questionnairePrerempli(fiche.coach_id, fiche.id);
     initial = suite?.initial ?? { nom: fiche.nom };
     depuisNolio = Boolean(suite?.nolio);
-    noteCharge = suite?.noteCharge ?? null;
     court = Boolean(suite?.profilConnu);
   } else {
     const dernier = (await plansDuCompte(compteId)).filter((p) => !p.coache).pop();
@@ -106,7 +104,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
           </Carte>
         ) : fiche
           // Son adresse part avec les réponses : le moteur l'exige à la vérification et le questionnaire ne la demande pas à un coaché (08/12/2026) ; la demande ne la garde pas (app/app/objectif/demande/route.ts).
-          ? <Questionnaire coach demande emailCoach={String(data?.claims?.email ?? '')} court={court} athleteId={fiche.id} initial={initial} discipline={route ? 'route' : 'trail'} noteCharge={noteCharge} />
+          ? <Questionnaire coach demande emailCoach={String(data?.claims?.email ?? '')} court={court} athleteId={fiche.id} initial={initial} discipline={route ? 'route' : 'trail'} />
           : <Questionnaire initial={initial} />}
     </Cadre>
   );
