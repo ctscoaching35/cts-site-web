@@ -56,7 +56,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
           <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={ctx.jour} coache
             courseOuverte={typeof coche === 'string' ? coche : null}
             demonstration={ctx.demonstration} accueil={lien('/app', ctx)} compte={{ href: lien('/app/compte', ctx), initiales: initiales(ctx.plan.athlete.nom) }}
-            creerDossier={peutCreer ? '/app/courses/nouvelle' : null} proposerObjectif={lien('/app/objectif/nouveau', ctx)}
+            creerDossier={peutCreer ? '/app/courses/nouvelle' : null} proposerObjectif={null} ajoutOuvert={(await searchParams).ajout === '1'}
             creationDeFiche={gardee ? { profil: { tests: gardee.tests, avecFc: gardee.consentementFc }, demonstration: null } : null} />
         </>
       );

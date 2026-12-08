@@ -16,6 +16,8 @@ import { lignesDuProfil, profilDeLaFiche } from '@/lib/app/profilEntrainement';
 import { clientServeur, supabaseConfigure } from '@/lib/app/supabase';
 
 export const dynamic = 'force-dynamic';
+// Le chemin d'avant reste écrit : il reviendra peut-être avec les semaines automatiques.
+const DEMANDE_DU_COACHE_RETIREE: boolean = true;
 export const metadata: Metadata = { title: 'Nouvel objectif' };
 
 // « Nouvel objectif » dans l'app (CTS_NOLIO_CADRAGE.md, OM1, décision coach du 19/10/2026) : le questionnaire,
@@ -33,6 +35,8 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
   const compteId = data?.claims?.sub as string | undefined;
   if (!compteId) redirect('/app/connexion?suite=/app/objectif/nouveau');
   const fiche = await ficheDuCompte(compteId);
+  // Un coaché ne propose plus d'objectif (coach, 08/12/2026 : « libres de rentrer leurs objectifs, faire leurs fiches, ils n'ont pas besoin de moi ») : une ancienne adresse mène à « Ajouter une course ».
+  if (fiche && DEMANDE_DU_COACHE_RETIREE) redirect('/app/courses?ajout=1');
   // D'abord l'aiguillage, objectif majeur ou course de préparation ; le questionnaire ensuite (?majeur=1). Un coaché
   // (décision coach du 20/10/2026 : « parle bien d'objectifs majeurs »), et un acheteur, pour qu'il n'achète pas une
   // préparation pour une course qui s'ajoute gratuitement à la sienne (décision coach du 20/10/2026, les nuances des plans).
