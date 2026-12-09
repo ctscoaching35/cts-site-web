@@ -53,7 +53,7 @@ export default function Nav() {
           </span>
         </a>
 
-        {/* Desktop nav : dès 1280 px ; en dessous, le menu du téléphone (sept liens et « Commencer » ne tiennent pas) */}
+        {/* Desktop nav : dès 1280 px ; en dessous, le menu du téléphone (sept liens et le bouton ne tiennent pas) */}
         <nav className="hidden xl:flex items-center gap-6">
           {nav.map((item) => (
             <a
@@ -64,14 +64,8 @@ export default function Nav() {
               {item.label}
             </a>
           ))}
-          <a
-            href={espace.href}
-            className="whitespace-nowrap text-white/90 hover:text-white text-[0.8125rem] font-medium tracking-cts-tight uppercase transition-colors"
-          >
-            {espace.label}
-          </a>
-          <a href="#contact" className="btn btn-primary !py-3 !px-5 text-xs whitespace-nowrap">
-            Commencer
+          <a href={espace.href} className="btn btn-primary !py-3 !px-5 text-xs whitespace-nowrap">
+            Ouvrir l’app
           </a>
         </nav>
 
@@ -128,24 +122,13 @@ export default function Nav() {
           </a>
         ))}
 
+        {/* CTA (coach, 09/12) : l'app est le bouton, plus un lien en double ; fond teal plein, pleine largeur */}
         <a
           href={espace.href}
           onClick={() => setOpen(false)}
-          className="flex items-center justify-between bg-indigo-soft hover:bg-indigo active:scale-[0.98] border-l-4 border-teal text-white text-base font-extrabold tracking-cts uppercase py-5 px-5 transition-all"
-        >
-          <span>{espace.label}</span>
-          <span aria-hidden="true" className="text-teal-light text-xl leading-none">
-            →
-          </span>
-        </a>
-
-        {/* CTA Commencer — fond teal plein, pleine largeur */}
-        <a
-          href="#contact"
-          onClick={() => setOpen(false)}
           className="flex items-center justify-center bg-teal hover:bg-teal-dark active:scale-[0.98] text-white font-extrabold tracking-cts uppercase text-sm py-5 px-5 mt-3 transition-all"
         >
-          Commencer mon coaching →
+          Ouvrir l’app →
         </a>
 
         <p className="text-white/40 text-[10px] tracking-cts uppercase mt-8 text-center">
