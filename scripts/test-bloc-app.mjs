@@ -33,3 +33,12 @@ test('le menu : le bouton ouvre l’app, aucun lien en double', () => {
   assert.doesNotMatch(nav, /Commencer/);
   assert.doesNotMatch(nav, /\{espace\.label\}/);
 });
+
+// 09/12/2026 : l'accord FC se donne une fois, à la création du compte ; sans compte, la fiche dit ce qu'un compte ajoute.
+test('l’accord FC est demandé à chaque création de compte, et gardé même sans FC encore', () => {
+  const form = lire('components/app/FormulaireMeConnecter.tsx');
+  assert.equal((form.match(/CONSENTEMENT_FC_COMPTE\}/g) ?? []).length, 2);
+  assert.doesNotMatch(form, /\{avecFc && /);
+  assert.match(lire('lib/app/actionsGratuit.ts'), /\?\? \(entree\.consentementFc \? maintenant : null\)/);
+  assert.match(lire('components/app/courses/FormulaireCourse.tsx'), /Sans compte, seule ta vitesse critique compte\. Avec un compte gratuit, la fiche ajoute tes FC de seuil/);
+});
