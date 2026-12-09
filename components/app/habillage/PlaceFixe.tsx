@@ -23,8 +23,8 @@ export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean;
           <p>On est Romain et Juliette, kinés du sport depuis plus de 10 ans et coachs trail. On part de ta vie de tous les jours, de ton terrain de jeu et de ce que ta course demande, puis on adapte tes séances chaque semaine.</p>
           <p>Tous les deux kinés sur l’UTMB Mont-Blanc.</p>
           <div className={s.coachs}>
-            <div className={s.coach}><b>Romain</b><span>Kiné du sport à Rennes</span><span className={s.sp}>Trails courts, maratrails, trails longs</span><span>UTMB Index 737</span><span>Court sur les sentiers bretons</span></div>
-            <div className={s.coach}><b>Juliette</b><span>Kiné du sport à Annecy</span><span className={s.sp}>Trails longs et ultra</span><span>Finisher de l’UTMB</span><span>Court au pied des Aravis, près d’Annecy</span></div>
+            <div className={s.coach}><b>Romain</b><span>Kiné du sport à Rennes</span><span>Formé avec La Clinique du Coureur</span><span className={s.sp}>Trails courts, maratrails, trails longs</span><span>UTMB Index 737</span><span>Court sur les sentiers bretons</span></div>
+            <div className={s.coach}><b>Juliette</b><span>Kiné du sport à Annecy</span><span>D.U. Trail Running, Université de Besançon</span><span className={s.sp}>Trails longs et ultra</span><span>Finisher de l’UTMB</span><span>Court au pied des Aravis, près d’Annecy</span></div>
           </div>
           </div>
         </>
