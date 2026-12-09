@@ -74,3 +74,10 @@ test('une vitesse critique venue de la fiche, sans les deux efforts : la carte n
   assert.match(src, /calculDesTests\(gardee\.tests\)/);
   assert.match(src, /profil\?\.vc_ms != null \? 'Tes repères' : 'Il reste ta vitesse critique'/);
 });
+
+// 09/12/2026 : la FC qui vient de la fiche (coach, Nolio) sert à la fiche de course sans accord à redonner (le profil la
+// montrait, la fiche la laissait en « — »).
+test('la FC de la fiche compte comme accordée pour la fiche de course', () => {
+  const src = readFileSync(new URL('../lib/app/donneesGratuit.ts', import.meta.url), 'utf8');
+  assert.match(src, /consentementFc: Boolean\(data\?\.consentement_fc_le\) \|\| fiche\?\.fc_seuil1 != null \|\| fiche\?\.fc_seuil2 != null/);
+});
