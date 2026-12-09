@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
-import { Ic, LogoPuce, Pastille, Photo, PastilleEtat, RepereFiche, type PICTOS } from './habillage/Pieces';
+import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, type PICTOS } from './habillage/Pieces';
 import { PlaceFixe } from './habillage/PlaceFixe';
 import type { Famille } from '@/lib/app/bibliotheque';
 import { etatCalendrier, etatDossiers, etatProfil } from '@/lib/app/outilsDuCompte';
 import type { TestsGratuits } from '@/lib/app/profilGratuit';
 import { aVenir, formate, joursAvant, mesure, prochaine, resumeAVenir, type Course } from '@/lib/app/saison';
-import { A_LIRE, fichesEnAvant } from '@/lib/app/vitrine';
 
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
 // saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
@@ -94,21 +93,6 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
         <Outil href="/app/profil" ton="v" picto="test" titre="Ma carte d’identité de coureur" etat={etatProfil(tests)} />
         <Outil href={pro ? saPage : dossiers ? calendrier : '/app/courses/nouvelle'} ton="m" picto="fiche" titre="Comprendre ma course" etat={etatDossiers(dossiers)} />
         <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches" />
-        </div>
-
-        <div className={s.rangeeLire}>
-
-        <Photo fichier="vallee" alt="Une vallée boisée et sa rivière, deux petites silhouettes sur un rocher" />
-
-        <div className={s.titreS}><h2>{pro ? 'À lire avant ta prochaine course' : 'À lire'}</h2></div>
-        <div className={s.liste}>
-          {fichesEnAvant(familles, A_LIRE).map((f) => (
-            <Link key={f.slug} href={`/app/bibliotheque/${f.slug}`}>
-              <span><b>{f.titre}</b><span>{f.texte}</span></span><Ic p="chevron" />
-            </Link>
-          ))}
-          <Link href="/app/bibliotheque" className={s.toute}>Toute la bibliothèque ›</Link>
-        </div>
         </div>
 
         {!coache && <PlaceFixe planOuvert={planOuvert} />}
