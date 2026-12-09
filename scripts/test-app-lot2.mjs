@@ -134,7 +134,7 @@ test('rien de promis qui n’existe pas : ni agenda, ni rappel, ni note de maque
 
 test('les bios, mot pour mot, et la photo des coachs en entier', () => {
   const place = lire('components/app/habillage/PlaceFixe.tsx');
-  for (const phrase of ['kinés du sport depuis plus de 10 ans et coachs trail', 'Tous les deux kinés sur l’UTMB Mont-Blanc.', 'Kiné du sport à Rennes',
+  for (const phrase of ['kinés du sport depuis plus de 10 ans et coachs trail', 'Tous les deux kinés sur l’UTMB Mont-Blanc.', 'Kiné du sport à Rennes', 'Formé avec La Clinique du Coureur', 'D.U. Trail Running, Université de Besançon',
     'Trails courts, maratrails, trails longs', 'UTMB Index 737', 'Court sur les sentiers bretons', 'Kiné du sport à Annecy', 'Trails longs et ultra',
     'Finisher de l’UTMB', 'Court au pied des Aravis, près d’Annecy']) assert.ok(place.includes(phrase), phrase);
   assert.match(lire('components/app/habillage/habillage.module.css'), /\.offresPhoto img \{ display: block; width: 100%; height: auto;/);
