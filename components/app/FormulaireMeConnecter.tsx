@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { demanderCodeGratuit, garderApresConnexion } from '@/lib/app/actionsGratuit';
 import { effacerBrouillon, effacerDossierBrouillon, lireBrouillon, lireDossierBrouillon } from '@/lib/app/brouillonGratuit';
-import { aDesFc, calculer, type Saisie } from '@/lib/app/profilGratuit';
+import { calculer, type Saisie } from '@/lib/app/profilGratuit';
 import { clientNavigateur } from '@/lib/app/supabaseNavigateur';
-import { CONSENTEMENT_FC } from './ProfilGratuit';
+import { CONSENTEMENT_FC_COMPTE } from './ProfilGratuit';
 import { BOUTON, BOUTON_SECONDAIRE, CHAMP, Surtitre } from './Ui';
 import clsx from 'clsx';
 import s from './habillage/habillage.module.css';
@@ -40,7 +40,6 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
     const b = lireBrouillon();
     if (b && calculer(b, '').ok) setBrouillon(b);
   }, []);
-  const avecFc = Boolean(brouillon && aDesFc(brouillon));
 
   async function envoyerCode(): Promise<boolean> {
     const r = await demanderCodeGratuit(email);
@@ -160,12 +159,10 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
           <input type="email" required autoComplete="email" placeholder="prenom@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)}
             className={`${CHAMP} !min-h-12 !text-base`} />
         </label>
-        {avecFc && (
-          <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
-            <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
-            <span>{CONSENTEMENT_FC} <span className="block text-xs text-gris">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</span></span>
-          </label>
-        )}
+        <label className="flex gap-2.5 items-start text-sm text-gris cursor-pointer">
+          <input type="checkbox" className="mt-1 w-4 h-4 accent-teal" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
+          <span>{CONSENTEMENT_FC_COMPTE} <span className="block text-xs text-gris">Facultatif, mais sans cet accord, ta FC n’est pas gardée et tes fiches n’ont pas tes repères de FC.</span></span>
+        </label>
         {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <button type="submit" disabled={enCours} className={`${BOUTON} w-full`}>Créer mon compte gratuit</button>
         <p className="text-xs text-gris leading-relaxed">Aucun e-mail commercial sans ton accord.</p>
@@ -195,15 +192,13 @@ export default function FormulaireMeConnecter({ suite = null, calendrier = false
           </label>
           <p className="text-t-note text-gris leading-relaxed">À part, et facultatif : le code marche sans. Tu te désinscris en un clic.</p>
         </BlocSauge>
-        {avecFc && (
-          <BlocSauge>
-            <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
-              <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
-              <span>{CONSENTEMENT_FC}</span>
-            </label>
-            <p className="text-t-note text-gris leading-relaxed">Sans cet accord, ta FC n’est pas gardée : le reste l’est.</p>
-          </BlocSauge>
-        )}
+        <BlocSauge>
+          <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
+            <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={consentFc} onChange={(e) => setConsentFc(e.target.checked)} />
+            <span>{CONSENTEMENT_FC_COMPTE}</span>
+          </label>
+          <p className="text-t-note text-gris leading-relaxed">Facultatif, mais sans cet accord, ta FC n’est pas gardée et tes fiches n’ont pas tes repères de FC.</p>
+        </BlocSauge>
         {message && <p role="alert" className="text-t-texte text-danger">{message}</p>}
         <button type="submit" disabled={enCours} className={clsx(s.btn, s.press)}>Recevoir mon code</button>
         <p className="text-t-note text-gris leading-relaxed">Ton e-mail sert au code, et à rien d’autre. Tu peux tout effacer quand tu veux.</p>

@@ -65,7 +65,8 @@ export async function garderApresConnexion(entree: { saisie: unknown; liste: boo
     const { error } = await (await clientServeur()).from('profils_gratuits').upsert({
       compte_id: acces.compteId,
       tests,
-      consentement_fc_le: existant?.consentement_fc_le ?? (entree.consentementFc && calcul.ok && aDesFcGardees(calcul.tests) ? maintenant : null),
+      // L'accord se donne une fois, à la création du compte (09/12/2026), même sans FC encore : il couvre ses tests d'après.
+      consentement_fc_le: existant?.consentement_fc_le ?? (entree.consentementFc ? maintenant : null),
       liste_email_le: existant?.liste_email_le ?? (entree.liste ? maintenant : null),
       maj_le: maintenant,
     }, { onConflict: 'compte_id' });

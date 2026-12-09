@@ -132,7 +132,13 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
     </>
   );
   const texteReperes = reperes ? (
-    <>Ton profil donne tes repères : la fiche s’en sert pour tes zones.</>
+    <>
+      Ton profil donne tes repères : la fiche s’en sert pour tes zones.
+      {!compte && (
+        <>{' '}Sans compte, seule ta vitesse critique compte. Avec un compte gratuit, la fiche ajoute tes FC de seuil, et tes tests restent gardés.{' '}
+          <Link href="/app/me-connecter" className={s.enLigne}>Créer mon compte ›</Link></>
+      )}
+    </>
   ) : (
     <>
       Sans test, la fiche n’a pas de zones : elle se lit sans tes FC ni tes allures.{' '}

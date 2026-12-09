@@ -29,6 +29,8 @@ import Zones from './habillage/Zones';
 
 // Un coaché (07/12/2026) : ses valeurs vont aussi à ses coachs et dans son Nolio (texte à faire valider par le coach).
 export const CONSENTEMENT_FC_COACHE = 'J’accepte que City to Summit garde ces valeurs dans mon compte et les partage avec mes coachs et dans mon Nolio, pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
+// À la création du compte (09/12/2026) : donné une fois, il couvre les FC de ses tests d'après et leur usage dans ses fiches de course.
+export const CONSENTEMENT_FC_COMPTE = 'J’accepte que City to Summit garde mes valeurs de FC dans mon compte, pour établir mes zones et mes repères et les utiliser dans mes fiches de course. Je peux les effacer à tout moment.';
 export const CONSENTEMENT_FC = 'J’accepte que City to Summit garde ces valeurs dans mon compte, seulement pour établir mes zones et mes repères. Je peux les effacer à tout moment.';
 
 // test : la page d'un seul test (/app/profil/test/<slug>, retouche du coach du 05/12/2026), son protocole détaillé tiré des
