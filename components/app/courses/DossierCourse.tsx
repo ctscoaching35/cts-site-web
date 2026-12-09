@@ -15,6 +15,7 @@ import { LIEN } from '../Ui';
 import { nomDeLaCourse, pentesPourBarres, type Dossier } from '@/lib/app/courseLibre';
 import { determinantsCourts } from '@/lib/app/determinantsCourts';
 import { dateLongue } from '@/lib/app/plan';
+import ConsignesStrategie from '../ConsignesStrategie';
 import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
 
 // Le dossier d'une course sans plan (lot B, maquette « Course » validée le 16/11/2026) : ce que la course demande au corps, l'effort
@@ -151,6 +152,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
                 ))}
               </dl>
               {strategie.le && <p className={s.aide}>Gardée le {dateLongue(strategie.le).replace(/^\S+ /, '')}</p>}
+              <ConsignesStrategie consignes={strategie.consignes} />
             </>
           ) : (
             <p className={s.cP}>

@@ -7,7 +7,10 @@ import { requeteCalculateurNutrition } from './plan';
 
 export const COURSE_OBJECTIF = 'objectif';
 export type CarteStrategie = { nom: string; valeur: string; sous: string };
-export type Strategie = { entrees: Record<string, string>; cartes: CarteStrategie[]; le: string };
+// « Comment t'en servir » (09/12/2026) : les consignes du calculateur sous ses quatre cartes, en texte simple (le gras en **…**).
+// Facultatives : une stratégie gardée avant n'en a pas, elle les retrouve en rouvrant le calculateur et en la gardant à nouveau.
+export type Consigne = { titre: string; points: string[] };
+export type Strategie = { entrees: Record<string, string>; cartes: CarteStrategie[]; consignes?: Consigne[]; le: string };
 
 // Les réponses du calculateur (public/calculateur-nutrition.html), celles qu'il sait relire dans son adresse.
 const ENTREES: Record<string, RegExp> = {
@@ -35,7 +38,21 @@ export function lireStrategie(brut: unknown): Omit<Strategie, 'le'> | null {
     nom: NOMS[i], valeur: String((x as { valeur?: unknown })?.valeur ?? '').trim().slice(0, 40),
     sous: String((x as { sous?: unknown })?.sous ?? '').trim().slice(0, 80),
   }));
-  return c.some((x) => !x.valeur) ? null : { entrees: e, cartes: c };
+  if (c.some((x) => !x.valeur)) return null;
+  const consignes = lireConsignes((brut as { consignes?: unknown }).consignes);
+  return { entrees: e, cartes: c, ...(consignes.length ? { consignes } : {}) };
+}
+
+// Les consignes envoyées, bornées (quatre blocs, huit points de 400 signes) et sans balise : du texte seulement.
+function lireConsignes(brut: unknown): Consigne[] {
+  if (!Array.isArray(brut)) return [];
+  const texte = (x: unknown, max: number) => String(x ?? '').replace(/<[^>]*>/g, '').replace(/[ \t\r\n]+/g, ' ').trim().slice(0, max);
+  return brut.slice(0, 4).flatMap((b) => {
+    const titre = texte((b as { titre?: unknown })?.titre, 30);
+    const pts = (b as { points?: unknown })?.points;
+    const points = Array.isArray(pts) ? pts.slice(0, 8).map((p) => texte(p, 400)).filter(Boolean) : [];
+    return titre && points.length ? [{ titre, points }] : [];
+  });
 }
 
 // L'adresse du calculateur : la durée visée et le niveau, remplacés par ses réponses gardées ; garder, la fiche de

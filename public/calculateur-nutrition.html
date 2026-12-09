@@ -329,7 +329,19 @@
       var cartes = ['c_cho', 'c_eau', 'c_na', 'c_caf'].map(function (id) {
         return { valeur: $(id).querySelector('.valeur').textContent, sous: $(id).querySelector('.sous').textContent };
       });
-      window.parent.postMessage({ type: 'cts-strategie', entrees: entrees, cartes: cartes }, window.location.origin);
+      // « Comment t'en servir » (décision coach du 09/12/2026) : les consignes sous les cartes partent aussi, en texte simple
+      // (le gras en **…**), pour se relire dans la fiche de course, pas seulement ici.
+      var consignes = Array.prototype.map.call(document.querySelectorAll('#consignes .point'), function (bloc) {
+        return {
+          titre: bloc.querySelector('h4').textContent,
+          points: Array.prototype.map.call(bloc.querySelectorAll('li'), function (li) {
+            var copie = li.cloneNode(true);
+            Array.prototype.forEach.call(copie.querySelectorAll('strong'), function (g) { g.textContent = '**' + g.textContent + '**'; });
+            return copie.textContent;
+          }),
+        };
+      });
+      window.parent.postMessage({ type: 'cts-strategie', entrees: entrees, cartes: cartes, consignes: consignes }, window.location.origin);
     });
   }
   calculer();

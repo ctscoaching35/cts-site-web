@@ -4,6 +4,7 @@ import { ficheParSlug, lireBibliotheque } from '@/lib/app/bibliotheque';
 import { dateLongue } from '@/lib/app/plan';
 import type { Strategie } from '@/lib/app/strategie';
 import { BOUTON, BOUTON_DANGER } from './Ui';
+import ConsignesStrategie from './ConsignesStrategie';
 
 // La stratégie de course (décisions coach du 19/10/2026) : la durée d'effort visée, puis le calculateur « Ta
 // nutrition en course », prérempli avec cette durée et le niveau (pour la course, le calculateur fait foi : la fiche ne
@@ -43,6 +44,7 @@ export default function StrategieCourse({ lignes, href, fiche, ultra, externe = 
               </div>
             ))}
           </dl>
+          <div className="mt-2"><ConsignesStrategie consignes={strategie.consignes} /></div>
         </div>
       ) : (
         <p className="text-sm text-gris leading-relaxed">
