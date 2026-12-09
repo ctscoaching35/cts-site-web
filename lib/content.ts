@@ -82,15 +82,16 @@ export const about = {
   eyebrow: 'Les coachs',
   title: 'Juliette & Romain',
   subtitle:
-    'Kinésithérapeutes du sport et coachs trail depuis plus de 10 ans. Juliette à Annecy, Romain à Rennes — entre plaine et montagne, on couvre tes deux réalités.',
+    'Kinésithérapeutes du sport depuis plus de 10 ans et coachs trail. Juliette à Annecy, Romain à Rennes — entre plaine et montagne, on couvre tes deux réalités.',
   juliette: {
     name: 'Juliette VINOT',
     role: 'Kinésithérapeute du sport · Annecy',
     photo: '/lifestyle/IMG_5701.jpeg',
     points: [
-      'D.U. Trail Running — Université de Besançon',
-      '10+ ans d’expérience clinique et terrain',
-      'Au pied des Aravis, sur les sentiers chaque semaine',
+      'D.U. Trail Running, Université de Besançon',
+      'Trails longs et ultra',
+      'Finisher de l’UTMB',
+      'Court au pied des Aravis, près d’Annecy',
     ],
   },
   romain: {
@@ -98,9 +99,10 @@ export const about = {
     role: 'Kinésithérapeute du sport · Rennes',
     photo: '/lifestyle/IMG_5697.jpeg',
     points: [
-      'Spécialiste des blessures du coureur',
-      'Le trail comme connexion à l’essentiel',
-      'Approche scientifique, exécution terrain',
+      'Formé avec La Clinique du Coureur',
+      'Trails courts, maratrails, trails longs',
+      'UTMB Index 737',
+      'Court sur les sentiers bretons',
     ],
   },
   credential: {
@@ -265,7 +267,7 @@ export const plansOffre = {
     eyebrow: 'Qui est derrière',
     title: 'Deux kinés du sport, une méthode',
     texte:
-      'Juliette (Annecy) et Romain (Rennes) sont kinésithérapeutes du sport et coachs trail depuis plus de 10 ans, kinés sur l’UTMB Mont-Blanc. La méthode de leurs coachings individualisés, appuyée sur les données actuelles des sciences de l’entraînement, construit ta préparation.',
+      'Juliette (Annecy) et Romain (Rennes) sont kinésithérapeutes du sport depuis plus de 10 ans et coachs trail, kinés sur l’UTMB Mont-Blanc. La méthode de leurs coachings individualisés, appuyée sur les données actuelles des sciences de l’entraînement, construit ta préparation.',
   },
   prix: {
     eyebrow: 'Les prix',
