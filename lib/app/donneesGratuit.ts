@@ -16,6 +16,8 @@ export async function profilDuCompteGratuit(compteId: string): Promise<ProfilGar
   const fiche = await import('./reperesDeLaFiche').then((m) => m.reperesDeLaFiche(compteId)).catch(() => null);
   return {
     tests: testsAvecLaFiche(testsSurs(data?.tests), fiche),
-    consentementFc: Boolean(data?.consentement_fc_le), liste: Boolean(data?.liste_email_le),
+    // La FC venue de la fiche (son coach, son Nolio) est déjà dans le dossier de son coach : pas d'accord à redonner pour
+    // qu'elle serve à sa fiche de course (09/12/2026 : le profil la montrait, la fiche la laissait en « — »).
+    consentementFc: Boolean(data?.consentement_fc_le) || fiche?.fc_seuil1 != null || fiche?.fc_seuil2 != null, liste: Boolean(data?.liste_email_le),
   };
 }
