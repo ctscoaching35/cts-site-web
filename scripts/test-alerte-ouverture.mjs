@@ -26,8 +26,10 @@ test('la veille : à moins de 24 h, de 7 h à 22 h, une seule fois', () => {
   assert.equal(alerteDue(etat({ ouverture: '2026-12-12T03:00' }), a('2026-12-11T06:15:00Z')), 'veille'); // 7 h 15 à Paris
 });
 
-test('une heure avant : à moins d’une heure, avant l’ouverture, une seule fois', () => {
-  assert.equal(alerteDue(etat(), a('2026-12-12T10:00:00Z')), 'h1'); // 11 h à Paris
+test('deux heures avant : à moins de deux heures, avant l’ouverture, une seule fois', () => {
+  assert.equal(alerteDue(etat(), a('2026-12-12T09:00:00Z')), 'h1'); // 10 h à Paris, 2 h avant
+  assert.equal(alerteDue(etat({ veilleEnvoyee: true }), a('2026-12-12T08:50:00Z')), null); // plus de 2 h : on attend le passage suivant
+  assert.equal(alerteDue(etat(), a('2026-12-12T10:00:00Z')), 'h1');
   assert.equal(alerteDue(etat(), a('2026-12-12T10:40:00Z')), 'h1');
   assert.equal(alerteDue(etat({ h1Envoyee: true }), a('2026-12-12T10:40:00Z')), null);
   assert.equal(alerteDue(etat(), a('2026-12-12T11:00:00Z')), null); // l’ouverture est là
@@ -43,7 +45,7 @@ test('le texte : le jour dit, la page d’inscription, le lien pour couper, pas 
   assert.ok(v.html.includes('&lt;b&gt;'), 'le nom est échappé');
   assert.ok(!v.html.includes('<b>des'), 'aucune balise venue du nom');
   const h = contenuAlerte('h1', { ...e, lien: null }, a('2026-12-12T10:00:00Z'));
-  assert.match(h.texte, /moins d’une heure/);
+  assert.match(h.texte, /moins de deux heures/);
   assert.match(h.html, /href="https:\/\/x\.fr\/app\/courses"/);
   for (const t of [v.texte, h.texte]) assert.ok(!/·e|\(e\)/.test(t), 'rien de genré');
   const lointain = contenuAlerte('veille', { ...e, ouverture: '2026-12-14T09:30' }, a('2026-12-13T08:00:00Z'));
@@ -55,6 +57,6 @@ test('le câblage : cron à chaque heure, migration, mot sous le champ d’ouver
   assert.deepEqual(crons.map((c) => c.schedule), Array.from({ length: 24 }, (_, h) => `0 ${h} * * *`), 'une fois par heure : l’offre Vercel n’accepte pas plus d’un passage par jour et par ligne');
   const sql = lire('supabase/migrations/20261210100000_alertes_ouverture.sql');
   for (const mot of ['alerte_veille_le', 'alerte_h1_le', 'alerte_arretee', 'courses_saison_alertes_a_zero']) assert.ok(sql.includes(mot), mot);
-  assert.match(lire('components/app/saison/CalendrierSaison.tsx'), /On te prévient par e-mail la veille et une heure avant/);
+  assert.match(lire('components/app/saison/CalendrierSaison.tsx'), /On te prévient par e-mail la veille et deux heures avant/);
   assert.match(lire('app/api/alertes/ouvertures/route.ts'), /CRON_SECRET/);
 });
