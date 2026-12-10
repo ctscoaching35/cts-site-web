@@ -211,7 +211,7 @@ test('l’aiguillage rend la chaîne d’avant sans une 9.x, y compris quand la 
 test('les tâches du site : le questionnaire du dimanche matin a sa ligne dans vercel.json, hors de la fenêtre d’écriture du moteur', () => {
   const crons = JSON.parse(readFileSync(`${RACINE}vercel.json`, 'utf8')).crons;
   assert.deepEqual(crons.filter((c) => c.path === '/api/ecriture/questionnaire'), [{ path: '/api/ecriture/questionnaire', schedule: '0 8 * * 0' }]);
-  assert.equal(crons.length, 22, '19 d’avant, plus le passage de 20 h UTC du dimanche et les deux lancements du rappel (17 h et 18 h UTC) de la décision 211');
+  assert.equal(crons.length, 23, '19 d’avant, plus le passage de 20 h UTC du dimanche et les deux lancements du rappel (17 h et 18 h UTC) de la décision 211, plus les alertes d’ouverture toutes les 15 minutes (10/12/2026)');
 });
 
 test('rien ne peut appeler les passages du moteur v1 sans l’aiguillage : chaque route qui les lit passe par selonLeMoteur, et personne d’autre ne les lit', async () => {
