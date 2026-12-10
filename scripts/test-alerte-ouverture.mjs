@@ -50,8 +50,9 @@ test('le texte : le jour dit, la page d’inscription, le lien pour couper, pas 
   assert.match(lointain.texte, /demain|lundi 14 décembre/);
 });
 
-test('le câblage : cron toutes les 15 minutes, migration, mot sous le champ d’ouverture', () => {
-  assert.match(lire('vercel.json'), /"\/api\/alertes\/ouvertures"[^}]*\*\/15 \* \* \* \*/);
+test('le câblage : cron à chaque heure, migration, mot sous le champ d’ouverture', () => {
+  const crons = JSON.parse(lire('vercel.json')).crons.filter((c) => c.path === '/api/alertes/ouvertures');
+  assert.deepEqual(crons.map((c) => c.schedule), Array.from({ length: 24 }, (_, h) => `0 ${h} * * *`), 'une fois par heure : l’offre Vercel n’accepte pas plus d’un passage par jour et par ligne');
   const sql = lire('supabase/migrations/20261210100000_alertes_ouverture.sql');
   for (const mot of ['alerte_veille_le', 'alerte_h1_le', 'alerte_arretee', 'courses_saison_alertes_a_zero']) assert.ok(sql.includes(mot), mot);
   assert.match(lire('components/app/saison/CalendrierSaison.tsx'), /On te prévient par e-mail la veille et une heure avant/);
