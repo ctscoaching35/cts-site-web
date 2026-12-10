@@ -1,6 +1,5 @@
 /**
- * L'envoi des alertes d'ouverture des inscriptions (demande du coach du 10/12/2026). Le passage tourne toutes les 15
- * minutes (vercel.json, app/api/alertes/ouvertures) : il lit les courses « inscriptions à venir » dont l'ouverture tombe
+ * L'envoi des alertes d'ouverture des inscriptions (demande du coach du 10/12/2026). Le passage tourne chaque heure (vercel.json, app/api/alertes/ouvertures) : il lit les courses « inscriptions à venir » dont l'ouverture tombe
  * dans les 25 prochaines heures, envoie la veille puis l'heure d'avant, et note l'envoi. Sans BREVO_API_KEY, ou sans la
  * migration 20261210100000, rien ne part. Une adresse n'est jamais journalisée. Côté serveur seulement.
  */

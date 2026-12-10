@@ -35,7 +35,7 @@ export const maintenantParis = (ms: number) => parties(ms).naif;
 export type Alerte = 'veille' | 'h1';
 export type EtatAlerte = { ouverture: string; veilleEnvoyee: boolean; h1Envoyee: boolean };
 
-// Quelle alerte envoyer maintenant, s'il y en a une. Le passage tourne toutes les 15 minutes.
+// Quelle alerte envoyer maintenant, s'il y en a une. Le passage tourne chaque heure.
 //  - « h1 » : à moins d'une heure (65 minutes de marge), tant que l'ouverture n'est pas passée ;
 //  - « veille » : à moins de 24 h et à plus de 65 minutes, de 7 h à 22 h (pas de mail de nuit : il attend le matin).
 export function alerteDue(e: EtatAlerte, maintenant: number): Alerte | null {
