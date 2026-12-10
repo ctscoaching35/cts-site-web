@@ -3,7 +3,7 @@
  * « Ta saison », la ligne de saison (lot 1 de l'app, maquette validée par le coach le 30/11/2026, écran C) : la saison sur
  * un fil, du passé vers les objectifs ; ajout et aperçu d'une course. Principale ou secondaire, l'athlète choisit. Les
  * courses connues du coaching se lisent seulement. Ce qu'il ajoute reste dans l'app : rien vers Nolio ni vers l'espace
- * coach. Pas d'alerte e-mail ni d'agenda dans ce lot : aucun texte ne les annonce.
+ * coach. Ni e-mail ni agenda dans ce lot (le mail avant l'ouverture est venu le 10/12/2026, lignes ci-dessous).
  * Toucher une course ouvre SA page (maquette v5, écrans 4 et 5) : sa fiche en trois lignes puis « Ouvrir sa fiche », ou ce
  * qu'il faut remplir pour l'obtenir ; puis sa place, son inscription, son résultat, son retrait. L'adresse porte ?c=.
  */
@@ -51,8 +51,8 @@ type Props = {
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
 const AIDE_SECONDAIRE = 'Une course de préparation, sur le chemin de ton objectif.';
 // Depuis le 07/12/2026, son coach la lit sur sa page (lib/app/coursesDeSonApp.ts).
-// L'alerte d'ouverture (lib/app/alerteOuverture.ts, 10/12/2026) : la veille et moins d'une heure avant, par e-mail.
-const AIDE_ALERTE = 'On te prévient par e-mail la veille et une heure avant l’ouverture.';
+// Le mail avant l’ouverture (lib/app/alerteOuverture.ts, 10/12/2026) : la veille et moins d'une heure avant, par e-mail.
+const AIDE_PREVENIR = 'On te prévient par e-mail la veille et une heure avant l’ouverture.';
 const RESTE_ICI = 'Ton coach la voit aussi.';
 
 // Les colonnes de la base, vues comme les champs d'une course (la démonstration change la liste sans rien enregistrer).
@@ -571,7 +571,7 @@ function CorpsEtat({ c, etat, changer }: { c: Course; etat: Etat; changer: (cham
       <div className={clsx(s.etatCorps, s.blocSauge)}>
         <Champ libelle={tirage ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'} type="datetime-local" valeur={c.ouverture ?? ''}
           enregistrer={(v) => changer({ ouverture: v })} />
-        {!tirage && <p className={s.aide}>{AIDE_ALERTE}</p>}
+        {!tirage && <p className={s.aide}>{AIDE_PREVENIR}</p>}
         {lien(tirage ? 'Lien du tirage au sort' : 'Lien d’inscription')}
       </div>
     );
@@ -661,7 +661,7 @@ function Ajout({ coache, jour, ajouter }: {
         {(v.etat === 'avenir' || v.etat === 'tirage') && (
           <label className={s.champ}>{v.etat === 'tirage' ? 'Date du résultat du tirage' : 'Ouverture des inscriptions'}
             <SelecteurDate type="datetime-local" valeur={v.ouverture} onValeur={(d) => setV((x) => ({ ...x, ouverture: d }))} />{err('ouverture')}
-            {v.etat === 'avenir' && <span className={s.aide}>{AIDE_ALERTE}</span>}
+            {v.etat === 'avenir' && <span className={s.aide}>{AIDE_PREVENIR}</span>}
           </label>
         )}
         <label className={s.champ}>Lien d’inscription<input type="url" inputMode="url" placeholder="https://" value={v.lien} onChange={saisir('lien')} />{err('lien')}</label>
