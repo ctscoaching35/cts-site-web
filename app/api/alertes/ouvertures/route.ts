@@ -2,7 +2,7 @@ import { envoyerAlertesOuverture } from '@/lib/app/alerteOuverture';
 import { supabaseConfigure } from '@/lib/app/supabase';
 
 // Les alertes d'ouverture des inscriptions (vercel.json, chaque heure ; demande du coach du 10/12/2026) : la
-// veille et moins d'une heure avant. Vercel l'appelle avec le secret CRON_SECRET ; sans lui, rien ne part.
+// veille et environ deux heures avant. Vercel l'appelle avec le secret CRON_SECRET ; sans lui, rien ne part.
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 

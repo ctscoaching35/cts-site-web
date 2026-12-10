@@ -1,5 +1,5 @@
 /**
- * LES ALERTES D'OUVERTURE DES INSCRIPTIONS (demande du coach du 10/12/2026) : la veille et moins d'une heure avant, un
+ * LES ALERTES D'OUVERTURE DES INSCRIPTIONS (demande du coach du 10/12/2026) : la veille et environ deux heures avant, un
  * e-mail à l'adresse du compte, pour qui a saisi une date d'ouverture sur une course du calendrier. Ce fichier est pur
  * (dates, choix de l'alerte, texte) ; l'envoi est dans alerteOuverture.ts. Le ton est celui du guide start-up du 06/12 :
  * décontracté, une pointe d'humour, jamais sur la santé, rien de genré.
@@ -36,14 +36,14 @@ export type Alerte = 'veille' | 'h1';
 export type EtatAlerte = { ouverture: string; veilleEnvoyee: boolean; h1Envoyee: boolean };
 
 // Quelle alerte envoyer maintenant, s'il y en a une. Le passage tourne chaque heure.
-//  - « h1 » : à moins d'une heure (65 minutes de marge), tant que l'ouverture n'est pas passée ;
+//  - « h1 » : à moins de deux heures (le passage est horaire : le mail part entre 1 h et 2 h avant), tant que l'ouverture n'est pas passée ;
 //  - « veille » : à moins de 24 h et à plus de 65 minutes, de 7 h à 22 h (pas de mail de nuit : il attend le matin).
 export function alerteDue(e: EtatAlerte, maintenant: number): Alerte | null {
   const ms = parisEnMs(e.ouverture);
   if (!Number.isFinite(ms)) return null;
   const reste = ms - maintenant;
   if (reste <= 0) return null;
-  if (reste <= HEURE_MS + 5 * MIN) return e.h1Envoyee ? null : 'h1';
+  if (reste <= 2 * HEURE_MS + 5 * MIN) return e.h1Envoyee ? null : 'h1';
   if (reste <= 24 * HEURE_MS && !e.veilleEnvoyee) {
     const h = parties(maintenant).heure;
     if (h >= 7 && h < 22) return 'veille';
@@ -75,10 +75,10 @@ export function contenuAlerte(alerte: Alerte, e: Entree, maintenant: number): { 
   const nom = e.nom;
   const sujet = alerte === 'veille'
     ? `${nom} : les inscriptions ouvrent ${jour} à ${heure}`
-    : `Moins d’une heure avant l’ouverture de ${nom}`;
+    : `Dans moins de deux heures : l’ouverture de ${nom}`;
   const accroche = alerte === 'veille'
     ? `Petit signal de ton calendrier : les inscriptions de ${nom} ouvrent ${jour} à ${heure}. Note-le, mets une alarme, tatoue-le si besoin.`
-    : `Dernière ligne droite : les inscriptions de ${nom} ouvrent à ${heure}, dans moins d’une heure.`;
+    : `Dernière ligne droite : les inscriptions de ${nom} ouvrent à ${heure}, dans moins de deux heures.`;
   const intro = alerte === 'veille'
     ? 'Les bonnes places partent vite, et le site de la course est toujours un peu lent pile à l’ouverture. Deux minutes ce soir, et tu y arrives sereinement :'
     : 'C’est le moment de te mettre en place. Un dernier tour de checklist, puis tu n’as plus qu’à cliquer :';
@@ -95,7 +95,7 @@ export function contenuAlerte(alerte: Alerte, e: Entree, maintenant: number): { 
       'À l’heure pile, tu actualises : pas avant, ça ne changera rien.',
     ];
   const fin = alerte === 'veille'
-    ? 'On te réécrit une heure avant, histoire que tu n’oublies pas. Bon courage pour le clic !'
+    ? 'On te réécrit un peu avant l’ouverture, histoire que tu n’oublies pas. Bon courage pour le clic !'
     : 'Allez, on croise les doigts. Et si c’est complet, ce n’est pas ta faute : il reste toujours une autre course à poser sur ton calendrier.';
   const bouton = e.lien ? 'Ouvrir la page d’inscription' : 'Voir ma course dans l’app';
   const cible = e.lien ?? e.appli;

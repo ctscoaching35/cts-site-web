@@ -51,8 +51,8 @@ type Props = {
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
 const AIDE_SECONDAIRE = 'Une course de préparation, sur le chemin de ton objectif.';
 // Depuis le 07/12/2026, son coach la lit sur sa page (lib/app/coursesDeSonApp.ts).
-// Le mail avant l’ouverture (lib/app/alerteOuverture.ts, 10/12/2026) : la veille et moins d'une heure avant, par e-mail.
-const AIDE_PREVENIR = 'On te prévient par e-mail la veille et une heure avant l’ouverture.';
+// Le mail avant l’ouverture (lib/app/alerteOuverture.ts, 10/12/2026) : la veille et environ deux heures avant, par e-mail.
+const AIDE_PREVENIR = 'On te prévient par e-mail la veille et deux heures avant l’ouverture.';
 const RESTE_ICI = 'Ton coach la voit aussi.';
 
 // Les colonnes de la base, vues comme les champs d'une course (la démonstration change la liste sans rien enregistrer).
