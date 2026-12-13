@@ -109,7 +109,9 @@ export async function retirerCourse(entree: unknown): Promise<EtatSaison> {
     if (note) console.error('Retrait non noté (migration courses_retirees ?) :', note.message);
     return fini(null, '');
   }
-  const { error } = await noter([cle]);
+  // Une course de coaching qui porte une fiche : la fiche ne doit pas la faire revenir.
+  const fiche = String(e.dossier ?? '');
+  const { error } = await noter([cle, ...(genre === 'c' && UUID.test(fiche) ? [`d:${fiche}`] : [])]);
   if (error) return fini(error, 'Retirer une course du calendrier');
   const plan = String(e.plan ?? '');
   if (genre === 'c' && UUID.test(plan)) await demanderRetrait(plan);

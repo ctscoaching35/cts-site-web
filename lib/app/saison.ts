@@ -229,6 +229,29 @@ type DossierLu = { id: string; nom: string; date: string | null; distance_km: nu
 
 const pages = (id: string) => ({ fiche: `/app/courses/${id}`, nutrition: `/app/courses/${id}/nutrition` });
 
+const memeNom = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
+// La course sans fiche à laquelle une fiche se rattache : à sa date, celle du même nom ; sinon la seule, s'il n'y a
+// qu'une fiche à cette date (13/12/2026).
+function courseDeLaFiche(courses: Course[], d: { nom: string; date: string | null }, fichesCeJour: number): Course | null {
+  const libres = courses.filter((c) => c.date === d.date && !c.fiche);
+  const nommees = libres.filter((c) => memeNom(c.nom, d.nom));
+  if (nommees.length === 1) return nommees[0];
+  return libres.length === 1 && fichesCeJour === 1 ? libres[0] : null;
+}
+
+// Les fiches seules (« d: ») se rattachent aux courses d'un coaching, qui ne vivent pas dans courses_saison : sans cela,
+// la fiche créée depuis une de ces courses faisait une seconde ligne.
+export function rattacherAuCoaching(connues: Course[], siennes: Course[]): Course[] {
+  const liste = connues.map((c) => ({ ...c }));
+  const restantes = siennes.filter((d) => {
+    if (d.source !== 'dossier') return true;
+    const course = courseDeLaFiche(liste, d, siennes.filter((x) => x.source === 'dossier' && x.date === d.date).length);
+    if (course) Object.assign(course, { fiche: d.fiche, nutrition: d.nutrition }, d.resume ? { resume: d.resume } : {});
+    return !course;
+  });
+  return [...liste, ...restantes];
+}
+
 // Le calendrier d'un compte : ses courses saisies, et ses dossiers de course (courses_gratuites). Un dossier déjà au
 // calendrier (dossier_id) ne s'affiche qu'une fois, avec sa fiche ; de même quand, à une date, il n'y a qu'une course saisie
 // et qu'un dossier (la fiche créée depuis une course du calendrier). Les dossiers sans date restent à part (sansDate).
@@ -249,11 +272,10 @@ export function fusionner<D extends DossierLu>(lignes: LigneSaison[], dossiers: 
       ...(resumeDe(dossier) ? { resume: resumeDe(dossier) } : {}),
     };
   });
-  const seul = <T,>(liste: T[]) => (liste.length === 1 ? liste[0] : null);
   for (const d of dossiers) {
     if (pris.has(d.id) || !d.date) continue;
-    const course = seul(courses.filter((c) => c.date === d.date && !c.fiche));
-    if (course && seul(dossiers.filter((x) => x.date === d.date && !pris.has(x.id)))) {
+    const course = courseDeLaFiche(courses, d, dossiers.filter((x) => x.date === d.date && !pris.has(x.id)).length);
+    if (course) {
       Object.assign(course, pages(d.id), d.resume ? { resume: d.resume } : {});
       pris.add(d.id);
     }

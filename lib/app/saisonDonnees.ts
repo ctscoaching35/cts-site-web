@@ -12,7 +12,7 @@ import { dossiersDuCompte, type LigneDossier } from './dossiersGratuit';
 import { ficheDuCompte, demandesDeLAthlete } from './demandes';
 import { clesRetirees } from './retraits';
 import { sansRetirees } from './retraitsPur';
-import { COURSE_VIDE, fusionner, silhouette, trier, type Course, type LigneSaison } from './saison';
+import { COURSE_VIDE, fusionner, rattacherAuCoaching, silhouette, trier, type Course, type LigneSaison } from './saison';
 import { clientServeur, clientService } from './supabase';
 import { donneesTableau, fichesDePreparation, type DonneesTableau } from './tableauDuPlan';
 
@@ -87,7 +87,7 @@ export async function saisonDuCoache(ctx: Contexte, d: DonneesTableau, mode: Acc
   const fiche = compteId ? await ficheDuCompte(compteId) : null;
   const [retirees, demandes] = await Promise.all([compteId ? clesRetirees(compteId) : new Set<string>(), fiche ? demandesDeLAthlete(fiche.id) : []]);
   const enRetrait = new Set(demandes.filter((x) => (x.champs as Record<string, unknown>)?.retrait && x.plan_id).map((x) => String(x.plan_id)));
-  return { ...siennes, courses: trier([...sansRetirees(connues, retirees, enRetrait), ...siennes.courses]) };
+  return { ...siennes, courses: trier(rattacherAuCoaching(sansRetirees(connues, retirees, enRetrait), siennes.courses)) };
 }
 
 // La saison d'un compte connecté quand l'app gratuite est ouverte pour lui (coach, 07/12/2026 : « j'ai rentré l'adresse, je n'ai pas ma
