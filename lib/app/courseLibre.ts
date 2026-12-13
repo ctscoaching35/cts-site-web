@@ -30,6 +30,9 @@ export const SEUIL_CLASSE: Record<Classe, string> = {
 };
 // La phrase du type de course, écrite par l'app avec ces noms (celle du moteur parle encore de « montagne »).
 export const phraseClasse = (c: Classe) => `Course ${COURTE_CLASSE[c]} : ${SEUIL_CLASSE[c]}`;
+// Le même choix pour le texte du moteur sans trace, qui finit par le type de course (13/12/2026).
+export const sansMontagne = (texte: string) => texte.replace(/course de montagne raide/g, `course ${COURTE_CLASSE.montagne_raide}`)
+  .replace(/course de montagne/g, `course ${COURTE_CLASSE.montagne}`);
 export type CleZone = 'ef' | 'seuil1' | 'tempo' | 'seuil2' | 'vo2max';
 
 export type LigneZone = {

@@ -12,7 +12,7 @@ import { Puces, Tableau } from '../Texte';
 import { BlocSauge, TitreSection } from '../habillage/Briques';
 import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
 import { LIEN } from '../Ui';
-import { nomDeLaCourse, pentesPourBarres, type Dossier } from '@/lib/app/courseLibre';
+import { nomDeLaCourse, pentesPourBarres, type Dossier, sansMontagne } from '@/lib/app/courseLibre';
 import { determinantsCourts } from '@/lib/app/determinantsCourts';
 import { dateLongue } from '@/lib/app/plan';
 import ConsignesStrategie from '../ConsignesStrategie';
@@ -71,7 +71,7 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
                 {barres && <RepartitionPentes pentes={barres} />}
               </>
             ) : (
-              r.profil.sans_trace && <p>{r.profil.sans_trace}</p>
+              r.profil.sans_trace && <p>{sansMontagne(r.profil.sans_trace)}</p>
             )}
           </div>
           {t && (t.homogene || t.tableau) && (

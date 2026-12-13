@@ -60,6 +60,7 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
     e.preventDefault();
     setErreur('');
     if (demonstration) { router.push(demonstration); return; }
+    if (!saisie.date) { setErreur('Choisis la date de ta course.'); return; }
     if (fichier && fichier.size > TAILLE_MAX_GPX) { setErreur(TRACE_TROP_LOURDE); return; }
     setEnCours(true);
     const demande = construireDemande(saisie, { reperes });
