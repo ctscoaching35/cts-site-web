@@ -138,7 +138,8 @@ export default function CalendrierSaison(p: Props) {
   async function retirer(c: Course) {
     refermer();
     setCourses((liste) => liste.filter((x) => x.cle !== c.cle));
-    if (await envoyer(() => retirerCourse(c.cle))) dire('Course retirée.');
+    const dossier = /^\/app\/courses\/([0-9a-f-]{36})$/i.exec(c.fiche ?? '')?.[1];
+    if (await envoyer(() => retirerCourse({ cle: c.cle, date: c.date, nom: c.nom, plan: c.plan, dossier }))) dire('Course retirée.');
   }
 
   async function ajouter(saisie: Record<string, unknown>): Promise<{ champ: string; message: string } | null> {
@@ -175,7 +176,7 @@ export default function CalendrierSaison(p: Props) {
   if (ouverte) {
     return (
       <>
-        <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} modifiable={disponible && ouverte.source !== 'coach'}
+        <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} disponible={disponible} modifiable={disponible && ouverte.source !== 'coach'}
           creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null}
           changer={(champs, m) => changer(ouverte, champs, m)} retirer={() => retirer(ouverte)} />
         {/* Le message vit hors de la page : il lui faut les couleurs de l'habillage. */}
@@ -408,8 +409,8 @@ function Segment({ principale, choisir }: { principale: boolean; choisir: (v: bo
 }
 
 // ─── La page d'une course (maquette v5, écrans 4 et 5) ───────────────────
-function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creation, changer, retirer }: {
-  c: Course; jour: string; fermer: () => void; accueil: string; modifiable: boolean; creerDossier: string | null;
+function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDossier, creation, changer, retirer }: {
+  c: Course; jour: string; fermer: () => void; accueil: string; disponible: boolean; modifiable: boolean; creerDossier: string | null;
   creation: CreationDeFiche | null;
   changer: (champs: Record<string, unknown>, message?: string) => Promise<string | null>; retirer: () => void;
 }) {
@@ -419,7 +420,8 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
   const aCreer = !c.fiche && !passee && Boolean(creerDossier);
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const resumeDate = `${c.nom} · ${formate(c.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
-  const retirable = modifiable && c.cle.startsWith('s:');
+  // Toute course se retire, coaching compris (13/12/2026).
+  const retirable = disponible;
   // Ce qui se lit ou se remplit (sa fiche, son résultat) ; ce qui se règle (son inscription, sa place, son retrait).
   const aGauche = c.source === 'coach' || Boolean(c.fiche) || aCreer || passee;
   const aDroite = (!passee && modifiable) || retirable;
@@ -482,7 +484,7 @@ function PageCourse({ c, jour, fermer, accueil, modifiable, creerDossier, creati
       <Corps className={aGauche && aDroite ? s.avecCote : aGauche ? undefined : s.colonnes}>
         {aGauche && (
           <div className={s.principal}>
-            {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching : elle se lit ici.</p>}
+            {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching. Si tu la retires, ton coach est prévenu.</p>}
 
             {c.fiche && <SaFiche c={c} />}
             {aCreer && (creation

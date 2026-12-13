@@ -158,8 +158,8 @@ export default async function ObjectifCoache({ params, searchParams }: {
       {retrait && (
         <Carte id="retrait" className="!p-5 space-y-3 border-[1.5px] border-ambre-bord scroll-mt-6">
           <p className="text-sm text-indigo">
-            <strong>{o.athlete.nom}</strong> demande le retrait de cet objectif. Le retirer le fait partir de ton espace et,
-            dans Nolio, ce qui est encore à venir ; le passé reste.
+            <strong>{o.athlete.nom}</strong> a retiré cet objectif de son calendrier. « Retirer l’objectif » le fait partir de ton espace et,
+            dans Nolio, ce qui est encore à venir ; le passé reste. « Le garder » le remet dans son app.
           </p>
           <div className="flex flex-wrap gap-2">
             <form action={retirerObjectif.bind(null, id)}>

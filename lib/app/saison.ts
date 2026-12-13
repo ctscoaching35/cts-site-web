@@ -21,6 +21,8 @@ export type Course = {
   // coaching, en lecture.
   cle: string;
   source: 'saisie' | 'dossier' | 'coach';
+  // L'objectif d'un coaching d'où vient la course : son retrait se signale au coach (13/12/2026).
+  plan?: string;
   nom: string; date: string; km: number | null; dplus: number | null;
   principale: boolean; etat: Etat | null; ouverture: string | null; lien: string | null;
   tempsS: number | null; rang: number | null; partants: number | null;

@@ -8,7 +8,9 @@ import { revalidatePath } from 'next/cache';
 import { lireAcces } from './acces';
 import { assurerCompte } from './compteGratuit';
 import { plansDuCompte } from './contexte';
+import { demanderRetrait } from './actionsObjectifs';
 import { ficheDuCompte } from './demandes';
+import { cleRetrait } from './retraitsPur';
 import { lireModification, lireNouvelle } from './saison';
 import { clientServeur, supabaseConfigure } from './supabase';
 
@@ -81,10 +83,35 @@ export async function modifierCourse(cle: string, changement: unknown): Promise<
     ...lu.colonnes, dossier_id: id });
 }
 
-export async function retirerCourse(cle: string): Promise<EtatSaison> {
+// Retirer une course de son calendrier : la sienne, sa fiche seule, ou celle d'un coaching (décision du coach du
+// 13/12/2026 : l'athlète est libre, son coach est informé). Le retrait se note ; une course de coaching qui vient d'un
+// objectif le signale aussi à son coach, qui décide du plan et de Nolio. Aucune fiche n'est supprimée.
+export async function retirerCourse(entree: unknown): Promise<EtatSaison> {
   const compte = await compteDuCalendrier();
-  const [genre, id] = String(cle).split(':');
-  if (!compte || genre !== 's' || !UUID.test(id ?? '')) return { ok: false, message: SESSION_EXPIREE };
-  const { error } = await (await clientServeur()).from('courses_saison').delete().eq('id', id).eq('compte_id', compte.id);
-  return fini(error, 'Retirer une course du calendrier');
+  const e = (entree ?? {}) as Record<string, unknown>;
+  const cle = String(e.cle ?? '').slice(0, 180);
+  const date = String(e.date ?? '').slice(0, 10);
+  const nom = String(e.nom ?? '').trim().slice(0, 120) || 'Course';
+  const [genre, id] = cle.split(':');
+  if (!compte || !['s', 'd', 'c'].includes(genre) || !id || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, message: SESSION_EXPIREE };
+  if (genre !== 'c' && !UUID.test(id)) return { ok: false, message: SESSION_EXPIREE };
+  const supabase = await clientServeur();
+  const noter = (cles: string[]) => supabase.from('courses_retirees')
+    .upsert(cles.map((c) => ({ compte_id: compte.id, cle: cleRetrait({ cle: c, date }), nom, course_date: date })), { onConflict: 'compte_id,cle' });
+  await assurerCompte(compte.id);
+  if (genre === 's') {
+    const { data: ligne } = await supabase.from('courses_saison').select('dossier_id').eq('id', id).eq('compte_id', compte.id).maybeSingle();
+    const { error } = await supabase.from('courses_saison').delete().eq('id', id).eq('compte_id', compte.id);
+    if (error) return fini(error, 'Retirer une course du calendrier');
+    // Sa fiche ne doit pas faire revenir la course. Sans la table des retraits, le retrait de la course reste fait.
+    const fiche = String(ligne?.dossier_id ?? e.dossier ?? '');
+    const { error: note } = await noter([cle, ...(UUID.test(fiche) ? [`d:${fiche}`] : [])]);
+    if (note) console.error('Retrait non noté (migration courses_retirees ?) :', note.message);
+    return fini(null, '');
+  }
+  const { error } = await noter([cle]);
+  if (error) return fini(error, 'Retirer une course du calendrier');
+  const plan = String(e.plan ?? '');
+  if (genre === 'c' && UUID.test(plan)) await demanderRetrait(plan);
+  return fini(null, '');
 }

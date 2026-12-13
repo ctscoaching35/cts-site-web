@@ -48,6 +48,7 @@ import { reponsesReprises, valeursDeLaCarte } from '@/lib/app/carteSavoir';
 import { lireGpx } from '@/lib/app/gpxV9';
 import { coursesDansNolio, pasEncoreIci, type CourseNolio } from '@/lib/app/coursesNolio';
 import { coursesDeSonApp, sansCellesDeNolio } from '@/lib/app/coursesDeSonApp';
+import { coursesRetirees } from '@/lib/app/retraits';
 import { estUneCourseEnPreparation, TEXTES_CACHES, testsLusDisponibles } from '@/lib/app/cacherSousLaV1';
 import { semainesSansSaisonPasPartie } from '@/lib/app/reessayerDeSaison';
 import { espaceDuCoach } from '@/lib/app/mesAthletes';
@@ -197,6 +198,18 @@ export default async function PageAthlete({ params, searchParams }: {
   const dansSonApp = a.compte_id ? sansCellesDeNolio(await coursesDeSonApp(a.compte_id).catch(() => [] as CourseNolio[]), dansNolio) : [];
   const coursesPosees = pasEncoreIci([...dansNolio, ...dansSonApp].sort((x, y) => x.date.localeCompare(y.date)), dejaIci);
   const courseA = coursesPosees.find((c) => c.type === 'a') ?? null;
+  // Ce qu'il ou elle a retiré de son calendrier, à venir (13/12/2026) : à toi de voir pour le plan et Nolio.
+  const retirees = a.compte_id ? (await coursesRetirees(a.compte_id).catch(() => [])).filter((r) => r.date >= jour) : [];
+  const carteRetirees = retirees.length > 0 && (
+    <Carte id="courses-retirees" className="!p-5 space-y-2 order-2 scroll-mt-6">
+      <p className="font-bold text-indigo">Retirées de son calendrier</p>
+      <ul className="text-t-detail text-gris space-y-1">
+        {retirees.map((r) => (
+          <li key={r.cle}>{r.nom} · {new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${r.date}T12:00:00Z`))}</li>
+        ))}
+      </ul>
+    </Carte>
+  );
   // Son entrée (décision coach du 22/10/2026), sur son prochain objectif.
   const pp = prochain ? parPlan.get(prochain) : undefined;
   // Une fiche passée en mode plan avant le 04/11/2026 (le mode n'est plus dans l'interface) : rien ne s'écrit pour lui,
@@ -647,7 +660,7 @@ export default async function PageAthlete({ params, searchParams }: {
       point={sonPoint && a.nolio_athlete_id ? { point: sonPoint, usr: a.nolio_athlete_id } : null}
       savoir={carte ? { ...carte.savoir, lecture: <Lignes lignes={[...lignesDuMoteur, ...lignesDeSaSemaine(a.profil)]} />, plusDeReperes: contenuReperes } : null}
       objectifs={{ athleteId: a.id, lignes: lignesObjectifs, jour }}
-      courses={coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
+      courses={<>{carteRetirees}{coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}</>}
       zones={zonesEtStyle}
       notes={dossier ? { athleteId: a.id, dossier } : null} />
   );
@@ -700,6 +713,7 @@ export default async function PageAthlete({ params, searchParams }: {
                 <Carte className="!p-5"><ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat /></Carte>
               </section>
               {/* Ses courses dans Nolio, sous ses objectifs, bien en vue (le coach, 27/11/2026). */}
+              {carteRetirees}
               {coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
               {dossier && (
                 <section className={h.groupe}>
@@ -824,6 +838,8 @@ export default async function PageAthlete({ params, searchParams }: {
                   );
                 })}
               </Carte>
+
+              {carteRetirees}
 
               {coursesNolio.length > 0 && (
                 <Carte id="courses-nolio" className="!p-5 space-y-3 order-2 scroll-mt-6">

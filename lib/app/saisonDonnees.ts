@@ -9,6 +9,9 @@ import { contexte, lien, plansDuCompte, type Contexte, type Recherche } from './
 import { datesDesFiches } from './demonstration';
 import { coursesDeDemonstration } from './demonstrationSaison';
 import { dossiersDuCompte, type LigneDossier } from './dossiersGratuit';
+import { ficheDuCompte, demandesDeLAthlete } from './demandes';
+import { clesRetirees } from './retraits';
+import { sansRetirees } from './retraitsPur';
 import { COURSE_VIDE, fusionner, silhouette, trier, type Course, type LigneSaison } from './saison';
 import { clientServeur, clientService } from './supabase';
 import { donneesTableau, fichesDePreparation, type DonneesTableau } from './tableauDuPlan';
@@ -28,8 +31,10 @@ async function lignesDuCompte(compteId: string): Promise<{ disponible: boolean; 
 
 // avecDossiers : faux en mode « coupe », où rien de l'app gratuite ne se lit.
 export async function saisonDuCompte(compteId: string, avecDossiers: boolean): Promise<Saison> {
-  const [{ disponible, lignes }, dossiers] = await Promise.all([lignesDuCompte(compteId), avecDossiers ? dossiersDuCompte(compteId) : []]);
-  return { ...fusionner(lignes, dossiers), disponible };
+  const [{ disponible, lignes }, dossiers, retirees] = await Promise.all([lignesDuCompte(compteId), avecDossiers ? dossiersDuCompte(compteId) : [],
+    clesRetirees(compteId)]);
+  const saison = fusionner(lignes, dossiers);
+  return { ...saison, courses: sansRetirees(saison.courses, retirees), disponible };
 }
 
 // Les courses que son coaching connaît : son objectif, ses courses de préparation, ses autres objectifs (leur nom et leur
@@ -40,7 +45,7 @@ async function coursesConnues(ctx: Contexte, d: DonneesTableau, compteId: string
   const base = { ...COURSE_VIDE, source: 'coach' as const };
   if (objectif) {
     const c = ctx.plan.course;
-    connues.push({ ...base, cle: 'c:objectif', nom: c.nom, date: c.date, km: Math.round(c.distance_km * 10) / 10 || null,
+    connues.push({ ...base, cle: 'c:objectif', plan: ctx.cle, nom: c.nom, date: c.date, km: Math.round(c.distance_km * 10) / 10 || null,
       dplus: c.dplus_m || null, principale: true, fiche: lien('/app/plan/course', ctx), profil: silhouette(ctx.plan.profil?.points) });
   }
   if (!ctx.sansObjectif) {
@@ -59,7 +64,7 @@ async function coursesConnues(ctx: Contexte, d: DonneesTableau, compteId: string
     for (const p of autres) {
       if (fonds.has(p.id)) continue;
       if (connues.some((x) => x.date === p.course_date && x.nom === p.course_nom)) continue;
-      connues.push({ ...base, cle: `c:plan:${p.id}`, nom: p.course_nom, date: p.course_date, principale: true });
+      connues.push({ ...base, cle: `c:plan:${p.id}`, plan: p.id, nom: p.course_nom, date: p.course_date, principale: true });
     }
   }
   return connues;
@@ -77,7 +82,12 @@ export async function saisonDuCoache(ctx: Contexte, d: DonneesTableau, mode: Acc
     coursesConnues(ctx, d, compteId),
     compteId ? saisonDuCompte(compteId, mode !== 'coupe') : { courses: [], sansDate: [], disponible: false },
   ]);
-  return { ...siennes, courses: trier([...connues, ...siennes.courses]) };
+  // Ce que la personne a retiré (13/12/2026) : ses courses retirées, et l'objectif dont le retrait attend son coach (« Le
+  // garder » le remet).
+  const fiche = compteId ? await ficheDuCompte(compteId) : null;
+  const [retirees, demandes] = await Promise.all([compteId ? clesRetirees(compteId) : new Set<string>(), fiche ? demandesDeLAthlete(fiche.id) : []]);
+  const enRetrait = new Set(demandes.filter((x) => (x.champs as Record<string, unknown>)?.retrait && x.plan_id).map((x) => String(x.plan_id)));
+  return { ...siennes, courses: trier([...sansRetirees(connues, retirees, enRetrait), ...siennes.courses]) };
 }
 
 // La saison d'un compte connecté quand l'app gratuite est ouverte pour lui (coach, 07/12/2026 : « j'ai rentré l'adresse, je n'ai pas ma
