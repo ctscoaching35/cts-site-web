@@ -19,13 +19,8 @@ const nomDeZone = (nom: string) => {
   return /^endurance fondamentale$/i.test(n) ? 'Endurance fondamentale (EF)' : n;
 };
 
-// LA LIGNE DU SEUIL 2 (décision 19 du coach du 10/11/2026 ; texte validé le 10/11/2026) : le Seuil 2 court se court au RPE,
-// sa FC n'ayant pas le temps de monter ; le tableau promettait une FC à toutes ses fractions.
-export const NOTE_SEUIL2 = 'En relief, ta FC guide les blocs longs, de 6 à 15 min. Sur les fractions courtes, elle n’a pas '
-  + 'le temps de monter : cours-les au ressenti, RPE 7.';
 // C38 : sans test complet, sous la 8.x.
 export const STYLE_SANS_TEST = 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Ta préparation en tient compte : ton point faible loin de ton objectif, ton point fort près de lui.';
-export const estSeuil2 = (nom: string) => /seuil 2/i.test(nom);
 
 // zones : celles du plan (Plan.zones) ; lignes : ses zones et leur RPE (Plan.mode_emploi.effort.zones, sans l'en-tête).
 // plat : sous la 9.x (décision 220 du coach, 24/11/2026), « Ses zones » est un morceau de la carte du coach sur son athlète (components/app/CarteSavoir.tsx) : le même tableau, sans
@@ -52,8 +47,7 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
           const al = texteAllureLigne(zones.tableau.lignes[i], profil, decalage);
           return (
             <li key={nom} className={clsx('grid gap-x-2 items-center min-h-[46px] border-t border-indigo/[0.06] text-[0.78rem] text-indigo',
-              aucunRepere ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)]',
-              !aucunRepere && estSeuil2(nom) && 'lg:pt-2.5 lg:gap-y-1.5')}>
+              aucunRepere ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)]')}>
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-[26px] rounded shrink-0" style={{ backgroundColor: TEINTES[i] ?? '#2F2D4E' }} aria-hidden />
                 <span className="min-w-0">
@@ -63,23 +57,16 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
               </span>
               {!aucunRepere && <span className={fc ? '' : 'text-[#5E5C78]'}>{fc ?? 'RPE seul'}</span>}
               {!aucunRepere && <span className={al ? '' : 'text-[#5E5C78]'}>{al?.replace('Plus lent que ', '> ').replace('/km', '') ?? 'RPE seul'}</span>}
-              {/* La ligne du Seuil 2 (décision 19 du coach du 10/11/2026) : Validé par le coach le 10/11/2026. */}
-              {!aucunRepere && estSeuil2(nom) && (
-                <span className="col-span-full pb-2 text-[0.72rem] text-[#5E5C78] leading-relaxed">{NOTE_SEUIL2}</span>
-              )}
             </li>
           );
         })}
       </ul>
-      {aucunRepere ? (
+      {/* Plus de phrase sous le Seuil 2 ni sous le Sprint (coach, 14/12/2026) : chaque séance dit quel repère suivre. */}
+      {aucunRepere && (
         // Q6-e : Validé par le coach le 05/11/2026 (1A ; le texte vient de la synthèse).
         <p className="pt-2.5 pb-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">
           Tes FC et tes allures s’affichent après ton premier test.{' '}
           {saisie && <Link href={saisie} className="font-bold text-teal whitespace-nowrap">Tes tests ›</Link>}
-        </p>
-      ) : (
-        <p className="pt-2.5 pb-1.5 text-[0.72rem] text-[#5E5C78] leading-relaxed">
-          Les allures valent sur le plat ; en côte, la FC et le RPE ; en descente, le RPE seul. Le RPE prime toujours.
         </p>
       )}
     </Cadre>
