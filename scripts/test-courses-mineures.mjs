@@ -154,7 +154,7 @@ test('un seul objet dans Nolio pour une course de préparation : la compétition
   assert.equal(r.seances, 1);
   // Du côté du site : la seule création d'une course dans le calendrier de Nolio est `poserCourse` (lib/app/ecriture.ts), une fois par date, jamais par-dessus une compétition déjà posée ce jour-là.
   const lecteurs = (motif) => execFileSync('grep', ['-rlE', motif, 'app', 'components', 'lib'], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
-  assert.deepEqual(lecteurs("'POST', 'planned/competitions/'"), ['lib/app/ecriture.ts'], 'une seule porte pour poser une compétition');
+  assert.deepEqual(lecteurs("'POST', 'planned/competitions/'"), ['lib/app/courseNolioAthlete.ts', 'lib/app/ecriture.ts'], 'deux portes pour poser une compétition : le plan, et le calendrier d’un coaché (14/12)');
   const e = source('lib/app/ecriture.ts');
   assert.match(e, /export async function poserCourse\(o: Objectif, c: Course, principale: boolean\) \{\n  const cle = `course:\$\{c\.date\}`;\n  if \(!o\.nolioAthlete \|\| o\.envois\.some\(\(e\) => e\.semaine === cle\)\) return;/, 'une course déjà posée par le site : rien');
   assert.match(e, /if \(deja\.length\) return;/, 'une compétition déjà posée ce jour-là, par le coach ou l’athlète : rien');
