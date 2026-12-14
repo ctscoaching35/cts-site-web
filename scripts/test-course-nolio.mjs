@@ -43,3 +43,11 @@ test('la compétition ne se récrit que si le nom, la date, le parcours ou la pl
   assert.equal(empreinteDe(l), empreinteDe({ ...l, distance_km: '30' }));
   assert.notEqual(empreinteDe(l), empreinteDe({ ...l, course_date: '2027-05-09' }));
 });
+
+test('une réponse au point lue dans Nolio fait taire « pas de réponse depuis 2 dimanches »', async () => {
+  const { signauxAContacter } = await import('../lib/app/identiteAthlete.ts');
+  const fiche = { mode: 'coaching', nolio_athlete_id: 'usr_x', cree_le: '2026-10-01', semaine_reponse: { le: '2026-11-22' } };
+  const silence = (f) => signauxAContacter({ fiche: f }, '2026-12-14').some((s) => s.cle === 'silence');
+  assert.equal(silence(fiche), true);
+  assert.equal(silence({ ...fiche, repondu_le: '2026-12-13' }), false);
+});
