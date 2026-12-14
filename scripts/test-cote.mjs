@@ -304,3 +304,9 @@ test('la saisie de la côte : minutes entières ou minutes et secondes, pas de d
   assert.equal(cote.coteEnClair('3.7'), '3 min 40');
   assert.equal(cote.coteEnClair('3.3'), '3 min 20');
 });
+
+test('le terrain au quotidien se lit sur « Nouvel objectif » quand il est donné', () => {
+  const ligne = (p) => profil.lignesDuProfil(p, true).find(([cle]) => cle === 'Terrain au quotidien')?.[1];
+  assert.equal(ligne({ terrain_quotidien: 'vallonne' }), 'Vallonné');
+  assert.equal(ligne({}), undefined);
+});
