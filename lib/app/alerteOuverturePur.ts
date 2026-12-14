@@ -96,7 +96,7 @@ export function contenuAlerte(alerte: Alerte, e: Entree, maintenant: number): { 
     ];
   const fin = alerte === 'veille'
     ? 'On te réécrit un peu avant l’ouverture, histoire que tu n’oublies pas. Bon courage pour le clic !'
-    : 'Allez, on croise les doigts. Et si c’est complet, ce n’est pas ta faute : il reste toujours une autre course à poser sur ton calendrier.';
+    : 'Allez, on croise les doigts.';
   const bouton = e.lien ? 'Ouvrir la page d’inscription' : 'Voir ma course dans l’app';
   const cible = e.lien ?? e.appli;
   const signature = 'Juliette et Romain — CTS';
