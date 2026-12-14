@@ -73,6 +73,7 @@ export function lignesDuProfil(profil: ProfilEntrainement, pourCoach = false): [
   return [
     // Ses deux critères, pour le coach, quand il les a remplis (sans réponse, ils valent « jamais »).
     ...(pourCoach ? CRITERES.filter((q) => estReponseCritere(profil[q.champ])).map((q) => [q.fiche, titreReponse(String(profil[q.champ]))] as [string, string]) : []),
+    ...(titreTerrain(profil.terrain_quotidien) ? [['Terrain au quotidien', titreTerrain(profil.terrain_quotidien)!] as [string, string]] : []),
     [ligneDeLaCote(profil)[0], (ligneDeLaCote(profil)[1] ?? '—') + (profil.tapis === 'oui' ? ' · un tapis qui monte' : '')],
     ['Semaine habituelle', profil.freq_hebdo
       ? `${profil.freq_hebdo} séances · ${jours.map((j) => j.slice(0, 3)).join(', ')} · sortie longue le ${String(profil.jour_sl ?? '—')}`
