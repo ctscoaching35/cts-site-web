@@ -56,12 +56,11 @@ test('lireProfil : les critères du coaché sont lus pour « ton » comme pour �
   assert.ok(!('critere_intensite' in vide) && !('critere_denivele' in vide), 'jamais répondu : absent');
 });
 
-test('le formulaire du coaché pose les deux critères avec les questions du plan, au « tu »', () => {
+test('le formulaire du coaché ne redemande ni son expérience ni les données qui bougent (14/12/2026)', () => {
   const f = lire('components/app/ProfilAthlete.tsx');
-  assert.ok(f.includes('{moi ? q.question : q.fiche}'));
-  assert.ok(!f.includes('{!moi && (\n        <fieldset'), 'plus réservés au coach');
-  const q = lire('lib/criteres.ts');
-  assert.match(q, /as-tu fait des séances de fractionné ou de seuil/);
+  assert.ok(f.includes('{!moi && (\n      <fieldset'), 'son expérience : le coach seul');
+  assert.ok(!f.includes('name="volume_hebdo_actuel"') && !f.includes('name="sortie_longue_actuelle"'));
+  assert.ok(f.includes('name="terrain_quotidien"'));
 });
 
 // ─── Tracé par « athlete » ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -84,10 +83,9 @@ test('modifierMonProfil : le profil lu pour « ton », critères compris, part a
 // ─── « À compléter » ──────────────────────────────────────────────────────────────────────────────────────────────────────
 test('À compléter : tout manque sur un profil vide, dans l’ordre du formulaire, chaque élément avec son ancre', () => {
   const l = aCompleter({}, true);
-  assert.deepEqual(l.map((e) => e.cle), ['critere_intensite', 'critere_denivele', 'cote_min', 'jours_disponibles', 'jour_sl', 'freq_hebdo',
-    'volume_hebdo_actuel', 'sortie_longue_actuelle']);
+  assert.deepEqual(l.map((e) => e.cle), ['cote_min', 'jours_disponibles', 'jour_sl', 'freq_hebdo']);
   assert.ok(l.every((e) => e.ancre === ancreDuChamp(e.cle) && e.ancre === `profil-${e.cle}` && e.libelle === LIBELLES_A_COMPLETER[e.cle]));
-  assert.deepEqual(aCompleter(null, true).length, 8);
+  assert.deepEqual(aCompleter(null, true).length, 4);
 });
 
 test('À compléter : rien quand tout est rempli', () => {
@@ -97,12 +95,11 @@ test('À compléter : rien quand tout est rempli', () => {
   assert.deepEqual(aCompleter(sansNiveau, true), []);
 });
 
-test('À compléter : seulement ce qui manque ; un critère « jamais » est une réponse', () => {
-  const { critere_denivele, volume_hebdo_actuel, ...reste } = COMPLET;
-  assert.deepEqual(aCompleter(reste, true).map((e) => e.cle), ['critere_denivele', 'volume_hebdo_actuel']);
-  assert.deepEqual(aCompleter({ ...COMPLET, critere_intensite: 'toujours' }, true).map((e) => e.cle), ['critere_intensite']);
+test('À compléter : seulement ce qui manque ; ni son expérience ni les données qui bougent', () => {
+  const { jour_sl, critere_denivele, volume_hebdo_actuel, ...reste } = COMPLET;
+  assert.deepEqual(aCompleter(reste, true).map((e) => e.cle), ['jour_sl']);
   assert.deepEqual(aCompleter({ ...COMPLET, cote_min: 'beaucoup', jours_disponibles: [], freq_hebdo: '0', sortie_longue_actuelle: '  ' }, true).map((e) => e.cle),
-    ['cote_min', 'jours_disponibles', 'freq_hebdo', 'sortie_longue_actuelle']);
+    ['cote_min', 'jours_disponibles', 'freq_hebdo']);
   assert.deepEqual(aCompleter({ ...COMPLET, anciennete: undefined }, true).map((e) => e.cle), [], 'le niveau n’est plus attendu');
   assert.ok(!('niveau' in LIBELLES_A_COMPLETER));
 });
@@ -188,4 +185,11 @@ test('un coaché sans niveau, le reste rempli, sort de l’attente du profil', (
 test('les textes du profil ne parlent plus du niveau', () => {
   for (const f of ['app/app/profil/page.tsx', 'app/app/objectif/nouveau/page.tsx', 'app/app/coach/athlete/[id]/page.tsx', 'app/app/coach/nouveau/page.tsx'])
     assert.ok(!/(ton|son) niveau et (ta|sa) semaine habituelle/.test(lire(f)), f);
+});
+
+test('le terrain au quotidien : gardé sur la fiche, jamais effacé par un formulaire qui ne le pose pas, à la place de « à remplir » sur la carte', () => {
+  const base = { cote_min: '12', jours_disponibles: ['mardi'], jour_sl: 'mardi', freq_hebdo: '1' };
+  assert.equal(lireProfil(formulaire({ ...base, terrain_quotidien: 'plat' }), 'ton', null, {}).profil.terrain_quotidien, 'plat');
+  assert.equal(lireProfil(formulaire(base), 'son', { terrain_quotidien: 'montagne' }, {}).profil.terrain_quotidien, 'montagne');
+  assert.ok(!('terrain_quotidien' in lireProfil(formulaire({ ...base, terrain_quotidien: 'marais' }), 'ton', null, {}).profil));
 });

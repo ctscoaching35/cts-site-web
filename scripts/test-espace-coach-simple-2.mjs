@@ -407,7 +407,7 @@ test('un objectif complet : sa côte, ses deux critères, son tapis, sa trace ; 
   assert.deepEqual(v.manque, []);
   assert.equal(v.route, false);
   assert.deepEqual(v.items.map((i) => [i.cle, i.titre, i.valeur]), [
-    ['cote', 'Côte', '12 min'], ['intensite', 'Intensité', 'Régulièrement'], ['mecanique', 'Mécanique', 'De temps en temps'], ['tapis', 'Tapis', 'oui'], ['gpx', 'Trace GPX', 'donnée'],
+    ['cote', 'Côte', '12 min'], ['intensite', 'Fractionné et seuil', 'Régulièrement'], ['mecanique', 'Dénivelé', 'De temps en temps'], ['tapis', 'Tapis', 'oui'], ['gpx', 'Trace GPX', 'donnée'],
     ['semaine', 'Semaine', '4 séances · mar, jeu, sam, dim · sortie longue le dimanche'],
   ]);
   assert.equal(repereDeLObjectif(v), 'Complet');

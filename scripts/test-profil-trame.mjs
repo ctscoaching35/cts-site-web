@@ -32,8 +32,8 @@ test('tant qu’il manque une réponse : « À compléter », le profil d’entr
 
 test('dans le profil du coaché, les questions courtes sont des pastilles ; la fiche du coach garde ses listes', () => {
   const f = lire('components/app/ProfilAthlete.tsx');
-  for (const champ of ['{q.champ}', '"jour_sl"', '"freq_hebdo"']) assert.ok(f.includes(`<input type="radio" name=${champ}`), champ);
-  assert.match(f, /\{!moi && CRITERES\.map\(\(q\) => \(\s*<label[\s\S]{0,400}?<select name=\{q\.champ\}/);
+  for (const champ of ['"terrain_quotidien"', '"jour_sl"', '"freq_hebdo"']) assert.ok(f.includes(`<input type="radio" name=${champ}`), champ);
+  assert.match(f, /\{CRITERES\.map\(\(q\) => \(\s*<label[\s\S]{0,400}?<select name=\{q\.champ\}/);
   assert.match(f, /\{!moi && \(\s*<div className="grid grid-cols-2 gap-2\.5">\s*<label \{\.\.\.ancre\('jour_sl'\)\}[\s\S]{0,200}?<select name="jour_sl"/);
   // Un seul repère par champ à compléter : le point ambre, plus de pastille « à compléter ».
   assert.ok(f.includes('className={s.aFaire}') && !f.includes('bg-ambre-fond'));

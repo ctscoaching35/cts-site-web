@@ -45,10 +45,10 @@ test('sa page, en pause : ni lancement, ni programmation, ni lecture du moteur',
   assert.match(p, /\{!pause && \(\s*<section[\s\S]{0,300}Sa programmation/);
 });
 
-test('sa semaine, à la suite : volume, séances, jours, sortie longue ; sans réponse, « à remplir »', async () => {
+test('sa semaine, à la suite : séances, jours, sortie longue, sans les données qui bougent ; sans réponse, « à remplir »', async () => {
   const { lignesDeSaSemaine } = await import('../lib/app/aVoirEnPause.ts');
-  assert.deepEqual(lignesDeSaSemaine({ volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2h', freq_hebdo: '4', jours_disponibles: ['mardi', 'dimanche'], jour_sl: 'dimanche' }).map((l) => l.valeur), ['4h30', '2h', '4', 'mardi, dimanche', 'dimanche']);
-  assert.deepEqual(lignesDeSaSemaine(null).map((l) => l.valeur), [null, null, null, null, null]);
+  assert.deepEqual(lignesDeSaSemaine({ volume_hebdo_actuel: '4h30', sortie_longue_actuelle: '2h', freq_hebdo: '4', jours_disponibles: ['mardi', 'dimanche'], jour_sl: 'dimanche' }).map((l) => l.valeur), ['4', 'mardi, dimanche', 'dimanche']);
+  assert.deepEqual(lignesDeSaSemaine(null).map((l) => l.valeur), [null, null, null]);
 });
 
 test('ses zones restent sur sa page, repliées sous la carte', () => {

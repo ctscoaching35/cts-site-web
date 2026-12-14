@@ -353,7 +353,7 @@ const profilDeLaFiche = (extra, pour = 'son', ancien = null) => profilFiche.lire
 
 test('fiche : le coach remplit intensité et mécanique, trois choix chacun, sous les clés du questionnaire', () => {
   assert.deepEqual(criteres.REPONSES_CRITERE.map((r) => r.valeur), ['jamais', 'parfois', 'regulier']);
-  assert.deepEqual(criteres.CRITERES.map((q) => [q.champ, q.fiche]), [['critere_intensite', 'Intensité'], ['critere_denivele', 'Mécanique']]);
+  assert.deepEqual(criteres.CRITERES.map((q) => [q.champ, q.fiche]), [['critere_intensite', 'Fractionné et seuil'], ['critere_denivele', 'Dénivelé']]);
   const r = profilDeLaFiche({ critere_intensite: 'regulier', critere_denivele: 'parfois' });
   assert.ok(r.profil, r.erreur);
   assert.equal(r.profil.critere_intensite, 'regulier');
@@ -371,7 +371,7 @@ test('fiche : un critère sans réponse manque, et il vaut « jamais » ; une va
   assert.equal(criteres.SANS_CRITERE, 'Pas renseigné : compte comme « Jamais »');
 });
 
-test('profil : le coaché remplit aussi ses deux critères (02/12/2026, remplace l’entrée 183), le coach garde ses menus sur la fiche', () => {
+test('profil : son expérience (ses deux critères) se règle sur la fiche, par le coach seul (14/12/2026)', () => {
   const ancien = { critere_intensite: 'regulier', critere_denivele: 'parfois' };
   const lu = profilDeLaFiche({ critere_intensite: 'jamais', critere_denivele: 'jamais' }, 'ton', ancien).profil;
   assert.equal(lu.critere_intensite, 'jamais', 'sa réponse l’emporte sur celle d’avant');
@@ -382,22 +382,21 @@ test('profil : le coaché remplit aussi ses deux critères (02/12/2026, remplace
   assert.ok(!('critere_intensite' in profilDeLaFiche({}, 'ton', null).profil));
   const garde = profilDeLaFiche({}, 'ton', ancien).profil;
   assert.deepEqual([garde.critere_intensite, garde.critere_denivele], ['regulier', 'parfois'], 'un formulaire qui ne les pose pas garde ceux d’avant');
+  // 14/12/2026 : son expérience, le coach seul la règle ; le profil du coaché ne la redemande plus, ce qui est gardé reste.
   const f = lire('components/app/ProfilAthlete.tsx');
-  assert.ok(!/\{!moi && \(\s*<fieldset[^>]*>\s*<legend[^>]*>\{TITRE_CRITERES_FICHE\}/.test(f), 'les menus ne sont plus réservés au coach');
-  assert.ok(f.includes('{moi ? TITRE_CRITERES_MOI : TITRE_CRITERES_FICHE}') && f.includes('{moi ? q.question : q.fiche}'));
-  assert.ok(f.includes("{moi ? 'Choisis' : SANS_CRITERE}"));
-  assert.ok(f.includes('name={q.champ}'));
+  assert.match(f, /\{!moi && \(\s*<fieldset[^>]*>\s*<legend[^>]*>\{TITRE_CRITERES_FICHE\}/);
+  assert.ok(f.includes('name={q.champ}') && !f.includes('q.question'));
 });
 
 test('fiche : le coach relit les critères remplis ; l’athlète ne les voit pas sur sa carte ; le questionnaire d’un objectif les reprend', () => {
   const p = { niveau: 'intermediaire', terrain: 'tres_pentu', cote_min: '12', critere_intensite: 'regulier', critere_denivele: 'jamais',
     jours_disponibles: ['mardi'], jour_sl: 'mardi', freq_hebdo: '1' };
   const ligne = (lignes, titre) => lignes.find(([t]) => t === titre)?.[1];
-  assert.equal(ligne(profilFiche.lignesDuProfil(p, true), 'Intensité'), 'Régulièrement');
-  assert.equal(ligne(profilFiche.lignesDuProfil(p, true), 'Mécanique'), 'Jamais');
-  assert.equal(ligne(profilFiche.lignesDuProfil({ ...p, critere_intensite: undefined }, true), 'Intensité'), undefined, 'rien de rempli : pas de ligne');
-  assert.equal(ligne(profilFiche.lignesDuProfil(p, false), 'Intensité'), undefined, 'ce n’est pas pour l’athlète');
-  assert.equal(ligne(profilFiche.lignesDeLaCarte(p), 'Intensité'), undefined);
+  assert.equal(ligne(profilFiche.lignesDuProfil(p, true), 'Fractionné et seuil'), 'Régulièrement');
+  assert.equal(ligne(profilFiche.lignesDuProfil(p, true), 'Dénivelé'), 'Jamais');
+  assert.equal(ligne(profilFiche.lignesDuProfil({ ...p, critere_intensite: undefined }, true), 'Fractionné et seuil'), undefined, 'rien de rempli : pas de ligne');
+  assert.equal(ligne(profilFiche.lignesDuProfil(p, false), 'Fractionné et seuil'), undefined, 'ce n’est pas pour l’athlète');
+  assert.equal(ligne(profilFiche.lignesDeLaCarte(p), 'Fractionné et seuil'), undefined);
   const repris = profilFiche.profilPourLeQuestionnaire(p);
   assert.equal(repris.critere_intensite, 'regulier');
   assert.equal(repris.critere_denivele, 'jamais');
