@@ -19,7 +19,9 @@ export const jourDeParis = (instant: string): string => new Intl.DateTimeFormat(
 // Ce que la fiche d'un coaché garde de son dimanche (`athletes_coaches.questionnaires`).
 // point, rappel : « Ton point du dimanche » d'un coaché à la main et le jour de son rappel (lib/app/pointALaMain.ts), gardés d'un passage à l'autre.
 export type DimanchesCoache = { dimanche?: string; semaine?: string | null; hooper?: string | null; jusqua?: string; mot_le?: string | null; mot_note?: string | null;
-  point?: { jour: string; nolio_id: string | null }; rappel?: string | null };
+  point?: { jour: string; nolio_id: string | null }; rappel?: string | null;
+  // Le jour de sa dernière réponse au point, lu dans Nolio le soir (14/12/2026).
+  repondu?: string | null };
 
 /**
  * La fiche après la pose du dimanche. Sous la 8.x (seulementLeHooper faux) : le dimanche posé, son questionnaire du samedi et son Hooper. Sous la 9.x : le Hooper et le dimanche ;

@@ -147,6 +147,11 @@ export default async function PageAthlete({ params, searchParams }: {
     console.error('Athlètes Nolio :', message);
     erreur = e instanceof ErreurNolio ? message : 'Nolio ne répond pas pour l’instant : réessaie dans un moment.';
   }
+  // Ses signaux d'abord relus s'ils datent d'un autre jour (14/12/2026) : « rien de remonté » ne se dit pas sur une lecture périmée.
+  if (a.nolio_athlete_id && relie) {
+    await import('@/lib/app/pointALaMain').then((m) => m.rafraichirSonSuivi(coach.compteId, a.nolio_athlete_id!))
+      .catch((e) => console.error('Suivi non relu :', e instanceof Error ? e.message : e));
+  }
   // Sa place dans « Mes athlètes » (Q2), ses points, sa couleur et ses signaux du soir : les lectures de la liste.
   const espace = await espaceDuCoach(coach.compteId, relie && !erreur ? new Set(liste.map((x) => x.id)) : null);
   const etat = espace.lignes.find((e) => e.id === a.id) ?? null;
@@ -641,12 +646,17 @@ export default async function PageAthlete({ params, searchParams }: {
     // Sans objectif, ce qui manque à sa fiche pour sa saison (sa semaine…) : le lien ouvre « Modifier ».
     ...(carte && !carte.savoir.objectif && !carte.savoir.complet ? [{ cle: 'carte', libelle: carte.savoir.repere, ancre: carte.savoir.manquants.includes('semaine') ? 'champ-semaine' : 'son-profil' }] : []),
   ] : [];
-  const contacter = v9 && dossier ? signauxAContacter(dossier, jour) : [];
   // COACHING EN PAUSE (coach, 07/12/2026) : en haut, seulement ce qui demande son œil (santé et signaux, sa demande, ce qui empêche de le lire, une semaine notée 4 ou moins), puis ses réponses du dimanche.
   const pause = v9 && coachesEnPause();
   const poseLe = (a as { questionnaires?: { point?: { nolio_id?: string | null } } | null }).questionnaires?.point?.nolio_id ?? null;
   const sonPoint = pause && a.nolio_athlete_id ? await lireSonPoint(a.nolio_athlete_id, Boolean(accord), poseLe, jour).catch(() => 'illisible' as const) : null;
   const noteBasse = sonPoint && sonPoint !== 'illisible' ? noteAVoir(sonPoint.note, sonPoint.date) : null;
+  // Le silence tient compte de la réponse qu'on vient de lire dans Nolio (14/12/2026).
+  if (dossier) {
+    dossier.fiche.repondu_le = sonPoint && sonPoint !== 'illisible' ? sonPoint.date
+      : (a as { questionnaires?: { repondu?: string | null } | null }).questionnaires?.repondu ?? null;
+  }
+  const contacter = v9 && dossier ? signauxAContacter(dossier, jour) : [];
   const prochainObjectif = pause ? (await prochainsObjectifs([a.id], jour).catch(() => null))?.get(a.id) ?? null : null;
   // Trame visuelle, famille 3 : sous la 9.x, sur ordinateur, sa carte d'identité accompagne à droite ce qui se fait à gauche ; sur téléphone et sous la 8.x, elle reste en tête.
   const identite = dossier && (

@@ -92,7 +92,7 @@ export type DossierLu = {
   fiche: {
     id: string; nom: string; mode: 'coaching' | 'plan'; nolio_athlete_id: string | null; cree_le: string | null; profil: Record<string, string | string[]> | null;
     fc_seuil1: number | null; fc_seuil2: number | null; vc_ms: number | null; d_prime_m: number | null; v_seuil1_ms: number | null;
-    reperes_sources: Record<string, { le: string; source: string }>; semaine_reponse: SemaineReponse | null;
+    reperes_sources: Record<string, { le: string; source: string }>; semaine_reponse: SemaineReponse | null; repondu_le?: string | null;
     // Les notes du coach : pour son seul écran. Ne jamais les mettre dans ce qu'une page de l'athlète lit ou envoie au navigateur.
     notes_coach: string | null;
   };

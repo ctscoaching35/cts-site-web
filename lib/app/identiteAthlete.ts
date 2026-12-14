@@ -192,7 +192,10 @@ export function signauxAContacter(d: DossierLu, aujourdhui: string): SignalACont
   const aujourd = jourUtc(aujourdhui);
   const ancienne = creeLe !== null && aujourd !== null && (aujourd - creeLe) / MS_JOUR > 14;
   if (f.nolio_athlete_id && ancienne) {
-    const depuis = f.semaine_reponse?.le && jourUtc(f.semaine_reponse.le) !== null ? f.semaine_reponse.le : f.cree_le;
+    // La plus récente de ses réponses connues : celle que le moteur a rangée, ou celle lue dans Nolio (coaching en pause, 14/12/2026).
+    const repondues = [f.semaine_reponse?.le, f.repondu_le].filter((x): x is string => Boolean(x) && jourUtc(x as string) !== null)
+      .sort((x, y) => x.slice(0, 10).localeCompare(y.slice(0, 10)));
+    const depuis = repondues.pop() ?? f.cree_le;
     if (depuis && dimanchesDepuis(depuis, aujourdhui) >= 2) signaux.push({ cle: 'silence', texte: 'pas de réponse depuis 2 dimanches' });
   }
   return signaux;

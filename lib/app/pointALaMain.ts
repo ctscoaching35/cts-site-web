@@ -13,6 +13,7 @@ import type { DimanchesCoache } from './hooperDuDimanche';
 import { reponsesAuPoint } from './lectureDuPoint';
 import { appelNolio, refusNolio } from './nolio';
 import { coachesEnPause } from './pauseCoaches';
+import { ajouterJours } from './plan';
 import { texteDuRappelV9 } from './rappelDimancheV9';
 import { relireEtGarder, seuilsSuivi } from './suivi';
 import { clientService } from './supabase';
@@ -115,10 +116,28 @@ export async function signauxDesALaMain(budgetMs = 40_000, aujourdhui = new Intl
   } catch (e) {
     return [{ plan: '', quoi: 'signaux à la main non lus', erreur: e instanceof Error ? e.message : String(e), coache: true }];
   }
+  // Coaching en pause (14/12/2026) : aucune semaine ne s'écrit, plus personne n'est lu ailleurs ; tous les coachés reliés le sont donc ici, et leur dernière réponse au point se note.
+  const pause = coachesEnPause();
   return pourChacun(budgetMs, 'signaux à la main non lus', async (f) => {
+    if (pause) await noterSaReponse(f, aujourdhui).catch((e) => console.error('Dernière réponse non notée :', e instanceof Error ? e.message : e));
     if (!(await aSonAccord(f))) return null;
     const d = await destinataire(f.nolio_athlete_id);
     await relireEtGarder(f.coach_id, f.nolio_athlete_id, d.moi, seuils, aujourdhui);
     return 'signaux lus';
-  });
+  }, pause ? coacheRelie : estALaMain);
+}
+
+async function noterSaReponse(f: Fiche, aujourdhui: string): Promise<void> {
+  const [derniere] = await reponsesAuPoint(f.nolio_athlete_id, ajouterJours(aujourdhui, -10), aujourdhui, f.questionnaires?.point?.nolio_id);
+  if (derniere) await garder(f, { repondu: derniere.date_start.slice(0, 10) });
+}
+
+// À l'ouverture de sa page (14/12/2026) : des signaux d'un autre jour sont relus, avec son accord, pour ne pas annoncer un silence qui n'en est plus un.
+export async function rafraichirSonSuivi(coachId: string, usr: string, aujourdhui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())): Promise<void> {
+  if (!(await aSonAccord({ id: '', coach_id: coachId, nolio_athlete_id: usr }))) return;
+  const { data } = await clientService().from('signaux_suivi').select('calcule_le').eq('coach_id', coachId).eq('nolio_athlete_id', usr).maybeSingle();
+  const lu = data?.calcule_le ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(String(data.calcule_le))) : null;
+  if (lu === aujourdhui) return;
+  const d = await destinataire(usr);
+  await relireEtGarder(coachId, usr, d.moi, await seuilsSuivi(), aujourdhui);
 }

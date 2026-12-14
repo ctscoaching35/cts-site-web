@@ -51,9 +51,10 @@ export async function lireLesMots(service: SupabaseClient, coachId: string, lign
     lireLesSemainesRecentes(service, planIds, depuis).catch(() => []),
     lireLesReponsesRecentes(service, planIds, depuis).catch(() => []),
     // À part : sans la migration du dossier (02/12/2026), seule « À contacter » manque, le reste de la ligne est dit.
-    service.from('athletes_coaches').select('id, mode, nolio_athlete_id, cree_le, semaine_reponse').eq('coach_id', coachId).then((r) => r.data ?? [], () => []),
+    service.from('athletes_coaches').select('id, mode, nolio_athlete_id, cree_le, semaine_reponse, questionnaires').eq('coach_id', coachId).then((r) => r.data ?? [], () => []),
   ]);
-  const dossierDe = new Map((dossiers as DossierLu['fiche'][]).map((d) => [d.id, d]));
+  const dossierDe = new Map((dossiers as (DossierLu['fiche'] & { questionnaires?: { repondu?: string | null } | null })[])
+    .map((d) => [d.id, { ...d, repondu_le: d.questionnaires?.repondu ?? null }]));
   const ficheDe = new Map((fiches as { id: string; profil: Record<string, unknown> | null; reperes_sources: SourcesDesReperes | null }[]).map((f) => [f.id, f]));
   const parametresDe = new Map((plans as { id: string; parametres: Parametres }[]).map((p) => [p.id, p.parametres]));
   // En saison de fond : son objectif daté à venir, s'il en a un (la saison, plus proche, passe devant lui dans la liste), c'est lui qui attend le coach.
