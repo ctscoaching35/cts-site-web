@@ -169,9 +169,7 @@ export default function CalendrierSaison(p: Props) {
       </span>
       <span className={s.jm}>{joursAvant(princ.date, jour) ? `J-${joursAvant(princ.date, jour)}` : 'Jour J'}</span>
     </button>
-  ) : (
-    <p className={s.princS}><span className={s.txt}><span>Aucune course principale à venir.</span></span></p>
-  );
+  ) : null; // Sans course principale, pas d'encadré vide collé au bouton « Ajouter » (coach, 14/12/2026).
 
   if (ouverte) {
     return (
