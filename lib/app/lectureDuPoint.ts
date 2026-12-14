@@ -9,7 +9,7 @@ import { lireReponsesDimanche, NOM_DU_QUESTIONNAIRE, QUESTION_NOTE, type ItemRep
 import type { Point } from './espaceParAthlete';
 import { listeNolio } from './nolio';
 import { ajouterJours } from './plan';
-import { QUESTION_OUVERTE, QUESTION_RETOUR } from './questionnaireSamedi';
+import { estUneQuestionOuverte } from './questionnaireSamedi';
 import { MOTEUR_ECRIT } from './stockageV9';
 
 const aujourdhuiParis = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
@@ -32,7 +32,7 @@ const noteDe = (v: unknown): number | null => {
   return Number.isFinite(n) && n >= 0 && n <= 10 ? n : null;
 };
 const aEcrit = (items: ItemRepondu[]): boolean =>
-  items.some((i) => (i.question === QUESTION_OUVERTE || i.question === QUESTION_RETOUR) && typeof i.value === 'string' && i.value.trim() !== '');
+  items.some((i) => estUneQuestionOuverte(i.question) && typeof i.value === 'string' && i.value.trim() !== '');
 export async function lireSonPoint(usr: string, accord: boolean, nolioId?: string | null, aujourdhui = aujourdhuiParis()): Promise<PointLu | null> {
   const [dernier] = await reponsesAuPoint(usr, ajouterJours(aujourdhui, -10), aujourdhui, nolioId);
   if (!dernier) return null;

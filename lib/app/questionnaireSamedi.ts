@@ -47,8 +47,14 @@ const ARRETS: Arret[] = ['non', 'quelques_jours', 'semaine'];
 // La question ouverte des coachés, posée après les quatre autres : avant l'arrêt, elle était la quatrième ; une réponse d'avant sa
 // question d'arrêt la garde à cette place, et elle ne se lit jamais comme l'arrêt.
 export const QUESTION_OUVERTE = 'Une information à remonter à ton coach ?';
-// La question ouverte du point de fin de semaine, coaching en pause (validée par le coach le 07/12/2026).
-export const QUESTION_RETOUR = 'Un retour pour moi ?';
+// Les deux questions ouvertes du point de fin de semaine (validées par le coach le 14/12/2026) : la semaine passée, puis la suite. Celle du 07/12
+// se lit encore, dans les questionnaires déjà posés.
+export const QUESTION_PRECISIONS = 'Des précisions sur ta semaine à me faire remonter ?';
+export const QUESTION_RETOUR = 'Des questions, des choses à venir ou un retour plus général ?';
+export const QUESTION_RETOUR_AVANT = 'Un retour pour moi ?';
+// Un texte écrit à l'une d'elles se signale au coach (« Un mot pour toi »), sans jamais être recopié.
+export const estUneQuestionOuverte = (question: unknown) =>
+  [QUESTION_OUVERTE, QUESTION_PRECISIONS, QUESTION_RETOUR, QUESTION_RETOUR_AVANT].includes(question as string);
 
 // Le questionnaire du samedi (décision coach du 19/10/2026, question 13 ; le samedi depuis le 24/10/2026, pour laisser
 // le week-end), lu par le passage du dimanche soir : trois questions courtes. Sans `order` :
