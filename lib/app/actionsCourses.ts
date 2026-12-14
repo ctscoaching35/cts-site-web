@@ -7,6 +7,9 @@
  */
 import { revalidatePath } from 'next/cache';
 import { lireAcces } from './acces';
+import { allegerReponse, dossierSur } from './courseLibre';
+import { ecrireFiche } from './ficheAJour';
+import { suivreLaFiche } from './ficheAuCalendrier';
 import { majListeSiInscrit } from './listeGratuit';
 import { rangerDossier } from './rangerDossier';
 import { lireStrategie } from './strategiePure';
@@ -29,6 +32,28 @@ export async function enregistrerDossier(entree: unknown): Promise<EtatDossier &
     console.error('Garder le dossier de course :', e instanceof Error ? e.message : e);
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
   }
+}
+
+// Modifier ou compléter une fiche gardée (14/12/2026) : la réponse recalculée remplace l'ancienne sur la même ligne ; la
+// course du calendrier qui la porte suit.
+export async function modifierDossier(id: string, brut: unknown): Promise<EtatDossier> {
+  const acces = await lireAcces();
+  if (acces.cas !== 'gratuit' || !acces.compteId || !UUID.test(String(id))) return { ok: false, message: SESSION_EXPIREE };
+  const lu = dossierSur(brut);
+  if (!lu) return { ok: false, message: 'Ta fiche n’a pas pu être mise à jour : recommence.' };
+  const reponse = allegerReponse(lu.reponse);
+  const { data: avant } = await (await clientServeur()).from('courses_gratuites').select('nom, course_date, distance_km, dplus_m')
+    .eq('id', id).eq('compte_id', acces.compteId).maybeSingle();
+  if (!avant) return { ok: false, message: 'Cette fiche n’existe plus.' };
+  const erreur = await ecrireFiche(acces.compteId, id, lu.entrees, reponse);
+  if (erreur) {
+    console.error('Modifier le dossier de course :', erreur);
+    return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
+  }
+  await suivreLaFiche(acces.compteId, id, avant, reponse);
+  if (acces.email) await majListeSiInscrit(acces.compteId, acces.email);
+  revalidatePath('/app', 'layout');
+  return { ok: true, message: '' };
 }
 
 export async function supprimerDossier(id: string): Promise<EtatDossier> {

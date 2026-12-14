@@ -6,7 +6,7 @@
  */
 import type { CourseNolio } from './coursesNolio';
 import { clientService } from './supabase';
-import { coursesAVenirDeLApp, enCourse, ID_COURSE_APP, sansCellesDeNolio } from './coursesDeSonAppPur';
+import { coursesAVenirDeLApp, enCourse, ID_COURSE_APP, sansCellesDeNolio, sansSesObjectifs } from './coursesDeSonAppPur';
 
 export { coursesAVenirDeLApp, sansCellesDeNolio, ID_COURSE_APP };
 
@@ -16,7 +16,16 @@ const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Pa
 export async function coursesDeSonApp(compteId: string): Promise<CourseNolio[]> {
   const { data, error } = await clientService().from('courses_saison').select(SELECTION).eq('compte_id', compteId);
   if (error) { console.error('Courses de son app illisibles :', error.message); return []; }
-  return coursesAVenirDeLApp(data ?? [], aujourdhui());
+  return sansSesObjectifs(coursesAVenirDeLApp(data ?? [], aujourdhui()), await objectifsDuCompte(compteId));
+}
+
+// Les courses que son coaching connaît déjà : les plans de ses fiches.
+async function objectifsDuCompte(compteId: string): Promise<{ nom: unknown; date: unknown }[]> {
+  const service = clientService();
+  const { data: fiches } = await service.from('athletes_coaches').select('id').eq('compte_id', compteId);
+  if (!fiches?.length) return [];
+  const { data } = await service.from('coaching').select('plans(course_nom, course_date)').in('athlete_id', fiches.map((f) => f.id));
+  return (data ?? []).flatMap((l) => [l.plans].flat()).filter(Boolean).map((p) => ({ nom: (p as { course_nom: unknown }).course_nom, date: (p as { course_date: unknown }).course_date }));
 }
 
 // Une course, pour préremplir Nouvel objectif : celle du compte de la fiche seulement.

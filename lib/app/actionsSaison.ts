@@ -12,6 +12,7 @@ import { demanderRetrait } from './actionsObjectifs';
 import { ficheDuCompte } from './demandes';
 import { cleRetrait } from './retraitsPur';
 import { lireModification, lireNouvelle } from './saison';
+import { ficheSuitLaCourse, lignesDeLaCourse } from './ficheAuCalendrier';
 import { clientServeur, supabaseConfigure } from './supabase';
 
 export type EtatSaison = { ok: boolean; message: string };
@@ -63,15 +64,22 @@ export async function ajouterCourse(entree: unknown): Promise<EtatSaison> {
 }
 
 // cle : 's:<id>' une course du calendrier ; 'd:<id>' un dossier de course, qui entre au calendrier à son premier changement.
-export async function modifierCourse(cle: string, changement: unknown): Promise<EtatSaison> {
+// 'c:<…>' : une course d'un coaching. Son nom et sa date restent ceux du coaching ; ce que la personne en dit (inscription,
+// place, résultat) se garde sur une ligne de son calendrier au même nom et à la même date (`course`).
+export async function modifierCourse(cle: string, changement: unknown, course?: unknown): Promise<EtatSaison> {
   const compte = await compteDuCalendrier();
   const [genre, id] = String(cle).split(':');
+  if (compte && genre === 'c') return suivreUneCourseDuCoaching(compte.id, changement, course);
   if (!compte || !UUID.test(id ?? '')) return { ok: false, message: SESSION_EXPIREE };
   const lu = lireModification(changement);
   if (!lu.ok) return { ok: false, message: lu.message };
   const supabase = await clientServeur();
   if (genre === 's') {
-    const { error } = await supabase.from('courses_saison').update({ ...lu.colonnes, maj_le: new Date().toISOString() })
+    const { data: ligne } = await supabase.from('courses_saison').select('nom, course_date, dossier_id').eq('id', id).eq('compte_id', compte.id).maybeSingle();
+    // Sa fiche, rattachée par son nom ou sa date, se note avant qu'ils changent : sans cela les deux se séparent.
+    const fiche = ligne && compte.dossiers ? await ficheSuitLaCourse(compte.id, ligne, lu.colonnes) : null;
+    const { error } = await supabase.from('courses_saison')
+      .update({ ...lu.colonnes, ...(fiche ? { dossier_id: fiche } : {}), maj_le: new Date().toISOString() })
       .eq('id', id).eq('compte_id', compte.id);
     return fini(error, 'Changer une course du calendrier');
   }
@@ -79,8 +87,23 @@ export async function modifierCourse(cle: string, changement: unknown): Promise<
   const { data: d } = await supabase.from('courses_gratuites').select('nom, course_date, distance_km, dplus_m')
     .eq('compte_id', compte.id).eq('id', id).maybeSingle();
   if (!d?.course_date) return { ok: false, message: ECHEC };
+  await ficheSuitLaCourse(compte.id, { nom: d.nom, course_date: d.course_date, dossier_id: id }, lu.colonnes);
   return inserer(compte.id, { nom: String(d.nom).slice(0, 80), course_date: d.course_date, distance_km: d.distance_km, dplus_m: d.dplus_m,
     ...lu.colonnes, dossier_id: id });
+}
+
+async function suivreUneCourseDuCoaching(compteId: string, changement: unknown, course: unknown): Promise<EtatSaison> {
+  const lu = lireModification(changement);
+  if (!lu.ok) return { ok: false, message: lu.message };
+  const k = (course ?? {}) as Record<string, unknown>;
+  const base = lireModification({ nom: k.nom, date: k.date, km: k.km, dplus: k.dplus, principale: k.principale === true });
+  if (!base.ok || !base.colonnes.nom || !base.colonnes.course_date) return { ok: false, message: ECHEC };
+  const { nom: _nom, course_date: _date, distance_km: _km, dplus_m: _dplus, ...suivi } = lu.colonnes;
+  const lignes = await lignesDeLaCourse(compteId, base.colonnes.nom, base.colonnes.course_date);
+  if (!lignes.length) return inserer(compteId, { ...base.colonnes, ...suivi });
+  const { error } = await (await clientServeur()).from('courses_saison').update({ ...suivi, maj_le: new Date().toISOString() })
+    .in('id', lignes).eq('compte_id', compteId);
+  return fini(error, 'Changer une course du coaching');
 }
 
 // Retirer une course de son calendrier : la sienne, sa fiche seule, ou celle d'un coaching (décision du coach du
@@ -113,6 +136,11 @@ export async function retirerCourse(entree: unknown): Promise<EtatSaison> {
   const fiche = String(e.dossier ?? '');
   const { error } = await noter([cle, ...(genre === 'c' && UUID.test(fiche) ? [`d:${fiche}`] : [])]);
   if (error) return fini(error, 'Retirer une course du calendrier');
+  // La ligne qui portait son inscription part avec elle : sinon la course reviendrait.
+  if (genre === 'c') {
+    const lignes = await lignesDeLaCourse(compte.id, nom, date);
+    if (lignes.length) await supabase.from('courses_saison').delete().in('id', lignes).eq('compte_id', compte.id);
+  }
   const plan = String(e.plan ?? '');
   if (genre === 'c' && UUID.test(plan)) await demanderRetrait(plan);
   return fini(null, '');

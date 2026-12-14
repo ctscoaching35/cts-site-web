@@ -158,6 +158,7 @@ const refus = (champ: string, message: string): Lu => ({ ok: false, champ, messa
 export const MESSAGES = {
   nom: 'Donne-lui un nom pour la retrouver.',
   date: 'Choisis une date à venir.',
+  dateCourse: 'Vérifie la date.',
   distance: 'Vérifie la distance.',
   dplus: 'Vérifie le dénivelé.',
   lien: 'Le lien doit commencer par http:// ou https://.',
@@ -182,6 +183,16 @@ export function lireNouvelle(brut: unknown, jour: string): Lu {
 export function lireModification(brut: unknown): Lu {
   const e = (brut ?? {}) as Record<string, unknown>;
   const c: Colonnes = {};
+  if ('nom' in e) {
+    const v = String(e.nom ?? '').trim().slice(0, 80);
+    if (!v) return refus('nom', MESSAGES.nom);
+    c.nom = v;
+  }
+  if ('date' in e) {
+    const v = String(e.date ?? '');
+    if (!dateValide(v) || v < '1990-01-01' || v > '2100-01-01') return refus('date', MESSAGES.dateCourse);
+    c.course_date = v;
+  }
   if ('km' in e) {
     const v = borne(e.km, 0.1, 1000, false);
     if (v === false) return refus('distance', MESSAGES.distance);
@@ -240,10 +251,18 @@ function courseDeLaFiche(courses: Course[], d: { nom: string; date: string | nul
 }
 
 // Les fiches seules (« d: ») se rattachent aux courses d'un coaching, qui ne vivent pas dans courses_saison : sans cela,
-// la fiche créée depuis une de ces courses faisait une seconde ligne.
+// la fiche créée depuis une de ces courses faisait une seconde ligne. Une ligne du calendrier au même nom et à la même date
+// qu'une course du coaching porte ce que la personne en dit (inscription, place, résultat) : une seule course (14/12/2026).
 export function rattacherAuCoaching(connues: Course[], siennes: Course[]): Course[] {
   const liste = connues.map((c) => ({ ...c }));
   const restantes = siennes.filter((d) => {
+    if (d.source === 'saisie') {
+      const course = liste.find((c) => c.source === 'coach' && c.date === d.date && memeNom(c.nom, d.nom));
+      if (!course) return true;
+      Object.assign(course, { principale: d.principale, etat: d.etat, ouverture: d.ouverture, lien: d.lien, tempsS: d.tempsS, rang: d.rang,
+        partants: d.partants }, course.fiche ? {} : { fiche: d.fiche, nutrition: d.nutrition, ...(d.resume ? { resume: d.resume } : {}) });
+      return false;
+    }
     if (d.source !== 'dossier') return true;
     const course = courseDeLaFiche(liste, d, siennes.filter((x) => x.source === 'dossier' && x.date === d.date).length);
     if (course) Object.assign(course, { fiche: d.fiche, nutrition: d.nutrition }, d.resume ? { resume: d.resume } : {});

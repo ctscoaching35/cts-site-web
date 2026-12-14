@@ -58,6 +58,10 @@ const RESTE_ICI = 'Ton coach la voit aussi.';
 // Les colonnes de la base, vues comme les champs d'une course (la démonstration change la liste sans rien enregistrer).
 const appliquer = (c: Course, k: Colonnes): Course => ({
   ...c,
+  ...(k.nom !== undefined && { nom: k.nom }),
+  ...(k.course_date !== undefined && { date: k.course_date }),
+  ...(k.distance_km !== undefined && { km: k.distance_km }),
+  ...(k.dplus_m !== undefined && { dplus: k.dplus_m }),
   ...(k.principale !== undefined && { principale: k.principale }),
   ...(k.inscription !== undefined && { etat: k.inscription }),
   ...(k.ouverture_le !== undefined && { ouverture: k.ouverture_le }),
@@ -131,7 +135,8 @@ export default function CalendrierSaison(p: Props) {
     setCourses((liste) => liste.map((x) => (x.cle === c.cle ? appliquer(x, lu.colonnes) : x)));
     // Un dossier qui entre au calendrier change de clé : sa page se referme.
     if (c.source === 'dossier' && !demonstration) refermer();
-    if (await envoyer(() => modifierCourse(c.cle, champs)) && message) dire(message);
+    const connue = c.source === 'coach' ? { nom: c.nom, date: c.date, km: c.km, dplus: c.dplus, principale: c.principale } : undefined;
+    if (await envoyer(() => modifierCourse(c.cle, champs, connue)) && message) dire(message);
     return null;
   }
 
@@ -174,7 +179,7 @@ export default function CalendrierSaison(p: Props) {
   if (ouverte) {
     return (
       <>
-        <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} disponible={disponible} modifiable={disponible && ouverte.source !== 'coach'}
+        <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} disponible={disponible} modifiable={disponible}
           creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null}
           changer={(champs, m) => changer(ouverte, champs, m)} retirer={() => retirer(ouverte)} />
         {/* Le message vit hors de la page : il lui faut les couleurs de l'habillage. */}
@@ -422,7 +427,9 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
   const retirable = disponible;
   // Ce qui se lit ou se remplit (sa fiche, son résultat) ; ce qui se règle (son inscription, sa place, son retrait).
   const aGauche = c.source === 'coach' || Boolean(c.fiche) || aCreer || passee;
-  const aDroite = (!passee && modifiable) || retirable;
+  const aDroite = modifiable || retirable;
+  // Le nom, la date et le parcours d'une course que la personne a ajoutée ; ceux d'un coaching restent ceux du coaching.
+  const aElle = modifiable && c.source !== 'coach';
   const dansLaSaison = (
     <>
       {!passee && modifiable && (
@@ -442,6 +449,19 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
           <section className={s.carte}>
             <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />
             <p className={s.aide}>{c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
+          </section>
+        </>
+      )}
+      {aElle && (
+        <>
+          <TitreSection titre="La course" />
+          <section className={s.carte}>
+            <Champ libelle="Nom" type="text" valeur={c.nom} enregistrer={(v) => changer({ nom: v })} />
+            <Champ libelle="Date" type="date" valeur={c.date} enregistrer={(v) => changer({ date: v })} />
+            <div className={s.deux}>
+              <Champ libelle="Distance · km" type="text" inputMode="decimal" valeur={c.km ? String(c.km).replace('.', ',') : ''} enregistrer={(v) => changer({ km: v })} />
+              <Champ libelle="D+ · m" type="text" inputMode="numeric" valeur={c.dplus != null ? String(c.dplus) : ''} enregistrer={(v) => changer({ dplus: v })} />
+            </div>
           </section>
         </>
       )}
@@ -543,7 +563,7 @@ function SaFiche({ c }: { c: Course }) {
 
 // Un champ qui s'enregistre quand on le quitte.
 function Champ({ libelle, valeur, type, inputMode, placeholder, enregistrer }: {
-  libelle: string; valeur: string; type: string; inputMode?: 'url' | 'numeric'; placeholder?: string; enregistrer: (v: string) => Promise<string | null>;
+  libelle: string; valeur: string; type: string; inputMode?: 'url' | 'numeric' | 'decimal'; placeholder?: string; enregistrer: (v: string) => Promise<string | null>;
 }) {
   const [v, setV] = useState(valeur);
   const [erreur, setErreur] = useState<string | null>(null);

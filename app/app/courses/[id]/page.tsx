@@ -3,6 +3,9 @@ import { notFound, redirect } from 'next/navigation';
 import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from '@/components/app/courses/ActionsDossier';
 import DossierCourse from '@/components/app/courses/DossierCourse';
+import ModifierFiche from '@/components/app/courses/ModifierFiche';
+import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
+import { ficheAvecSesReperes } from '@/lib/app/ficheAJour';
 import { DossierVisiteur } from '@/components/app/courses/Visiteur';
 import { Carte } from '@/components/app/Ui';
 import { pageCourses, titreCourses } from '@/lib/app/accesCourses';
@@ -33,7 +36,9 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
       return (
         <DossierCourse dossier={demo} fiches={fiches.filter((f) => f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
           nutritionHref={`/app/courses/${ID_DEMONSTRATION}/nutrition`} profilHref="/app/profil?compte=1"
-          partager={<BoutonPartager modele={modeleCarte(demo.reponse)} />} retour={{ href: '/app/courses?compte=1', libelle: 'Tes courses' }}
+          partager={<BoutonPartager modele={modeleCarte(demo.reponse)} />}
+          avant={<ModifierFiche dossier={demo} profil={null} profilHref="/app/profil?compte=1" nutritionHref={`/app/courses/${ID_DEMONSTRATION}/nutrition`} demonstration />}
+          retour={{ href: '/app/courses?compte=1', libelle: 'Tes courses' }}
           pied={<AllerPlusLoin planOuvert={await planOuvert()} sansPlan={SANS_PLAN_APRES_FICHE} />} />
       );
     }
@@ -44,9 +49,12 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
     return <DossierVisiteur fiches={fiches} planOuvert={await planOuvert()} />;
   }
   if (genre === 'visiteur') redirect('/app/courses');
-  const dossier = await dossierDuCompte(acces.compteId ?? '', id);
-  if (!dossier) notFound();
+  const garde = await dossierDuCompte(acces.compteId ?? '', id);
+  if (!garde) notFound();
   const modifiable = genre === 'gratuit';
+  // Ses repères du moment s'y reportent d'abord ; puis de quoi la modifier.
+  const dossier = modifiable ? await ficheAvecSesReperes(acces.compteId!, id, garde) : garde;
+  const profil = modifiable ? await profilDuCompteGratuit(acces.compteId!) : null;
   const plans = await planOuvert();
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;
   return (
@@ -54,6 +62,8 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
           nutritionHref={modifiable ? `/app/courses/${id}/nutrition`
             : `/app/calculateurs/calculateur-nutrition?${new URLSearchParams(parametresNutrition(dossier.reponse, dossier.strategie, false)).toString()}`} profilHref={modifiable ? '/app/profil?test=1' : null}
           partager={<BoutonPartager modele={modeleCarte(dossier.reponse)} />}
+          avant={modifiable ? <ModifierFiche dossier={dossier} profil={profil ? { tests: profil.tests, avecFc: profil.consentementFc } : null}
+            profilHref="/app/profil?test=1" nutritionHref={`/app/courses/${id}/nutrition`} /> : null}
           effacerStrategie={modifiable ? <EffacerStrategie action={effacerStrategieDossier.bind(null, id)} /> : null}
           pied={(
             <>
