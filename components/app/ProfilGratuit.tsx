@@ -229,7 +229,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   );
   const visiteur = !compte && aDesTests(tests) && (
     <p className={s.cP}>
-      Sans compte, tu vois tes résultats. Pour les garder sur ton téléphone et ton ordinateur, ton e-mail suffit, sans mot de passe.{' '}
+      Sans compte, tu testes et tu vois tes résultats le temps de ta visite. Avec ton e-mail, sans mot de passe, tu les gardes et tu ajoutes tes courses à ton calendrier.{' '}
       <Link href="/app/me-connecter" className={s.enLigne}>Créer mon compte ›</Link>
     </p>
   );
