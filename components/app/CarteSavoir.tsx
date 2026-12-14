@@ -17,7 +17,7 @@ import {
 } from '@/lib/app/carteSavoir';
 import { TEXTES_COTE } from '@/lib/cote';
 import { TEXTES_COURSES } from '@/lib/app/sesCourses';
-import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE } from '@/lib/criteres';
+import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TERRAINS_QUOTIDIENS } from '@/lib/criteres';
 import { API_URL, formatDepuisDistance } from '@/lib/plan';
 
 // « CE QUE J’AI BESOIN DE SAVOIR », SUR LA PAGE D’UN ATHLÈTE, SOUS LA 9.x SEULEMENT (décision 241 du coach, 25/11/2026, moment 2) : une carte, un formulaire, un bouton « Enregistrer » (lib/app/carteSavoir.ts).
@@ -264,6 +264,12 @@ export default function CarteSavoir({
                     ))}
                   </div>
                 </div>
+                <label className={LIBELLE}>Son terrain au quotidien
+                  <select value={v.terrain_quotidien} onChange={(e) => maj('terrain_quotidien', e.target.value)} className={CHAMP}>
+                    <option value="">Pas renseigné</option>
+                    {TERRAINS_QUOTIDIENS.map(([valeur, nom]) => <option key={valeur} value={valeur}>{nom}</option>)}
+                  </select>
+                </label>
                 <div role="group" aria-label={TITRE_CRITERES_FICHE} className="space-y-3">
                   {CRITERES.map((q) => (
                     <label key={q.champ} className={clsx(LIBELLE, manque(q.champ === 'critere_intensite' ? 'intensite' : 'mecanique'))}>{q.fiche}

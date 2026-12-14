@@ -19,8 +19,6 @@ export function lignesDeSaSemaine(profil: Record<string, unknown> | null | undef
   const texte = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
   const jours = Array.isArray(p.jours_disponibles) ? p.jours_disponibles.map(String) : [];
   return [
-    { cle: 'volume', libelle: 'Volume par semaine', valeur: texte(p.volume_hebdo_actuel) },
-    { cle: 'plus-longue-sortie', libelle: 'Plus longue sortie', valeur: texte(p.sortie_longue_actuelle) },
     { cle: 'seances', libelle: 'Séances par semaine', valeur: texte(p.freq_hebdo) },
     { cle: 'jours', libelle: 'Jours disponibles', valeur: jours.length ? jours.join(', ') : null },
     { cle: 'jour-sl', libelle: 'Jour de la sortie longue', valeur: texte(p.jour_sl) },

@@ -7,10 +7,9 @@ import { modifierMonProfil } from '@/lib/app/actionsObjectifs';
 import { ACCENTS } from '@/lib/app/accentFond';
 import ChoixPointsTrail from './ChoixPointsTrail';
 import { pointsTrail, TEXTES_TRAIL } from '@/lib/app/pointsTrail';
-import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TITRE_CRITERES_MOI } from '@/lib/criteres';
+import { CRITERES, REPONSES_CRITERE, SANS_CRITERE, TITRE_CRITERES_FICHE, TERRAINS_QUOTIDIENS } from '@/lib/criteres';
 import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { textes } from '@/lib/plan';
-import { QUESTIONS_COACHING as Q } from '@/lib/app/coachingRegles';
 import { coteAEcrire } from '@/lib/cote';
 import { ancreDuChamp, TEXTES_A_COMPLETER } from '@/lib/app/aCompleter';
 import { BOUTON, CHAMP } from './Ui';
@@ -55,43 +54,46 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
   const aide = moi ? 'text-t-note text-gris leading-relaxed' : 'text-xs text-gris';
   return (
     <form action={action} onReset={(e) => e.preventDefault()} className={moi ? 'space-y-3' : 'space-y-3.5'}>
-      {/* Les deux critères : le coach les remplit sur la fiche, et le coaché aussi, dans son profil, avec les questions du plan (décision du
-          coach du 02/12/2026, qui remplace l'entrée 183 du 23/11/2026 : le coach seul). Sans réponse, ils valent « jamais ». TEXTES : BROUILLONS. */}
-      <fieldset className={bloc('space-y-2.5')}>
-        <legend className={titre}>{moi ? TITRE_CRITERES_MOI : TITRE_CRITERES_FICHE}</legend>
-        {moi && CRITERES.map((q) => (
-          <div key={q.champ} {...ancre(q.champ)} role="radiogroup" aria-label={q.question} className="space-y-2 scroll-mt-24">
-            <p className={question}>{q.question}{repere(q.champ)}</p>
-            <div className={s.chips}>
-              {REPONSES_CRITERE.map((r) => (
-                <label key={r.valeur} className={s.chip}>
-                  <input type="radio" name={q.champ} value={r.valeur} defaultChecked={profil[q.champ] === r.valeur} />
-                  {r.titre}
-                </label>
-              ))}
-            </div>
-          </div>
-        ))}
-        {/* L'échelle des deux questions, dite une fois (les mots des précisions de lib/criteres.ts). */}
-        {moi && (
-          <p className={aide}>
-            {REPONSES_CRITERE.filter((r) => r.precision).map((r) => `${r.titre} : ${r.precision}`).join(' · ')}.
-          </p>
-        )}
-        {!moi && CRITERES.map((q) => (
-          <label key={q.champ} {...ancre(q.champ)} className="block text-xs font-semibold text-indigo scroll-mt-24">{moi ? q.question : q.fiche}{repere(q.champ)}
-            {!moi && <span className="block font-normal text-gris">{q.fichePrecision}</span>}
+      {/* Son expérience (coach, 14/12/2026) : le coach seul la règle et l'ajuste ; on ne la redemande plus à l'athlète, ce qui est gardé reste. */}
+      {!moi && (
+      <fieldset className="space-y-2.5">
+        <legend className={titre}>{TITRE_CRITERES_FICHE}</legend>
+        {CRITERES.map((q) => (
+          <label key={q.champ} {...ancre(q.champ)} className="block text-xs font-semibold text-indigo scroll-mt-24">{q.fiche}{repere(q.champ)}
+            <span className="block font-normal text-gris">{q.fichePrecision}</span>
             <select name={q.champ} defaultValue={String(profil[q.champ] ?? '')} className={champ}>
-              <option value="">{moi ? 'Choisis' : SANS_CRITERE}</option>
+              <option value="">{SANS_CRITERE}</option>
               {REPONSES_CRITERE.map((r) => <option key={r.valeur} value={r.valeur}>{r.precision ? `${r.titre} — ${r.precision}` : r.titre}</option>)}
             </select>
           </label>
         ))}
       </fieldset>
+      )}
       {/* La plus longue côte, en minutes (décision du coach du 23/11/2026, entrée 188), à la place des quatre cases du terrain : toujours
           un nombre, sans « pas de côte » (24/11/2026) ; sous 1 min, elle vaut 1 min. Un profil d'avant dit sa réponse à quatre cases
           au-dessous, à remplacer. */}
       <div className={bloc(moi ? 'space-y-3' : 'space-y-3.5')}>
+      {/* Son terrain au quotidien (coach, 14/12/2026) : des pastilles dans le profil du coaché, une liste sur la fiche. */}
+      {moi ? (
+        <div {...ancre('terrain_quotidien')} role="radiogroup" aria-label="Ton terrain de jeu au quotidien" className="space-y-2">
+          <p className={question}>Ton terrain de jeu au quotidien</p>
+          <div className={s.chips}>
+            {TERRAINS_QUOTIDIENS.map(([valeur, nom]) => (
+              <label key={valeur} className={s.chip}>
+                <input type="radio" name="terrain_quotidien" value={valeur} defaultChecked={profil.terrain_quotidien === valeur} />
+                {nom}
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <label className={`block ${question}`}>Son terrain au quotidien
+          <select name="terrain_quotidien" defaultValue={String(profil.terrain_quotidien ?? '')} className={champ}>
+            <option value="">Pas renseigné</option>
+            {TERRAINS_QUOTIDIENS.map(([valeur, nom]) => <option key={valeur} value={valeur}>{nom}</option>)}
+          </select>
+        </label>
+      )}
       <fieldset {...ancre('cote_min')} className="space-y-1.5 scroll-mt-24">
         <legend className={moi ? question : 'text-xs font-semibold text-indigo leading-relaxed'}>{moi ? textes.cote.question : textes.cote.sa}{repere('cote_min')}</legend>
         <div className="flex items-center gap-2">
@@ -183,17 +185,6 @@ export default function ProfilAthlete({ athleteId, profil, pourMoi = false, rafr
             </label>
           </div>
         )}
-        {/* Le volume par semaine et la plus longue sortie, déclarés, en durée (comme au plan) : gardés dans le dossier, pas encore envoyés au moteur. Facultatifs ici. */}
-        <div className={moi ? 'grid sm:grid-cols-2 gap-2.5' : 'grid grid-cols-2 gap-2.5'}>
-          <label {...ancre('volume_hebdo_actuel')} className={`block ${question} scroll-mt-24`}>{moi ? Q.semaine.volume : Q.carte.volume}{repere('volume_hebdo_actuel')}
-            <input name="volume_hebdo_actuel" type="text" placeholder="4h30" defaultValue={String(profil.volume_hebdo_actuel ?? '')} className={champ} />
-            <span className={`block font-normal text-gris ${moi ? 'mt-1 text-t-note' : ''}`}>{Q.semaine.volumeAide}</span>
-          </label>
-          <label {...ancre('sortie_longue_actuelle')} className={`block ${question} scroll-mt-24`}>{moi ? Q.semaine.longue : Q.carte.sortieLongue}{repere('sortie_longue_actuelle')}
-            <input name="sortie_longue_actuelle" type="text" placeholder="1h30" defaultValue={String(profil.sortie_longue_actuelle ?? '')} className={champ} />
-            <span className={`block font-normal text-gris ${moi ? 'mt-1 text-t-note' : ''}`}>{Q.semaine.longueAide}</span>
-          </label>
-        </div>
       </fieldset>
       <button type="submit" disabled={enCours} className={moi ? `${BOUTON} w-full sm:w-auto` : 'min-h-11 px-4 rounded-champ bg-teal text-white text-sm font-bold disabled:opacity-50'}>
         {enCours ? 'Enregistrement…' : pourMoi ? 'Enregistrer mon profil' : 'Enregistrer son profil'}

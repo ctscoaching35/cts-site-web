@@ -71,8 +71,8 @@ export const TEXTES_PAGE_ATHLETE = {
   // Les cinq choses qu'un objectif doit avoir, avec ce que le moteur en lit : « Côte : 12 min », « Mécanique : Jamais », « Trace GPX : donnée » ; « — » quand il manque. Les titres des
   // deux critères sont ceux de la fiche du coaché (lib/criteres.ts : « Intensité », « Mécanique »).
   titreCote: 'Côte',
-  titreIntensite: 'Intensité',
-  titreMecanique: 'Mécanique',
+  titreIntensite: 'Fractionné et seuil',
+  titreMecanique: 'Dénivelé',
   titreTapis: 'Tapis',
   titreGpx: 'Trace GPX',
   titreSemaine: 'Semaine',

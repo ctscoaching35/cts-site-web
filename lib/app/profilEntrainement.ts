@@ -7,7 +7,7 @@
  */
 import { listeDesPoints, pointsSaisis, TEXTES_TRAIL } from './pointsTrail';
 import { coteEnClair, lireCoteSaisie, terrainDeLaCote, TEXTES_COTE } from '@/lib/cote';
-import { CRITERES, estReponseCritere, titreReponse } from '@/lib/criteres';
+import { CRITERES, estReponseCritere, titreReponse, titreTerrain } from '@/lib/criteres';
 import { API_URL, lireTemps, textes } from '@/lib/plan';
 import { CLES_GARDEES } from './avantAppel';
 import { QUESTIONS_COACHING } from './coachingRegles';
@@ -179,6 +179,8 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     const v = form.has(q.champ) ? form.get(q.champ) : ancien?.[q.champ];
     return estReponseCritere(v) ? [[q.champ, v]] : [];
   }));
+  // Son terrain au quotidien (14/12/2026) : facultatif ; un formulaire qui ne le pose pas garde celui d'avant.
+  const quotidien = form.has('terrain_quotidien') ? form.get('terrain_quotidien') : ancien?.terrain_quotidien;
   if (cote === null || !terrain) return { erreur: pour === 'son' ? TEXTES_COTE.illisibleSa : TEXTES_COTE.illisible };
   if (!jours.length || !jours.includes(jourSl)) return { erreur: `Coche ${ses} jours disponibles, dont celui de ${pour === 'son' ? 'sa' : 'ta'} sortie longue.` };
   if (!Number.isInteger(freq) || freq < 1 || freq > Math.min(7, jours.length))
@@ -191,6 +193,7 @@ export function lireProfil(form: FormData, pour: 'son' | 'ton', ancien?: ProfilE
     terrain, cote_min: String(cote), tapis: tapis ? 'oui' : 'non', ...criteres, jours_disponibles: jours, jour_sl: jourSl, freq_hebdo: String(freq),
     ...(ACCENTS.some(([cle]) => cle === cout) ? { cout_trail: cout } : {}),
     ...points, ...durees, ...gardees,
+    ...(titreTerrain(quotidien) ? { terrain_quotidien: String(quotidien) } : {}),
   } };
 }
 

@@ -8,7 +8,7 @@ import { derniereModif, etiquetteModif, jourMois, type DerniereModif, type Dossi
 import { dateLongue } from './plan';
 import { listeDesPoints, pointsTrail, POINTS_TRAIL } from './pointsTrail';
 import { coteEnClair } from '../cote';
-import { CRITERES, estReponseCritere, titreReponse } from '../criteres';
+import { CRITERES, estReponseCritere, titreReponse, titreTerrain } from '../criteres';
 import { QUESTIONS_COACHING } from './coachingRegles';
 import { texteCourseModifiee } from './courseDeLObjectif';
 
@@ -79,6 +79,7 @@ export function blocPeuChange(d: DossierLu, profil: Record<string, string | stri
     ligne('d_prime_m', 'D′', f.d_prime_m ? `${Math.round(f.d_prime_m)} m` : null, m('d_prime_m')),
     ligne('fc_seuil2', titres.fc2, f.fc_seuil2 ? `${f.fc_seuil2} bpm` : null, m('fc_seuil2')),
     { cle: 'indice', libelle: 'Indice d’endurance', valeur: indice, modif: '', note: 'Calculé d’après son test, jamais modifiable' },
+    ligne('terrain_quotidien', 'Terrain au quotidien', titreTerrain(profil.terrain_quotidien), m('profil.terrain_quotidien')),
     ligne('cote_min', 'Plus longue côte', coteEnClair(profil.cote_min), m('profil.cote_min')),
     ligne('tapis', 'Tapis qui monte', profil.tapis === 'oui' ? 'Oui' : profil.cote_min ? 'Non' : null, m('profil.tapis')),
     ...CRITERES.map((q) => ligne(q.champ, q.fiche, estReponseCritere(profil[q.champ]) ? titreReponse(String(profil[q.champ])) : null, m(`profil.${q.champ}`))),
@@ -129,7 +130,7 @@ export function champsManquants(d: DossierLu, profil?: Record<string, string | s
     ...vide('vc_ms', 'Vitesse critique', !f.vc_ms),
     ...vide('cote_min', 'Plus longue côte', coteEnClair(p.cote_min) === null),
     ...vide('tapis', 'Tapis qui monte', p.tapis === undefined && coteEnClair(p.cote_min) === null),
-    ...CRITERES.flatMap((q) => vide(q.champ, `Critère ${q.fiche.toLowerCase()}`, !estReponseCritere(p[q.champ]))),
+    ...CRITERES.flatMap((q) => vide(q.champ, `Expérience : ${q.fiche.toLowerCase()}`, !estReponseCritere(p[q.champ]))),
     // Les quatre points forts et faibles en trail : une seule ligne « à compléter » tant qu'aucun n'est donné (ils ne sont plus posés à la demande, 02/12/2026).
     ...vide('trail_forts', 'Points forts et faibles en trail', !POINTS_TRAIL.some((q) => pointsTrail(p)[q.champ])),
     ...vide('volume_hebdo_actuel', QUESTIONS_COACHING.carte.volumeManque, texteDe(p.volume_hebdo_actuel) === null),

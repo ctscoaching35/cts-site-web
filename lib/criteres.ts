@@ -27,9 +27,9 @@ export const REPONSES_CRITERE: { valeur: ReponseCritere; titre: string; precisio
 // contrat du nouveau moteur ; `court` : le libellé du récapitulatif (BROUILLON).
 export const CRITERES = [
   { champ: 'critere_intensite', question: 'Ces 3 derniers mois, as-tu fait des séances de fractionné ou de seuil ?', court: 'Fractionné ou seuil, 3 mois',
-    fiche: 'Intensité', fichePrecision: 'Fractionné ou seuil, ces 3 derniers mois' },
+    fiche: 'Fractionné et seuil', fichePrecision: 'Son expérience, à ajuster au fil des mois' },
   { champ: 'critere_denivele', question: 'Ces 3 derniers mois, as-tu couru avec du dénivelé (côtes, trails) ?', court: 'Dénivelé, 3 mois',
-    fiche: 'Mécanique', fichePrecision: 'Dénivelé (côtes, trails), ces 3 derniers mois' },
+    fiche: 'Dénivelé', fichePrecision: 'Côtes et trails : son expérience, à ajuster au fil des mois' },
 ] as const;
 export type ChampCritere = (typeof CRITERES)[number]['champ'];
 export const CHAMPS_CRITERES: ChampCritere[] = CRITERES.map((q) => q.champ);
@@ -43,7 +43,7 @@ export const criteresDe = (route: boolean) => (route ? CRITERES.filter((q) => q.
 // avec les questions du plan (`question`, au « tu ») ; décision du coach du 02/12/2026, qui remplace l'entrée 183 du 23/11/2026 (le coach
 // seul). Dans le profil (jsonb, sans migration) sous les mêmes clés ; un critère manquant vaut « jamais ». `fiche` et `fichePrecision` :
 // les mots du coach, `Intensité` et `Mécanique` (BROUILLONS). Rien n'en part au moteur tant que `CRITERES_BRANCHES` est faux.
-export const TITRE_CRITERES_FICHE = 'Ses deux critères';
+export const TITRE_CRITERES_FICHE = 'Son expérience';
 // Le même bloc, côté coaché (02/12/2026, BROUILLON).
 export const TITRE_CRITERES_MOI = 'Tes 3 derniers mois';
 export const SANS_CRITERE = 'Pas renseigné : compte comme « Jamais »';
@@ -56,3 +56,8 @@ export const TITRE_SECTION_CRITERES = 'Ton entraînement';
 export const CRITERES_BRANCHES = false;
 
 export const titreReponse = (v: string): string => REPONSES_CRITERE.find((r) => r.valeur === v)?.titre ?? '';
+
+// LE TERRAIN AU QUOTIDIEN (carte du coaché, coach, 14/12/2026) : la même question que le questionnaire des plans validé le 13/12.
+// Gardé sur la fiche sous `terrain_quotidien` ; l'ancienne clé `terrain` (déduite de la côte) n'est pas touchée.
+export const TERRAINS_QUOTIDIENS = [['plat', 'Plat (ville, plaine)'], ['vallonne', 'Vallonné'], ['montagne', 'Montagne']] as const;
+export const titreTerrain = (v: unknown): string | null => TERRAINS_QUOTIDIENS.find(([cle]) => cle === v)?.[1] ?? null;

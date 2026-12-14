@@ -633,7 +633,8 @@ export default async function PageAthlete({ params, searchParams }: {
   const laCourseDuMoteur = courseDuMoteur ? { nom: courseDuMoteur.nom, date: courseDuMoteur.date, distance_km: courseDuMoteur.distance_km,
     dplus_m: courseDuMoteur.dplus_m, chrono: courseDuMoteur.temps_cible, trace: courseDuMoteur.trace, route: courseDuMoteur.route,
     modifiee: (courseDuMoteur.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null;
-  const lignesDuMoteur = v9 && dossier ? blocMoteur(dossier, profil, indice, mots.reperes, laCourseDuMoteur) : [];
+  // Coach, 14/12/2026 : la carte ne montre que des données figées ; sa course se lit dans « Ses objectifs ».
+  const lignesDuMoteur = v9 && dossier ? blocMoteur(dossier, profil, indice, mots.reperes, laCourseDuMoteur).filter((l) => !l.cle.startsWith('course')) : [];
   const horsMoteur = new Set<string>(CLES_HORS_MOTEUR);
   const manquesDuDossier = v9 && dossier ? [
     ...champsManquants(dossier, profil, laCourseDuMoteur).filter((m) => !horsMoteur.has(m.cle)),
