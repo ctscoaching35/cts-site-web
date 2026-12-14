@@ -20,7 +20,7 @@ export async function coursesDeSonApp(compteId: string): Promise<CourseNolio[]> 
 }
 
 // Les courses que son coaching connaît déjà : les plans de ses fiches.
-async function objectifsDuCompte(compteId: string): Promise<{ nom: unknown; date: unknown }[]> {
+export async function objectifsDuCompte(compteId: string): Promise<{ nom: unknown; date: unknown }[]> {
   const service = clientService();
   const { data: fiches } = await service.from('athletes_coaches').select('id').eq('compte_id', compteId);
   if (!fiches?.length) return [];

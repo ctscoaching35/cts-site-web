@@ -502,7 +502,9 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
       <Corps className={aGauche && aDroite ? s.avecCote : aGauche ? undefined : s.colonnes}>
         {aGauche && (
           <div className={s.principal}>
-            {c.source === 'coach' && <p className={s.note}>Cette course vient de ton coaching. Si tu la retires, ton coach est prévenu.</p>}
+            {c.source === 'coach' && <p className={s.note}>{c.cle.startsWith('c:nolio:')
+              ? 'Cette course vient de ton calendrier Nolio. Si tu la retires ici, elle reste dans Nolio.'
+              : 'Cette course vient de ton coaching. Si tu la retires, ton coach est prévenu.'}</p>}
 
             {c.fiche && <SaFiche c={c} />}
             {aCreer && (creation

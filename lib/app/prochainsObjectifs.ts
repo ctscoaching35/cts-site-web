@@ -1,6 +1,6 @@
 /**
  * LE PROCHAIN OBJECTIF DE CHAQUE COACHÉ, à côté de son nom (coach, 07/12/2026 : « la vue d'ensemble des athlètes et leurs futurs objectifs, ou rien ») : ses objectifs
- * enregistrés (hors saison de fond) et les courses du calendrier de son app. Une lecture qui échoue ne donne rien, jamais une erreur de la page. Côté serveur.
+ * enregistrés (hors saison de fond), les courses du calendrier de son app et ses compétitions dans Nolio (14/12/2026). Une lecture qui échoue ne donne rien, jamais une erreur de la page. Côté serveur.
  */
 import { prochainParAthlete, type ProchainObjectif } from './prochainObjectifPur';
 import { estUneSaisonDeFond } from './reessayerDeSaison';
@@ -20,7 +20,17 @@ export async function prochainsObjectifs(athletes: string[], jour: string): Prom
       courses.push({ athlete, nom: String(p.course_nom ?? '').trim(), date: String(p.course_date).slice(0, 10) });
     }
   }
-  const { data: fiches } = await service.from('athletes_coaches').select('id, compte_id').in('id', athletes);
+  const { data: fiches } = await service.from('athletes_coaches').select('id, compte_id, nolio_athlete_id').in('id', athletes);
+  // Nolio injoignable : ses autres courses restent.
+  try {
+    const { coursesGardees } = await import('./coursesNolio');
+    await Promise.all(((fiches ?? []) as { id: string; nolio_athlete_id: string | null }[]).filter((f) => f.nolio_athlete_id).map(async (f) => {
+      const siennes = await coursesGardees(String(f.nolio_athlete_id)).catch(() => []);
+      for (const c of siennes) if (c.date >= jour) courses.push({ athlete: f.id, nom: c.nom, date: c.date });
+    }));
+  } catch (e) {
+    console.error('Courses de Nolio non lues :', e instanceof Error ? e.message : e);
+  }
   const deCompte = new Map(((fiches ?? []) as { id: string; compte_id: string | null }[]).filter((f) => f.compte_id).map((f) => [String(f.compte_id), f.id]));
   if (deCompte.size) {
     const { data } = await service.from('courses_saison').select('compte_id, nom, course_date, inscription').in('compte_id', [...deCompte.keys()]).gte('course_date', jour);

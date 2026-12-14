@@ -30,6 +30,9 @@ export async function suivreLaFiche(compteId: string, id: string, avant: Avant, 
   const { error } = await supabase.from('courses_saison').update({ ...change, dossier_id: id, maj_le: new Date().toISOString() })
     .eq('id', ligne.id).eq('compte_id', compteId);
   if (error) console.error('La course ne suit pas sa fiche :', error.message);
+  else if (Object.keys(change).length) {
+    await import('./courseNolioAthlete').then((m) => m.suivreDansNolio(compteId, String(ligne.id))).catch((e) => console.error('Nolio non suivi :', e));
+  }
 }
 
 // La course change : sa fiche, s'il y en a une, est recalculée. Rend son identifiant, pour que le lien soit noté. Une fiche

@@ -87,7 +87,10 @@ export async function saisonDuCoache(ctx: Contexte, d: DonneesTableau, mode: Acc
   const fiche = compteId ? await ficheDuCompte(compteId) : null;
   const [retirees, demandes] = await Promise.all([compteId ? clesRetirees(compteId) : new Set<string>(), fiche ? demandesDeLAthlete(fiche.id) : []]);
   const enRetrait = new Set(demandes.filter((x) => (x.champs as Record<string, unknown>)?.retrait && x.plan_id).map((x) => String(x.plan_id)));
-  return { ...siennes, courses: trier(rattacherAuCoaching(sansRetirees(connues, retirees, enRetrait), siennes.courses)) };
+  // Celles de son calendrier Nolio (14/12/2026) : une course saisie là-bas se voit ici.
+  const deNolio = compteId
+    ? await import('./courseNolioAthlete').then((m) => m.coursesNolioAMontrer(compteId, connues, siennes.courses)).catch(() => [] as Course[]) : [];
+  return { ...siennes, courses: trier(rattacherAuCoaching(sansRetirees([...connues, ...deNolio], retirees, enRetrait), siennes.courses)) };
 }
 
 // La saison d'un compte connecté quand l'app gratuite est ouverte pour lui (coach, 07/12/2026 : « j'ai rentré l'adresse, je n'ai pas ma

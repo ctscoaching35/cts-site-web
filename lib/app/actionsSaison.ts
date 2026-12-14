@@ -16,6 +16,10 @@ import { ficheSuitLaCourse, lignesDeLaCourse } from './ficheAuCalendrier';
 import { clientServeur, supabaseConfigure } from './supabase';
 
 export type EtatSaison = { ok: boolean; message: string };
+// Nolio suit le calendrier d'un coaché relié (14/12/2026) ; chargé à la demande, et jamais un échec de l'action.
+const nolio = async (faire: (m: typeof import('./courseNolioAthlete')) => Promise<void>) => {
+  try { await faire(await import('./courseNolioAthlete')); } catch (e) { console.error('Nolio non suivi :', e instanceof Error ? e.message : e); }
+};
 // Au plus cent courses par compte.
 const AU_PLUS = 100;
 const SESSION_EXPIREE = 'Ta session a expiré : reconnecte-toi.';
@@ -45,13 +49,19 @@ const fini = (erreur: { message: string } | null, quoi: string): EtatSaison => {
   return { ok: true, message: '' };
 };
 
-async function inserer(compteId: string, ligne: Record<string, unknown>): Promise<EtatSaison> {
+// versNolio : faux pour la ligne qui ne porte que l'inscription d'une course déjà connue du coaching.
+async function inserer(compteId: string, ligne: Record<string, unknown>, versNolio = true): Promise<EtatSaison> {
   await assurerCompte(compteId);
   const supabase = await clientServeur();
   const { count, error: illisible } = await supabase.from('courses_saison').select('id', { count: 'exact', head: true }).eq('compte_id', compteId);
   if (illisible) return fini(illisible, 'Calendrier illisible');
   if ((count ?? 0) >= AU_PLUS) return { ok: false, message: `Ton calendrier garde ${AU_PLUS} courses au plus : retires-en une.` };
   const { error } = await supabase.from('courses_saison').insert({ ...ligne, compte_id: compteId });
+  if (!error && versNolio) {
+    await nolio(async (m) => {
+      for (const id of await lignesDeLaCourse(compteId, String(ligne.nom), String(ligne.course_date))) await m.suivreDansNolio(compteId, id);
+    });
+  }
   return fini(error, 'Ajouter une course au calendrier');
 }
 
@@ -81,6 +91,7 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
     const { error } = await supabase.from('courses_saison')
       .update({ ...lu.colonnes, ...(fiche ? { dossier_id: fiche } : {}), maj_le: new Date().toISOString() })
       .eq('id', id).eq('compte_id', compte.id);
+    if (!error && ['nom', 'course_date', 'distance_km', 'dplus_m', 'principale'].some((k) => k in lu.colonnes)) await nolio((m) => m.suivreDansNolio(compte.id, id));
     return fini(error, 'Changer une course du calendrier');
   }
   if (genre !== 'd' || !compte.dossiers) return { ok: false, message: ECHEC };
@@ -100,7 +111,7 @@ async function suivreUneCourseDuCoaching(compteId: string, changement: unknown, 
   if (!base.ok || !base.colonnes.nom || !base.colonnes.course_date) return { ok: false, message: ECHEC };
   const { nom: _nom, course_date: _date, distance_km: _km, dplus_m: _dplus, ...suivi } = lu.colonnes;
   const lignes = await lignesDeLaCourse(compteId, base.colonnes.nom, base.colonnes.course_date);
-  if (!lignes.length) return inserer(compteId, { ...base.colonnes, ...suivi });
+  if (!lignes.length) return inserer(compteId, { ...base.colonnes, ...suivi }, false);
   const { error } = await (await clientServeur()).from('courses_saison').update({ ...suivi, maj_le: new Date().toISOString() })
     .in('id', lignes).eq('compte_id', compteId);
   return fini(error, 'Changer une course du coaching');
@@ -126,6 +137,7 @@ export async function retirerCourse(entree: unknown): Promise<EtatSaison> {
     const { data: ligne } = await supabase.from('courses_saison').select('dossier_id').eq('id', id).eq('compte_id', compte.id).maybeSingle();
     const { error } = await supabase.from('courses_saison').delete().eq('id', id).eq('compte_id', compte.id);
     if (error) return fini(error, 'Retirer une course du calendrier');
+    await nolio((m) => m.retirerDeNolio(compte.id, id, date));
     // Sa fiche ne doit pas faire revenir la course. Sans la table des retraits, le retrait de la course reste fait.
     const fiche = String(ligne?.dossier_id ?? e.dossier ?? '');
     const { error: note } = await noter([cle, ...(UUID.test(fiche) ? [`d:${fiche}`] : [])]);
