@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LE POINT DE FIN DE SEMAINE, COACHING EN PAUSE (textes validés par le coach le 07/12/2026) : tous les coachés reliés le reçoivent, quatre questions, que le coach lit. Des athlètes inventés.
+ * LE POINT DE FIN DE SEMAINE, COACHING EN PAUSE (textes validés par le coach le 07/12/2026) : tous les coachés reliés le reçoivent, six questions, que le coach lit. Des athlètes inventés.
  *
  *   node --test scripts/test-point-de-fin-de-semaine.mjs
  */
@@ -73,7 +73,7 @@ test('coaching en pause : tous les coachés reliés, en automatique comme à la 
   assert.equal(globalThis.__appels.length, 4);
 });
 
-test('les quatre questions validées, dans l’ordre, sans question de santé', async () => {
+test('les six questions validées le 14/12, dans l’ordre, sans question de santé', async () => {
   monde();
   await m.poserLesPointsDeFinDeSemaine(DIMANCHE);
   const quiz = globalThis.__appels[0][2];
@@ -81,9 +81,11 @@ test('les quatre questions validées, dans l’ordre, sans question de santé', 
   assert.equal(quiz.description, 'Deux minutes après ta dernière sortie : je lis tes réponses pour préparer ta semaine.');
   assert.deepEqual(quiz.items.map((i) => [i.question, i.type, i.is_mandatory]), [
     ['Comment s’est passée ta semaine d’entraînement ? (0 : très mal, 10 : très bien)', 'number', true],
+    ['Des précisions sur ta semaine à me faire remonter ?', 'long_text', false],
     ['Quels jours peux-tu courir la semaine prochaine ?', 'multiple_choices', true],
+    ['Quel jour pour ta sortie longue (parmi les jours cochés) ?', 'unique_choice', true],
     ['Combien de séances veux-tu faire la semaine prochaine ?', 'number', true],
-    ['Un retour pour moi ?', 'long_text', false],
+    ['Des questions, des choses à venir ou un retour plus général ?', 'long_text', false],
   ]);
 });
 
@@ -99,5 +101,16 @@ test('sa page : la note sur 10, les jours, les séances ; son retour est signal�
   assert.equal(p.mot, true);
   assert.equal(p.reponses.nb_seances, 4);
   assert.equal(p.reponses.jours.length, 2);
+  assert.ok(!JSON.stringify(p).includes('genou'));
+});
+
+test('le jour de la sortie longue se lit ; une précision sur la semaine est signalée elle aussi', async () => {
+  monde({ resultats: { usr_a: [{ id: 'r', name: 'Ton point du dimanche', date_start: '2026-11-29T18:00:00', items: [
+    { question: 'Des précisions sur ta semaine à me faire remonter ?', value: 'genou qui tire' },
+    { question: 'Quel jour pour ta sortie longue (parmi les jours cochés) ?', value: [6] },
+  ] }] } });
+  const p = await lireSonPoint('usr_a', true, null, DIMANCHE);
+  assert.equal(p.mot, true);
+  assert.equal(p.reponses.jour_sl, 'dimanche');
   assert.ok(!JSON.stringify(p).includes('genou'));
 });
