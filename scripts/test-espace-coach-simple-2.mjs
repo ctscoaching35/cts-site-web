@@ -214,9 +214,6 @@ test('les composants partagés gardent leur rendu d’avant par défaut (`plat` 
   assert.match(z, /const Cadre = plat \? Plat : Carte;\s*return \(\s*<Cadre className=\{plat \? '' : '!pb-2\.5'\}>/);
   assert.match(z, /export function StyleCoureur\(\{ profil, titre, plat = false, v1 = null \}/);
   assert.match(z, /if \(plat\) \{\s*if \(!coureur\) return null;/);
-  // Les trois lignes que d'autres essais lisent n'ont pas bougé.
-  assert.match(z, /export const NOTE_SEUIL2 = 'En relief, ta FC guide les blocs longs, de 6 à 15 min\. Sur les fractions courtes, elle n’a pas '\s*\+\s*'le temps de monter/);
-  assert.match(z, /export const estSeuil2 = \(nom: string\) => \/seuil 2\/i\.test\(nom\);/);
   const e = source('components/app/CarteEntree.tsx');
   assert.match(e, /plat = false \}: \{ entree: Entree; accordRecu\?: \(\) => Promise<void>; plat\?: boolean \}/);
   assert.match(e, /<Cadre id="son-entree" className=\{plat \? 'py-4 space-y-3 scroll-mt-6' : '!p-5 space-y-3 scroll-mt-6'\}>/);

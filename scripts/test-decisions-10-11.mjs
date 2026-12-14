@@ -12,14 +12,10 @@ import test from 'node:test';
 
 const lire = (chemin) => readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
-test('19 : « Tes zones », sous la ligne du Seuil 2, le texte validé du coach', () => {
+test('19, remplacée le 14/12 : plus de phrase sous le Seuil 2 ni sous le Sprint dans « Tes zones »', () => {
   const zones = lire('components/app/ZonesEtStyle.tsx');
-  const note = zones.match(/export const NOTE_SEUIL2 = '([^']*)'\s*\+\s*'([^']*)';/);
-  assert.ok(note, 'NOTE_SEUIL2 est définie');
-  assert.equal(`${note[1]}${note[2]}`,
-    'En relief, ta FC guide les blocs longs, de 6 à 15 min. Sur les fractions courtes, elle n’a pas le temps de monter : cours-les au ressenti, RPE 7.');
-  assert.match(zones, /estSeuil2\(nom\) && \(/, 'la note est sous la ligne du Seuil 2');
-  assert.match(zones, /export const estSeuil2 = \(nom: string\) => \/seuil 2\/i\.test\(nom\)/);
+  assert.ok(!zones.includes('NOTE_SEUIL2'));
+  assert.ok(!zones.includes('Le RPE prime toujours'));
 });
 
 test('20 : l\'app de l\'athlète ne dit plus « Ajustée d’après ta semaine passée… »', () => {
