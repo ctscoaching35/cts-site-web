@@ -7,7 +7,7 @@
 import { destinataire } from './coaching';
 import { competitionDe, coursesDeNolioAMontrer, empreinteDe, type LigneAEcrire } from './courseNolioPur';
 import { coursesDansNolio } from './coursesNolio';
-import { objectifsDuCompte } from './coursesDeSonApp';
+import { coursesDeSonApp, objectifsDuCompte } from './coursesDeSonApp';
 import { appelNolio, listeNolio, nolioConfigure, refusNolio } from './nolio';
 import type { Course } from './saison';
 import { clientService } from './supabase';
@@ -71,6 +71,17 @@ export async function suivreDansNolio(compteId: string, courseId: string): Promi
     if (trace) await effacer(String(trace.nolio_id), d.moi ? '' : `?athlete=${d.usr}`);
   } catch (e) {
     dire('Course non portée dans Nolio', e);
+  }
+}
+
+// LE RATTRAPAGE (le coach, 14/12/2026) : ses courses à venir saisies avant ce partage, ou dont l'envoi a échoué, partent
+// dans Nolio. Les mêmes règles qu'à la saisie : rien s'il y a déjà une compétition ou un objectif ce jour-là.
+export async function rattraperDansNolio(compteId: string): Promise<void> {
+  try {
+    if (!(await athleteNolioDuCompte(compteId))) return;
+    for (const c of await coursesDeSonApp(compteId)) await suivreDansNolio(compteId, c.id.replace(/^app_/, ''));
+  } catch (e) {
+    dire('Rattrapage vers Nolio', e);
   }
 }
 

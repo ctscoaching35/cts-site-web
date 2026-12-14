@@ -18,7 +18,7 @@ import { texteDuRappelV9 } from './rappelDimancheV9';
 import { relireEtGarder, seuilsSuivi } from './suivi';
 import { clientService } from './supabase';
 
-type Fiche = { id: string; coach_id: string; nolio_athlete_id: string; questionnaires?: DimanchesCoache | null };
+type Fiche = { id: string; coach_id: string; nolio_athlete_id: string; compte_id?: string | null; questionnaires?: DimanchesCoache | null };
 
 // Ceux que le coach programme à la main : reliés à Nolio, en coaching, ni anciens ni fiche créée d'elle-même dont le profil attend (la règle du Hooper).
 type Reglages = { programmation?: unknown; mode?: unknown; ancien_le?: unknown; en_attente_profil?: unknown; nolio_athlete_id?: unknown };
@@ -119,6 +119,7 @@ export async function signauxDesALaMain(budgetMs = 40_000, aujourdhui = new Intl
   // Coaching en pause (14/12/2026) : aucune semaine ne s'écrit, plus personne n'est lu ailleurs ; tous les coachés reliés le sont donc ici, et leur dernière réponse au point se note.
   const pause = coachesEnPause();
   return pourChacun(budgetMs, 'signaux à la main non lus', async (f) => {
+    if (f.compte_id) await import('./courseNolioAthlete').then((m) => m.rattraperDansNolio(f.compte_id!)).catch((e) => console.error('Courses non rattrapées :', e instanceof Error ? e.message : e));
     if (pause) await noterSaReponse(f, aujourdhui).catch((e) => console.error('Dernière réponse non notée :', e instanceof Error ? e.message : e));
     if (!(await aSonAccord(f))) return null;
     const d = await destinataire(f.nolio_athlete_id);

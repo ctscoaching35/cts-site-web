@@ -198,6 +198,11 @@ export default async function PageAthlete({ params, searchParams }: {
   // ni course de préparation à leur date.
   const dejaIci = new Set([...a.objectifs.map((o) => o.course_date), ...(plans ?? []).flatMap((p) =>
     (((p.parametres as Record<string, unknown> | null)?.courses_secondaires ?? []) as CourseSecondaire[]).map((c) => c.date))]);
+  // Ses courses saisies dans son app et pas encore dans Nolio y partent d'abord (14/12/2026).
+  if (a.compte_id && a.nolio_athlete_id && relie) {
+    await import('@/lib/app/courseNolioAthlete').then((m) => m.rattraperDansNolio(a.compte_id!))
+      .catch((e) => console.error('Courses non rattrapées :', e instanceof Error ? e.message : e));
+  }
   const dansNolio = a.nolio_athlete_id && relie ? await coursesDansNolio(a.nolio_athlete_id).catch(() => [] as CourseNolio[]) : [];
   // Et celles que le coaché pose dans le calendrier de son app (décision du 07/12/2026), sauf celles déjà dans Nolio à la même date.
   const dansSonApp = a.compte_id ? sansCellesDeNolio(await coursesDeSonApp(a.compte_id).catch(() => [] as CourseNolio[]), dansNolio) : [];
