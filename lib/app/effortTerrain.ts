@@ -2,11 +2,10 @@
  * Ce que la carte « Ton effort le jour J » dit du terrain de la course (coach, 15/12/2026 : les deux cartes se répétaient, on n'en garde
  * qu'une). Pour la côte et la descente : le chiffre de la course (D+, D-, part de pente raide) ; en descente, un seul texte, écrit ici
  * (le moteur disait encore « marche dès que cela te coûte moins que courir », contre la décision du 07/12/2026). L'allure et les bornes
- * de FC viennent des zones (EffortDuJourJ). Rien quand une valeur vaut 0 (jamais « 0 % »). La marche en montée quand la FC s'emballe
- * est celle du 07/12/2026, à confronter à la littérature dans l'audit des conseils.
+ * de FC viennent des zones (EffortDuJourJ). Rien quand une valeur vaut 0 (jamais « 0 % »). La marche en montée suit la pente et
+ * la durée, plus la FC (coach, 15/12/2026, audit des conseils : la FC retarde sur l'effort et dérive avec la durée et la chaleur).
  */
 import type { ReponseCourseLibre } from './courseLibre';
-import { lignesDeZones } from './dossierTexte';
 
 export type TerrainDuJourJ = { cote: string | null; marche: string | null; descente: string | null };
 
@@ -21,15 +20,15 @@ export function terrainDuJourJ(r: ReponseCourseLibre): TerrainDuJourJ {
   const dmoins = r.course.dmoins_m;
   const raideMontee = pct(r, 'montee_raide');
   const raideDescente = pct(r, 'descente_raide');
-  // La marche en montée seulement avec ses repères de FC (coach, 07/12/2026).
-  const lignes = lignesDeZones(r);
-  const avecFc = (r.effort_jour_j?.cote?.zones ?? []).some((z) => {
-    const fc = lignes.find((l) => l.zone === z)?.fc;
-    return fc && (fc.bas != null || fc.haut != null);
-  });
+  // La marche (coach, 15/12/2026) : à la pente, pas à la FC ; en ultra, dès les premières côtes raides. Rien sans côte raide.
+  const ultra = r.effort_jour_j.duree_h > 8;
+  const marche = dplus > 0 && (r.pentes ? raideMontee > 0 : true)
+    ? ultra ? 'En ultra, marche dès les premières côtes raides, sans attendre d’être fatigué : tu gardes ton énergie pour la fin.'
+      : 'Dans les côtes raides (au-delà de 15 à 20 %), marche : à cette pente, marcher coûte moins d’énergie que courir à la même vitesse.'
+    : null;
   return {
     cote: dplus > 0 ? `${entier(dplus)} m de D+${raideMontee > 0 ? `, dont ${entier(raideMontee)} % en côte raide` : r.pentes ? ', sans côte raide' : ''}` : null,
-    marche: dplus > 0 && avecFc ? `Si la FC s’emballe, marche${raideMontee > 0 ? ' : en côte raide, marcher est souvent plus économique que courir' : ''}.` : null,
+    marche,
     descente: dmoins > 0 ? `${entier(dmoins)} m de D-${raideDescente > 0 ? `, dont ${entier(raideDescente)} % en pente raide` : r.pentes ? ', sans pente raide' : ''}` : null,
   };
 }
