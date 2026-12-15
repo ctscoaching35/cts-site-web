@@ -9,12 +9,12 @@ import ConsignesStrategie from './ConsignesStrategie';
 // La stratégie de course (décisions coach du 19/10/2026) : la durée d'effort visée, puis le calculateur « Ta
 // nutrition en course », prérempli avec cette durée et le niveau (pour la course, le calculateur fait foi : la fiche ne
 // donne plus de g/h ; les repères du moteur restent ceux des sorties longues). Dessous, les fiches de la bibliothèque
-// qui préparent la course, de la check-list à la récupération : elles remplacent les conseils génériques de la semaine
+// qui préparent la course, de la check-list à la nutrition : elles remplacent les conseils génériques de la semaine
 // de course, du matin, de pendant et d'après, trop vagues (retour du coach du 19/10/2026). Titres et résumés lus dans
 // l'index de la bibliothèque, jamais recopiés. fiche : l'adresse d'une fiche par son slug ; externe : des liens de page
 // (la fiche privée, hors de l'app) ; ultra : au-delà de 8h d'effort (jour_j.fiche_ultra). strategie : celle que
 // l'athlète a gardée (décision coach du 20/10/2026, « les quatre repères ») ; effacer, dans l'app seulement.
-const FICHES_DE_COURSE = ['checklist', 'nutrition-avant-course', 'nutrition', 'ultra', 'recuperation'];
+const FICHES_DE_COURSE = ['checklist', 'nutrition-avant-course', 'nutrition', 'ultra'];
 
 // C30 (audits du 05/11/2026) : la durée d'effort n'est plus redite ici (le pavé « Temps visé » de la fiche la dit) ; la
 // stratégie gardée sans second titre emboîté, dans un encadré arrondi ; « Effacer ma stratégie » demande confirmation.
