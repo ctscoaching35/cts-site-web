@@ -83,7 +83,7 @@ export default function ModifierFiche({ dossier, profil, profilHref, nutritionHr
             lien(nutritionHref, nutrition ? 'Modifier' : 'Régler'))}
         </ul>
         {ouvert && (
-          <form onSubmit={valider} className="mt-2 border-t border-bord pt-3">
+          <form onSubmit={valider} className={clsx(s.formFiche, 'mt-2 border-t border-bord pt-4')}>
             <label className={s.champ}>Nom de la course<input value={saisie.nom} onChange={champ('nom')} maxLength={120} /></label>
             <label className={s.champ}>Date
               <SelecteurDate type="date" valeur={saisie.date} onValeur={(d) => setSaisie((x) => ({ ...x, date: d }))} />

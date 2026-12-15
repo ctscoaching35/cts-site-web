@@ -986,3 +986,7 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 @media (display-mode: standalone) {
   .installer { display: none; }
 }
+
+/* Le formulaire « Modifier ma fiche » : de l'air entre les champs et avant les boutons (15/12/2026). */
+.formFiche { display: flex; flex-direction: column; gap: 16px; }
+.formFiche .btn { margin-top: 4px; }
