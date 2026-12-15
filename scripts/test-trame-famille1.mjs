@@ -57,8 +57,8 @@ test('« Nouvelle course » et la création de la fiche : une carte, des blocs s
 test('la fiche de course : chaque volet en sections à tiret menthe, sans l’ancienne carte à surtitre', () => {
   const p = lire('components/app/courses/DossierCourse.tsx');
   assert.ok(!p.includes('<Partie') && !p.includes('titreDeSection') && !p.includes('<Surtitre'));
-  assert.equal(compter(p, /<TitreSection /g), 6, 'deux sections par volet');
-  assert.equal(compter(p, /className=\{s\.groupe\}/g), 6);
+  assert.equal(compter(p, /<TitreSection /g), 5, 'deux sections par volet, une seule pour l’effort du jour J (15/12/2026)');
+  assert.equal(compter(p, /className=\{s\.groupe\}/g), 5);
   for (const titre of ['Le type de ta course', 'Profil de la course', 'Ton effort le jour J', 'Ta nutrition en course', 'À lire avant ta course']) {
     assert.ok(p.includes(`<TitreSection titre="${titre}"`), titre);
   }
