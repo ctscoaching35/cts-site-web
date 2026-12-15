@@ -13,7 +13,7 @@ import { BlocSauge, TitreSection } from '../habillage/Briques';
 import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
 import { LIEN } from '../Ui';
 import { nomDeLaCourse, pentesPourBarres, type Dossier, sansMontagne } from '@/lib/app/courseLibre';
-import { determinantsCourts } from '@/lib/app/determinantsCourts';
+import { terrainDuJourJ } from '@/lib/app/effortTerrain';
 import { dateLongue } from '@/lib/app/plan';
 import ConsignesStrategie from '../ConsignesStrategie';
 import { lignesDeZones, nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
@@ -86,25 +86,11 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
   );
   const effortDuJour = (
     <>
-      <div className={s.groupe}>
-        <TitreSection titre={r.determinants.titre} />
-        <section className={s.carte}>
-          <ul className="px-1">
-            {determinantsCourts(r).map((d, i) => (
-              <li key={d.cle} className={clsx('py-3', i > 0 && 'border-t border-bord')}>
-                <div className="font-bold text-indigo">{d.nom}</div>
-                <div className="mt-0.5 text-t-note text-gris leading-snug">{d.phrase}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      {/* L'effort du jour J : la grille du moteur, et, avec des repères, leurs FC et allures ; puis tes zones, avec les repères du profil. */}
+      {/* L'effort du jour J (15/12/2026 : seule carte, elle reprend les chiffres du terrain) : la grille du moteur, et, avec des repères, leurs FC et allures ; puis tes zones, avec les repères du profil. */}
       <div className={s.groupe}>
         <TitreSection titre="Ton effort le jour J" />
         <section className={s.carte}>
-          <BlocSauge titre="Selon le terrain"><EffortDuJourJ effort={e} nom={nom} profilHref={profilHref} /></BlocSauge>
+          <BlocSauge titre="Selon le terrain"><EffortDuJourJ effort={e} nom={nom} profilHref={profilHref} terrain={terrainDuJourJ(r)} /></BlocSauge>
           {zones.length > 0 ? (
             <BlocSauge titre="Tes zones">
               <div>

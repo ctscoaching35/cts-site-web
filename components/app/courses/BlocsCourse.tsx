@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { LIEN } from '../Ui';
 import { CLASSES, NOM_CLASSE, phraseClasse, type Classe, type ReponseCourseLibre } from '@/lib/app/courseLibre';
 import { nomDeZone, texteAllure, texteFc } from '@/lib/app/dossierTexte';
+import { TEXTE_DESCENTE, type TerrainDuJourJ } from '@/lib/app/effortTerrain';
 
 // Les deux blocs du dossier de course que le dossier du gratuit (DossierCourse) et le dossier de l'objectif d'un acheteur ou d'un
 // coaché (app/app/plan/course) partagent : le type de la course et l'effort du jour J. Leur texte est celui du moteur
@@ -36,8 +37,10 @@ export function TypeDeLaCourse({ classe }: { classe: Classe; libelle?: string })
 
 // L'effort du jour J : la grille du moteur, et, avec des repères, leurs FC et allures. nom : le nom d'une zone (celui de « Tes
 // zones » quand le dossier en a). profilHref : où faire un test, pour qui n'a pas encore de repères (null : pas de lien).
-export function EffortDuJourJ({ effort: e, nom = nomDeZone, profilHref = null }: {
+export function EffortDuJourJ({ effort: e, nom = nomDeZone, profilHref = null, terrain = null }: {
   effort: ReponseCourseLibre['effort_jour_j']; nom?: (zone: string) => string; profilHref?: string | null;
+  // Les chiffres de la course pour la côte et la descente (lib/app/effortTerrain.ts).
+  terrain?: TerrainDuJourJ | null;
 }) {
   const chiffre = (liste: NonNullable<typeof e.chiffres>['plat'] | undefined, avecAllure: boolean) => (liste ?? []).map((x) => {
     const morceaux = [texteFc(x.fc), avecAllure ? texteAllure(x.allure) : null].filter(Boolean);
@@ -58,10 +61,13 @@ export function EffortDuJourJ({ effort: e, nom = nomDeZone, profilHref = null }:
           <dt className="text-t-note font-bold text-gris">Dans les côtes</dt>
           <dd className="font-bold text-indigo">{e.cote.libelle}</dd>
           {chiffresCote.map((x) => <dd key={x} className="text-t-detail">{x}</dd>)}
+          {terrain?.cote && <dd className="text-t-detail">{terrain.cote}</dd>}
+          {terrain?.marche && <dd className="text-t-detail">{terrain.marche}</dd>}
         </div>
         <div>
           <dt className="text-t-note font-bold text-gris">En descente</dt>
-          <dd>{e.descente}</dd>
+          {terrain?.descente && <dd className="font-bold text-indigo">{terrain.descente}</dd>}
+          <dd>{TEXTE_DESCENTE}</dd>
         </div>
       </dl>
       {e.note && <p className="text-t-detail font-semibold text-indigo">{e.note}</p>}

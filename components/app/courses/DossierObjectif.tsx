@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { BoutonPartager } from './ActionsDossier';
 import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse';
+import { terrainDuJourJ } from '@/lib/app/effortTerrain';
 import { AjouterTrace } from '../GestesEcriture';
 import ProfilCourse from '../ProfilCourse';
 import RepartitionPentes from '../RepartitionPentes';
@@ -41,7 +42,7 @@ async function BlocType({ moteur }: { moteur: Moteur }) {
 async function BlocEffort({ moteur }: { moteur: Moteur }) {
   const r = await moteur;
   if (!r) return null;
-  return <Partie titre="Ton effort le jour J"><EffortDuJourJ effort={r.effort_jour_j} /></Partie>;
+  return <Partie titre="Ton effort le jour J"><EffortDuJourJ effort={r.effort_jour_j} terrain={terrainDuJourJ(r)} /></Partie>;
 }
 
 // La carte de l'objectif seule (celle du lot B) : son type vient du moteur ; sans lui, pas de bouton.
