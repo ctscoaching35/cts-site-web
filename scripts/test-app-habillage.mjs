@@ -57,7 +57,7 @@ test('« Aller plus loin » : hors vente, l’encart ne mène qu’au coaching e
   const src = lire('components/app/AllerPlusLoin.tsx');
   const sans = src.slice(src.indexOf('const vue ='), src.indexOf('const contenu ='));
   assert.doesNotMatch(sans.slice(sans.indexOf(': {')), /\bplan\b(?!Ouvert)/i);
-  assert.match(src, /planOuvert\s*\?\s*<Link href="\/app\/aller-plus-loin"[\s\S]*:\s*<Link href="\/app\/coaching"/);
+  assert.match(src, /planOuvert\s*\?\s*<Link href="\/app\/aller-plus-loin"[\s\S]*:\s*<Link href="\/app\/le-coaching"/);
   assert.doesNotMatch(affiche('components/app/courses/DossierCourse.tsx'), /pas un plan/);
   assert.match(lire('components/app/FormulaireMeConnecter.tsx'), /\{planOuvert && <p[^\n]*Si tu achètes un plan/);
 });
