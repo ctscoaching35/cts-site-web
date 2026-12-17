@@ -1,0 +1,124 @@
+/* La page « Ton plan » (maquette, décision 679 du coach, 17/12/2026). Aucune valeur en dur : tout vient des jetons de la trame
+   (components/app/habillage/habillage.module.css, .racine), que la page porte par <Page>. */
+
+/* Ce pour quoi le plan est fait : des pastilles, dans la première carte. */
+.pour { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pour li { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 12px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: var(--t-note); font-weight: 700; }
+
+/* ---------- La frise : le relief, les semaines, les étapes ---------- */
+.frise { display: flex; flex-direction: column; gap: 6px; padding-right: 14px; }
+.relief { position: relative; height: 128px; }
+.relief > svg:first-child { display: block; width: 100%; height: 100%; overflow: visible; }
+.aire { fill: var(--sauge); }
+.aire.legere { fill: var(--sauge-clair); }
+.aire.faite { fill: var(--menthe); opacity: .75; }
+.aire.semaineEnCours { fill: var(--menthe); opacity: .38; }
+.crete { fill: none; stroke: var(--indigo); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sol { stroke: var(--bord); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.limite { stroke: var(--blanc); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* Un test, posé sur la crête au jour où il tombe. */
+.test { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--blanc); border: 2.5px solid var(--vert); }
+.test.passe { background: var(--vert); }
+/* Le drapeau de la course, au sommet. */
+.drapeau { position: absolute; width: 16px; height: 24px; margin: -24px 0 0 -1px; overflow: visible; }
+.drapeau line { stroke: var(--indigo); stroke-width: 1.8; stroke-linecap: round; }
+.drapeau path { fill: var(--vert); }
+/* « Tu es ici » : un point sur la crête, son étiquette au-dessus. */
+.ici { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, -100%); margin-top: 6px; pointer-events: none; }
+.ici b { padding: 3px 9px; border-radius: 999px; background: var(--vert-fonce); color: var(--blanc); font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
+.ici i { width: 12px; height: 12px; border-radius: 50%; background: var(--vert-fonce); border: 2.5px solid var(--blanc); box-shadow: var(--relief); }
+
+.semaines, .axe { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.semaines { gap: 2px; }
+.semaines li { height: 12px; border-radius: 4px; background: var(--indigo); }
+.semaines li.allegee { background: var(--menthe); }
+.semaines li.affutage { background: var(--gris); }
+.semaines li.course { background: var(--vert); }
+.semaines li.passee { opacity: .4; }
+.semaines li.enCours { outline: 2px solid var(--vert-fonce); outline-offset: 2px; }
+.axe { margin-top: 4px; }
+.axe li { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; margin: 0 1px; padding-top: 6px; border-top: 2px solid var(--bord); color: var(--indigo); font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
+.axe li span { display: none; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--indigo); color: var(--blanc); font-size: var(--t-sur); font-weight: 800; font-style: normal; flex: none; font-variant-numeric: tabular-nums; }
+
+.legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--t-note); color: var(--gris); }
+.legende li { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 14px; height: 10px; border-radius: 3px; background: var(--indigo); flex: none; }
+.legende i.allegee { background: var(--menthe); }
+.legende i.affutage { background: var(--gris); }
+.legende i.course { background: var(--vert); }
+.legende i.rond { width: 11px; height: 11px; border-radius: 50%; background: var(--blanc); border: 2.5px solid var(--vert); }
+
+/* ---------- Les étapes, une à une ---------- */
+.etapes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.etape { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; padding: 14px 0; border-top: 1px solid var(--sauge); }
+.etape:last-child { padding-bottom: 2px; }
+.etape.enCours { margin: 0 -8px; padding: 14px 8px; border-top: 0; border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
+.etape.enCours + .etape { border-top: 0; }
+.etape.faite .num { background: var(--vert); }
+.etape.enCours .num { background: var(--vert-fonce); }
+.etape h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t-fort); font-weight: 800; color: var(--indigo); line-height: 1.3; }
+.etape h4 em { padding: 2px 8px; border-radius: 999px; background: var(--vert-fonce); color: var(--blanc); font-size: var(--t-sur); font-weight: 700; font-style: normal; white-space: nowrap; }
+.quand { margin-top: 2px; font-size: var(--t-note); font-weight: 600; color: var(--gris); }
+.etape p.dit { margin-top: 8px; font-size: var(--t-texte); line-height: 1.55; color: var(--encre); }
+.allegeeBloc { display: grid; grid-template-columns: 4px minmax(0, 1fr); gap: 0 10px; margin-top: 10px; }
+.allegeeBloc::before { content: ""; border-radius: 2px; background: var(--menthe); }
+.allegeeBloc b { display: block; font-size: var(--t-note); font-weight: 700; color: var(--vert-fonce); }
+.allegeeBloc span { display: block; margin-top: 2px; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
+
+/* ---------- Les trois chiffres ---------- */
+.chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chiffre { display: flex; flex-direction: column; gap: 6px; padding: var(--dans); border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); min-width: 0; }
+.chiffre.large { grid-column: 1 / -1; }
+.chiffre > span { font-size: var(--t-micro); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.chiffre b { font-size: var(--t-page); font-weight: 800; line-height: 1; color: var(--indigo); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chiffre small { font-size: var(--t-note); color: var(--gris); }
+.deA { display: flex; align-items: center; gap: 10px; }
+.deA u { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--sauge), var(--menthe)); text-decoration: none; }
+
+/* ---------- Les rendez-vous ---------- */
+.rdv { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.rdv > li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--sauge); }
+.rdv > li:first-child { border-top: 0; padding-top: 0; }
+.rdv > li:last-child { padding-bottom: 0; }
+.jour { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 52px; height: 52px; border-radius: var(--rayon-bouton); background: var(--indigo); color: var(--blanc); line-height: 1; }
+.jour b { font-size: var(--t-bande); font-weight: 800; letter-spacing: -.03em; color: var(--menthe); font-variant-numeric: tabular-nums; }
+.jour span { font-size: var(--t-micro); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.jour.sommet { background: var(--vert); }
+.jour.sommet b { color: var(--blanc); }
+.rdvTxt { min-width: 0; }
+.rdvTxt b { display: block; font-size: var(--t-fort); font-weight: 700; color: var(--indigo); line-height: 1.3; }
+.rdvTxt span { display: block; margin-top: 1px; font-size: var(--t-note); color: var(--gris); }
+.rdvTxt p { margin-top: 6px; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
+.rdv > li.passe .jour, .rdv > li.passe .rdvTxt { opacity: .5; }
+.fait { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
+.rdv > li.noteTests { display: block; padding: 12px 14px; margin: 0 0 12px; border-top: 0; border-radius: var(--rayon-bloc); background: var(--sauge-clair); font-size: var(--t-detail); line-height: 1.5; color: var(--indigo); font-weight: 600; }
+.rdv > li.noteTests + li { border-top: 0; padding-top: 0; }
+
+/* ---------- Vivre ton plan, les mots du plan ---------- */
+.regles { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: regle; }
+.regles li { min-width: 0; }
+.mots { display: flex; flex-direction: column; margin: 0; }
+.mots div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--sauge); }
+.mots div:first-child { border-top: 0; padding-top: 0; }
+.mots div:last-child { padding-bottom: 0; }
+.mots dt { font-size: var(--t-texte); font-weight: 800; color: var(--indigo); }
+.mots dd { margin: 0; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
+
+/* ---------- Ce qui ne fait pas partie de la maquette : les repères de la page de travail ---------- */
+.travail { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1.5px dashed var(--bord-survol); border-radius: var(--rayon-bloc); font-size: var(--t-note); line-height: 1.5; color: var(--gris); }
+.travail b { color: var(--indigo); }
+.travail nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.travail a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--bord); background: var(--blanc); color: var(--indigo); font-weight: 700; }
+.travail a[aria-current="page"] { background: var(--indigo); border-color: var(--indigo); color: var(--blanc); }
+
+@media (min-width: 768px) {
+  .relief { height: 168px; }
+  .axe li.long span { display: inline; }
+  .chiffres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chiffre.large { grid-column: auto; order: 2; }
+  .chiffre:nth-child(2) { order: 3; }
+  .etape p.dit, .allegeeBloc span { max-width: 72ch; }
+  .regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mots div { grid-template-columns: 140px minmax(0, 1fr); }
+}
