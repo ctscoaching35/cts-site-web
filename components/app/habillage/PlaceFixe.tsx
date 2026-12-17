@@ -40,7 +40,7 @@ export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean;
       {planOuvert && (
         <div className={clsx(s.porte, s.pourPlan)}>
           <h3>Le plan adaptatif</h3>
-          <p>Un plan de 3, 4 ou 6 mois qui s’adapte chaque semaine à ce que tu cours.</p>
+          <p>Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type.</p>
           <div className={s.etapes}>Le questionnaire <Ic p="fleche" taille="xs" /> le paiement <Ic p="fleche" taille="xs" /> ton plan démarre</div>
           <Link href="/app/aller-plus-loin" className={clsx(s.btn, s.clair, s.press)}>Choisir un plan</Link>
         </div>

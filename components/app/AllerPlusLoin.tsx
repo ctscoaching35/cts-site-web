@@ -7,7 +7,7 @@ import { Ic } from './habillage/Pieces';
 // lib/planAcces.ts) : il mène à « Aller plus loin », qui présente le plan puis le coaching. Sinon, le coaching seul, sans
 // aucune mention d'un plan (retour du coach du 01/12/2026 ; maquette v5 : « avant la vente des plans, le coaching seul »).
 export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : le plan adaptatif, ou le coaching humain.',
-  texte = 'Un plan de 3, 4 ou 6 mois qui s’adapte chaque semaine à ce que tu cours. Ou un coach qui te suit, à 89 € par mois.',
+  texte = 'Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type. Ou un coach qui te suit, à 89 € par mois.',
   lienTexte = 'Voir les deux offres', sansPlan }: {
   planOuvert: boolean; titre?: string; texte?: string; lienTexte?: string; sansPlan?: { titre: string; texte?: string; lienTexte: string };
 }) {
