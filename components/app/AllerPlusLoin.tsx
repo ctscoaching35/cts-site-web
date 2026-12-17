@@ -14,7 +14,7 @@ export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : le pl
   const vue = planOuvert ? { titre, texte, lienTexte } : {
     titre: sansPlan?.titre ?? 'Pour t’entraîner : le coaching individualisé.',
     texte: sansPlan ? sansPlan.texte ?? '' : 'Un coach te suit et adapte ta semaine à ta forme et à ta vie, à 89 € par mois.',
-    lienTexte: sansPlan?.lienTexte ?? 'Demander un coaching',
+    lienTexte: sansPlan?.lienTexte ?? 'Découvrir le coaching',
   };
   const contenu = (
     <>
@@ -27,5 +27,5 @@ export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : le pl
   const cadre = clsx(s.bande, s.offres, s.plusLoin, s.contours, s.press);
   return planOuvert
     ? <Link href="/app/aller-plus-loin" className={cadre}>{contenu}</Link>
-    : <Link href="/app/coaching" className={cadre}>{contenu}</Link>;
+    : <Link href="/app/le-coaching" className={cadre}>{contenu}</Link>;
 }

@@ -990,3 +990,20 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
 /* Le formulaire « Modifier ma fiche » : de l'air entre les champs et avant les boutons (15/12/2026). */
 .formFiche { display: flex; flex-direction: column; gap: 16px; }
 .formFiche .btn { margin-top: 4px; }
+
+/* « Le coaching CTS » (17/12/2026) : la carte d'un coach (son portrait entier, à ses proportions, à côté de son nom et de ses repères)
+   et la liste de ce que contient le suivi. Les deux cartes montent sur le bandeau ; sur ordinateur, côte à côte. */
+.coachsFiches { display: grid; gap: var(--pas); }
+.carte.coachFiche { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; }
+.coachFiche figure img { display: block; width: 100%; height: auto; border-radius: var(--rayon-bloc); }
+.coachFiche > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.coachFiche ul, .inclus { display: grid; margin: 0; padding: 0; list-style: none; }
+.coachFiche ul { gap: 5px; }
+.coachFiche li { font-size: var(--t-detail); line-height: 1.4; color: var(--gris); }
+.inclus { gap: 12px; }
+.inclus li { display: flex; align-items: flex-start; gap: 10px; font-size: var(--t-texte); line-height: 1.45; color: var(--encre); }
+.inclus li > i { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; margin-top: -2px; border-radius: 50%; background: var(--sauge); color: var(--vert); }
+@media (min-width: 1024px) {
+  .coachsFiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carte.coachFiche { grid-template-columns: 168px minmax(0, 1fr); gap: 22px; padding: 20px; }
+}
