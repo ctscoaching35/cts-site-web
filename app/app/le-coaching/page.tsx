@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import clsx from 'clsx';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { Bouton, Carte, MessageCle, TitreSection } from '@/components/app/habillage/Briques';
@@ -27,6 +28,8 @@ const COACHS = [
 
 export default async function LeCoaching() {
   const acces = await pageGratuite();
+  // Un coaché est déjà suivi (coach, 17/12/2026) : l'offre ne lui est plus montrée, comme « Demander le coaching ».
+  if (acces.coache) redirect('/app');
   return (
     <Page>
       <Bandeau sousCarte droite={<CoinGratuit cas={acces.cas} email={acces.email} />}>
@@ -73,12 +76,8 @@ export default async function LeCoaching() {
                 <span>{offer.card.commitment}</span>
                 <span>Nombre d’athlètes limité</span>
               </p>
-              {!acces.coache && (
-                <>
-                  <Bouton href="/app/coaching">Demander le coaching</Bouton>
-                  <p className="text-t-note leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
-                </>
-              )}
+              <Bouton href="/app/coaching">Demander le coaching</Bouton>
+              <p className="text-t-note leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
             </Carte>
           </aside>
         </div>

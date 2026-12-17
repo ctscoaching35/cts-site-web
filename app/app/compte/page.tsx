@@ -78,10 +78,15 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
           </div>
           <div className={s.cote}>
             {/* Installer l'app (coach, 07/12/2026) : le bouton, ou le geste propre à l'appareil, aussi dans la nouvelle app. */}
-            <TitreSection titre="Le coaching" />
-            <nav className={clsx(s.liste, s.seule)} aria-label="Le coaching CTS">
-              <Link href="/app/le-coaching"><span><b>Le coaching CTS</b><span>Les coachs, le suivi, le prix.</span></span><Ic p="chevron" /></Link>
-            </nav>
+            {/* Un coaché est déjà suivi (coach, 17/12/2026) : l'offre ne lui est plus montrée. */}
+            {!acces.coache && (
+              <>
+                <TitreSection titre="Le coaching" />
+                <nav className={clsx(s.liste, s.seule)} aria-label="Le coaching CTS">
+                  <Link href="/app/le-coaching"><span><b>Le coaching CTS</b><span>Les coachs, le suivi, le prix.</span></span><Ic p="chevron" /></Link>
+                </nav>
+              </>
+            )}
             <TitreSection titre="L’app" />
             <Installation titre="Installer l’app" />
             <TitreSection titre="Ta connexion" />

@@ -1007,3 +1007,4 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .coachsFiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .carte.coachFiche { grid-template-columns: 168px minmax(0, 1fr); gap: 22px; padding: 20px; }
 }
+.enLigneClair { display: inline-block; margin-top: 6px; font-size: var(--t-detail); font-weight: 700; color: var(--blanc); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { Carte, Surtitre } from '@/components/app/Ui';
 import { pageGratuite } from '@/lib/app/accesGratuit';
@@ -40,6 +41,8 @@ const jourParis = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Par
 
 export default async function AllerPlusLoin() {
   const acces = await pageGratuite();
+  // Un coaché est déjà suivi (coach, 17/12/2026) : l'offre ne lui est plus montrée.
+  if (acces.coache) redirect('/app');
   const [prix, ouvert] = await Promise.all([prixDesFormules(), planOuvert()]);
   const formules = prix ? ['3', '4', '6'].filter((m) => typeof prix[m] === 'number') : [];
   return (
@@ -105,6 +108,7 @@ export default async function AllerPlusLoin() {
               <p className={s.cP}>Pour un objectif qui compte, une situation particulière, ou quand tu veux un suivi humain.</p>
               <p className={s.prix}><b>89&nbsp;€ <small>par mois</small></b></p>
               <Bouton href="/app/coaching" ton={ouvert ? 'contour' : 'vert'}>Demander le coaching</Bouton>
+              <p className="text-t-note leading-relaxed"><Link href="/app/le-coaching" className={s.enLigne}>Découvrir les coachs et le suivi ›</Link></p>
               <p className="text-t-note leading-relaxed text-gris">D’abord quelques questions, puis un appel pour voir si on peut travailler ensemble.</p>
             </CarteTrame>
           </div>
