@@ -91,7 +91,7 @@ export const about = {
       'D.U. Trail Running, Université de Besançon',
       'Trails longs et ultra',
       'Finisher de l’UTMB',
-      'Court au pied des Aravis, près d’Annecy',
+      'S’entraîne au pied des Aravis, près d’Annecy',
     ],
   },
   romain: {
@@ -102,7 +102,7 @@ export const about = {
       'Formé avec La Clinique du Coureur',
       'Trails courts, maratrails, trails longs',
       'UTMB Index 737',
-      'Court sur les sentiers bretons',
+      'S’entraîne sur les sentiers bretons',
     ],
   },
   credential: {
