@@ -18,6 +18,11 @@ export const invitationValide = (valeur: string | undefined | null) => {
   return Boolean(attendue) && valeur === attendue;
 };
 
+/** Ouverts à tous (sans l'invitation) : ce que lisent l'accueil et son pied de page, qui n'annoncent rien à un invité. */
+export async function plansEnVente() {
+  return process.env.CTS_PLAN_OUVERT === '1' || plansOuvertsEnBase();
+}
+
 export async function planOuvert() {
   if (process.env.CTS_PLAN_OUVERT === '1') return true;
   if (invitationValide((await cookies()).get(COOKIE_INVITATION)?.value)) return true;

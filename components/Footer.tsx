@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import { espace, footer, nav, site } from '@/lib/content';
+import { plansEnVente } from '@/lib/planAcces';
 
-export default function Footer() {
+export default async function Footer() {
+  const plans = await plansEnVente();
   return (
     <footer className="bg-indigo-dark text-white border-t border-white/10">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 py-16 lg:py-20">
@@ -81,8 +83,8 @@ export default function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
             <a href="/mentions-legales" className="text-white/50 hover:text-teal-light transition-colors">Mentions légales</a>
-            {/* Rien des plans avant le lancement (décision coach du 15/10/2026) : le lien CGV avec CTS_PLAN_OUVERT=1. */}
-            {process.env.CTS_PLAN_OUVERT === '1' && (
+            {/* Rien des plans avant le lancement (décision coach du 15/10/2026) : le lien CGV seulement une fois les plans en vente. */}
+            {plans && (
               <a href="/cgv" className="text-white/50 hover:text-teal-light transition-colors">CGV</a>
             )}
             <a href="/confidentialite" className="text-white/50 hover:text-teal-light transition-colors">Confidentialité</a>

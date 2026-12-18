@@ -10,6 +10,9 @@ import Instagram from '@/components/Instagram';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 
+// L'accueil suit l'interrupteur de la vente des plans (697) sans nouvelle mise en ligne : rendu à chaque visite.
+export const dynamic = 'force-dynamic';
+
 export default function HomePage() {
   return (
     <>
