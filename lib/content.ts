@@ -258,7 +258,7 @@ export const plansOffre = {
       'Des sorties longues qui progressent par paliers, et le terrain de ta course : côtes, descentes, navettes.',
       'Une séance de renforcement par semaine de charge, ses exercices en vidéo dans Nolio.',
       'Tout ton plan dans Nolio dès le départ : tu vois ce qui t’attend jusqu’à la course.',
-      'Tes zones, mesurées par des tests simples.',
+      'Tes zones, mesurées par des tests simples, et ta fiche de course pour le jour J.',
       'La bibliothèque CTS : 22 fiches (nutrition, récupération, renforcement, descente…) et les calculateurs.',
     ],
   },
