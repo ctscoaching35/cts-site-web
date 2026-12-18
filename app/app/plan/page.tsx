@@ -9,6 +9,10 @@ import { Rangee, TitreSection } from '@/components/app/habillage/Briques';
 import { Pastille } from '@/components/app/habillage/Pieces';
 import s from '@/components/app/habillage/habillage.module.css';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
+import { cookies } from 'next/headers';
+import PlanAchete from '@/components/app/PlanAchete';
+import { COOKIE_PLAN } from '@/lib/app/planChoisi';
+import { planAcheteAffiche } from '@/lib/app/planVenduCompte';
 import { AjouterCourse, ModifierCourse, ModifierMaCourse, RetirerCourse } from '@/components/app/GestesEcriture';
 import { Carte, LIEN, PastilleDate } from '@/components/app/Ui';
 import { choisirPlan } from '@/lib/app/actionsPlan';
@@ -63,6 +67,12 @@ async function mesObjectifs() {
 // autres objectifs du compte (OM2). Plus de jalons (Q9, « A ») : la montagne et les piliers disent l'avancée, les badges la
 // célèbrent.
 export default async function Objectif({ searchParams }: { searchParams: Recherche }) {
+  // Un plan acheté (687) : la page « Ton plan », la même qu'avant l'achat, avec la semaine en cours.
+  const achete = await planAcheteAffiche((await cookies()).get(COOKIE_PLAN)?.value.split('@')[0], async () => {
+    const { data } = await (await clientServeur()).auth.getClaims();
+    return (await plansDuCompte(String(data?.claims?.sub ?? ''))).some((p) => !p.coache);
+  }, aujourdhuiIso());
+  if (achete) return <PlanAchete plan={achete} />;
   // Un coaché voit l'app gratuite (décision du coach du 06/12/2026) : l'ancien écran de préparation n'est plus atteignable ; il reste dans le code.
   const acces = await lireAcces();
   if (acces.coache && acces.cas === 'gratuit') redirect('/app');

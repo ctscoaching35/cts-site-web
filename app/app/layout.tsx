@@ -7,6 +7,7 @@ import { demonstrationOuverte } from '@/lib/app/demonstration';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
 import { versionCoachee } from '@/lib/app/contexte';
+import { aUnPlanAchete } from '@/lib/app/planVenduCompte';
 import h from '@/components/app/habillage/habillage.module.css';
 
 // C6 (audits du 05/11/2026) : chaque écran a son titre, dans le navigateur et pour les lecteurs d'écran (« Accueil · CTS »),
@@ -35,6 +36,8 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
   const acces = await lireAcces();
   const gratuit = estGratuit(acces);
   const coache = !gratuit && await versionCoachee();
+  // L'acheteur d'un plan garde l'app gratuite, plus l'onglet « Plan » (lib/app/planVenduCompte.ts).
+  const avecPlan = await aUnPlanAchete();
   return (
     <div className={`${h.jetons} min-h-screen bg-creme pb-[calc(var(--barre-app)+10px)] lg:pt-[var(--barre-haut,0px)]`}>
       {/* L'annonce d'installation de Chrome et Edge arrive tôt, parfois avant que l'app l'écoute : gardée dès le chargement,
@@ -43,7 +46,7 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
       {children}
       <HorsReseau rendu={new Date().toISOString()} />
       <Suspense>
-        <BarreOnglets gratuit={gratuit} coache={coache} visiteur={acces.cas === 'visiteur'}
+        <BarreOnglets gratuit={gratuit} coache={coache} visiteur={acces.cas === 'visiteur'} avecPlan={avecPlan}
           initiale={acces.cas === 'gratuit' ? (acces.email ?? '').trim().charAt(0).toUpperCase() : ''} />
       </Suspense>
     </div>

@@ -82,7 +82,11 @@ const Coche = ({ coche, onChange, children }: { coche: boolean; onChange: (v: bo
   </label>
 );
 
-export default function QuestionnairePlan({ lienCoaching }: { lienCoaching: string }) {
+export default function QuestionnairePlan({ lienCoaching, simulation = false }: {
+  lienCoaching: string;
+  // Le coach connecté : il peut simuler l'achat, sans paiement (/plan/simuler).
+  simulation?: boolean;
+}) {
   const [e, setE] = useState<Q.Etat>(Q.ETAT_VIDE);
   const [repris, setRepris] = useState(false);
   const [etape, setEtape] = useState(0);
@@ -245,12 +249,12 @@ export default function QuestionnairePlan({ lienCoaching }: { lienCoaching: stri
     window.scrollTo({ top: 0 });
   }
 
-  async function payer() {
+  async function payer(simuler = false) {
     if (!apercu) return;
     if (apercu.calculeLe !== jourParis()) return voirLePlan(true);
     setEnvoi(true);
     setMessage('');
-    compterEtape('paiement');
+    if (!simuler) compterEtape('paiement');
     const donnees = new FormData();
     donnees.append('questionnaire', JSON.stringify(Q.questionnaireDuMoteur(e)));
     donnees.append('nom', e.prenom.trim());
@@ -260,10 +264,10 @@ export default function QuestionnairePlan({ lienCoaching }: { lienCoaching: stri
     const nolio = e.nolioEmail?.trim();
     if (nolio && nolio.toLowerCase() !== e.email.trim().toLowerCase()) donnees.append('nolio_email', nolio);
     try {
-      const r = await fetch(`${API_URL}/v1/checkout`, { method: 'POST', body: donnees });
+      const r = await fetch(simuler ? '/plan/simuler' : `${API_URL}/v1/checkout`, { method: 'POST', body: donnees });
       const corps = await r.json().catch(() => null);
-      if (r.ok && corps?.checkout_url) {
-        window.location.href = corps.checkout_url;
+      if (r.ok && (corps?.checkout_url || corps?.page)) {
+        window.location.href = corps.checkout_url ?? corps.page;
         return;
       }
       setEnvoi(false);
@@ -310,10 +314,22 @@ export default function QuestionnairePlan({ lienCoaching }: { lienCoaching: stri
     return (
       <div className="min-h-screen bg-sand">
       <ApercuTonPlan plan={apercu.plan} formule={`Ton plan · ${e.mois} mois`} prixEur={prix} essaiSansPaiement={config?.mode_paiement === 'test'}
-        envoi={envoi} avis={avis} accords={accords} bloque={manque.length > 0} onPayer={payer}
+        envoi={envoi} avis={avis} accords={accords} bloque={manque.length > 0} onPayer={() => payer()}
         onRetour={() => { setApercu(null); aller(Q.ETAPE_RECAP); }}>
         {manque.length > 0 && <p className={aideCls}>Pour continuer, {manque.join(', puis ')}.</p>}
         {message && <Refus><p>{message}</p></Refus>}
+        {simulation && (
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-dashed border-indigo/25 p-4">
+            <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed flex-[1_1_260px]">
+              Coach connecté : tu peux simuler l’achat, sans paiement. Le plan se range comme après un paiement, à 0 €, hors
+              des Chiffres.
+            </p>
+            <button type="button" onClick={() => payer(true)} disabled={manque.length > 0 || envoi}
+              className="min-h-11 px-4 rounded-xl border border-indigo/30 text-indigo text-sm font-bold disabled:opacity-50">
+              Simuler l’achat (sans paiement)
+            </button>
+          </div>
+        )}
       </ApercuTonPlan>
       </div>
     );

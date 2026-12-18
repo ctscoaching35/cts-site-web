@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import QuestionnairePlan from '@/components/plan/QuestionnairePlan';
 import { gratuitOuvert } from '@/lib/app/gratuit';
+import { coachConnecte } from '@/lib/app/nolio';
 import { planOuvert } from '@/lib/planAcces';
 
 export const dynamic = 'force-dynamic';
@@ -16,5 +17,7 @@ export default async function PagePlan() {
   if (!(await planOuvert())) notFound();
   // « Le coaching CTS » (690) : la page de l'app quand un visiteur peut l'ouvrir, sinon l'offre du site.
   const lienCoaching = (await gratuitOuvert()) ? '/app/le-coaching' : '/#offre';
-  return <QuestionnairePlan lienCoaching={lienCoaching} />;
+  // Le coach connecté peut simuler l'achat, sans paiement (décision coach du 24/10/2026).
+  const simulation = Boolean(await coachConnecte().catch(() => null));
+  return <QuestionnairePlan lienCoaching={lienCoaching} simulation={simulation} />;
 }

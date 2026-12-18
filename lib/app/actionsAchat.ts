@@ -18,7 +18,7 @@ export async function finaliserAchat(sessionId: string): Promise<{ destination: 
     if (sessionId.startsWith('coach_') && !(await coachConnecte())) return { erreur: 'Cette simulation est réservée au coach connecté.' };
     const entetes = await headers();
     const origine = entetes.get('origin') ?? `${entetes.get('x-forwarded-proto') ?? 'http'}://${entetes.get('host')}`;
-    const { planId, email, aInviter, jeton, type, sansCode } = await rangerLePlan(sessionId, origine);
+    const { planId, email, aInviter, vendu, jeton, type, sansCode } = await rangerLePlan(sessionId, origine);
     // L'invitation dans l'équipe Nolio, après la réponse (le webhook de Stripe la lance aussi : la première prend la main).
     if (aInviter) after(() => inviterAcheteur(planId, email).catch((e) =>
       console.error(`Invitation Nolio de ${sessionId} :`, e instanceof Error ? e.message : e)));
@@ -27,7 +27,7 @@ export async function finaliserAchat(sessionId: string): Promise<{ destination: 
     (await cookies()).set(COOKIE_PLAN, planId, { path: '/', maxAge: DUREE_COOKIE_PLAN, sameSite: 'lax' });
     if (sansCode) {
       const { error } = await (await clientServeur()).auth.verifyOtp({ token_hash: jeton, type });
-      if (!error) return { destination: '/app' };
+      if (!error) return { destination: vendu ? '/app/plan' : '/app' };
       console.error(`Connexion sans code après l'achat ${sessionId} : ${error.message}`);
     }
     return { destination: '/app/connexion?achat=1' };

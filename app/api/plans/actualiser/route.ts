@@ -1,4 +1,5 @@
 import { actualiserPlans } from '@/lib/app/actualisation';
+import { ecrireLesPlansVendus } from '@/lib/app/planVenduPassage';
 import { rattraperLesZones } from '@/lib/app/ecriture';
 import { supabaseConfigure } from '@/lib/app/supabase';
 
@@ -15,7 +16,11 @@ export async function GET(request: Request) {
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return new Response('Refusé', { status: 401 });
   if (!supabaseConfigure()) return Response.json({ plans: [] });
   const debut = Date.now();
+  // D'abord les plans achetés tôt, à écrire à J−3 (443) : ils ont un jour dit. Leur échec n'arrête pas la suite.
+  const achetes = await ecrireLesPlansVendus()
+    .catch((e) => [{ plan: '', quoi: 'plans achetés non écrits', erreur: e instanceof Error ? e.message : String(e) }]);
   const comptes = await actualiserPlans();
+  comptes.unshift(...achetes);
   // Le rattrapage des zones dans Nolio (décision coach du 25/10/2026, l'écriture ouverte à tous) : la nuit du 25 au
   // 26/10, puis celle du 26 au 27/10 pour les numéros du coach (décision du 26/10/2026), et celle du 27 au 28/10 pour
   // les métriques (la VC, les FC aux seuils, la vitesse au seuil 1), et jusqu'au 1/11 pour l'allure visée des objectifs

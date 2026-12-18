@@ -8,7 +8,7 @@ import { planOuvert } from '@/lib/planAcces';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Ton plan est prêt — CTS Coaching',
+  title: 'Merci pour ton achat — CTS Coaching',
   robots: { index: false, follow: false },
 };
 

@@ -13,6 +13,8 @@ import { planDemo, type EtatDemo } from './demonstration';
 import { demonstrationOuverte } from './demonstrationPorte';
 import { planSansObjectif, reperesDeBase } from './reperes';
 import { COOKIE_PLAN } from './planChoisi';
+import { aUnPlanAchete } from './planVenduCompte';
+import { SCHEMA_VENDU } from './planVenduDonnees';
 import { SCHEMA_PLAN, ajouterJours, aujourdhuiIso, type Plan } from './plan';
 import { joursRecuperation, lireTemps } from '@/lib/plan';
 import { clientServeur, clientService, supabaseConfigure } from './supabase';
@@ -42,10 +44,12 @@ export type PlanDuCompte = { id: string; course_nom: string; course_date: string
 // objectifs de sa fiche.
 export async function plansDuCompte(compteId: string): Promise<PlanDuCompte[]> {
   const supabase = await clientServeur();
-  const { data: tous } = await supabase.from('plans').select('id, course_nom, course_date');
+  const { data: lignesPlans } = await supabase.from('plans').select('id, course_nom, course_date, schema');
+  // Les plans achetés (figés) ne sont pas lus par les écrans d'avant : lib/app/planVenduCompte.ts.
+  const tous = (lignesPlans ?? []).filter((p) => p.schema !== SCHEMA_VENDU).map((p) => ({ id: p.id, course_nom: p.course_nom, course_date: p.course_date }));
   const { data: coaches } = await supabase.from('coaching').select('plan_id');
   const exclus = new Set((coaches ?? []).map((c) => c.plan_id));
-  const propres = (tous ?? []).filter((p) => !exclus.has(p.id)).map((p) => ({ ...p, coache: false }));
+  const propres = tous.filter((p) => !exclus.has(p.id)).map((p) => ({ ...p, coache: false }));
   const service = clientService();
   // Ses fiches en mode coaching seulement (décision coach du 23/10/2026) : en mode plan, ses objectifs de coaching
   // restent à son coach.
@@ -182,6 +186,8 @@ export async function contexte(recherche: Recherche, options: { sansObjectif?: b
   const plans = await plansDuCompte(session.claims.sub as string);
   const [voulu, choisiLe] = ((await cookies()).get(COOKIE_PLAN)?.value ?? '').split('@');
   const choisi = planAffiche(plans, voulu, choisiLe, aujourdhui);
+  // Un compte qui n'a qu'un plan acheté : sa page « Ton plan ».
+  if (!choisi && await aUnPlanAchete()) redirect('/app/plan');
   if (!choisi) return sansObjectif(String(session.claims.sub), options, process.env.NODE_ENV !== 'production' && jourDemande ? jourDemande : aujourdhui);
   // Un objectif coaché est rangé dans le compte du coach : lu avec la clé de service, une fois vérifié qu'il est à lui.
   const lecteur = choisi.coache ? clientService() : supabase;

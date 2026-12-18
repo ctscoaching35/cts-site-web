@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { PARAMETRES_DEMONSTRATION } from '@/lib/app/demonstrationPorte';
-import { CHEMIN_ONGLET, ordreDesOnglets, ongletAllume, TITRE_ONGLET, type CleOnglet } from '@/lib/app/ongletsApp';
+import { CHEMIN_ONGLET, ORDRE_PAYANT, ordreDesOnglets, ongletAllume, TITRE_ONGLET, type CleOnglet } from '@/lib/app/ongletsApp';
 
 // Une seule app, deux jeux d'onglets (refonte de l'app payante, décisions du coach du 16/11/2026 ; lib/app/ongletsApp.ts) :
 // visiteur et compte gratuit, Accueil, Courses, Profil, Bibliothèque ; acheteur et coaché, Accueil, Plan, Courses, Profil,
@@ -24,8 +24,10 @@ const ICONES: Record<CleOnglet, React.ReactNode> = {
 // Pas d'onglets avant d'avoir un plan à lire, ni dans l'espace coach.
 const SANS_ONGLETS = ['/app/connexion', '/app/sans-plan', '/app/bienvenue'];
 
-export default function BarreOnglets({ gratuit = false, coache = false, visiteur = false, initiale = '' }: {
+export default function BarreOnglets({ gratuit = false, coache = false, avecPlan = false, visiteur = false, initiale = '' }: {
   gratuit?: boolean; coache?: boolean;
+  // Un plan acheté : l'onglet « Plan » en plus.
+  avecPlan?: boolean;
   // Sans compte : « Me connecter » en haut à droite sur ordinateur. initiale : celle de l'adresse du compte, si on l'a.
   visiteur?: boolean; initiale?: string;
 }) {
@@ -53,7 +55,7 @@ export default function BarreOnglets({ gratuit = false, coache = false, visiteur
   // bibliothèque, Bibliothèque. L'onglet Plan est allumé sur « Ta préparation » comme sur « Tes données ».
   const depuisUneFiche = Boolean(params.get('garder'));
   // En démonstration, la version coachée se dit par l'adresse (?coache=1, main, sansobjectif).
-  const liste = ordreDesOnglets(gratuit, coache || ['coache', 'main', 'sansobjectif'].some((cle) => params.get(cle) === '1'));
+  const liste = avecPlan ? ORDRE_PAYANT : ordreDesOnglets(gratuit, coache || ['coache', 'main', 'sansobjectif'].some((cle) => params.get(cle) === '1'));
   // La barre « flottante indigo » (lot 2, maquette v5, variante 1) : l'onglet ouvert en pastille menthe. Sa hauteur totale
   // est --barre-app (app/globals.css) : la page garde cette place en bas, la fiche ouverte s'arrête au-dessus.
   const quatre = liste.length === 4;

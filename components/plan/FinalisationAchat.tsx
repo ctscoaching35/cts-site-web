@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { finaliserAchat } from '@/lib/app/actionsAchat';
 
-// Le retour du paiement, avec les comptes : le plan se construit, se range dans le compte, et
-// l'app s'ouvre (bienvenue d'abord). Un seul appel, même si React rejoue l'effet en développement.
+// Le retour du paiement, avec les comptes : le plan (écrit, ou à écrire à J−3) se range dans le compte, et
+// l'app s'ouvre. Un seul appel, même si React rejoue l'effet en développement.
 export default function FinalisationAchat({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const lance = useRef(false);
@@ -46,8 +46,8 @@ export default function FinalisationAchat({ sessionId }: { sessionId: string }) 
   return (
     <div className="bg-white rounded-2xl border border-indigo/[0.08] p-8 text-center">
       <div className="mx-auto w-10 h-10 border-4 border-teal/20 border-t-teal rounded-full animate-spin mb-6" />
-      <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight mb-2">Ton plan se construit</h1>
-      <p className="text-indigo/60">Quelques secondes : chaque semaine est calculée sur ta course.</p>
+      <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight mb-2">Ton plan se prépare</h1>
+      <p className="text-indigo/60">Quelques secondes, et ton app s’ouvre dessus.</p>
     </div>
   );
 }

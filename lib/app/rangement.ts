@@ -16,11 +16,17 @@
  *    préparation arrive par e-mail), et le coach est prévenu au premier échec (signalerIncidentAchat), une seule fois.
  * 5. Un plan écrit semaine par semaine (ses paramètres, moteur 8.325) attend son invitation dans l'équipe Nolio du coach
  *    (CTS_NOLIO_CADRAGE.md, P1 à P4) : l'appelant la lance après sa réponse (lib/app/ecriture.ts, inviterAcheteur).
+ * 7. Le plan vendu (le questionnaire des neuf écrans, 398) : rangerPlanVendu, marqué SCHEMA_VENDU (lib/app/planVenduDonnees.ts),
+ *    figé, sans invitation ni écriture semaine par semaine. Semaine 1 à plus de 7 jours : ses réponses sont gardées, le
+ *    passage de la nuit l'écrit à J−3 (lib/app/planVenduPassage.ts).
  */
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { API_URL } from '@/lib/plan';
 import { compteDuCoach, ficheDansLEquipe, planActifDansLEquipe, prevenirCoach } from './ecriture';
 import { envoyerBienvenue, type Commande } from './emailBienvenue';
+import { envoyerConfirmationPlanVendu } from './emailPlanVendu';
+import { SCHEMA_VENDU, sansSante, type DonneesVendu } from './planVenduDonnees';
+import { resumeDuPlanVendu } from './planVenduMoteur';
 import { retirerRelance } from './relance';
 import type { Plan } from './plan';
 import { site } from '@/lib/content';
@@ -41,8 +47,10 @@ export const MESSAGE_RANGEMENT =
 // Une phrase de l'API écrite pour l'athlète (refus, échec de génération) : la page la montre telle quelle. statut : la
 // réponse du moteur (402 : pas encore payé ; 404 : session inconnue ; rien de payé à signaler au coach).
 export class ErreurAchat extends Error {
-  constructor(message: string, public statut: number | null = null) {
+  statut: number | null;
+  constructor(message: string, statut: number | null = null) {
     super(message);
+    this.statut = statut;
   }
 }
 
@@ -128,6 +136,10 @@ export async function rangerLePlan(sessionId: string, origine: string) {
   const { data: plans, error: erreurPlans } = await service.from('plans').select('id, achat_id').eq('compte_id', compteId);
   if (erreurPlans) throw new Error(`plans : ${erreurPlans.message}`);
   let planId = plans.find((p) => p.achat_id === achat.id)?.id;
+  const vendu = Boolean(corps.questionnaire);
+  if (!planId && vendu) {
+    planId = await rangerPlanVendu({ corps, compteId, achatId: achat.id, payeLe: achat.paye_le, email, sessionId, origine, simule });
+  }
   if (!planId) {
     const donnees: Plan = await (await lire(corps.donnees_url)).json();
     // Une préparation vivante n'a plus de PDF (décision coach du 21/10/2026) : ni rangé, ni joint à l'e-mail.
@@ -208,10 +220,68 @@ export async function rangerLePlan(sessionId: string, origine: string) {
     planId,
     email,
     aInviter: Boolean(corps.parametres),
+    vendu,
     jeton: lien.properties.hashed_token,
     type: lien.properties.verification_type as EmailOtpType,
     sansCode: compteNeuf && Date.now() - Date.parse(achat.paye_le) < SANS_CODE_PENDANT_MS,
   };
+}
+
+// LE PLAN VENDU d'une session payée. Ses réponses vont avec l'achat (le dossier du moteur s'efface à 30 jours), jamais la
+// santé. Semaine 1 à plus de 7 jours (`donnees_url` null) : la page « Ton plan » vient du résumé, avec la date d'achat ; un
+// résumé indisponible ne bloque pas le rangement, la page le redemande. Un plan par achat, comme les autres.
+async function rangerPlanVendu(o: {
+  corps: { questionnaire: Record<string, unknown>; date_achat: string; ecrire_le: string; donnees_url: string | null;
+    acheteur?: { nolio_email?: string | null };
+    resume: { athlete: string; course: string; date_course: string; date_debut_plan: string; duree_mois: number; prix_eur: number; montant_paye_centimes: number | null } };
+  compteId: string; achatId: string; payeLe: string; email: string; sessionId: string; origine: string; simule: boolean;
+}): Promise<string> {
+  const { corps, compteId, sessionId, simule } = o;
+  const { resume } = corps;
+  const reponses = sansSante(corps.questionnaire);
+  const ecrit = corps.donnees_url
+    ? await (await lire(corps.donnees_url)).json() as { plan: Record<string, unknown>; version_moteur?: string } : null;
+  const tonPlan = ecrit ? ecrit.plan.ton_plan ?? null
+    : await resumeDuPlanVendu(reponses, corps.date_achat).then((r) => ('tonPlan' in r ? r.tonPlan : null)).catch((e) => {
+      console.error(`Page « Ton plan » de l'achat ${sessionId} :`, e instanceof Error ? e.message : e);
+      return null;
+    });
+  const donnees: DonneesVendu = {
+    athlete: { nom: resume.athlete },
+    course: { nom: resume.course, date: resume.date_course, date_debut_plan: resume.date_debut_plan },
+    vendu: {
+      duree_mois: resume.duree_mois, date_achat: corps.date_achat, ecrire_le: corps.ecrire_le, ton_plan: tonPlan,
+      plan: ecrit?.plan ?? null, version_moteur: ecrit?.version_moteur ?? null,
+    },
+  };
+  const service = clientService();
+  const { data: plan, error } = await service.from('plans').insert({
+    compte_id: compteId, achat_id: o.achatId, course_nom: resume.course, course_date: resume.date_course,
+    debut_plan: resume.date_debut_plan, schema: SCHEMA_VENDU, version_moteur: donnees.vendu.version_moteur, donnees, intake: reponses,
+    // Pour l'envoi dans Nolio : l'adresse de son compte s'il l'a donnée.
+    nolio_email: corps.acheteur?.nolio_email ?? null,
+  }).select('id').single();
+  if (error?.code === '23505') {
+    const { data: deja } = await service.from('plans').select('id').eq('achat_id', o.achatId).maybeSingle();
+    if (!deja) throw new Error('plans : plan de l’achat introuvable');
+    return deja.id;
+  }
+  if (error || !plan) throw new Error(`plans : ${error?.message}`);
+  try {
+    const parti = await envoyerConfirmationPlanVendu(o.email, donnees, `${o.origine}/app/plan`, {
+      montantCentimes: simule ? 0 : resume.montant_paye_centimes ?? Math.round(resume.prix_eur * 100), payeLe: o.payeLe, dureeMois: resume.duree_mois,
+    });
+    if (parti) await service.from('plans').update({ bienvenue_envoyee_le: new Date().toISOString() }).eq('id', plan.id);
+  } catch (e) {
+    console.error(`E-mail de confirmation de l'achat ${sessionId} :`, e);
+    if (!simule) {
+      await signalerIncidentAchat(`${sessionId}:bienvenue`, 'Plan CTS : une confirmation de commande n’est pas partie',
+        `L’e-mail de confirmation de commande d’un achat (session Stripe ${sessionId}, plan « ${resume.course} ») n’est pas parti. `
+        + 'Le site le renvoie chaque soir, 14 jours au plus ; sa préparation, elle, est rangée.')
+        .catch((x) => console.error(`Incident de l’e-mail ${sessionId} :`, x instanceof Error ? x.message : x));
+    }
+  }
+  return plan.id;
 }
 
 // LE RENVOI DE LA CONFIRMATION DE COMMANDE (J1, audits du 05/11/2026) : chaque jour, les plans achetés ces 14 derniers
@@ -233,6 +303,14 @@ export async function renvoyerLesConfirmations(): Promise<{ plan: string; quoi: 
       const { data: u } = await service.auth.admin.getUserById(String(p.compte_id));
       const email = u?.user?.email;
       if (!email) continue;
+      if ((p.donnees as Partial<DonneesVendu>).vendu) {
+        const parti = await envoyerConfirmationPlanVendu(email, p.donnees as DonneesVendu, `${site.url}/app/plan`,
+          { montantCentimes: achat.montant_centimes, payeLe: achat.paye_le, dureeMois: (p.donnees as DonneesVendu).vendu.duree_mois });
+        if (!parti) continue;
+        await service.from('plans').update({ bienvenue_envoyee_le: new Date().toISOString() }).eq('id', p.id);
+        comptes.push({ plan: String(p.id), quoi: 'confirmation de commande renvoyée' });
+        continue;
+      }
       const jourAchat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(achat.paye_le));
       const dejaDansLEquipe = p.parametres
         ? Boolean(await planActifDansLEquipe(String(p.compte_id), String(p.id)).catch(() => null)) : false;
