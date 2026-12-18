@@ -10,7 +10,7 @@ import { demonstrationOuverte } from './demonstrationPorte';
 
 // La démonstration (développement seulement) sans moteur lancé : les prix du moteur (api.py, PRIX_EUR), recopiés pour
 // que la page se lise ; jamais en production.
-const PRIX_DE_DEMONSTRATION = { 3: 39, 4: 49, 6: 59 };
+const PRIX_DE_DEMONSTRATION = { 3: 59, 4: 79, 6: 99 };
 
 export async function prixLePlusBas(): Promise<number | null> {
   try {

@@ -30,14 +30,10 @@ const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLi
 
 const ATOUTS: { texte: string; icone: React.ReactNode }[] = [
   { texte: 'Il part de ce que tu cours vraiment, et monte d’un cran à la fois.', icone: <path d="M4 20h4v-4h4v-4h4V8h4" {...trait} /> },
-  { texte: 'Il est écrit en entier dès l’achat, de ta première séance au jour de ta course.', icone: <><path d="M20 12a8 8 0 1 1-3-6.2" {...trait} /><path d="M20 4v5h-5" {...trait} /></> },
+  { texte: 'Il est écrit en entier, de ta première séance au jour de ta course.', icone: <><path d="M20 12a8 8 0 1 1-3-6.2" {...trait} /><path d="M20 4v5h-5" {...trait} /></> },
   { texte: 'Construit sur ta course et sur tes zones.', icone: <path d="M3 20 9 9l4 6 3-4 5 9z" {...trait} /> },
   { texte: 'Tes séances dans Nolio, jusqu’à ta montre ; ta préparation dans l’app.', icone: <><rect x="7" y="6" width="10" height="12" rx="3" {...trait} /><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2.5l1.5 1" {...trait} /></> },
 ];
-
-// Le prix de lancement court jusqu'au 28/02/2027 (CLAUDE.md) : la phrase ne se dit plus après.
-const FIN_LANCEMENT = '2027-02-28';
-const jourParis = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
 export default async function AllerPlusLoin() {
   const acces = await pageGratuite();
@@ -58,10 +54,7 @@ export default async function AllerPlusLoin() {
         {/* Le plan, en tête et en grand. */}
         {ouvert && (
         <section className="bg-indigo text-white rounded-carte p-5 space-y-4 ring-2 ring-menthe">
-          <div className="flex items-center justify-between gap-2">
-            <Surtitre ton="clair">Le plan adaptatif</Surtitre>
-            <span className="text-t-sur font-bold text-indigo bg-white rounded-full px-2.5 py-1">30 places fondatrices</span>
-          </div>
+          <Surtitre ton="clair">Le plan</Surtitre>
           <h2 className="text-t-bande leading-tight font-extrabold">Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type.</h2>
           <ul className="space-y-3">
             {ATOUTS.map((a) => (
@@ -84,7 +77,7 @@ export default async function AllerPlusLoin() {
                 ))}
               </div>
               <p className="text-xs leading-relaxed text-sur-indigo-discret">
-                Paiement unique.{jourParis() <= FIN_LANCEMENT ? ' Prix de lancement jusqu’au 28 février 2027.' : ''} La formule qui colle à ta date est proposée d’office.
+                Paiement unique. La formule qui colle à ta date est proposée d’office.
               </p>
             </>
           )}
