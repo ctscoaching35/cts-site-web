@@ -4,11 +4,11 @@
  * (QuestionnairePlan.tsx) l'affiche avec `plan` rendu par lib/planVendu.ts. Aucun texte n'invite à échanger
  * avec le coach.
  */
+import clsx from 'clsx';
+import { Bouton } from '@/components/app/habillage/Briques';
+import h from '@/components/app/habillage/habillage.module.css';
 import TonPlan from '@/components/plan/TonPlan';
 import type { VueTonPlan } from '@/lib/tonPlan';
-
-const boutonCls = 'inline-flex items-center justify-center min-h-12 px-6 rounded-xl bg-teal text-white text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed';
-const boutonSecondaireCls = 'inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-indigo/20 text-indigo text-sm font-bold';
 
 export default function ApercuTonPlan({ plan, formule, prixEur, essaiSansPaiement = false, envoi = false, avis = '', accords = null, bloque = false, onPayer, onRetour, children = null }: {
   plan: VueTonPlan; formule: string; prixEur: number; essaiSansPaiement?: boolean; envoi?: boolean; avis?: string;
@@ -20,20 +20,23 @@ export default function ApercuTonPlan({ plan, formule, prixEur, essaiSansPaiemen
     <div data-apercu>
       <TonPlan plan={plan}>
         {avis && (
-          <p role="status" className="bg-sand rounded-r-xl border-l-4 border-teal px-4 py-3 text-[0.8125rem] text-indigo leading-relaxed">{avis}</p>
+          <p role="status" className="rounded-bloc bg-sauge px-4 py-3 text-t-detail font-semibold text-indigo leading-relaxed">{avis}</p>
         )}
         {accords}
-        <section className="bg-indigo text-white rounded-[18px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        {/* La bande indigo de la trame (courbes de niveau) : la formule, le prix, et le bouton clair, celui qui va sur l'indigo. */}
+        <section className={clsx(h.bande, h.contours, 'sm:!flex-row sm:flex-wrap sm:items-center sm:justify-between sm:!p-6')}>
+          <span className={clsx(h.eyebrow, 'sm:basis-full')}>{formule}</span>
           <div>
-            <div className="eyebrow text-teal-light mb-2">{formule}</div>
-            <div className="text-4xl font-black">{prixEur} €</div>
-            <div className="mt-1 text-xs text-white/70">Prix final, TVA non applicable (art. 293 B du CGI)</div>
+            <div className="text-t-accueil font-extrabold leading-none tracking-tight tabular-nums">{prixEur} €</div>
+            <div className="mt-2 text-t-note text-sur-indigo-discret">Prix final, TVA non applicable (art. 293 B du CGI)</div>
           </div>
-          <button type="button" onClick={onPayer} disabled={envoi || bloque} className={boutonCls}>
-            {envoi ? 'Vérification…' : essaiSansPaiement ? 'Générer mon plan (test, sans paiement) →' : `Payer ${prixEur} € →`}
-          </button>
+          <div className="w-full sm:w-auto sm:min-w-[280px]">
+            <Bouton ton="clair" onClick={onPayer} disabled={envoi || bloque}>
+              {envoi ? 'Vérification…' : essaiSansPaiement ? 'Générer mon plan (test, sans paiement) →' : `Payer ${prixEur} € →`}
+            </Bouton>
+          </div>
         </section>
-        <button type="button" onClick={onRetour} disabled={envoi} className={boutonSecondaireCls}>← Revenir au récapitulatif</button>
+        <div className="sm:self-start sm:min-w-[280px]"><Bouton ton="contour" onClick={onRetour} disabled={envoi}>← Revenir au récapitulatif</Bouton></div>
         {children}
       </TonPlan>
     </div>
