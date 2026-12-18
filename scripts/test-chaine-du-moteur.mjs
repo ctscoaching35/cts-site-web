@@ -33,6 +33,9 @@ ${fonctions('passagesV9', { passageDuLundiV9: [{ plan: 'b', quoi: 'v1' }], quest
   '/lib/app/relance.ts': fonctions('relance', { envoyerRelancesDues: 0 }),
   '/lib/app/rangement.ts': fonctions('rangement', { effacerLesAchatsEchus: [], renvoyerLesConfirmations: [] }),
   '/lib/app/supabase.ts': 'export const supabaseConfigure = () => true;',
+  '/lib/app/planVenduPassage.ts': fonctions('planVenduPassage', { ecrireLesPlansVendus: [] }),
+  '/lib/app/planVenduRappels.ts': fonctions('planVenduRappels', { envoyerLesRappelsVendus: [] }),
+  '/lib/app/planVenduEnvoi.ts': fonctions('planVenduEnvoi', { envoyerLesPlansVendus: [] }),
   '/lib/content.ts': "export const site = { url: 'https://exemple.test' };",
   '/lib/app/moteurEnLigne.ts': 'export const moteurEstV9 = async () => globalThis.__v9;',
 };
@@ -101,6 +104,8 @@ test('le passage quotidien : sous la 8.x, les saisons de fond et les dimanches d
   for (const nom of ['relance.envoyerRelancesDues', 'ecriture.passageQuotidienLeger', 'fond.saisonsDuJour', 'dimanchesCoaches.programmerLesDimanches', 'ecriture.retirerLaTrameAuDela', 'ecriture.passageQuotidienLong'])
     assert.ok(avant.appels.includes(nom), nom);
   assert.deepEqual(avant.brut.find(([n]) => n === 'dimanchesCoaches.programmerLesDimanches'), ['dimanchesCoaches.programmerLesDimanches', undefined], 'sous la 8.x, appelé comme avant : sans argument');
+  for (const nom of ['planVenduPassage.ecrireLesPlansVendus', 'planVenduRappels.envoyerLesRappelsVendus', 'planVenduEnvoi.envoyerLesPlansVendus'])
+    assert.ok(avant.appels.includes(nom), `les plans achetés, au passage du soir : ${nom}`);
   assert.equal(avant.options, null, 'sous la 8.x, aucune option : le questionnaire du samedi et le Hooper, comme avant');
   const v1 = await appeler('relance/envoyer', { v9: true });
   assert.ok(!v1.appels.includes('fond.saisonsDuJour'));

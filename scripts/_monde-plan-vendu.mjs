@@ -46,6 +46,7 @@ function requete(nom) {
 const auth = {
   admin: {
     createUser: async () => ({ error: null }),
+    getUserById: async () => ({ data: { user: { email: 'camille@exemple.fr' } } }),
     generateLink: async () => ({ data: { user: { id: 'compte-1' }, properties: { hashed_token: 'jeton', verification_type: 'magiclink' } }, error: null }),
   },
   getClaims: async () => ({ data: monde().session ? { claims: { sub: monde().session } } : null }),

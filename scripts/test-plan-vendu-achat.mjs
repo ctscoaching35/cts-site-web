@@ -160,7 +160,8 @@ test('la confirmation de commande : la commande, la date d’écriture, les CGV 
 test('les écrans : la page « Ton plan » de l’acheteur, le passage de la nuit, la simulation du coach', () => {
   const lire = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
   assert.match(lire('app/app/plan/page.tsx'), /if \(achete\) return <PlanAchete plan=\{achete\} \/>/);
-  assert.match(lire('app/api/plans/actualiser/route.ts'), /await ecrireLesPlansVendus\(\)/);
+  assert.match(lire('app/api/plans/actualiser/route.ts'), /ecrireLesPlansVendus\(undefined, \{ soir: false \}\)/);
+  assert.match(lire('app/api/relance/envoyer/route.ts'), /await ecrireLesPlansVendus\(\)/);
   assert.match(lire('components/plan/QuestionnairePlan.tsx'), /fetch\(simuler \? '\/plan\/simuler'/);
   assert.match(lire('app/plan/page.tsx'), /simulation=\{simulation\}/);
   assert.match(lire('lib/app/actionsAchat.ts'), /vendu \? '\/app\/plan' : '\/app'/);

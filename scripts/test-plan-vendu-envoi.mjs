@@ -195,3 +195,19 @@ test('les branchements : invitation de l’acheteur, adhésion, nuit, tests de l
   const invit = e.slice(e.indexOf('export async function inviterAcheteur'), e.indexOf('export async function reinviter'));
   assert.doesNotMatch(invit, /demarrerObjectif/);
 });
+
+test('arrêtée pendant ou avant l’envoi : plus rien ne part', async () => {
+  const arret = () => ({ donnees: { athlete: { nom: 'Camille' }, course: {}, vendu: { plan: PLAN, arretee_le: '2027-02-12T10:00:00Z' } } });
+  let m = monde(arret());
+  assert.equal((await envoyer()).quoi, 'préparation arrêtée');
+  assert.equal(m.appels.length, 0);
+  // Arrêtée après la première séance posée : la suivante ne part pas, et la marque n'est pas effacée.
+  m = monde();
+  m.pannes.push({ si: (methode, route) => {
+    if (methode === 'POST' && route === 'planned/trainings/') m.tables.plans[0].donnees.vendu.arretee_le = 'maintenant';
+    return false;
+  }, toujours: true });
+  assert.equal((await envoyer()).quoi, 'préparation arrêtée');
+  assert.equal(m.nolio['planned/trainings/'].length, 1);
+  assert.equal(m.tables.plans[0].donnees.vendu.arretee_le, 'maintenant');
+});

@@ -32,6 +32,8 @@ function requete(nom) {
   };
   const q = {
     select: () => q, eq: (c, x) => { filtres.push((l) => l[c] === x); return q; }, gte: (c, x) => { filtres.push((l) => l[c] >= x); return q; },
+    in: (c, x) => { filtres.push((l) => x.includes(l[c])); return q; }, neq: (c, x) => { filtres.push((l) => l[c] !== x); return q; },
+    limit: () => q,
     insert: (x) => { action = 'insert'; v = x; return q; }, upsert: (x) => { action = 'upsert'; v = x; return q; },
     update: (x) => { action = 'update'; v = x; return q; }, delete: () => { action = 'delete'; return q; },
     maybeSingle: () => { une = true; return q; }, then: (ok, ko) => Promise.resolve(jouer()).then(ok, ko),
