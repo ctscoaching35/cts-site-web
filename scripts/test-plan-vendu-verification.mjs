@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AVANT LE DÉBUT ET APRÈS UN REMBOURSEMENT (lot 3c : 442, 443, 444, 445) : la fenêtre J−7 à J−3, les réponses revérifiées
+ * AVANT LE DÉBUT ET APRÈS UN REMBOURSEMENT (lot 3c : 442, 443, 444, 445) : les réponses modifiables de l'achat à J−3, revérifiées
  * (course, chrono et formule verrouillés), les e-mails J−7, J−4, J−1, l'écriture du vendredi soir, et une préparation
  * arrêtée qui ne s'écrit ni ne part plus. Un acheteur inventé, le moteur, Brevo et la base en faux, sans réseau.
  *
@@ -64,9 +64,12 @@ function reseau(refus = null) {
 }
 const mails = (appels) => appels.filter((a) => a.hote === 'api.brevo.com').map((a) => a.corps);
 
-test('la fenêtre : de J−7 à J−3, pour un plan qui s’écrit après l’achat, ni écrit ni arrêté', () => {
-  for (const [jour, ouvert] of [['2027-02-28', false], ['2027-03-01', true], ['2027-03-05', true], ['2027-03-06', false]])
+test('la fenêtre : de l’achat à J−3, pour un plan qui s’écrit après l’achat, ni écrit ni arrêté ; on le demande à J−7', () => {
+  for (const [jour, ouvert, demande] of [['2026-12-18', true, false], ['2027-02-28', true, false], ['2027-03-01', true, true],
+    ['2027-03-05', true, true], ['2027-03-06', false, false]]) {
     assert.equal(D.verificationOuverte(donnees(), jour), ouvert, jour);
+    assert.equal(D.tempsDeVerifier(donnees(), jour), demande, jour);
+  }
   assert.equal(D.verificationOuverte(donnees({ plan: {} }), '2027-03-02'), false);
   assert.equal(D.verificationOuverte(donnees({ arretee_le: 'x' }), '2027-03-02'), false);
   assert.equal(D.verificationOuverte(donnees({ date_achat: '2027-03-02', ecrire_le: '2027-03-02' }), '2027-03-02'), false);
@@ -75,7 +78,7 @@ test('la fenêtre : de J−7 à J−3, pour un plan qui s’écrit après l’ac
 test('le questionnaire pré-rempli redit les réponses de l’achat, à l’identique', () => {
   const e = Q.etatDesReponses(REPONSES);
   assert.deepEqual(Q.questionnaireDuMoteur(e), { ...REPONSES, temps_cible: '4h30' });
-  for (const n of Q.ECRANS_REVUS) assert.equal(Q.blocage(n, e, '2027-03-01'), null, String(n));
+  for (const jour of ['2026-12-18', '2027-03-01']) for (const n of Q.ECRANS_REVUS) assert.equal(Q.blocage(n, e, jour), null, `${n} ${jour}`);
 });
 
 test('valider : course, chrono et formule verrouillés, le moteur à la date d’écriture, rien de la santé', async () => {
@@ -100,10 +103,25 @@ test('un refus du moteur ou la fenêtre fermée : rien n’est gardé ; « rien 
   assert.deepEqual(plan(m).donnees.vendu.reponses_validees, REPONSES);
 });
 
+test('dès l’achat : les refus du moteur sont tous dits et rien n’est gardé ; une modification acceptée vaut validation', async () => {
+  const m = monde();
+  let appels = reseau();
+  globalThis.fetch = async () => new Response(JSON.stringify({ refus: [{ message: 'Trop de séances.' }, { message: 'Jour non coché.' }] }), { status: 422 });
+  assert.deepEqual(await V.validerReponsesVendues(vu(m), { freq_hebdo: 9, jour_sl: 'lundi' }, '2026-12-18'), { ok: false, message: 'Trop de séances. Jour non coché.' });
+  assert.equal(plan(m).donnees.vendu.reponses_validees, undefined);
+  assert.equal(plan(m).donnees.vendu.ton_plan, null);
+  appels = reseau();
+  assert.deepEqual(await V.validerReponsesVendues(vu(m), { jour_sl: 'jeudi' }, '2026-12-18'), { ok: true });
+  assert.equal(appels[0].route, '/v1/plan-vendu/resume');
+  appels = reseau();
+  for (const jour of ['2027-03-01', '2027-03-04']) await R.envoyerLesRappelsVendus(jour);
+  assert.equal(appels.length, 0);
+});
+
 test('les e-mails : J−7, J−4 seulement sans validation, J−1 ; une fois chacun', async () => {
   const m = monde();
   let appels = reseau();
-  for (const jour of ['2027-02-28', '2027-03-01', '2027-03-01', '2027-03-02', '2027-03-04', '2027-03-04']) await R.envoyerLesRappelsVendus(jour);
+  for (const jour of ['2026-12-19', '2027-02-28', '2027-03-01', '2027-03-01', '2027-03-02', '2027-03-04', '2027-03-04']) await R.envoyerLesRappelsVendus(jour);
   assert.deepEqual(mails(appels).map((x) => x.subject), ['Vérifie tes réponses avant que ton plan s’écrive', 'Tes réponses : à vérifier avant le vendredi 5 mars']);
   assert.match(mails(appels)[0].textContent, /\/app\/plan\/verifier/);
   plan(m).donnees.vendu.plan = { semaines: [] };
