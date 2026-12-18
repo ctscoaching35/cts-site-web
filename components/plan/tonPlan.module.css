@@ -98,6 +98,9 @@
 /* ---------- Vivre ton plan, les mots du plan ---------- */
 .regles { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: regle; }
 .regles li { min-width: 0; }
+/* « Douleur ou maladie » : l'encadré ambre de la trame (686). */
+.regles .ambre { background: var(--ambre-fond); }
+.regles .ambre h4, .regles .ambre p { color: var(--ambre-texte); }
 .mots { display: flex; flex-direction: column; margin: 0; }
 .mots div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--sauge); }
 .mots div:first-child { border-top: 0; padding-top: 0; }

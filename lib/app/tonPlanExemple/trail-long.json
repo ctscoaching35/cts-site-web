@@ -1,0 +1,668 @@
+{
+ "resume": {
+  "chiffres": {
+   "depart": "4 h 37",
+   "depart_min": 277,
+   "plus_grosse_semaine": "9 h 09",
+   "plus_grosse_semaine_min": 549,
+   "sl_depart": "1 h 30",
+   "sl_depart_min": 90,
+   "sl_plus_longue": "3 h 25",
+   "sl_plus_longue_min": 205
+  },
+  "course": "Trail fictif",
+  "duree_semaines": 24,
+  "etapes": [
+   {
+    "au": "2027-03-07",
+    "cle": "fondations",
+    "du": "2027-02-08",
+    "ligne": "la base, sans brusquer",
+    "nom": "Fondations",
+    "semaines": [
+     1,
+     4
+    ]
+   },
+   {
+    "au": "2027-05-02",
+    "cle": "developpement",
+    "du": "2027-03-08",
+    "ligne": "monter ton plafond",
+    "nom": "Développement",
+    "semaines": [
+     5,
+     12
+    ]
+   },
+   {
+    "au": "2027-07-11",
+    "cle": "specifique",
+    "du": "2027-05-03",
+    "ligne": "l'allure et le terrain de ta course",
+    "nom": "Spécifique",
+    "semaines": [
+     13,
+     22
+    ]
+   },
+   {
+    "au": "2027-07-25",
+    "cle": "affutage",
+    "du": "2027-07-12",
+    "ligne": "arriver frais",
+    "nom": "Affûtage",
+    "semaines": [
+     23,
+     24
+    ]
+   }
+  ],
+  "fait_pour_toi": {
+   "cote_min": 30.0,
+   "jour_sl": "samedi",
+   "jours": [
+    "mardi",
+    "mercredi",
+    "jeudi",
+    "samedi",
+    "dimanche"
+   ],
+   "tapis": "oui"
+  },
+  "il_recoit": {
+   "renfos": 23,
+   "seances": 118
+  },
+  "seances_par_semaine": 5,
+  "semaine_d_entree": 1,
+  "ton_plan": {
+   "a_trancher": [],
+   "cartes": {
+    "renfos": 23,
+    "seances": 118,
+    "semaines": 24
+   },
+   "chiffres": {
+    "depart": "4 h 37",
+    "depart_min": 277,
+    "plus_grosse_semaine": "9 h 09",
+    "plus_grosse_semaine_min": 549,
+    "sl_depart": "1 h 30",
+    "sl_depart_min": 90,
+    "sl_plus_longue": "3 h 25",
+    "sl_plus_longue_min": 205
+   },
+   "course": {
+    "date": "2027-07-25",
+    "distance_km": 65.0,
+    "dplus_m": 3200.0,
+    "format": "TL",
+    "nom": "Trail fictif",
+    "temps_cible_h": 10.0
+   },
+   "fait_pour_toi": {
+    "cote_min": 30.0,
+    "jour_sl": "samedi",
+    "jours": [
+     "mardi",
+     "mercredi",
+     "jeudi",
+     "samedi",
+     "dimanche"
+    ],
+    "tapis": "oui"
+   },
+   "frise": {
+    "etapes": [
+     {
+      "allegees": [
+       {
+        "semaine": 4,
+        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes."
+       }
+      ],
+      "au": "2027-03-07",
+      "cle": "fondations",
+      "du": "2027-02-08",
+      "nom": "Fondations",
+      "semaines": [
+       1,
+       4
+      ],
+      "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+     },
+     {
+      "allegees": [
+       {
+        "semaine": 8,
+        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 2 et le Seuil 1."
+       },
+       {
+        "semaine": 12,
+        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+       }
+      ],
+      "au": "2027-05-02",
+      "cle": "developpement",
+      "du": "2027-03-08",
+      "nom": "Développement",
+      "semaines": [
+       5,
+       12
+      ],
+      "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+     },
+     {
+      "allegees": [
+       {
+        "semaine": 16,
+        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+       },
+       {
+        "semaine": 20,
+        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+       }
+      ],
+      "au": "2027-07-11",
+      "cle": "specifique",
+      "du": "2027-05-03",
+      "nom": "Spécifique",
+      "semaines": [
+       13,
+       22
+      ],
+      "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+     },
+     {
+      "allegees": [],
+      "au": "2027-07-25",
+      "cle": "affutage",
+      "du": "2027-07-12",
+      "nom": "Affûtage",
+      "semaines": [
+       23,
+       24
+      ],
+      "texte": "Arriver frais : le volume baisse, tu gardes le Seuil 1, plus court."
+     }
+    ],
+    "semaines": [
+     {
+      "bandeau": {
+       "nom": "Fondations",
+       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+      },
+      "bloc": "fondations",
+      "lundi": "2027-02-08",
+      "numero": 1,
+      "sl_min": 90,
+      "tests": [],
+      "type": "charge",
+      "volume": "4 h 37",
+      "volume_min": 277
+     },
+     {
+      "bandeau": {
+       "nom": "Fondations",
+       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+      },
+      "bloc": "fondations",
+      "lundi": "2027-02-15",
+      "numero": 2,
+      "sl_min": 95,
+      "tests": [],
+      "type": "charge",
+      "volume": "5 h 06",
+      "volume_min": 306
+     },
+     {
+      "bandeau": {
+       "nom": "Fondations",
+       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+      },
+      "bloc": "fondations",
+      "lundi": "2027-02-22",
+      "numero": 3,
+      "sl_min": 105,
+      "tests": [],
+      "type": "charge",
+      "volume": "5 h 07",
+      "volume_min": 307
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine allégée",
+       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes."
+      },
+      "bloc": "fondations",
+      "lundi": "2027-03-01",
+      "numero": 4,
+      "sl_min": 70,
+      "tests": [
+       {
+        "date": "2027-03-02",
+        "forme": "parole",
+        "jour": "mardi",
+        "page": "Tes tests",
+        "titre": "Le test de la parole"
+       },
+       {
+        "date": "2027-03-04",
+        "forme": "vitesse critique",
+        "jour": "jeudi",
+        "page": "Tes tests",
+        "titre": "Le test de vitesse critique"
+       }
+      ],
+      "type": "allegee",
+      "volume": "4 h 04",
+      "volume_min": 244
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-03-08",
+      "numero": 5,
+      "sl_min": 95,
+      "tests": [
+       {
+        "date": "2027-03-11",
+        "forme": "FC au seuil 2",
+        "jour": "jeudi",
+        "page": "Tes tests",
+        "titre": "Le test de FC au seuil 2"
+       }
+      ],
+      "type": "charge",
+      "volume": "4 h 57",
+      "volume_min": 297
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-03-15",
+      "numero": 6,
+      "sl_min": 110,
+      "tests": [],
+      "type": "charge",
+      "volume": "5 h 13",
+      "volume_min": 313
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-03-22",
+      "numero": 7,
+      "sl_min": 120,
+      "tests": [],
+      "type": "charge",
+      "volume": "5 h 34",
+      "volume_min": 334
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine allégée",
+       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-03-29",
+      "numero": 8,
+      "sl_min": 75,
+      "tests": [],
+      "type": "allegee",
+      "volume": "4 h 08",
+      "volume_min": 248
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-04-05",
+      "numero": 9,
+      "sl_min": 105,
+      "tests": [],
+      "type": "charge",
+      "volume": "5 h 25",
+      "volume_min": 325
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-04-12",
+      "numero": 10,
+      "sl_min": 125,
+      "tests": [],
+      "type": "charge",
+      "volume": "6 h 11",
+      "volume_min": 371
+     },
+     {
+      "bandeau": {
+       "nom": "Développement",
+       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Seuil 1."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-04-19",
+      "numero": 11,
+      "sl_min": 135,
+      "tests": [],
+      "type": "charge",
+      "volume": "6 h 20",
+      "volume_min": 380
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine allégée",
+       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+      },
+      "bloc": "developpement",
+      "lundi": "2027-04-26",
+      "numero": 12,
+      "sl_min": 80,
+      "tests": [],
+      "type": "allegee",
+      "volume": "4 h 25",
+      "volume_min": 265
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-05-03",
+      "numero": 13,
+      "sl_min": 125,
+      "tests": [],
+      "type": "charge",
+      "volume": "6 h 25",
+      "volume_min": 385
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-05-10",
+      "numero": 14,
+      "sl_min": 145,
+      "tests": [],
+      "type": "charge",
+      "volume": "7 h 23",
+      "volume_min": 443
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-05-17",
+      "numero": 15,
+      "sl_min": 160,
+      "tests": [],
+      "type": "charge",
+      "volume": "7 h 14",
+      "volume_min": 434
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine allégée",
+       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-05-24",
+      "numero": 16,
+      "sl_min": 95,
+      "tests": [],
+      "type": "allegee",
+      "volume": "4 h 56",
+      "volume_min": 296
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-05-31",
+      "numero": 17,
+      "sl_min": 140,
+      "tests": [],
+      "type": "charge",
+      "volume": "7 h 32",
+      "volume_min": 452
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-06-07",
+      "numero": 18,
+      "sl_min": 170,
+      "tests": [],
+      "type": "charge",
+      "volume": "7 h 39",
+      "volume_min": 459
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-06-14",
+      "numero": 19,
+      "sl_min": 185,
+      "tests": [],
+      "type": "charge",
+      "volume": "8 h 31",
+      "volume_min": 511
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine allégée",
+       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 1 et le Seuil 2."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-06-21",
+      "numero": 20,
+      "sl_min": 110,
+      "tests": [],
+      "type": "allegee",
+      "volume": "5 h 17",
+      "volume_min": 317
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-06-28",
+      "numero": 21,
+      "sl_min": 165,
+      "tests": [],
+      "type": "charge",
+      "volume": "8 h 02",
+      "volume_min": 482
+     },
+     {
+      "bandeau": {
+       "nom": "Spécifique",
+       "texte": "L'allure et le terrain de ta course. Tu développes le Seuil 1."
+      },
+      "bloc": "specifique",
+      "lundi": "2027-07-05",
+      "numero": 22,
+      "sl_min": 205,
+      "tests": [],
+      "type": "charge",
+      "volume": "9 h 09",
+      "volume_min": 549
+     },
+     {
+      "bandeau": {
+       "nom": "Affûtage",
+       "texte": "Arriver frais : le volume baisse, tu gardes le Seuil 1, plus court."
+      },
+      "bloc": "affutage",
+      "lundi": "2027-07-12",
+      "numero": 23,
+      "sl_min": 100,
+      "tests": [],
+      "type": "affutage",
+      "volume": "5 h 03",
+      "volume_min": 303
+     },
+     {
+      "bandeau": {
+       "nom": "Semaine de course",
+       "texte": "Arriver frais : le volume baisse, tu gardes le Seuil 1, plus court."
+      },
+      "bloc": "affutage",
+      "lundi": "2027-07-19",
+      "numero": 24,
+      "sl_min": 0,
+      "tests": [],
+      "type": "course",
+      "volume": "1 h 46",
+      "volume_min": 106
+     }
+    ]
+   },
+   "mots": [
+    {
+     "definition": "endurance fondamentale, RPE 3 : tu tiens une conversation sans gêne.",
+     "mot": "EF"
+    },
+    {
+     "definition": "sortie longue, la plus longue de ta semaine, en endurance.",
+     "mot": "SL"
+    },
+    {
+     "definition": "RPE 4-5 : un effort soutenu mais confortable, tu tiens une phrase courte.",
+     "mot": "Seuil 1"
+    },
+    {
+     "definition": "RPE 7 : un effort dur, quelques mots seulement, difficilement.",
+     "mot": "Seuil 2"
+    },
+    {
+     "definition": "des montées et des descentes répétées sur une même pente, pour habituer tes jambes au relief.",
+     "mot": "Navettes"
+    },
+    {
+     "definition": "descendre vite mais en contrôle, à petits pas rapides, sans freiner, pour habituer tes cuisses aux longues descentes.",
+     "mot": "Descente engagée"
+    },
+    {
+     "definition": "en bas d'une descente, garder l'élan quelques secondes au lieu de ralentir.",
+     "mot": "Relance"
+    },
+    {
+     "definition": "du renforcement musculaire, à faire chez toi.",
+     "mot": "Renfo"
+    },
+    {
+     "definition": "ton effort ressenti, de 0 à 10 : note ton souffle, pas la douleur des jambes.",
+     "mot": "RPE"
+    },
+    {
+     "definition": "la vitesse qui règle tes allures sur le plat ; tes séances la donnent en %. Elle se mesure par le test de vitesse critique ; tant que tu ne l'as pas, suis le RPE.",
+     "mot": "Vitesse critique (VC)"
+    },
+    {
+     "definition": "une semaine où le volume baisse, pour que ton corps intègre le travail des semaines précédentes.",
+     "mot": "Semaine allégée"
+    },
+    {
+     "definition": "de courtes accélérations en fin d'endurance, en trottinant entre chacune : progressives et relâchées à plat, très vives en côte.",
+     "mot": "Strides"
+    },
+    {
+     "definition": "le bouton de ta montre qui passe à l'étape suivante ; appuie dessus quand la séance te le dit.",
+     "mot": "Tour (lap)"
+    },
+    {
+     "definition": "marcher d'un pas actif dans les montées, buste droit, pas courts, avec tes bâtons si ta course les autorise ; tu cours le plat et les descentes.",
+     "mot": "Rando-course"
+    },
+    {
+     "definition": "la séance de la veille de ta course : un court footing facile et quelques strides, pour réveiller tes jambes sans les fatiguer.",
+     "mot": "Activation"
+    }
+   ],
+   "plan": {
+    "debut": "2027-02-08",
+    "duree_semaines": 24,
+    "formule_mois": 6,
+    "seances_par_semaine": 5,
+    "semaine_d_entree": 1
+   },
+   "rendez_vous": [
+    {
+     "date": "2027-03-02",
+     "forme": "parole",
+     "genre": "test",
+     "jour": "mardi",
+     "page": "Tes tests",
+     "semaine": 4,
+     "titre": "Le test de la parole"
+    },
+    {
+     "date": "2027-03-04",
+     "forme": "vitesse critique",
+     "genre": "test",
+     "jour": "jeudi",
+     "page": "Tes tests",
+     "semaine": 4,
+     "titre": "Le test de vitesse critique"
+    },
+    {
+     "date": "2027-03-11",
+     "forme": "FC au seuil 2",
+     "genre": "test",
+     "jour": "jeudi",
+     "page": "Tes tests",
+     "semaine": 5,
+     "titre": "Le test de FC au seuil 2"
+    },
+    {
+     "date": "2027-07-19",
+     "genre": "fiche",
+     "page": "Ta fiche de course",
+     "semaine": 24,
+     "semaine_du_lundi": true,
+     "texte": "Prépare ta fiche de course dans ton app : ton effort sur le plat, en côte et en descente, et ta nutrition.",
+     "titre": "Ta fiche de course"
+    },
+    {
+     "date": "2027-07-25",
+     "genre": "course",
+     "semaine": 24,
+     "titre": "Ta course"
+    }
+   ]
+  }
+ },
+ "version_moteur": "10.0"
+}

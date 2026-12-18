@@ -1,32 +1,31 @@
 /**
  * LA PAGE « TON PLAN » (maquette, décision 679 du coach, 17/12/2026) : la vue d'ensemble d'un plan de trail, avant l'achat (à la place
- * de l'aperçu, components/plan/ApercuPlan.tsx) et dans l'app (onglet « Mon plan », la semaine en cours placée). Six parties : la course
+ * de l'aperçu, components/plan/ApercuTonPlan.tsx) et dans l'app (onglet « Mon plan », la semaine en cours placée). Six parties : la course
  * et le plan en une ligne, la frise des étapes, trois chiffres, les rendez-vous, « Vivre ton plan », « Les mots du plan ».
  * Jamais une séance ni le détail d'une semaine : le plan détaillé vit dans Nolio. Aucun texte n'invite à échanger avec le coach.
- * Les textes viennent des données (lib/app/tonPlanFictif.ts pour la maquette) ; les briques et les jetons, de la trame
+ * Les données viennent du moteur (lib/tonPlan.ts) ; les briques et les jetons, de la trame
  * (docs/TRAME_VISUELLE.md). Sans état : sert au serveur comme au navigateur.
  */
 import clsx from 'clsx';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { BlocSauge, Carte, Reperes, TitreSection } from '@/components/app/habillage/Briques';
-import type { MotDeLaSemaine } from '@/lib/app/motsDeLaSemaine';
-import type { PlanFictif } from '@/lib/app/tonPlanFictif';
+import { VIVRE_TON_PLAN, type RendezVousDuPlan, type VueTonPlan } from '@/lib/tonPlan';
 import s from './tonPlan.module.css';
 import FriseDuPlan from './FriseDuPlan';
 import { jourDeLaSemaine, jourEtMois, lundiDe, moisCourt, plage } from './tonPlanDates';
 
 export type EtatTonPlan = { semaine: number } | null;
 
-export default function TonPlan({ plan, enCours = null, regles, mots, retour, children = null }: {
-  plan: PlanFictif;
+export default function TonPlan({ plan, enCours = null, retour = null, children = null }: {
+  plan: VueTonPlan;
   // Dans l'app : la semaine où il en est. Avant l'achat : null.
   enCours?: EtatTonPlan;
-  regles: { titre: string; texte: string }[]; mots: MotDeLaSemaine[];
-  retour: { href: string; libelle: string };
+  retour?: { href: string; libelle: string } | null;
   // Ce qui suit la page : avant l'achat, la formule, le prix et le paiement.
   children?: React.ReactNode;
 }) {
   const n = plan.semaines.length;
+  const { mots } = plan;
   const ici = enCours?.semaine ?? null;
   const lundiEnCours = ici ? lundiDe(plan.debut, ici) : null;
   const tests = plan.rendezVous.filter((r) => r.genre === 'test');
@@ -51,7 +50,7 @@ export default function TonPlan({ plan, enCours = null, regles, mots, retour, ch
           </Carte>
         )}
 
-        <Carte surtitre="Ta préparation" titre={`${plan.etapes.length === 4 ? 'Quatre' : plan.etapes.length} étapes jusqu’à ta course`}>
+        <Carte surtitre="Ta préparation" titre={`${['Une', 'Deux', 'Trois', 'Quatre'][plan.etapes.length - 1] ?? plan.etapes.length} étape${plan.etapes.length > 1 ? 's' : ''} jusqu’à ta course`}>
           <FriseDuPlan plan={plan} enCours={ici} />
           {plan.etapes.some((e) => e.texte) && (
             <ol className={s.etapes}>
@@ -68,7 +67,7 @@ export default function TonPlan({ plan, enCours = null, regles, mots, retour, ch
                       {e.texte && <p className={s.dit}>{e.texte}</p>}
                       {e.allegees.map((a) => (
                         <div key={a.semaine} className={s.allegeeBloc}>
-                          <div><b>Semaine {a.semaine}, allégée</b><span>{a.texte}</span></div>
+                          <div><b>Semaine {a.semaine}, allégée</b>{a.texte && <span>{a.texte}</span>}</div>
                         </div>
                       ))}
                     </div>
@@ -95,31 +94,27 @@ export default function TonPlan({ plan, enCours = null, regles, mots, retour, ch
             <TitreSection titre="Tes rendez-vous" />
             <Carte>
               <ol className={s.rdv}>
-                {tests.map((r) => <RendezVous key={r.date} r={r} passe={passe(r.date)} />)}
+                {tests.map((r) => <RendezVous key={`${r.date} ${r.titre}`} r={r} passe={passe(r.date)} />)}
                 {plan.noteTests && <li className={s.noteTests}>{plan.noteTests}</li>}
-                {suite.map((r) => <RendezVous key={r.date} r={r} passe={passe(r.date)} />)}
+                {suite.map((r) => <RendezVous key={`${r.date} ${r.titre}`} r={r} passe={passe(r.date)} />)}
               </ol>
             </Carte>
           </>
         )}
 
-        {regles.length > 0 && (
-          <>
-            <TitreSection titre="Vivre ton plan" />
-            <Carte>
-              <ol className={s.regles}>
-                {regles.map((r) => <li key={r.titre}><BlocSauge titre={r.titre}><p>{r.texte}</p></BlocSauge></li>)}
-              </ol>
-            </Carte>
-          </>
-        )}
+        <TitreSection titre="Vivre ton plan" />
+        <Carte>
+          <ol className={s.regles}>
+            {VIVRE_TON_PLAN.map((r) => <li key={r.titre}><BlocSauge titre={r.titre} className={r.attention ? s.ambre : undefined}><p>{r.texte}</p></BlocSauge></li>)}
+          </ol>
+        </Carte>
 
         {mots.length > 0 && (
           <>
             <TitreSection titre="Les mots du plan" />
             <Carte>
               <dl className={s.mots}>
-                {mots.map((m) => <div key={m.mot}><dt>{m.mot}</dt><dd>{m.sens}</dd></div>)}
+                {mots.map((m) => <div key={m.mot}><dt>{m.mot}</dt><dd>{m.definition}</dd></div>)}
               </dl>
             </Carte>
           </>
@@ -131,7 +126,7 @@ export default function TonPlan({ plan, enCours = null, regles, mots, retour, ch
   );
 }
 
-function RendezVous({ r, passe }: { r: PlanFictif['rendezVous'][number]; passe: boolean }) {
+function RendezVous({ r, passe }: { r: RendezVousDuPlan; passe: boolean }) {
   const [jour] = jourEtMois(r.date).split(' ');
   return (
     <li className={clsx(passe && s.passe)}>
