@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import ApercuTonPlan from './ApercuTonPlan';
+import ResumeReponses from './ResumeReponses';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { BlocSauge, Bouton, Carte, Champ } from '@/components/app/habillage/Briques';
 import habillage from '@/components/app/habillage/habillage.module.css';
@@ -88,7 +89,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   lienCoaching: string;
   // Le coach connecté : il peut simuler l'achat, sans paiement (/plan/simuler).
   simulation?: boolean;
-  // La revérification d'avant le début (444) : ses réponses pré-remplies, les écrans 5 à 8 seuls, puis la validation.
+  // Ses réponses modifiées après l'achat (444) : pré-remplies, les écrans 5 à 8 seuls, puis la validation.
   verification?: { planId: string; reponses: Record<string, unknown>; ecrireLe: string } | null;
 }) {
   const router = useRouter();
@@ -328,7 +329,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
         </Coche>
         <p className="text-t-detail text-gris leading-relaxed">
-          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> La semaine d’avant, on te demandera de vérifier tes réponses : il s’écrit le vendredi, d’après elles. </>}
+          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Tu peux changer tes réponses d’entraînement jusqu’au vendredi {Q.dateFr(debut.debut - 3 * 86_400_000)} au soir : il s’écrit alors, d’après elles. </>}
           <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
           arrivent dans Nolio : il te faut un compte Nolio, gratuit, créé par l’invitation si tu n’en as pas.
         </p>
@@ -378,10 +379,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   if (verification && etape === 0) {
     contenu = (
       <BlocSauge>
-        <p className="text-t-texte text-indigo leading-relaxed">
-          <b>{e.courseNom}</b> · {e.km} km · {e.dplus} m D+ · chrono visé {Q.hm(Q.dureeH(e.heures, e.minutes) ?? 0)} · formule {e.mois} mois<br />
-          {e.seances} séances par semaine ({e.jours.join(', ')}), ta sortie longue le {e.jourSl}, ta côte de {coteEnClair(e.cote)}, {e.tapis === 'oui' ? 'avec' : 'sans'} tapis
-        </p>
+        <ResumeReponses e={e} />
         <p className={aideCls}>Ta course, ton chrono visé et ta formule ne changent pas.</p>
       </BlocSauge>
     );

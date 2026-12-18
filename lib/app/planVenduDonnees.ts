@@ -45,13 +45,17 @@ export function reponsesRevues(achat: Record<string, unknown>, revues: Record<st
 }
 
 /**
- * La revérification est ouverte du lundi J−7 au jour de l'écriture (J−3), pour un plan qui s'écrit après l'achat (443, 444),
- * pas encore écrit ni arrêté.
+ * Les réponses se modifient de l'achat au jour de l'écriture (J−3 : jusqu'à ce que le plan s'écrive, le soir), pour un
+ * plan qui s'écrit après l'achat (443, 444), pas encore écrit ni arrêté.
  */
 export function verificationOuverte(d: DonneesVendu, jour: string): boolean {
   const v = d.vendu;
-  return !v.plan && !v.arretee_le && v.ecrire_le > v.date_achat
-    && jour >= ajouterJoursIso(d.course.date_debut_plan, -7) && jour <= v.ecrire_le;
+  return !v.plan && !v.arretee_le && v.ecrire_le > v.date_achat && jour <= v.ecrire_le;
+}
+
+/** À partir du lundi J−7, on lui demande de les vérifier : le rappel de l'accueil et les e-mails (444). */
+export function tempsDeVerifier(d: DonneesVendu, jour: string): boolean {
+  return verificationOuverte(d, jour) && jour >= ajouterJoursIso(d.course.date_debut_plan, -7);
 }
 
 /** L'e-mail dû ce jour-là (442, 444), pas encore parti ; null sinon. */
@@ -61,8 +65,9 @@ export function rappelDuJour(d: DonneesVendu, jour: string): Rappel | null {
   if (v.arretee_le) return null;
   // Le dimanche : le plan commence demain (écrit), sauf s'il l'a acheté le jour même.
   if (jour === j(1)) return v.plan && v.date_achat < jour && !v.rappels?.j1 ? 'j1' : null;
-  if (!verificationOuverte(d, jour)) return null;
-  // J−7 se rattrape jusqu'au mercredi ; la relance, le jeudi seulement, s'il n'a rien validé.
+  if (!tempsDeVerifier(d, jour)) return null;
+  // J−7 se rattrape jusqu'au mercredi ; la relance, le jeudi seulement. Qui a déjà validé ou modifié, même avant J−7,
+  // ne reçoit ni l'un ni l'autre.
   if (jour < j(4)) return v.reponses_validees || v.rappels?.j7 ? null : 'j7';
   return jour === j(4) && !v.reponses_validees && !v.rappels?.j4 ? 'j4' : null;
 }

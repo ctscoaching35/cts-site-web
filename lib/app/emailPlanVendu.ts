@@ -39,7 +39,7 @@ export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: str
   const paragraphes = [
     vendu.ecrire_le > vendu.date_achat
       ? `Ton plan pour ${course.nom} s’écrira le ${enLettres(vendu.ecrire_le)}, trois jours avant ta première semaine, d’après tes réponses. `
-        + `Le ${enLettres(ajouterJoursIso(course.date_debut_plan, -7))}, on te demandera de les vérifier. `
+        + 'Tu peux changer tes réponses d’entraînement jusqu’à ce soir-là. '
         + 'D’ici là, ta page « Ton plan » est dans ton app, onglet « Plan », et tu continues ce que tu cours en ce moment.'
       : `Ton plan pour ${course.nom} est écrit. Sa vue d’ensemble est dans ton app, onglet « Plan ».`,
     invitation

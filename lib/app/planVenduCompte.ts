@@ -2,7 +2,7 @@
  * Les plans achetés d'un compte (l'onglet « Plan » de l'acheteur). Ils ne sont pas dans plansDuCompte() : l'acheteur garde
  * l'app gratuite entière, plus sa page « Ton plan ».
  */
-import { SCHEMA_VENDU, verificationOuverte, type DonneesVendu } from './planVenduDonnees';
+import { SCHEMA_VENDU, tempsDeVerifier, type DonneesVendu } from './planVenduDonnees';
 import { clientServeur, supabaseConfigure } from './supabase';
 
 export type PlanAchete = { id: string; course_date: string; donnees: DonneesVendu; intake: Record<string, unknown> };
@@ -59,7 +59,7 @@ export async function planAVerifier(jour: string): Promise<PlanAchete | null> {
     const supabase = await compteConnecte();
     if (!supabase) return null;
     const { data } = await supabase.from('plans').select('id, course_date, donnees, intake').eq('schema', SCHEMA_VENDU);
-    return ((data ?? []) as PlanAchete[]).find((p) => !p.donnees.vendu.reponses_validees && verificationOuverte(p.donnees, jour)) ?? null;
+    return ((data ?? []) as PlanAchete[]).find((p) => !p.donnees.vendu.reponses_validees && tempsDeVerifier(p.donnees, jour)) ?? null;
   } catch (e) {
     console.error('Plan à vérifier illisible :', e instanceof Error ? e.message : e);
     return null;
