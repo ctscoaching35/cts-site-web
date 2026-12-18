@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+/**
+ * L'ENVOI D'UN PLAN ACHETÉ DANS NOLIO (lot 3b : 386, 444, 688, 689) : tout le plan, reprenable sans doubler, jamais un
+ * DELETE, les cibles après un test. Un acheteur inventé, un faux Nolio, sans réseau.
+ *
+ *   node --test scripts/test-plan-vendu-envoi.mjs
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import test from 'node:test';
+
+const RACINE = new URL('..', import.meta.url).pathname;
+const MONDE = pathToFileURL(`${RACINE}scripts/_monde-envoi-vendu.mjs`).href;
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (['./supabase', './nolio', './ecriture', './rangement', './reperes'].includes(specifier)) return { url: MONDE, shortCircuit: true };
+    if (specifier.startsWith('@/')) return nextResolve(pathToFileURL(`${RACINE}${specifier.slice(2)}.ts`).href, context);
+    try {
+      return nextResolve(specifier, context);
+    } catch (e) {
+      if (specifier.startsWith('.') && !specifier.endsWith('.ts')) return nextResolve(`${specifier}.ts`, context);
+      throw e;
+    }
+  },
+});
+const M = await import(MONDE);
+const E = await import(`${RACINE}lib/app/planVenduEnvoi.ts`);
+const C = await import(`${RACINE}lib/app/planVenduCibles.ts`);
+
+const AUJOURDHUI = '2027-02-12';
+const metrique = (metric) => ({ type: 'metric', metric, percent: 70, percent_max: 80 });
+const etape = (metric) => ({ kind: 'step', intensity: 'work', duration: { value: 600, unit: 's' }, targets: [metrique(metric), { type: 'rpe', rpe: 3 }] });
+const seance = (id, date, metric) => ({ id, famille: 'seuil1', metriques: [metric], nolio: { name: `Séance ${id}`, sport: 'spt_a', date_start: date,
+  duration: { value: 600, unit: 's' }, rpe: 3, show_rpe: true, color: '#000000', description_html: '<p>Texte</p>',
+  workout: [{ kind: 'repeat', times: 2, steps: [etape(metric)] }] } });
+const renfo = (id, date) => ({ id, famille: 'renfo', metriques: [], nolio: { name: 'Renfo', sport: 'spt_r', date_start: date,
+  duration: { value: 1500, unit: 's' }, workout: [{ kind: 'superset', exercises: [{ kind: 'exercise', exercice_nom: '90/90', sets: [{ reps: 10, rest: { value: 5 } }] }] }] } });
+const note = (moment, date, name) => ({ moment, note: { name, date_start: date, color: '#111111', ...(moment === 'repos' ? { note_type: 'rest' } : { description: 'x' }) } });
+const cycle = (debut, fin) => ({ name: 'Fondations', date_start: debut, date_end: fin, color: '#37474F', description: 'La base.' });
+const PLAN = { course: { nom: 'Trail inventé', date: '2027-02-28', distance_km: 20, dplus_m: 500 }, semaines: [
+  { numero: 1, nolio: { cycle: cycle('2027-02-15', '2027-02-21'), seances: [seance('S1-mardi', '2027-02-16', 'VITESSECRITIQUERUNNING'), renfo('S1-mercredi:renfo', '2027-02-17')],
+    notes: [note('premiere_semaine', '2027-02-15', 'Ta semaine'), note('repos', '2027-02-15', 'Repos'), { moment: 'test', note: null }] } },
+  { numero: 2, nolio: { cycle: cycle('2027-02-22', '2027-02-28'), seances: [seance('S2-mardi', '2027-02-23', 'FCSEUIL2')], notes: [note('repos', '2027-02-22', 'Repos')] } },
+] };
+const ligne = (suite = {}) => ({ id: 'p1', compte_id: 'c1', course_date: '2027-02-28', schema: 100, nolio_statut: 'actif', nolio_athlete_id: 'usr_a',
+  donnees: { athlete: { nom: 'Camille' }, course: {}, vendu: { plan: PLAN } }, ...suite });
+const monde = (suite, tables) => M.nouveauMonde({ plans: [ligne(suite)], ...tables });
+const envoyer = (o) => E.envoyerPlanVendu('p1', { aujourdhui: AUJOURDHUI, ...o });
+const posts = (m) => m.appels.filter((a) => a.methode === 'POST' && a.chemin.startsWith('planned/'));
+const stock = (m) => Object.fromEntries(Object.entries(m.nolio).map(([k, v]) => [k.split('/')[1], v.length]));
+const PLEIN = { competitions: 1, cycles: 2, trainings: 3, notes: 3 };
+
+test('tout le plan part, à l’athlète, sans cible dont l’app n’a pas la valeur, puis plus rien', async () => {
+  const m = monde();
+  const r = await envoyer();
+  assert.equal(r.quoi, 'envoyé');
+  assert.deepEqual(stock(m), PLEIN);
+  assert.ok(posts(m).every((a) => a.corps.athletes[0] === 'usr_a'));
+  const s = m.nolio['planned/trainings/'].find((x) => x.name === 'Séance S1-mardi');
+  assert.deepEqual(s.workout[0].steps[0].targets, [{ type: 'rpe', rpe: 3 }]);
+  assert.equal(m.nolio['planned/trainings/'].find((x) => x.name === 'Renfo').workout[0].exercises[0].exercise, 'exo1');
+  assert.equal(m.nolio['planned/competitions/'][0].goal_type, 'a');
+  assert.equal(m.tables.plans[0].donnees.vendu.envoi.etat, 'fait');
+  assert.equal(m.rangements, 1);
+  assert.ok(!m.tables.nolio_envois.some((x) => x.semaine === 'vendu:verrou'));
+  const avant = m.appels.length;
+  assert.equal((await envoyer()).quoi, 'déjà envoyé');
+  assert.equal(m.appels.length, avant);
+});
+
+test('rien avant l’adhésion, ni avant l’écriture ; le passé ne part pas à un athlète en retard', async () => {
+  for (const suite of [{ nolio_statut: 'invite' }, { nolio_athlete_id: null }, { donnees: { vendu: { plan: null } } }]) {
+    const m = monde(suite);
+    await envoyer();
+    assert.equal(m.appels.length, 0);
+  }
+  const m = monde();
+  await E.envoyerPlanVendu('p1', { aujourdhui: '2027-02-22' });
+  assert.deepEqual(stock(m), { competitions: 1, cycles: 1, trainings: 1, notes: 1 });
+});
+
+test('quota, panne, coupure : arrêt propre, reprise sans doubler', async () => {
+  const sur = (route, nom) => (methode, r, corps) => methode === 'POST' && r === route && (!nom || corps.name === nom);
+  for (const panne of [{ statut: 429 }, { statut: 500 }, { jette: true }, { jette: true, cree: true }, { statut: 500, cree: true }]) {
+    const m = monde();
+    m.pannes.push({ si: sur('planned/trainings/', 'Séance S2-mardi'), ...panne });
+    const r = await envoyer();
+    assert.match(r.quoi, /quota|arrêté/);
+    assert.equal(m.alertes.length, panne.statut === 429 ? 0 : 1);
+    assert.equal(m.tables.plans[0].donnees.vendu.envoi.etat, 'en_cours');
+    assert.equal((await envoyer()).quoi, 'envoyé');
+    assert.deepEqual(stock(m), PLEIN, JSON.stringify(panne));
+  }
+});
+
+test('le temps écoulé coupe l’envoi, la suite reprend ; un verrou tenu empêche deux envois', async () => {
+  const m = monde();
+  assert.match((await envoyer({ budgetMs: -1 })).quoi, /temps/);
+  assert.equal((await envoyer()).quoi, 'envoyé');
+  assert.deepEqual(stock(m), PLEIN);
+  const n = monde({}, { nolio_envois: [{ plan_id: 'p1', semaine: 'vendu:verrou', seances: [], envoye_le: new Date().toISOString() }] });
+  assert.equal((await envoyer()).quoi, 'envoi déjà en cours');
+  assert.equal(n.appels.length, 0);
+  n.tables.nolio_envois[0].envoye_le = new Date(Date.now() - 7 * 60_000).toISOString();
+  assert.equal((await envoyer()).quoi, 'envoyé');
+});
+
+test('688 : un bandeau déjà posé est gardé, le nôtre ne part pas ; aucun DELETE, jamais', async () => {
+  const m = monde();
+  m.pannes.push({ si: (methode, r, c) => r === 'planned/cycles/' && methode === 'POST' && c.date_start === '2027-02-15', statut: 409 });
+  assert.equal((await envoyer()).quoi, 'envoyé');
+  assert.equal(stock(m).cycles, 1);
+  await envoyer();
+  assert.equal(stock(m).cycles, 1);
+  assert.ok(m.appels.every((a) => a.methode !== 'DELETE'));
+  for (const f of ['planVenduEnvoi', 'planVenduCibles']) {
+    const code = readFileSync(`${RACINE}lib/app/${f}.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /'DELETE'|libererLaSemaine|retirerDeNolio|reprogrammerSortie/);
+  }
+  const ecriture = readFileSync(`${RACINE}lib/app/ecriture.ts`, 'utf8');
+  const rangement = ecriture.slice(ecriture.indexOf('export async function rangerAcheteurVendu'), ecriture.indexOf('// Prévenir le coach (P4)'));
+  assert.doesNotMatch(rangement, /'DELETE'|libererLaSemaine|reprogrammerSortie/);
+});
+
+test('un refus sur un élément n’arrête pas les autres ; il se retente, le coach prévenu une fois', async () => {
+  const m = monde();
+  m.pannes.push({ si: (methode, r, c) => methode === 'POST' && c?.name === 'Séance S1-mardi', statut: 400, toujours: true });
+  assert.equal((await envoyer()).quoi, 'envoyé, avec des refus');
+  assert.equal(stock(m).trainings, 2);
+  assert.equal(m.tables.plans[0].donnees.vendu.envoi.etat, 'en_cours');
+  await envoyer();
+  assert.equal(m.alertes.length, 1);
+  m.pannes = [];
+  assert.equal((await envoyer()).quoi, 'envoyé');
+  assert.deepEqual(stock(m), PLEIN);
+});
+
+const TESTS_VC = { vc: { efforts: [{ duree_s: 180, distance_m: 900 }, { duree_s: 720, distance_m: 3000 }], vc_ms: 3.9, d_prime_m: 180, le: '2027-02-13' } };
+
+test('689 : après un test, les cibles aux séances à venir, sans toucher au texte ; la retouchée reste', async () => {
+  const m = monde();
+  await envoyer();
+  assert.equal(await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI }), null);
+  m.tables.profils_gratuits.push({ compte_id: 'c1', tests: { ...TESTS_VC, fc2: { fc_seuil2: 168, le: '2027-02-13' } } });
+  // La séance S2 est retouchée par l'acheteur : son nom change, sa révision aussi.
+  Object.assign(m.nolio['planned/trainings/'].find((x) => x.name === 'Séance S2-mardi'), { name: 'Mon footing', revision: 'sienne' });
+  m.appels.length = 0;
+  const r = await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI });
+  assert.equal(r.poses, 1);
+  const s = m.nolio['planned/trainings/'].find((x) => x.name === 'Séance S1-mardi');
+  assert.equal(s.workout[0].steps[0].targets[0].metric, 'VITESSECRITIQUERUNNING');
+  assert.equal(s.description_html, '<p>Texte</p>');
+  const patch = m.appels.filter((a) => a.methode === 'PATCH' && a.chemin.startsWith('planned/'));
+  assert.deepEqual(patch.map((a) => Object.keys(a.corps)), [['workout']]);
+  assert.ok(patch[0].entetes['If-Match']);
+  assert.deepEqual(m.nolio['planned/trainings/'].find((x) => x.name === 'Mon footing').workout[0].steps[0].targets, [{ type: 'rpe', rpe: 3 }]);
+  // Ses zones et ses métriques écrites une fois ; la retouchée ne revient pas à la charge en PATCH.
+  assert.ok(m.appels.some((a) => a.chemin.startsWith('settings/zones')));
+  m.appels.length = 0;
+  await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI });
+  assert.ok(!m.appels.some((a) => a.methode === 'PATCH' || a.chemin.startsWith('settings/zones')));
+  assert.ok(m.appels.every((a) => a.methode !== 'DELETE'));
+});
+
+test('689 : une séance seulement déplacée garde son contenu et reçoit ses cibles ; une supprimée n’est pas reposée', async () => {
+  const m = monde();
+  await envoyer();
+  const t = m.nolio['planned/trainings/'];
+  Object.assign(t.find((x) => x.name === 'Séance S1-mardi'), { date_start: '2027-02-18', revision: 'déplacée' });
+  m.nolio['planned/trainings/'] = t.filter((x) => x.name !== 'Séance S2-mardi');
+  m.tables.profils_gratuits.push({ compte_id: 'c1', tests: { ...TESTS_VC, fc2: { fc_seuil2: 168, le: '2027-02-13' } } });
+  const avant = posts(m).length;
+  assert.equal((await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI })).poses, 1);
+  assert.equal(posts(m).length, avant);
+});
+
+test('des tests faits avant l’envoi : les cibles partent d’emblée, les zones à la suite ; la nuit reprend tout', async () => {
+  const m = monde({}, { profils_gratuits: [{ compte_id: 'c1', tests: TESTS_VC }] });
+  const comptes = await E.envoyerLesPlansVendus(100_000, AUJOURDHUI);
+  assert.equal(comptes[0].quoi, 'envoyé');
+  const s = m.nolio['planned/trainings/'].find((x) => x.name === 'Séance S1-mardi');
+  assert.equal(s.workout[0].steps[0].targets[0].metric, 'VITESSECRITIQUERUNNING');
+  assert.ok(m.tables.plans[0].donnees.vendu.envoi.profil.startsWith('3.9'));
+  assert.deepEqual(await E.envoyerLesPlansVendus(100_000, AUJOURDHUI), []);
+});
+
+test('les branchements : invitation de l’acheteur, adhésion, nuit, tests de l’app', () => {
+  const lire = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
+  assert.match(lire('app/api/nolio/webhook/route.ts'), /after\(partir\)/);
+  assert.match(lire('app/api/plans/actualiser/route.ts'), /await envoyerLesPlansVendus\(/);
+  assert.equal((lire('lib/app/actionsGratuit.ts').match(/await cibler\(/g) ?? []).length, 2);
+  const e = lire('lib/app/ecriture.ts');
+  const invit = e.slice(e.indexOf('export async function inviterAcheteur'), e.indexOf('export async function reinviter'));
+  assert.doesNotMatch(invit, /demarrerObjectif/);
+});

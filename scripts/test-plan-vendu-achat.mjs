@@ -63,7 +63,7 @@ test('semaine 1 lointaine : les réponses gardées avec l’achat, sans la sant�
   const appels = moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME });
   const r = await R.rangerLePlan('test_abc', 'http://site');
   assert.equal(r.vendu, true);
-  assert.equal(r.aInviter, false);
+  assert.equal(r.aInviter, true);
   const [plan] = m.tables.plans;
   assert.equal(plan.schema, D.SCHEMA_VENDU);
   assert.deepEqual(plan.intake, { course_nom: 'Trail des Lacs', date_course: '2027-05-30', distance_km: 28, duree_mois: 3 });
@@ -72,7 +72,9 @@ test('semaine 1 lointaine : les réponses gardées avec l’achat, sans la sant�
   assert.equal(plan.donnees.vendu.ecrire_le, '2027-03-05');
   assert.deepEqual(plan.donnees.vendu.ton_plan, TON_PLAN);
   assert.equal(plan.parametres, undefined);
-  assert.equal(plan.nolio_statut, undefined);
+  assert.equal(plan.nolio_statut, 'a_inviter');
+  assert.equal(plan.nolio_email, 'n@exemple.fr');
+  assert.equal(plan.coach_id, 'coach');
   assert.equal(plan.accord_lecture_le, undefined);
   assert.equal(appels[1].corps.date_achat, '2026-12-18');
   assert.equal(m.tables.achats[0].montant_centimes, 3900);
@@ -148,7 +150,11 @@ test('la confirmation de commande : la commande, la date d’écriture, les CGV 
   assert.match(texte, /s’écrira le vendredi 5 mars/);
   assert.match(texte, /39,00 €/);
   assert.match(texte, /L221-25/);
-  assert.doesNotMatch(texte.split('─')[0], /Chaque semaine|ajusté|questions/);
+  assert.doesNotMatch(texte.split('─')[0], /Chaque semaine|ajusté|questions|invitation/);
+  const invite = E.contenuConfirmationPlanVendu(donnees, 'http://site/app/plan', { montantCentimes: 3900, payeLe: '2026-12-18T10:00:00Z', dureeMois: 3 },
+    'n@exemple.fr', '2026-12-18').texte;
+  assert.match(invite, /Nolio t’écrira le lundi 1er mars, une semaine avant ta première semaine, à n@exemple\.fr/);
+  assert.doesNotMatch(invite.split('─')[0], /Chaque semaine|ajusté|questions/);
 });
 
 test('les écrans : la page « Ton plan » de l’acheteur, le passage de la nuit, la simulation du coach', () => {
