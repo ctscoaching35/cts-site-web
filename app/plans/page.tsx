@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Préparation CTS : ta préparation trail sur mesure — CTS Coaching',
   description:
-    'Une préparation trail construite sur ta course, ton niveau, ton terrain et tes disponibilités, écrite chaque semaine dans Nolio, par la méthode de deux kinésithérapeutes du sport. Achat unique.',
+    'Une préparation trail construite sur ta course, ton niveau, ton terrain et tes disponibilités, écrite en entier d’après tes réponses et envoyée dans Nolio, par la méthode de deux kinésithérapeutes du sport. Achat unique.',
 };
 
 async function prixParMois(): Promise<Record<string, number> | null> {

@@ -225,7 +225,7 @@ export const plansOffre = {
     eyebrow: 'Préparation CTS · trail',
     title: 'Ta préparation, construite sur ta course.',
     subtitle:
-      'Ta course, ton niveau, ton terrain et tes jours disponibles : ta préparation se construit sur tes réponses et s’écrit semaine après semaine dans Nolio, jusqu’au jour J et à ta récupération. Pensée par deux kinésithérapeutes du sport. Ton app CTS est ton tableau de bord.',
+      'Ta course, ton niveau, ton terrain et tes jours : ton plan s’écrit en entier d’après tes réponses, jusqu’au jour J, et arrive dans Nolio. Pensé par deux kinésithérapeutes du sport. Ton app CTS est ton tableau de bord.',
     cta: 'Construire ma préparation',
     note: 'Achat unique, sans abonnement.',
   },
@@ -236,7 +236,7 @@ export const plansOffre = {
       {
         titre: 'Tu réponds au questionnaire',
         texte:
-          'Une dizaine de minutes : ta course (distance, dénivelé, trace GPX si tu l’as), ton niveau, ce que tu cours en ce moment, ton terrain d’entraînement et tes jours disponibles. Puis tu choisis la durée de ta préparation, et tu vois le jour où elle commence.',
+          'Cinq minutes : ta course (distance, dénivelé, trace GPX si tu l’as), ton niveau, ce que tu cours en ce moment, ton terrain d’entraînement et tes jours disponibles. Puis tu choisis la durée de ta préparation, et tu vois le jour où elle commence.',
       },
       {
         titre: 'Tu rejoins l’équipe CTS sur Nolio',
@@ -244,9 +244,9 @@ export const plansOffre = {
           'Nolio est l’application d’entraînement, gratuite, que nous utilisons avec tous nos athlètes. La semaine avant ton départ, Nolio t’invite dans l’équipe CTS, ou te crée un compte. Tes séances arrivent dans son calendrier, et sur ta montre.',
       },
       {
-        titre: 'Ta semaine s’écrit chaque dimanche',
+        titre: 'Ton plan arrive en entier',
         texte:
-          'Chaque semaine, Nolio te demande tes jours disponibles de la semaine qui vient ; le dimanche soir, elle s’écrit d’après tes réponses et ta semaine écoulée. Ton app CTS te montre ta course, ta préparation, tes données et tes fiches.',
+          'Il s’écrit le vendredi avant ta première semaine, ou tout de suite si elle commence dans les 7 jours. Jusque-là, tu peux changer tes réponses d’entraînement dans l’app. Ensuite il ne change plus.',
       },
     ],
   },
@@ -257,9 +257,8 @@ export const plansOffre = {
       'Chaque séance détaillée dans Nolio : échauffement, corps de séance, retour au calme, avec l’effort à viser sur l’échelle RPE, et tes repères de fréquence cardiaque ou d’allure quand tu les as.',
       'Des sorties longues qui progressent par paliers, et le terrain de ta course : côtes, descentes, navettes.',
       'Une séance de renforcement par semaine de charge, ses exercices en vidéo dans Nolio.',
-      'Une semaine qui s’ajuste chaque dimanche : une séance manquée, tes disponibilités, et, avec ton accord de lecture, ta fatigue.',
-      'Tes zones, mesurées par des tests simples, et ta fiche de course pour le jour J.',
-      'Ta récupération après la course, écrite elle aussi.',
+      'Tout ton plan dans Nolio dès le départ : tu vois ce qui t’attend jusqu’à la course.',
+      'Tes zones, mesurées par des tests simples.',
       'La bibliothèque CTS : 22 fiches (nutrition, récupération, renforcement, descente…) et les calculateurs.',
     ],
   },
@@ -284,11 +283,11 @@ export const plansOffre = {
     title: 'Ce que la préparation ne fait pas',
     items: [
       'Elle se suit dans Nolio : il te faut un compte Nolio, gratuit (Nolio te le crée si tu n’en as pas), et son appli sur ton téléphone.',
-      'Pas de coach qui suit ta préparation : elle se construit et s’ajuste d’après tes réponses et ce que tu cours. Pour un suivi par Juliette ou Romain, il y a le coaching individualisé.',
+      'Pas de coach qui suit ta préparation : ton plan est écrit d’après tes réponses, puis ne change plus. Pour un suivi par Juliette ou Romain, il y a le coaching individualisé.',
       // Doctrine du 19 et du 21/11/2026 : l'attestation sur l'honneur par format, le temps minimum par format. TEXTES : BROUILLONS, à
       // faire valider par le coach (avec les conditions générales de vente).
       'Le Trail Marathon, le Trail Long et l’ultra demandent d’avoir déjà couru le format d’avant et de pouvoir t’entraîner 3 ou 4 fois par semaine : tu l’attestes sur l’honneur au questionnaire, sans justificatif.',
-      'Chaque formule a un temps minimum : 12 semaines pour un Trail Court ou un Trail Marathon, 16 pour un Trail Long, 24 pour un ultra. Une course plus proche ne se prépare pas en plan : notre check-list avant course est gratuite.',
+      'Chaque formule a un temps minimum : 12 semaines pour une course de moins de 4 h, 16 de 4 à 10 h, 24 au-delà. Une course plus proche ne se prépare pas en plan : notre check-list avant course est gratuite.',
       'Elle ne remplace pas un avis médical.',
     ],
     lienCoaching: { label: 'Découvrir le coaching individualisé', href: '/#offre' },
@@ -311,15 +310,11 @@ export const plansOffre = {
       },
       {
         q: 'Que se passe-t-il si je rate une séance ?',
-        r: 'Nolio fait foi : ta semaine suivante s’écrit d’après ce que tu as vraiment couru, sans saut de charge.',
+        r: 'Elle ne se rattrape pas : reprends ton plan là où il en est, sans doubler la suivante.',
       },
       {
         q: 'Je ne peux pas courir le jour prévu.',
-        r: 'Chaque semaine, le questionnaire de Nolio te demande tes jours disponibles de la semaine qui vient : elle s’écrit dessus. Tu cours une séance un autre jour ? Déplace-la d’abord dans ton calendrier Nolio.',
-      },
-      {
-        q: 'Ma course change de date.',
-        r: 'Réponds à ton e-mail de bienvenue avec la nouvelle date : nous voyons avec toi comment ta préparation suit.',
+        r: 'Déplace la séance dans Nolio. Garde un jour facile ou de repos entre deux séances dures.',
       },
       {
         q: 'J’ai une douleur ou une blessure.',
@@ -327,11 +322,11 @@ export const plansOffre = {
       },
       {
         q: 'Je prépare plusieurs courses.',
-        r: 'Pour un autre objectif majeur, une nouvelle préparation, rangée dans le même compte. Une course de préparation sur la route de ton objectif s’ajoute gratuitement, dans l’app.',
+        r: 'Pour un autre objectif, une nouvelle préparation, rangée dans le même compte.',
       },
       {
         q: 'Et après ma course ?',
-        r: 'Ta récupération s’écrit dans Nolio, puis tu quittes l’équipe CTS. Ton compte Nolio et tes séances restent à toi.',
+        r: 'Tu quittes l’équipe CTS. Ton compte Nolio et tes séances restent à toi.',
       },
     ],
   },
@@ -344,7 +339,7 @@ export const plansOffre = {
     eyebrow: 'Pas besoin d’un suivi ?',
     title: 'La Préparation CTS',
     texte:
-      'Ta préparation construite sur ta course, écrite chaque semaine dans Nolio, par la méthode CTS. Achat unique, dès 39 €.',
+      'Ton plan de trail, écrit en entier d’après tes réponses, dans Nolio, par la méthode CTS. Achat unique.',
     cta: 'Découvrir la Préparation CTS',
     href: '/plans',
   },
