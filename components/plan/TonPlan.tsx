@@ -23,7 +23,7 @@ export default function TonPlan({ plan, enCours = null, retour = null, tete = nu
   retour?: { href: string; libelle: string } | null;
   // En tête de page, dans l'app : la revérification ou l'arrêt.
   tete?: React.ReactNode;
-  // Dans l'app, pour l'acheteur : l'accès à la fiche de sa course, sous ses rendez-vous.
+  // Dans l'app, pour l'acheteur : l'accès à la fiche de sa course, dans le rendez-vous qui en parle.
   fiche?: React.ReactNode;
   // Ce qui suit la page : avant l'achat, la formule, le prix et le paiement.
   children?: React.ReactNode;
@@ -101,12 +101,12 @@ export default function TonPlan({ plan, enCours = null, retour = null, tete = nu
               <ol className={s.rdv}>
                 {tests.map((r) => <RendezVous key={`${r.date} ${r.titre}`} r={r} passe={passe(r.date)} />)}
                 {plan.noteTests && <li className={s.noteTests}>{plan.noteTests}</li>}
-                {suite.map((r) => <RendezVous key={`${r.date} ${r.titre}`} r={r} passe={passe(r.date)} />)}
+                {suite.map((r) => <RendezVous key={`${r.date} ${r.titre}`} r={r} passe={passe(r.date)} plus={r.genre === 'fiche' ? fiche : null} />)}
               </ol>
             </Carte>
           </>
         )}
-        {fiche}
+        {fiche && !suite.some((r) => r.genre === 'fiche') && <Carte titre="Ta fiche de course">{fiche}</Carte>}
 
         <TitreSection titre="Vivre ton plan" />
         <Carte>
@@ -132,7 +132,7 @@ export default function TonPlan({ plan, enCours = null, retour = null, tete = nu
   );
 }
 
-function RendezVous({ r, passe }: { r: RendezVousDuPlan; passe: boolean }) {
+function RendezVous({ r, passe, plus = null }: { r: RendezVousDuPlan; passe: boolean; plus?: React.ReactNode }) {
   const [jour] = jourEtMois(r.date).split(' ');
   return (
     <li className={clsx(passe && s.passe)}>
@@ -143,6 +143,7 @@ function RendezVous({ r, passe }: { r: RendezVousDuPlan; passe: boolean }) {
         {r.texte && <p>{r.texte}</p>}
       </div>
       {passe && <span className={s.fait}>Passé</span>}
+      {plus && <div className={s.rdvPlus}>{plus}</div>}
     </li>
   );
 }

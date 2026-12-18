@@ -91,6 +91,8 @@
 .rdvTxt span { display: block; margin-top: 1px; font-size: var(--t-note); color: var(--gris); }
 .rdvTxt p { margin-top: 6px; font-size: var(--t-detail); line-height: 1.5; color: var(--gris); }
 .rdv > li.passe .jour, .rdv > li.passe .rdvTxt { opacity: .5; }
+/* Sous un rendez-vous, ce qui s'y fait (la fiche de sa course) : jamais estompé. */
+.rdvPlus { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
 .fait { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: var(--t-sur); font-weight: 700; white-space: nowrap; }
 .rdv > li.noteTests { display: block; padding: 12px 14px; margin: 0 0 12px; border-top: 0; border-radius: var(--rayon-bloc); background: var(--sauge-clair); font-size: var(--t-detail); line-height: 1.5; color: var(--indigo); font-weight: 600; }
 .rdv > li.noteTests + li { border-top: 0; padding-top: 0; }
