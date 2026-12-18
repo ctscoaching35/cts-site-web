@@ -81,6 +81,9 @@ export async function garderStrategieDossier(id: string, donnees: unknown): Prom
     console.error('Stratégie du dossier de course :', error.message);
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
   }
+  // Un plan acheté pour cette course : la nutrition de ses sorties longues à venir suit (707).
+  await import('./planVenduNutrition').then((m) => m.apresUneStrategie(acces.compteId!))
+    .catch((e) => console.error('Nutrition du plan acheté :', e instanceof Error ? e.message : e));
   revalidatePath('/app/courses', 'layout');
   return { ok: true, message: 'Ta stratégie est gardée.' };
 }

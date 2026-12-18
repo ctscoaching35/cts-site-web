@@ -19,7 +19,7 @@ import { SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
 import { signalerIncidentAchat } from './rangement';
 import { monterRenfo } from './renfoNolio';
 import { clientService } from './supabase';
-import { empreinte, empreinteSeance, envoyerAvecRepli } from './trameNolio';
+import { empreinte, empreinteSeance, envoyerAvecRepli, texteSimple } from './trameNolio';
 
 // Course à pied : le sport de la compétition d'un plan de trail, celui du moteur (moteur/nolio.py, SPORT_TRAIL).
 const SPORT_TRAIL = 'spt_YprHS7jgV5vdsz0';
@@ -34,7 +34,9 @@ export const BUDGET_ENVOI_MS = 220_000;
 // Une pose dans Nolio, telle qu'on la garde. cibles : les métriques que la séance porte ; contenu : son empreinte sans les
 // valeurs que Nolio calcule (empreinteDeCibles).
 export type Pose = { jour_id: string; nolio_id: string | null; genre?: Genre; revision?: string | null; contenu?: string;
-  cibles?: string[]; tentative?: true; deja?: true; erreur?: true };
+  cibles?: string[];
+  // texte : la description posée (707, lib/app/planVenduNutrition.ts) ; laissee : le texte non posé sur une séance retouchée.
+  texte?: string; laissee?: string; tentative?: true; deja?: true; erreur?: true };
 
 type Corps = Record<string, unknown>;
 type Element = { id: string; genre: Genre; date: string; corps: Corps; metriques?: string[] };
@@ -72,6 +74,10 @@ export function empreinteDeCibles(seance: Corps): string {
   })) : liste);
   return empreinteSeance({ ...seance, workout: sans(seance.workout) });
 }
+
+// La description d'une séance, en clair et sans ses blancs : ce que l'acheteur lit, quelle que soit la forme rendue par Nolio.
+export const empreinteDeTexte = (s: Corps): string =>
+  texteSimple(String(s.description_html || s.description || '')).replace(/\s+/g, ' ').trim();
 
 // ─── Les repères de l'app ──────────────────────────────────────────────────
 
@@ -136,7 +142,8 @@ export async function poser(d: Dest, e: Element): Promise<Pose | { erreur: strin
 function posee(e: Element, id: string, rendu: Corps | null): Pose {
   if (e.genre === 'seance') {
     return { jour_id: e.id, nolio_id: id, revision: (rendu?.revision as string) ?? null,
-      contenu: empreinteDeCibles(rendu && Array.isArray(rendu.workout) ? rendu : e.corps), cibles: e.metriques ?? [] };
+      contenu: empreinteDeCibles(rendu && Array.isArray(rendu.workout) ? rendu : e.corps), cibles: e.metriques ?? [],
+      texte: empreinteDeTexte(rendu?.description_html || rendu?.description ? rendu : e.corps) };
   }
   return { jour_id: e.id, nolio_id: id, genre: e.genre, revision: empreinte(rendu ?? e.corps) };
 }
@@ -207,7 +214,11 @@ export type BilanEnvoi = { plan: string; quoi: string; erreur?: string; poses?: 
 /** Envoie ce qui manque du plan `planId`, dans le temps `budgetMs`. Rien pour un plan pas écrit ou un athlète pas accepté. */
 export async function envoyerPlanVendu(planId: string, { budgetMs = BUDGET_ENVOI_MS, aujourdhui = jourParis() } = {}): Promise<BilanEnvoi> {
   const debut = Date.now();
-  const r = await envoyerCeQuiManque(planId, budgetMs, aujourdhui);
+  // Sa stratégie gardée avant l'envoi : le texte à jour part d'emblée (707).
+  const { mettreAJourLaNutrition } = await import('./planVenduNutrition');
+  await mettreAJourLaNutrition(planId, { budgetMs, aujourdhui })
+    .catch((e) => console.error(`Nutrition du plan ${planId} :`, e instanceof Error ? e.message : e));
+  const r = await envoyerCeQuiManque(planId, budgetMs - (Date.now() - debut), aujourdhui);
   // Tout est posé et il a déjà fait des tests : ses zones partent aussi (un échec se rattrape la nuit).
   if (r.quoi === 'envoyé') {
     const { mettreAJourLesCibles } = await import('./planVenduCibles');
@@ -324,6 +335,7 @@ export async function envoyerLesPlansVendus(budgetMs = BUDGET_ENVOI_MS, aujourdh
     .eq('nolio_statut', 'actif').gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
   const { mettreAJourLesCibles } = await import('./planVenduCibles');
+  const { mettreAJourLaNutrition } = await import('./planVenduNutrition');
   const comptes: BilanEnvoi[] = [];
   for (const p of data ?? []) {
     const reste = budgetMs - (Date.now() - debut);
@@ -333,6 +345,8 @@ export async function envoyerLesPlansVendus(budgetMs = BUDGET_ENVOI_MS, aujourdh
     try {
       if (v.envoi?.etat !== 'fait') comptes.push(await envoyerPlanVendu(String(p.id), { budgetMs: reste, aujourdhui }));
       else {
+        const n = await mettreAJourLaNutrition(String(p.id), { budgetMs: reste, aujourdhui });
+        if (n) comptes.push(n);
         const r = await mettreAJourLesCibles(String(p.id), { budgetMs: reste, aujourdhui });
         if (r) comptes.push(r);
       }

@@ -9,6 +9,7 @@ import { jourParis } from '@/lib/apercu';
 import { ajouterJoursIso, SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
 import { majVendu } from './planVenduBase';
 import { ecrireAuMoteur, resumeDuPlanVendu } from './planVenduMoteur';
+import { strategieDuVendu } from './planVenduStrategie';
 import { signalerIncidentAchat } from './rangement';
 import { clientService } from './supabase';
 
@@ -22,7 +23,7 @@ async function prevenir(cle: string, planId: string, quoi: string) {
 
 export async function ecrireLesPlansVendus(aujourdhui = jourParis(), { soir = true } = {}): Promise<ComptePassage[]> {
   const service = clientService();
-  const { data, error } = await service.from('plans').select('id, donnees, intake').eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
+  const { data, error } = await service.from('plans').select('id, compte_id, donnees, intake').eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
   const comptes: ComptePassage[] = [];
   for (const p of data ?? []) {
@@ -35,14 +36,16 @@ export async function ecrireLesPlansVendus(aujourdhui = jourParis(), { soir = tr
     const reponses = v.reponses_validees ?? (p.intake as Record<string, unknown>);
     const ecrire = aujourdhui > v.ecrire_le || (soir && aujourdhui === v.ecrire_le);
     try {
-      const r = ecrire ? await ecrireAuMoteur(reponses, v.ecrire_le) : await resumeDuPlanVendu(reponses, v.ecrire_le);
+      // La stratégie gardée dans sa fiche de course, lue à l'écriture (619, 707) ; elle n'entre pas dans ses réponses.
+      const strategie = ecrire ? await strategieDuVendu(String(p.compte_id), donnees.course.date) : null;
+      const r = ecrire ? await ecrireAuMoteur(strategie ? { ...reponses, strategie } : reponses, v.ecrire_le) : await resumeDuPlanVendu(reponses, v.ecrire_le);
       if ('refus' in r) {
         await prevenir(`vendu:${id}:refus`, id, `le moteur refuse ses réponses : « ${r.refus} » (écriture le ${v.ecrire_le}).`);
         comptes.push({ plan: id, quoi: 'réponses refusées par le moteur', erreur: r.refus });
         continue;
       }
       await majVendu(id, 'plan' in r
-        ? { plan: r.plan, ton_plan: r.plan.ton_plan ?? v.ton_plan, version_moteur: r.version }
+        ? { plan: r.plan, ton_plan: r.plan.ton_plan ?? v.ton_plan, version_moteur: r.version, ...(strategie ? { nutrition: JSON.stringify(strategie) } : {}) }
         : { ton_plan: r.tonPlan }, 'plan' in r ? { version_moteur: r.version } : {});
       comptes.push({ plan: id, quoi: 'plan' in r ? 'plan écrit' : 'réponses revérifiées' });
     } catch (e) {

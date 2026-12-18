@@ -18,6 +18,8 @@ export type Vendu = {
   // Le plan entier de /v1/plan-vendu (le lot 3b le posera dans Nolio) ; null tant qu'il n'est pas écrit.
   plan: Record<string, unknown> | null;
   version_moteur: string | null;
+  // La stratégie de nutrition portée par le plan écrit (707, lib/app/planVenduNutrition.ts) ; absente : aucune.
+  nutrition?: string;
   // Ses réponses revérifiées avant le début (444) ; absentes : celles de l'achat (`intake`).
   reponses_validees?: Record<string, unknown>;
   // Les e-mails partis avant le début (442, 444), à leur jour : jamais deux fois.
