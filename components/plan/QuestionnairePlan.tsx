@@ -1,0 +1,624 @@
+'use client';
+
+/**
+ * LE QUESTIONNAIRE D'ACHAT, NEUF ÉCRANS (maquette validée le 13/12, 522 à 527 ; renfo 631 ; refus 690), puis le
+ * récapitulatif, la page « Ton plan » et le départ du paiement. Les textes et les contrôles sont dans
+ * lib/questionnairePlan.ts ; l'habillage est celui de la trame (docs/TRAME_VISUELLE.md). La santé reste sur l'appareil.
+ */
+import { useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
+import ApercuTonPlan from './ApercuTonPlan';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { BlocSauge, Bouton, Carte, Champ } from '@/components/app/habillage/Briques';
+import habillage from '@/components/app/habillage/habillage.module.css';
+import { jourParis, PHRASE_AUTRE_JOUR } from '@/lib/apercu';
+import { coteEnClair } from '@/lib/cote';
+import { compterEtape } from '@/lib/mesure';
+import { API_URL, type ConfigPlan } from '@/lib/plan';
+import type { PositionSL, RefusPlan, ResultatPositions, ResultatResume } from '@/lib/planVendu';
+import type { VueTonPlan } from '@/lib/tonPlan';
+import * as Q from '@/lib/questionnairePlan';
+
+const CLE_BROUILLON = 'cts-plan-brouillon-2';
+
+const chipCls = (actif: boolean) => clsx('min-h-11 min-w-11 px-4 py-2 rounded-bouton border text-t-detail font-semibold transition-colors disabled:opacity-40 disabled:line-through disabled:cursor-not-allowed',
+  actif ? 'bg-vert border-vert text-blanc' : 'bg-blanc border-bord-champ text-indigo');
+const carteCls = (actif: boolean) => clsx('w-full text-left rounded-bloc border px-4 py-3 text-t-texte text-encre transition-colors disabled:opacity-45 disabled:cursor-not-allowed',
+  actif ? 'border-vert bg-sauge-clair ring-1 ring-vert' : 'border-bord-champ bg-blanc');
+const aideCls = 'text-t-detail text-gris leading-relaxed';
+const labCls = 'text-t-fort font-bold text-indigo leading-snug';
+const lienCls = 'font-bold text-vert underline underline-offset-2';
+
+const Question = ({ titre, aide, facultatif = false, children }: { titre?: string; aide?: React.ReactNode; facultatif?: boolean; children?: React.ReactNode }) => (
+  <div className="flex flex-col gap-2">
+    {titre && <p className={labCls}>{titre}{facultatif && <span className="ml-2 text-t-note font-medium text-gris">facultatif</span>}</p>}
+    {children}
+    {aide && <p className={aideCls}>{aide}</p>}
+  </div>
+);
+
+function Puces<T extends string | number>({ nom, options, choisi, onChoisir }: {
+  nom: string; options: { valeur: T; libelle: string; grise?: boolean }[]; choisi: T | null; onChoisir: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={nom}>
+      {options.map((o) => (
+        <button key={o.valeur} type="button" role="radio" aria-checked={choisi === o.valeur} disabled={o.grise}
+          className={chipCls(choisi === o.valeur)} onClick={() => onChoisir(o.valeur)}>{o.libelle}</button>
+      ))}
+    </div>
+  );
+}
+
+// Le curseur à crans : des boutons radio sur une piste, sans position tant que rien n'est choisi.
+function Curseur({ nom, crans, choisi, onChoisir }: { nom: string; crans: { libelle: string; grise?: boolean }[]; choisi: number | null; onChoisir: (i: number) => void }) {
+  const marge = `${50 / crans.length}%`;
+  return (
+    <div className="relative" role="radiogroup" aria-label={nom}>
+      <div className="absolute top-[13px] h-1 rounded bg-bord" style={{ left: marge, right: marge }} />
+      <div className="relative grid" style={{ gridTemplateColumns: `repeat(${crans.length}, minmax(0, 1fr))` }}>
+        {crans.map((c, i) => (
+          <button key={c.libelle + i} type="button" role="radio" aria-checked={choisi === i} disabled={c.grise} onClick={() => onChoisir(i)}
+            className={clsx('flex flex-col items-center gap-1.5 px-0.5 pb-1 text-t-detail leading-tight text-center disabled:opacity-35 disabled:cursor-not-allowed', choisi === i ? 'font-bold text-indigo' : 'text-gris')}>
+            <span className="h-[30px] flex items-center">
+              <span className={clsx('rounded-full border-2', choisi === i ? 'w-[26px] h-[26px] bg-vert border-vert ring-4 ring-sauge' : 'w-[18px] h-[18px] bg-blanc border-bord-survol')} />
+            </span>
+            {c.libelle}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const Refus = ({ children }: { children: React.ReactNode }) => (
+  <div role="alert" className="rounded-bloc border border-ambre-bord bg-ambre-fond px-4 py-3 text-t-detail text-ambre-texte leading-relaxed space-y-2">{children}</div>
+);
+
+const Coche = ({ coche, onChange, children }: { coche: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) => (
+  <label className="flex gap-3 items-start cursor-pointer text-t-texte text-indigo leading-relaxed">
+    <input type="checkbox" checked={coche} onChange={(e) => onChange(e.target.checked)} className="mt-1 accent-teal" />
+    <span>{children}</span>
+  </label>
+);
+
+export default function QuestionnairePlan({ lienCoaching }: { lienCoaching: string }) {
+  const [e, setE] = useState<Q.Etat>(Q.ETAT_VIDE);
+  const [repris, setRepris] = useState(false);
+  const [etape, setEtape] = useState(0);
+  const [message, setMessage] = useState('');
+  const [config, setConfig] = useState<ConfigPlan | null>(null);
+  const [dmoinsOuvert, setDmoinsOuvert] = useState(false);
+  const [avisTrace, setAvisTrace] = useState('');
+  const traceDemandee = useRef(0);
+  const [positions, setPositions] = useState<Record<string, ResultatPositions>>({});
+  const demandees = useRef(new Set<string>());
+  const [apercu, setApercu] = useState<{ plan: VueTonPlan; calculeLe: string } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [avis, setAvis] = useState('');
+  const [avertissementLu, setAvertissementLu] = useState(false);
+  const [debutImmediat, setDebutImmediat] = useState(false);
+  const [rappel, setRappel] = useState(false);
+  const rappelEnregistre = useRef('');
+  const aujourdhui = jourParis();
+  const coaching = <a href={lienCoaching} className={lienCls}>Le coaching CTS</a>;
+
+  const chargerConfig = () => {
+    fetch(`${API_URL}/v1/config`).then((r) => (r.ok ? r.json() : Promise.reject())).then(setConfig).catch(() => {});
+  };
+  useEffect(() => {
+    chargerConfig();
+    try {
+      const brut = localStorage.getItem(CLE_BROUILLON);
+      if (brut) setE(Q.etatDuBrouillon(JSON.parse(brut)));
+    } catch { /* brouillon illisible : on repart de zéro */ }
+    setRepris(true);
+  }, []);
+  useEffect(() => {
+    if (!repris) return;
+    try { localStorage.setItem(CLE_BROUILLON, JSON.stringify(Q.brouillonDe(e))); } catch { /* sans conséquence */ }
+  }, [e, repris]);
+
+  // La relance (L3) : une seule, seulement si la case est cochée ; l'accord part avec l'e-mail, rien d'autre.
+  useEffect(() => {
+    const email = e.email.trim().toLowerCase();
+    const valable = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const minuteur = setTimeout(() => {
+      const precedent = rappelEnregistre.current;
+      const envoyer = (corps: object) =>
+        fetch('/api/relance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).catch(() => {});
+      if (rappel && valable && email !== precedent) {
+        envoyer({ email, accord: true, precedent });
+        rappelEnregistre.current = email;
+      } else if (!rappel && precedent) {
+        envoyer({ email: precedent, accord: false });
+        rappelEnregistre.current = '';
+      }
+    }, 1000);
+    return () => clearTimeout(minuteur);
+  }, [rappel, e.email]);
+
+  function maj(patch: Partial<Q.Etat>) {
+    compterEtape('questionnaire');
+    setMessage('');
+    setE((p) => {
+      const n = { ...p, ...patch };
+      // Une réponse que l'écran ne propose plus se vide : rien n'est choisi à sa place.
+      const t = Q.dureeH(n.heures, n.minutes);
+      if (n.mois && t && (!Q.formulesDe(t).includes(n.mois) || Q.debutFormule(n.date, n.mois, aujourdhui)?.entamee)) n.mois = null;
+      if (n.sl !== null && n.slCle !== Q.cleDesPositions(n)) n.sl = null;
+      const min = Q.formatDe(n.km)?.min ?? 3;
+      if (n.seances !== null && (n.seances > n.jours.length || n.seances < min)) n.seances = null;
+      if (n.jourSl && !n.jours.includes(n.jourSl)) n.jourSl = '';
+      return n;
+    });
+  }
+
+  const aller = (n: number, texte = '') => {
+    setEtape(n);
+    setMessage(texte);
+    setAvis('');
+    window.scrollTo({ top: 0 });
+  };
+  const continuer = () => {
+    const b = Q.blocage(etape, e, aujourdhui);
+    if (b) return setMessage(b);
+    aller(etape + 1);
+    if (etape + 1 === Q.ETAPE_RECAP) compterEtape('recap');
+  };
+  // Un refus du moteur (422) : son message, à la question en cause.
+  const ramener = (refus: RefusPlan[]) => {
+    setApercu(null);
+    aller(Q.ecranDuChamp(refus[0].champ), refus[0].message);
+  };
+
+  // Les positions de la sortie longue : celles de sa formule, et celles de la plus longue formule encore ouverte (la phrase
+  // « Pas encore couru… ? »).
+  const duree = Q.dureeH(e.heures, e.minutes);
+  const cle = Q.cleDesPositions(e);
+  const plusLongues = e.mois && duree ? Q.formulesDe(duree).filter((m) => m > e.mois!) : [];
+  const ouvertes = plusLongues.filter((m) => !Q.debutFormule(e.date, m, aujourdhui)?.entamee);
+  const moisPlusLong = ouvertes.length ? Math.max(...ouvertes) : null;
+  const clePlusLong = moisPlusLong ? Q.cleDesPositions(e, moisPlusLong) : null;
+
+  function chargerPositions(k: string, mois: number) {
+    if (demandees.current.has(k)) return;
+    demandees.current.add(k);
+    fetch('/plan/positions', { method: 'POST', body: JSON.stringify({ questionnaire: Q.questionnaireDesPositions(e, mois) }) })
+      .then((r) => r.json())
+      .catch(() => ({ type: 'indisponible' }))
+      .then((r: ResultatPositions) => {
+        const lu: ResultatPositions = r?.type === 'ok' || r?.type === 'refus' ? r : { type: 'indisponible' };
+        // Une panne se redemande au prochain passage.
+        if (lu.type === 'indisponible') demandees.current.delete(k);
+        setPositions((p) => ({ ...p, [k]: lu }));
+      });
+  }
+  useEffect(() => {
+    if (etape !== 6 || !e.mois) return;
+    if (cle) chargerPositions(cle, e.mois);
+    if (clePlusLong) chargerPositions(clePlusLong, moisPlusLong!);
+  }, [etape, cle, clePlusLong]);
+
+  function choisirTrace(fichier: File | null) {
+    const numero = ++traceDemandee.current;
+    setAvisTrace('');
+    maj({ gpx: null, gpxNom: '' });
+    if (!fichier) return;
+    const donnees = new FormData();
+    donnees.append('gpx', fichier);
+    fetch(`${API_URL}/v1/trace`, { method: 'POST', body: donnees })
+      .then((r) => r.json())
+      .then((c) => {
+        if (numero !== traceDemandee.current) return;
+        setAvisTrace(c?.message || '');
+        if (c?.gpx) maj({ gpx: c.gpx, gpxNom: fichier.name });
+      })
+      .catch(() => {});
+  }
+
+  // La page « Ton plan » avant l'achat : on ne vend jamais à l'aveugle (379).
+  async function voirLePlan(autreJour = false) {
+    // Sans la configuration, pas de prix à montrer : on la redemande.
+    if (!config) {
+      chargerConfig();
+      return setMessage(Q.MOTEUR_MUET);
+    }
+    const bloque = Q.premierEcranBloque(e, jourParis());
+    if (bloque) return aller(bloque, Q.blocage(bloque, e, jourParis()) ?? '');
+    setEnvoi(true);
+    setMessage('');
+    let r: ResultatResume;
+    try {
+      r = await (await fetch('/plan/resume', { method: 'POST', body: JSON.stringify({ questionnaire: Q.questionnaireDuMoteur(e) }) })).json();
+    } catch {
+      r = { type: 'indisponible' };
+    }
+    setEnvoi(false);
+    if (r?.type === 'refus') return ramener(r.refus);
+    if (r?.type !== 'ok') {
+      setApercu(null);
+      return setMessage(Q.MOTEUR_MUET);
+    }
+    setApercu({ plan: r.plan, calculeLe: jourParis() });
+    setAvis(autreJour ? PHRASE_AUTRE_JOUR : '');
+    window.scrollTo({ top: 0 });
+  }
+
+  async function payer() {
+    if (!apercu) return;
+    if (apercu.calculeLe !== jourParis()) return voirLePlan(true);
+    setEnvoi(true);
+    setMessage('');
+    compterEtape('paiement');
+    const donnees = new FormData();
+    donnees.append('questionnaire', JSON.stringify(Q.questionnaireDuMoteur(e)));
+    donnees.append('nom', e.prenom.trim());
+    donnees.append('email', e.email.trim());
+    donnees.append('execution_immediate', '1');
+    donnees.append('cgv_acceptees', '1');
+    const nolio = e.nolioEmail?.trim();
+    if (nolio && nolio.toLowerCase() !== e.email.trim().toLowerCase()) donnees.append('nolio_email', nolio);
+    try {
+      const r = await fetch(`${API_URL}/v1/checkout`, { method: 'POST', body: donnees });
+      const corps = await r.json().catch(() => null);
+      if (r.ok && corps?.checkout_url) {
+        window.location.href = corps.checkout_url;
+        return;
+      }
+      setEnvoi(false);
+      if (r.status === 422 && corps?.refus?.length) return ramener(corps.refus);
+      // Sans liste de refus : le prénom ou l'e-mail.
+      if (r.status === 422 && corps?.message) {
+        setApercu(null);
+        return aller(1, corps.message);
+      }
+      setMessage(corps?.message || Q.MOTEUR_MUET);
+    } catch {
+      setEnvoi(false);
+      setMessage(Q.MOTEUR_MUET);
+    }
+  }
+
+  const prix = e.mois ? config?.prix_eur_par_mois[String(e.mois)] : undefined;
+  const debut = e.mois ? Q.debutFormule(e.date, e.mois, aujourdhui) : null;
+
+  if (apercu && prix !== undefined) {
+    const accords = (
+      <Carte>
+        {config?.avertissement && (
+          <div className="space-y-2 text-t-texte text-gris leading-relaxed">
+            <span className="text-t-sur font-bold tracking-[0.12em] uppercase text-vert">{config.avertissement.surtitre}</span>
+            {config.avertissement.paragraphes.map((p) => <p key={p}>{p}</p>)}
+          </div>
+        )}
+        <Coche coche={avertissementLu} onChange={setAvertissementLu}>
+          J’ai lu cet avertissement et les <a href="/cgv" target="_blank" rel="noopener" className="underline underline-offset-2">conditions générales de vente</a>,
+          je suis majeur (ou j’ai l’accord de mon représentant légal), et je veux générer mon plan. <b>Obligatoire</b>
+        </Coche>
+        <Coche coche={debutImmediat} onChange={setDebutImmediat}>
+          <b>Je demande que mon accès commence dès mon paiement{debut ? ` (ta première séance : la semaine du ${Q.dateFr(debut.debut)})` : ''}.</b> <b>Obligatoire</b>{' '}
+          <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
+        </Coche>
+        <p className="text-t-detail text-gris leading-relaxed">
+          <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
+          arrivent dans Nolio : il te faut un compte Nolio, gratuit, créé par l’invitation si tu n’en as pas.
+        </p>
+      </Carte>
+    );
+    const manque = [!avertissementLu && 'coche l’avertissement et les conditions de vente', !debutImmediat && 'coche le début de ton accès dès ton paiement'].filter(Boolean);
+    return (
+      <div className="min-h-screen bg-sand">
+      <ApercuTonPlan plan={apercu.plan} formule={`Ton plan · ${e.mois} mois`} prixEur={prix} essaiSansPaiement={config?.mode_paiement === 'test'}
+        envoi={envoi} avis={avis} accords={accords} bloque={manque.length > 0} onPayer={payer}
+        onRetour={() => { setApercu(null); aller(Q.ETAPE_RECAP); }}>
+        {manque.length > 0 && <p className={aideCls}>Pour continuer, {manque.join(', puis ')}.</p>}
+        {message && <Refus><p>{message}</p></Refus>}
+      </ApercuTonPlan>
+      </div>
+    );
+  }
+
+  const format = Q.formatDe(e.km);
+  const ecran = Q.ECRANS[etape];
+  const titre = etape === 2 ? (e.prenom.trim() ? `Alors ${e.prenom.trim()}, ${ecran.titre}` : `Alors, ${ecran.titre}`) : ecran.titre;
+  const surtitre = etape === 0 ? 'Cinq minutes' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';
+  const pct = Math.round((Math.min(etape, Q.ETAPE_RECAP) / Q.ETAPE_RECAP) * 100);
+  const champ = (libelle: string, cleEtat: 'prenom' | 'email' | 'courseNom' | 'date' | 'km' | 'dplus' | 'dmoins' | 'refKm' | 'refDplus' | 'refHeures' | 'refMinutes' | 'heures' | 'minutes' | 'cote', props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <Champ libelle={libelle}>
+      <input {...props} value={e[cleEtat]} onChange={(ev) => maj({ [cleEtat]: ev.target.value })} />
+    </Champ>
+  );
+  const nombreProps = { type: 'text', inputMode: 'decimal' as const };
+  const entier = { type: 'text', inputMode: 'numeric' as const };
+
+  let contenu: React.ReactNode = null;
+  if (etape === 1) {
+    contenu = (
+      <>
+        {champ('Ton prénom ?', 'prenom', { autoComplete: 'given-name' })}
+        <Question aide="Ton plan, tes reçus, et un petit rappel si tu t’arrêtes en route.">
+          {champ('Ton e-mail ?', 'email', { type: 'email', autoComplete: 'email' })}
+        </Question>
+        <Coche coche={rappel} onChange={setRappel}>
+          Envoie-moi un rappel si je ne termine pas mon questionnaire. <span className="text-gris">Un seul e-mail, le lendemain. Tes réponses restent sur ton appareil.</span>
+        </Coche>
+        <p className={aideCls}>Ce que nous gardons : <a href="/confidentialite" target="_blank" rel="noopener" className="underline underline-offset-2">politique de confidentialité</a>.</p>
+      </>
+    );
+  } else if (etape === 2) {
+    contenu = (
+      <>
+        {champ('Elle s’appelle comment ?', 'courseNom', { maxLength: 120 })}
+        <Question aide="On compte à rebours à partir de là.">{champ('C’est quand ?', 'date', { type: 'date', min: aujourdhui })}</Question>
+        <Question titre="Combien de km, et combien de D+ ?">
+          <div className="grid grid-cols-2 gap-3">
+            {champ('km', 'km', nombreProps)}
+            {champ('m D+', 'dplus', entier)}
+            {(dmoinsOuvert || e.dmoins) && champ('m D−', 'dmoins', entier)}
+          </div>
+          {!(dmoinsOuvert || e.dmoins) && (
+            <button type="button" onClick={() => setDmoinsOuvert(true)} className="text-left text-t-detail font-semibold text-vert underline underline-offset-2 min-h-11">
+              L’arrivée est plus bas que le départ ? Ajoute le D−.
+            </button>
+          )}
+        </Question>
+        {format?.avant && <Coche coche={e.honneur === format.code} onChange={(v) => maj({ honneur: v ? format.code : '' })}>{Q.caseHonneur(format.avant)}</Coche>}
+        <Question titre="Tu as la trace GPX ?" facultatif aide="On y lit la forme de tes montées. Pas de trace ? On fait avec le D+.">
+          <input type="file" accept=".gpx" aria-label="Trace GPX" className="block text-t-detail text-indigo" onChange={(ev) => choisirTrace(ev.target.files?.[0] ?? null)} />
+          {e.gpxNom && <p className="text-t-detail text-vert font-semibold">{e.gpxNom}</p>}
+          {avisTrace && <p role="status" className={aideCls}>{avisTrace}</p>}
+        </Question>
+        <Question titre="Tu as couru récemment une course de taille proche ?" facultatif
+          aide="Pas plus du double de ta course en km-effort (les km, plus le D+ divisé par 100). On s’en sert pour te proposer un chrono, puis on l’oublie.">
+          <div className="grid grid-cols-2 gap-3">
+            {champ('km', 'refKm', nombreProps)}
+            {champ('m D+', 'refDplus', entier)}
+            {champ('h', 'refHeures', entier)}
+            {champ('min', 'refMinutes', entier)}
+          </div>
+        </Question>
+        <Question titre="Tu te vois finir en combien de temps ?" aide={Q.aideDuChrono(e)}>
+          <div className="grid grid-cols-2 gap-3">
+            {champ('h', 'heures', entier)}
+            {champ('min', 'minutes', entier)}
+          </div>
+          {Q.refusVitesse(e) && message !== Q.refusVitesse(e) && <Refus><p>{Q.refusVitesse(e)}</p></Refus>}
+        </Question>
+      </>
+    );
+  } else if (etape === 3) {
+    const ouiNon = [{ valeur: 'non' as const, libelle: 'Non' }, { valeur: 'oui' as const, libelle: 'Oui' }];
+    contenu = (
+      <>
+        <Question titre={Q.QUESTION_BLESSURE}>
+          <Puces nom="Blessure" options={ouiNon} choisi={e.blessure || null} onChoisir={(v) => maj({ blessure: v })} />
+          {e.blessure === 'oui' && <Refus><p>{Q.BLESSURE_REFUS}</p><p>{coaching}</p></Refus>}
+        </Question>
+        <Question titre={Q.QUESTION_COEUR}>
+          <Puces nom="Cœur" options={ouiNon} choisi={e.coeur || null} onChoisir={(v) => maj({ coeur: v, medecin: false })} />
+          {e.coeur === 'oui' && (
+            <>
+              <Refus><p>{Q.COEUR_REFUS}</p>{!e.medecin && <p>{coaching}</p>}</Refus>
+              <Coche coche={e.medecin} onChange={(v) => maj({ medecin: v })}>{Q.COEUR_CASE}</Coche>
+            </>
+          )}
+        </Question>
+      </>
+    );
+  } else if (etape === 4) {
+    const formules = duree ? Q.formulesDe(duree) : [];
+    const toutesPassees = formules.length > 0 && formules.every((m) => Q.debutFormule(e.date, m, aujourdhui)?.entamee);
+    contenu = (
+      <Question titre="Ta formule" aide="Ton plan finit le jour de ta course. Seules les formules qui collent à ton chrono s’affichent. Une formule qui aurait déjà dû commencer n’est plus proposée : ton plan commence toujours en semaine 1.">
+        <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ta formule">
+          {formules.map((m) => {
+            const d = Q.debutFormule(e.date, m, aujourdhui);
+            return (
+              <button key={m} type="button" role="radio" aria-checked={e.mois === m} disabled={d?.entamee} className={carteCls(e.mois === m)} onClick={() => maj({ mois: m })}>
+                <b className="block text-indigo">{m} mois</b>
+                {d && (d.entamee ? `trop tard : elle aurait dû commencer le lundi ${Q.dateFr(d.debut)}` : `commence le lundi ${Q.dateFr(d.debut)}`)}
+              </button>
+            );
+          })}
+        </div>
+        {toutesPassees && <Refus><p>{Q.PLAN_TROP_PROCHE}</p><p>{coaching}</p></Refus>}
+      </Question>
+    );
+  } else if (etape === 5) {
+    const profil = Q.profilDe(e.intensite, e.mecanique);
+    const curseur = (nom: string, v: Q.Cran | '', libelles: string[], choisir: (c: Q.Cran) => void) => (
+      <Curseur nom={nom} crans={libelles.map((libelle) => ({ libelle }))} choisi={v ? Q.CRANS.indexOf(v) : null} onChoisir={(i) => choisir(Q.CRANS[i])} />
+    );
+    const dit = (texte: string | null) => <BlocSauge><p className={aideCls}>{texte ?? 'Choisis un profil, ou place le curseur toi-même.'}</p></BlocSauge>;
+    contenu = (
+      <>
+        <Question titre="Lequel te ressemble, en ce moment ?"
+          aide={profil === null && (e.intensite || e.mecanique) ? 'Tu as réglé les curseurs toi-même : c’est eux qui comptent.' : 'Aucun ne te ressemble tout à fait ? Prends le plus proche, puis déplace les curseurs.'}>
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ton profil">
+            {Q.PROFILS.map((p, i) => (
+              <button key={p.nom} type="button" role="radio" aria-checked={profil === i} className={carteCls(profil === i)}
+                onClick={() => maj({ intensite: p.intensite, mecanique: p.mecanique })}>
+                <b className="block text-indigo">{p.nom}</b>{p.texte}
+              </button>
+            ))}
+          </div>
+        </Question>
+        <Question titre="Ces 3 derniers mois, tu as fait du fractionné ou du seuil ?">
+          {curseur('Fractionné ou seuil', e.intensite, Q.NOMS_CRANS, (v) => maj({ intensite: v }))}
+          {dit(e.intensite ? Q.ditIntensite(e.intensite) : null)}
+        </Question>
+        <Question titre="Et du dénivelé (côtes, trails) ?">
+          <p className={aideCls}>Ce que tes jambes encaissent à l’entraînement, pas le relief autour de chez toi : celui-là, on te le demande plus loin.</p>
+          {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
+          {dit(e.mecanique ? Q.ditMecanique(e.mecanique) : null)}
+        </Question>
+        <Question titre="Sur les 3 derniers mois, as-tu fait du renforcement ?">
+          {curseur('Renforcement', e.renfo, Q.NOMS_RENFO, (v) => maj({ renfo: v }))}
+        </Question>
+      </>
+    );
+  } else if (etape === 6) {
+    const lu = cle ? positions[cle] : undefined;
+    const liste: PositionSL[] | null = lu?.type === 'ok' ? lu.positions : null;
+    const choisie = liste && e.sl !== null ? liste[e.sl] : null;
+    const bas = liste?.find((p) => p.depart !== null)?.depart ?? null;
+    const dernier = liste ? liste.map((p) => p.depart !== null).lastIndexOf(true) : -1;
+    const long = clePlusLong ? positions[clePlusLong] : undefined;
+    const basLong = long?.type === 'ok' ? long.positions.find((p) => p.depart !== null)?.depart ?? null : null;
+    if (!e.mois) {
+      contenu = <Question titre="Ta première sortie longue, tu la veux de combien ?"><p className={aideCls}>Choisis d’abord ta formule, à l’étape 4 : les durées dépendent de ta course et de ta formule.</p></Question>;
+    } else if (lu?.type === 'refus') {
+      contenu = (
+        <Refus>
+          {lu.refus.map((r) => <p key={r.code}>{r.message}</p>)}
+          <p><button type="button" className={lienCls} onClick={() => aller(Q.ecranDuChamp(lu.refus[0].champ), lu.refus[0].message)}>← Modifier mes réponses</button></p>
+          <p>{coaching}</p>
+        </Refus>
+      );
+    } else if (lu?.type === 'indisponible') {
+      contenu = (
+        <Refus>
+          <p>{Q.MOTEUR_MUET}</p>
+          <p><button type="button" className={lienCls} onClick={() => cle && chargerPositions(cle, e.mois!)}>Réessayer</button></p>
+        </Refus>
+      );
+    } else if (!liste) {
+      contenu = <p className={aideCls} role="status">Vérification…</p>;
+    } else {
+      contenu = (
+        <Question titre="Ta première sortie longue, tu la veux de combien ?">
+          <p className={aideCls}>Choisis une durée que tu as déjà courue ces 4 dernières semaines, et que tu assumes. Sois honnête : trop haut, la première semaine pique ; trop bas, ta plus longue sortie avant la course sera plus courte.</p>
+          <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.depart), grise: p.depart === null }))}
+            choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
+          <div className="grid grid-cols-2 gap-2">
+            {([['Ta 1ʳᵉ sortie longue', choisie?.depart], ['Ta plus longue avant la course', choisie?.plusLongue]] as const).map(([nom, v]) => (
+              <div key={nom} className="rounded-champ border border-bord px-3 py-2 text-t-note text-gris leading-snug">
+                {nom}<b className="block text-t-section text-indigo tabular-nums">{v ? Q.duMin(v) : '…'}</b>
+              </div>
+            ))}
+          </div>
+          <BlocSauge>
+            <p className={aideCls}>
+              {choisie?.depart && choisie.plusLongue
+                ? `Ton plan démarre avec une sortie longue de ${Q.duMin(choisie.depart)}. Elle s’allonge ensuite, jusqu’à ${Q.duMin(choisie.plusLongue)} pour la plus longue avant ta course.${e.sl === dernier ? ' C’est le départ le plus long pour ta course et ta formule.' : ''}`
+                : 'Place le curseur : c’est toi qui choisis, rien n’est pré-rempli.'}
+            </p>
+          </BlocSauge>
+          {bas !== null && (!moisPlusLong || basLong !== null) && (
+            <p className={aideCls}>
+              {Q.duMin(bas)}, c’est le minimum pour cette course en {e.mois} mois. Pas encore couru {Q.duMin(bas)} ?{' '}
+              {moisPlusLong ? `Prends ${moisPlusLong} mois (${Q.duMin(basLong!)}) ou une course plus courte.` : plusLongues.length ? 'Choisis une course plus courte, ou plus lointaine.' : 'Choisis une course plus courte.'}
+            </p>
+          )}
+        </Question>
+      );
+    }
+  } else if (etape === 7) {
+    const nj = e.jours.length;
+    const min = format?.min ?? 3;
+    const note = !nj ? 'Coche d’abord tes jours : on te montre ensuite combien de séances tu peux prendre.'
+      : nj < min ? `Pour un ${format?.nom}, ton plan demande au moins ${min} séances par semaine : coche au moins ${min} jours.`
+      : nj < Q.SEANCES_MAX ? `Tu as coché ${nj} jours : ${nj} séances au plus, une par jour.` : null;
+    contenu = (
+      <>
+        <Question titre="Quels jours peux-tu courir ?">
+          <div className="flex flex-wrap gap-2">
+            {Q.JOURS.map((j, i) => (
+              <button key={j} type="button" aria-pressed={e.jours.includes(j)} className={chipCls(e.jours.includes(j))}
+                onClick={() => maj({ jours: e.jours.includes(j) ? e.jours.filter((x) => x !== j) : Q.JOURS.filter((x) => x === j || e.jours.includes(x)) })}>{Q.JOURS_COURTS[i]}</button>
+            ))}
+          </div>
+        </Question>
+        <Question titre="Combien de séances par semaine ?">
+          <Puces nom="Séances par semaine" choisi={e.seances} onChoisir={(v) => maj({ seances: v })}
+            options={Array.from({ length: Q.SEANCES_MAX - min + 1 }, (_, i) => ({ valeur: min + i, libelle: String(min + i), grise: min + i > nj }))} />
+          {note && <p className="text-t-detail font-bold text-indigo">{note}</p>}
+          <p className={aideCls}>
+            Choisis ce que tu peux tenir, même les semaines chargées. 6 au plus : un jour de repos, ça fait aussi partie de l’entraînement.
+            {min === 4 && ` Un ${format?.nom} avec 3 séances par semaine ? On aimerait bien aussi. Ici, on démarre à 4 : tes jambes nous remercieront le jour J.`}
+          </p>
+        </Question>
+        <Question titre="Ta sortie longue, plutôt quel jour ?" aide="Le jour où tu as le plus de temps devant toi. Les boutons sont tes jours cochés.">
+          <Puces nom="Jour de la sortie longue" choisi={e.jourSl || null} onChoisir={(v) => maj({ jourSl: v })}
+            options={e.jours.map((j) => ({ valeur: j, libelle: Q.JOURS_COURTS[(Q.JOURS as readonly string[]).indexOf(j)] }))} />
+        </Question>
+      </>
+    );
+  } else if (etape === 8) {
+    contenu = (
+      <>
+        <Question titre="Ton terrain de jeu au quotidien, c’est plutôt :">
+          <Puces nom="Terrain de jeu" choisi={e.terrain || null} onChoisir={(v) => maj({ terrain: v })} options={Q.TERRAINS.map((t) => ({ valeur: t.cle as string, libelle: t.libelle }))} />
+        </Question>
+        <Question aide="En trottinant tranquille, de bas en haut, sans t’arrêter (trop raide : en marchant vite). Pas de vraie côte ? Un pont, une rampe de parking, les escaliers de ton immeuble : tout compte. Tu ne sais pas ? Chronomètre-la à ta prochaine sortie.">
+          {champ('Ta plus longue côte près de chez toi : tu la montes en combien de minutes ?', 'cote', { inputMode: 'text', placeholder: '6' })}
+        </Question>
+        <Question titre="Un tapis de course qui monte, tu y as accès ?" aide="La montagne des citadins.">
+          <Puces nom="Tapis" choisi={e.tapis || null} onChoisir={(v) => maj({ tapis: v })} options={[{ valeur: 'oui' as const, libelle: 'Oui' }, { valeur: 'non' as const, libelle: 'Non' }]} />
+        </Question>
+      </>
+    );
+  } else if (etape === 9) {
+    contenu = (
+      <Question aide="Tes séances y arrivent, et sur ta montre.">
+        <Champ libelle="L’adresse de ton compte Nolio ?">
+          <input type="email" autoComplete="off" placeholder="ton e-mail Nolio" value={e.nolioEmail ?? e.email} onChange={(ev) => maj({ nolioEmail: ev.target.value })} />
+        </Champ>
+      </Question>
+    );
+  } else if (etape === Q.ETAPE_RECAP) {
+    const lu = cle ? positions[cle] : undefined;
+    const p = lu?.type === 'ok' && e.sl !== null ? lu.positions[e.sl] : null;
+    const jours = e.jours.length < 2 ? e.jours.join('') : `${e.jours.slice(0, -1).join(', ')} et ${e.jours[e.jours.length - 1]}`;
+    contenu = (
+      <>
+        <BlocSauge>
+          <p className="text-t-texte text-indigo leading-relaxed">
+            <b>{e.courseNom}</b>{debut ? ` · ${debut.semaines} semaines` : ''} · {e.seances} séances par semaine
+            {debut && <><br />Début le lundi {Q.dateFr(debut.debut)}</>}
+          </p>
+        </BlocSauge>
+        {p?.depart && p.plusLongue && <BlocSauge><p className="text-t-texte text-indigo">Ta sortie longue passe de <b>{Q.duMin(p.depart)}</b> à <b>{Q.duMin(p.plusLongue)}</b></p></BlocSauge>}
+        <BlocSauge>
+          <p className="text-t-texte text-indigo leading-relaxed">Fait pour toi : {jours}, ta sortie longue le {e.jourSl}, ta côte de {coteEnClair(e.cote)}, {e.tapis === 'oui' ? 'avec' : 'sans'} tapis</p>
+        </BlocSauge>
+      </>
+    );
+  }
+
+  const principal = etape === 0
+    ? <Bouton onClick={() => aller(1)}>C’est parti</Bouton>
+    : etape === Q.ETAPE_RECAP
+      ? <Bouton onClick={() => voirLePlan()} disabled={envoi}>{envoi ? 'Vérification…' : 'Je lance ma prépa'}</Bouton>
+      : <Bouton onClick={continuer} disabled={etape === 3 && e.blessure === 'oui'}>Continuer</Bouton>;
+
+  return (
+    <div className="min-h-screen bg-sand">
+    <Page className={habillage.etroite}>
+      <Bandeau accueil="/" droite={<a href="/" className={habillage.lienClair}>Retour au site</a>}>
+        <Titre surtitre={surtitre} titre={titre}><p>{ecran.sous}</p></Titre>
+        <div className="mx-5 mt-4 h-[5px] rounded bg-verre-bord" aria-hidden="true"><div className="h-full rounded bg-menthe" style={{ width: `${pct}%` }} /></div>
+      </Bandeau>
+      <Corps>
+        {contenu && <Carte><div className="flex flex-col gap-6">{contenu}</div></Carte>}
+        {message && (
+          <Refus>
+            <p>{message}</p>
+            {/* 690 : un refus du plan donne aussi le lien vers le coaching ; une réponse à corriger, non. */}
+            {(etape === 2 && format?.avant && message === Q.honneurNonCoche(format.avant, format.nom)) || message === Q.PLAN_TROP_PROCHE || message.includes('Choisis une course plus lointaine') ? <p>{coaching}</p> : null}
+          </Refus>
+        )}
+        {principal}
+        {etape > 0 && <Bouton ton="contour" onClick={() => aller(etape - 1)}>← Retour</Bouton>}
+        {/* A-41 : les liens légaux sur le parcours d'achat. */}
+        <nav aria-label="Informations légales" className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-t-detail text-gris">
+          <a href="/mentions-legales" className="underline underline-offset-4">Mentions légales</a>
+          <a href="/cgv" className="underline underline-offset-4">Conditions générales de vente</a>
+          <a href="/confidentialite" className="underline underline-offset-4">Confidentialité</a>
+        </nav>
+      </Corps>
+    </Page>
+    </div>
+  );
+}

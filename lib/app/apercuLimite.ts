@@ -26,7 +26,13 @@ export function prerequisPermis(entetes: Headers, maintenant: Date = new Date())
   return permis(entetes, 'prerequis', maintenant);
 }
 
-async function permis(entetes: Headers, porte: string, maintenant: Date): Promise<boolean> {
+// Le questionnaire des neuf écrans : la fiche « Ton plan » et les positions de la sortie longue, comptées à part. Plus larges que
+// l'aperçu : sans elles, pas d'achat, et chaque retour sur une réponse de la course en redemande une.
+export function planVenduPermis(entetes: Headers, porte: 'resume' | 'positions', maintenant: Date = new Date()): Promise<boolean> {
+  return permis(entetes, porte, maintenant, porte === 'resume' ? 30 : 60);
+}
+
+async function permis(entetes: Headers, porte: string, maintenant: Date, maximum = LIMITE_APERCUS): Promise<boolean> {
   try {
     const service = clientService();
     const empreinte = empreinteVisiteur(adresseIp(entetes), undefined, porte);
@@ -36,12 +42,12 @@ async function permis(entetes: Headers, porte: string, maintenant: Date): Promis
     if (purge.error) throw new Error(purge.error.message);
     const { count, error } = await service.from('apercus_appels').select('id', { count: 'exact', head: true }).eq('empreinte', empreinte).gte('appele_le', limite);
     if (error) throw new Error(error.message);
-    if ((count ?? 0) >= LIMITE_APERCUS) return false;
+    if ((count ?? 0) >= maximum) return false;
     const ajout = await service.from('apercus_appels').insert({ empreinte, appele_le: maintenant.toISOString() });
     if (ajout.error) throw new Error(ajout.error.message);
     return true;
   } catch (e) {
-    console.warn(`Limite des ${porte === 'apercu' ? 'aperçus' : 'prérequis'} non appliquée (table apercus_appels absente ou base muette) :`, e instanceof Error ? e.message : e);
+    console.warn(`Limite des ${porte === 'apercu' ? 'aperçus' : porte} non appliquée (table apercus_appels absente ou base muette) :`, e instanceof Error ? e.message : e);
     return true;
   }
 }

@@ -26,6 +26,7 @@ export default function FinalisationAchat({ sessionId }: { sessionId: string }) 
         }
         try {
           localStorage.removeItem('cts-plan-brouillon');
+          localStorage.removeItem('cts-plan-brouillon-2');
         } catch {
           /* sans conséquence */
         }
