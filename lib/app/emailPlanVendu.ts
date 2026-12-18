@@ -3,10 +3,12 @@
  * entières, comme emailBienvenue.ts ; les phrases sont celles d'un plan figé, écrit à l'achat ou à J−3.
  * BROUILLON, à valider par le coach.
  */
+import { jourParis } from '@/lib/apercu';
 import { site } from '@/lib/content';
 import { cgvEnHtml, cgvEnTexte } from '@/lib/cgv';
 import { FORMULAIRE_RETRACTATION, vendeur, VERSION_CGV } from '@/lib/vendeur';
 import { EXPEDITEUR, PIED_LEGAL, piedHtml, REPONSE, type Commande } from './emailBienvenue';
+import { invitationAVenir } from './invitation';
 import type { DonneesVendu } from './planVenduDonnees';
 
 const echapper = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -16,10 +18,14 @@ const enLettres = (iso: string) => jour(iso, { weekday: 'long', day: 'numeric', 
 const avecAnnee = (iso: string) => jour(iso, { day: 'numeric', month: 'long', year: 'numeric' });
 const euros = (centimes: number) => (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }).replace(/\u202f|\u00a0/g, ' ');
 
-export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: string, commande: Commande) {
+// invitation : l'adresse que Nolio va inviter (le lundi de la semaine qui précède le départ, ou tout de suite) ; null pour
+// qui est déjà dans l'équipe.
+export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: string, commande: Commande, invitation: string | null = null,
+  aujourdhui = jourParis()) {
   const { course, vendu } = donnees;
   const prenom = donnees.athlete.nom.trim().split(/\s+/)[0] ?? '';
   const bonjour = prenom ? `Bonjour ${prenom},` : 'Bonjour,';
+  const inviteLe = invitation ? invitationAVenir(course.date_debut_plan, aujourdhui) : null;
   const lignes = [
     `Ta formule : Préparation CTS — ${vendu.duree_mois} mois, pour ${course.nom}, le ${avecAnnee(course.date)}.`,
     `Ta préparation : du ${enLettres(course.date_debut_plan)} jusqu’à ta course.`,
@@ -34,7 +40,12 @@ export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: str
       ? `Ton plan pour ${course.nom} s’écrira le ${enLettres(vendu.ecrire_le)}, trois jours avant ta première semaine, d’après tes réponses. `
         + 'D’ici là, ta page « Ton plan » est dans ton app, onglet « Plan », et tu continues ce que tu cours en ce moment.'
       : `Ton plan pour ${course.nom} est écrit. Sa vue d’ensemble est dans ton app, onglet « Plan ».`,
-    'Tes séances arriveront dans ton calendrier Nolio.',
+    invitation
+      ? 'Tes séances arriveront dans ton calendrier Nolio, l’application d’entraînement que nous utilisons avec tous nos athlètes. '
+        + `Nolio t’écrira ${inviteLe ? `le ${enLettres(inviteLe)}, une semaine avant ta première semaine, ` : ''}à ${invitation} `
+        + '(pense à regarder dans tes indésirables) : si tu as déjà un compte Nolio, une invitation à rejoindre l’équipe CTS, à accepter ; '
+        + 'sinon, les identifiants du compte qu’il vient de te créer, déjà dans l’équipe.'
+      : 'Tes séances arriveront dans ton calendrier Nolio.',
     `Sur un autre appareil, l’app te demande l’adresse e-mail qui reçoit ce message, puis t’y envoie un code à 6 chiffres pour te connecter.`,
     'Une question sur le service ? Réponds simplement à cet e-mail.',
     'Comme tu l’as demandé avant ton paiement, ton accès a commencé tout de suite ; ta première semaine commence le '
@@ -69,13 +80,14 @@ ${cgvEnHtml()}
 }
 
 // Comme envoyerBienvenue : false sans clé Brevo (rien n'est parti), true quand Brevo l'a pris, une erreur sinon.
-export async function envoyerConfirmationPlanVendu(email: string, donnees: DonneesVendu, lienApp: string, commande: Commande): Promise<boolean> {
+export async function envoyerConfirmationPlanVendu(email: string, donnees: DonneesVendu, lienApp: string, commande: Commande,
+  invitation: string | null = null): Promise<boolean> {
   const cle = process.env.BREVO_API_KEY?.trim();
   if (!cle) {
     console.warn(`Confirmation de commande non envoyée (${donnees.course.nom}) : BREVO_API_KEY absente.`);
     return false;
   }
-  const { sujet, texte, html } = contenuConfirmationPlanVendu(donnees, lienApp, commande);
+  const { sujet, texte, html } = contenuConfirmationPlanVendu(donnees, lienApp, commande, invitation);
   const reponse = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': cle, 'Content-Type': 'application/json', Accept: 'application/json' },

@@ -20,6 +20,9 @@ export type Vendu = {
   version_moteur: string | null;
   // Ses réponses revérifiées avant le début (444) ; absentes : celles de l'achat (`intake`).
   reponses_validees?: Record<string, unknown>;
+  // L'envoi dans Nolio (lib/app/planVenduEnvoi.ts) : « fait » quand tout est posé ; profil : les repères déjà portés
+  // par ses zones Nolio (lib/app/planVenduCibles.ts).
+  envoi?: { etat: 'en_cours' | 'fait'; erreurs?: number; profil?: string };
 };
 export type DonneesVendu = {
   athlete: { nom: string };

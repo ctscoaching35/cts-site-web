@@ -36,6 +36,11 @@ export async function demanderCodeGratuit(email: string): Promise<EtatGratuit> {
   return { ok: true, message: '' };
 }
 
+// Un plan acheté (689) : ses zones et les cibles de ses séances dans Nolio, après la réponse. Importé à l'appel, comme le
+// pont du coaché ; un échec ne bloque pas l'enregistrement, la nuit rattrape.
+const cibler = (compteId: string) => import('./planVenduCibles').then((m) => m.apresUnTest(compteId))
+  .catch((e) => console.error('Cibles du plan acheté :', e instanceof Error ? e.message : e));
+
 type Ligne = { tests: TestsGratuits; consentement_fc_le: string | null; liste_email_le: string | null };
 async function ligneDuCompte(compteId: string): Promise<Ligne | null> {
   const { data } = await (await clientServeur()).from('profils_gratuits').select('tests, consentement_fc_le, liste_email_le')
@@ -78,6 +83,7 @@ export async function garderApresConnexion(entree: { saisie: unknown; liste: boo
     console.error('Garder le profil du visiteur :', e instanceof Error ? e.message : e);
     return { ok: false, message: 'Ton compte est ouvert, mais ton profil n’a pas pu être gardé. Refais ton test depuis ton profil.', gratuit: true };
   }
+  await cibler(acces.compteId);
   // Son dossier de course (lot B), s'il en avait un sous les yeux : il entre dans son compte, après son profil (la liste e-mail
   // a ainsi sa prochaine course). Un échec ne défait pas le profil : il est dit.
   if (entree.dossier) {
@@ -117,6 +123,7 @@ export async function enregistrerProfilGratuit(entree: { saisie: unknown; consen
     console.error('Tes tests (compte gratuit) :', e instanceof Error ? e.message : e);
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
   }
+  await cibler(acces.compteId);
   // Ses attributs suivent chez Brevo, s'il est inscrit ; un échec ne bloque rien.
   if (acces.email) await majListeSiInscrit(acces.compteId, acces.email);
   // Un coaché (07/12/2026) : ses repères vont aussi dans sa fiche, que son coach lit, et ses zones dans son Nolio.

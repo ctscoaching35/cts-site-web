@@ -1,4 +1,6 @@
-import { demarrerObjectif, prevenirCoach } from '@/lib/app/ecriture';
+import { demarrerOuEnvoyer, prevenirCoach } from '@/lib/app/ecriture';
+import { SCHEMA_VENDU } from '@/lib/app/planVenduDonnees';
+import { after } from 'next/server';
 import { signatureNolioValide } from '@/lib/app/nolioWebhook';
 import { retirerCoachePartiDeNolio } from '@/lib/app/retrait';
 import { clientService } from '@/lib/app/supabase';
@@ -9,7 +11,8 @@ import { clientService } from '@/lib/app/supabase';
 // retiré de l'équipe est retiré de l'app (lib/app/retrait.ts).
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 120;
+// L'envoi d'un plan acheté entier part après la réponse, dans le même délai.
+export const maxDuration = 300;
 
 type Evenement = { id?: string; type?: string; data?: { object?: Record<string, unknown>; context?: Record<string, unknown> } };
 
@@ -27,14 +30,16 @@ export async function POST(request: Request) {
     if (e.type === 'team.member.join' && e.data?.context?.role === 'athlete') {
       // Une invitation refusée puis renvoyée par le coach depuis Nolio, et acceptée (B-PL-31, audit du 03/11/2026) :
       // son plan démarre comme les autres ; avant, il restait « refusé » pour toujours.
-      const { data: plans } = await service.from('plans').select('id').eq('nolio_athlete_id', usr).in('nolio_statut', ['invite', 'refuse']);
+      const { data: plans } = await service.from('plans').select('id, schema').eq('nolio_athlete_id', usr).in('nolio_statut', ['invite', 'refuse']);
       for (const p of plans ?? []) {
         // L'adresse Nolio donnée en plus, gardée jusqu'à l'adhésion pour l'alerte au coach (E1), s'efface ici.
         await service.from('plans').update({ nolio_statut: 'actif', nolio_email: null }).eq('id', p.id);
         // Un départ en échec prévient le coach et se reprend chaque jour (passageQuotidien) : Nolio ne le relance pas, ce
         // qui redoublerait l'e-mail.
-        await demarrerObjectif(p.id as string).catch((err) =>
+        const partir = () => demarrerOuEnvoyer(p.id as string).catch((err) =>
           console.error(`Départ du plan ${p.id} :`, err instanceof Error ? err.message : err));
+        if (p.schema === SCHEMA_VENDU) after(partir);
+        else await partir();
       }
     } else if (e.type === 'team.invitation.refused') {
       const { data: plans } = await service.from('plans').select('id, course_nom').eq('nolio_athlete_id', usr).eq('nolio_statut', 'invite');

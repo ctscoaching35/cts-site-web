@@ -39,6 +39,7 @@ import { fcSeuil2DuTest, lireParole, vcDuTest, type Flux, type Tour } from './te
 import { allure, coefficientRiegel, kmh, PROFIL_VIDE } from './zones';
 import { reperesDeBase } from './reperes';
 import { aDesReperes } from './reperesLus';
+import { SCHEMA_VENDU } from './planVenduDonnees';
 import { ecrireZonesNolio } from './zonesNolio';
 import { allureViseeKmh, ecrireAllureVisee } from './metriquesNolio';
 import { chargeChangee, chargeDe, jourAlerteNolio, jourDInvitation, JOURS_RELANCE_INVITATION } from './invitation';
@@ -2661,7 +2662,7 @@ export async function reprogrammerSortie(usr: string) {
   const equipeId = await equipeDuCoach();
   if (!equipeId) return;
   const { data: plans } = await clientService().from('plans').select('course_date, intake')
-    .eq('nolio_athlete_id', usr).in('nolio_statut', ['actif', 'invite']).not('parametres', 'is', null);
+    .eq('nolio_athlete_id', usr).in('nolio_statut', ['actif', 'invite']).or(`parametres.not.is.null,schema.eq.${SCHEMA_VENDU}`);
   const date = (plans ?? []).map((p) => finDeLaPreparation(p as { course_date: string; intake: unknown })).sort().pop();
   if (!date) return;
   const sorties = await listeNolio<{ id: string; user?: string; date_leaving?: string }>(`team/teams/${equipeId}/expirations/`);
@@ -2669,6 +2670,41 @@ export async function reprogrammerSortie(usr: string) {
   if (siennes.length === 1 && siennes[0].date_leaving?.slice(0, 10) === date) return;
   for (const x of siennes) await appelNolio('DELETE', `team/teams/${equipeId}/expirations/${x.id}/`);
   await appelNolio('POST', `team/teams/${equipeId}/expirations/`, { user: usr, date_leaving: date });
+}
+
+// Un plan acheté figé (lot 3b) : le groupe « Plans CTS » et la sortie de l'équipe après sa course, comme un autre acheteur,
+// mais sans rien retirer chez lui : une sortie déjà programmée reste, et le coach la reporte s'il le faut.
+export async function rangerAcheteurVendu(planId: string) {
+  const service = clientService();
+  const { data: p } = await service.from('plans').select('course_date, intake, nolio_athlete_id').eq('id', planId).maybeSingle();
+  const usr = p?.nolio_athlete_id ? String(p.nolio_athlete_id) : '';
+  const equipeId = await equipeDuCoach();
+  if (!p || !usr || !equipeId) return;
+  const groupe = await groupePlans(equipeId);
+  if (groupe) await appelNolio('POST', `team/groups/${groupe}/members/`, { user: usr, role: 'athlete' });
+  // Un coaché (sa fiche) ne sort jamais de l'équipe avec son plan.
+  const { data: fiches } = await service.from('athletes_coaches').select('id').eq('nolio_athlete_id', usr).limit(1);
+  if (fiches?.length) return;
+  const date = finDeLaPreparation(p as { course_date: string; intake: unknown });
+  const sorties = await listeNolio<{ id: string; user?: string; date_leaving?: string }>(`team/teams/${equipeId}/expirations/`);
+  const siennes = sorties.filter((x) => x.user === usr);
+  if (!siennes.length) {
+    await appelNolio('POST', `team/teams/${equipeId}/expirations/`, { user: usr, date_leaving: date });
+  } else if (siennes.every((x) => String(x.date_leaving ?? '').slice(0, 10) < date)) {
+    await prevenirCoach('Plan CTS : une sortie d’équipe à reporter',
+      `L’acheteur du plan ${planId} est déjà programmé pour sortir de l’équipe avant la fin de cette préparation : dans Nolio, reporte sa sortie au ${date}.`);
+  }
+}
+
+// Le départ d'un acheteur dans l'équipe : un plan acheté figé part en entier (lib/app/planVenduEnvoi.ts), les autres
+// démarrent semaine par semaine.
+// budgetMs : le temps laissé à l'envoi ; au passage quotidien, peu (le passage de la nuit finit).
+export async function demarrerOuEnvoyer(planId: string, budgetMs?: number): Promise<Depart | null> {
+  const { data } = await clientService().from('plans').select('schema').eq('id', planId).maybeSingle();
+  if (data?.schema !== SCHEMA_VENDU) return demarrerObjectif(planId);
+  const { envoyerPlanVendu } = await import('./planVenduEnvoi');
+  await envoyerPlanVendu(planId, budgetMs === undefined ? {} : { budgetMs });
+  return null;
 }
 
 // Prévenir le coach (P4) : un court e-mail, à son adresse de contact. coachId : celui d'un coaché (B-AT-52, audit du
@@ -2717,11 +2753,11 @@ export async function ficheDansLEquipe(compteId: string): Promise<'coaching' | '
 // son plan part tout de suite. Refusée ou Nolio indisponible : nouvel essai chaque jour, le coach prévenu une fois
 // (prevenir : false pour les reprises), avec le vrai refus de Nolio (C6, B-PL-32 : un 400 n'est plus lu « équipe
 // pleine »). Une erreur ou une coupure pendant l'appel la remet « à inviter » (B-PL-30) : elle ne reste plus « en cours ».
-export async function inviterAcheteur(planId: string, emailAchat: string, { prevenir = true }: { prevenir?: boolean } = {}): Promise<string> {
+export async function inviterAcheteur(planId: string, emailAchat: string, { prevenir = true, budgetEnvoiMs }: { prevenir?: boolean; budgetEnvoiMs?: number } = {}): Promise<string> {
   const service = clientService();
   // Une seule invitation à la fois (le webhook de Stripe et le retour de paiement arrivent ensemble).
   const { data: pris } = await service.from('plans').update({ nolio_statut: 'en_cours' })
-    .eq('id', planId).eq('nolio_statut', 'a_inviter').select('nolio_email, course_nom, compte_id, debut_plan');
+    .eq('id', planId).eq('nolio_statut', 'a_inviter').select('nolio_email, course_nom, compte_id, debut_plan, schema');
   const p = pris?.[0];
   if (!p) return 'deja';
   // Un athlète qui a une fiche de coaché (décision coach du 23/10/2026) est déjà dans l'équipe : son compte Nolio est
@@ -2741,7 +2777,7 @@ export async function inviterAcheteur(planId: string, emailAchat: string, { prev
         + `n’en part dans Nolio. C’est à voir au cas par cas avec ${String(fiche.nom).split(' ')[0]}.`);
       return 'coaching';
     }
-    await demarrerObjectif(planId);
+    await demarrerOuEnvoyer(planId, budgetEnvoiMs);
     return 'actif';
   }
   // Un acheteur déjà dans l'équipe (un plan précédent, OM1) : pas de nouvelle invitation, son objectif démarre (OM4 le
@@ -2750,9 +2786,10 @@ export async function inviterAcheteur(planId: string, emailAchat: string, { prev
   if (membre) {
     await service.from('plans').update({ nolio_athlete_id: membre, nolio_statut: 'actif', nolio_email: null }).eq('id', planId);
     // B-PL-33 : sa sortie de l'équipe suit dès maintenant sa nouvelle course, avant son départ programmé.
-    await reprogrammerSortie(String(membre))
+    // Un plan acheté figé range sa sortie à l'envoi, sans rien retirer.
+    if (p.schema !== SCHEMA_VENDU) await reprogrammerSortie(String(membre))
       .catch((e) => console.error(`Sortie de l’équipe du plan ${planId} :`, e instanceof Error ? e.message : e));
-    await demarrerObjectif(planId);
+    await demarrerOuEnvoyer(planId, budgetEnvoiMs);
     return 'actif';
   }
   // Pas avant le lundi de la semaine qui précède son départ ; le passage quotidien l'invitera ce jour-là.
@@ -2797,7 +2834,7 @@ export async function inviterAcheteur(planId: string, emailAchat: string, { prev
     const groupe = await groupePlans(equipeId).catch(() => null);
     if (groupe) await appelNolio('POST', `team/groups/${groupe}/members/`, { user: String(r.corps?.user ?? ''), role: 'athlete' }).catch(() => null);
   }
-  if (statut === 'actif') await demarrerObjectif(planId);
+  if (statut === 'actif') await demarrerOuEnvoyer(planId, budgetEnvoiMs);
   return statut;
 }
 
@@ -2818,7 +2855,7 @@ export async function reinviter(): Promise<Compte[]> {
     if (jour > aujourdhui) continue;
     const { data: u } = await service.auth.admin.getUserById(p.compte_id as string);
     if (!u?.user?.email) continue;
-    const quoi = await inviterAcheteur(p.id as string, u.user.email, { prevenir: jour === aujourdhui })
+    const quoi = await inviterAcheteur(p.id as string, u.user.email, { prevenir: jour === aujourdhui, budgetEnvoiMs: 30_000 })
       .catch((e) => `échec (${e instanceof Error ? e.message : e})`);
     comptes.push({ plan: p.id as string, quoi: `invitation : ${quoi}` });
   }
@@ -2867,7 +2904,8 @@ export async function alerterLeCoach(): Promise<Compte[]> {
   const service = clientService();
   const aujourdhui = aujourdhuiParis();
   const { data } = await service.from('plans').select('id, compte_id, course_nom, cree_le, debut_plan, nolio_statut, nolio_email, nom:donnees->athlete->>nom')
-    .in('nolio_statut', Object.keys(ETAT_INVITATION)).is('demarre_le', null).not('parametres', 'is', null).gte('course_date', aujourdhui);
+    .in('nolio_statut', Object.keys(ETAT_INVITATION)).is('demarre_le', null).or(`parametres.not.is.null,schema.eq.${SCHEMA_VENDU}`)
+    .gte('course_date', aujourdhui);
   const comptes: Compte[] = [];
   for (const p of data ?? []) {
     if (jourAlerteNolio(p.debut_plan as string | null, jourParis(p.cree_le as string)) !== aujourdhui) continue;
@@ -2896,15 +2934,15 @@ export async function alerterLeCoach(): Promise<Compte[]> {
 export async function relireLEquipe(): Promise<Compte[]> {
   const service = clientService();
   const { data } = await service.from('plans').select('id, nolio_athlete_id').in('nolio_statut', ['invite', 'refuse'])
-    .not('nolio_athlete_id', 'is', null).not('parametres', 'is', null).gte('course_date', aujourdhuiParis());
+    .not('nolio_athlete_id', 'is', null).or(`parametres.not.is.null,schema.eq.${SCHEMA_VENDU}`).gte('course_date', aujourdhuiParis());
   if (!data?.length) return [];
   const membres = new Set((await athletesNolio()).map((a) => a.id));
   const comptes: Compte[] = [];
   for (const p of data.filter((x) => membres.has(String(x.nolio_athlete_id)))) {
     try {
       await service.from('plans').update({ nolio_statut: 'actif', nolio_email: null }).eq('id', p.id).in('nolio_statut', ['invite', 'refuse']);
-      const d = await demarrerObjectif(String(p.id));
-      comptes.push({ plan: String(p.id), quoi: `adhésion relue dans l’équipe : ${'numero' in d ? `démarré (${d.numero})` : `programmé au ${d.prevu}`}` });
+      const d = await demarrerOuEnvoyer(String(p.id), 30_000);
+      comptes.push({ plan: String(p.id), quoi: `adhésion relue dans l’équipe : ${!d ? 'plan acheté envoyé' : 'numero' in d ? `démarré (${d.numero})` : `programmé au ${d.prevu}`}` });
     } catch (e) {
       comptes.push({ plan: String(p.id), quoi: 'adhésion relue, départ non fait', erreur: e instanceof Error ? e.message : String(e) });
     }

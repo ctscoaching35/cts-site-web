@@ -219,12 +219,20 @@ export async function rangerLePlan(sessionId: string, origine: string) {
   return {
     planId,
     email,
-    aInviter: Boolean(corps.parametres),
+    // L'invitation Nolio : un plan semaine par semaine ou un plan acheté figé.
+    aInviter: Boolean(corps.parametres) || vendu,
     vendu,
     jeton: lien.properties.hashed_token,
     type: lien.properties.verification_type as EmailOtpType,
     sansCode: compteNeuf && Date.now() - Date.parse(achat.paye_le) < SANS_CODE_PENDANT_MS,
   };
+}
+
+// L'adresse que Nolio invitera, à dire dans l'e-mail ; null pour qui est déjà dans l'équipe (autre plan, ou coaché).
+async function adresseDInvitation(compteId: string, planId: string, adresse: string): Promise<string | null> {
+  const dedans = await planActifDansLEquipe(compteId, planId).catch(() => null)
+    || await ficheDansLEquipe(compteId).catch(() => null);
+  return dedans ? null : adresse;
 }
 
 // LE PLAN VENDU d'une session payée. Ses réponses vont avec l'achat (le dossier du moteur s'efface à 30 jours), jamais la
@@ -258,8 +266,8 @@ async function rangerPlanVendu(o: {
   const { data: plan, error } = await service.from('plans').insert({
     compte_id: compteId, achat_id: o.achatId, course_nom: resume.course, course_date: resume.date_course,
     debut_plan: resume.date_debut_plan, schema: SCHEMA_VENDU, version_moteur: donnees.vendu.version_moteur, donnees, intake: reponses,
-    // Pour l'envoi dans Nolio : l'adresse de son compte s'il l'a donnée.
-    nolio_email: corps.acheteur?.nolio_email ?? null,
+    // L'invitation dans l'équipe Nolio à faire (P1, règle du 04/11/2026), l'adresse Nolio donnée en plus.
+    nolio_statut: 'a_inviter', coach_id: await compteDuCoach(), nolio_email: corps.acheteur?.nolio_email ?? null,
   }).select('id').single();
   if (error?.code === '23505') {
     const { data: deja } = await service.from('plans').select('id').eq('achat_id', o.achatId).maybeSingle();
@@ -270,7 +278,7 @@ async function rangerPlanVendu(o: {
   try {
     const parti = await envoyerConfirmationPlanVendu(o.email, donnees, `${o.origine}/app/plan`, {
       montantCentimes: simule ? 0 : resume.montant_paye_centimes ?? Math.round(resume.prix_eur * 100), payeLe: o.payeLe, dureeMois: resume.duree_mois,
-    });
+    }, await adresseDInvitation(compteId, plan.id, corps.acheteur?.nolio_email || o.email));
     if (parti) await service.from('plans').update({ bienvenue_envoyee_le: new Date().toISOString() }).eq('id', plan.id);
   } catch (e) {
     console.error(`E-mail de confirmation de l'achat ${sessionId} :`, e);
@@ -305,7 +313,8 @@ export async function renvoyerLesConfirmations(): Promise<{ plan: string; quoi: 
       if (!email) continue;
       if ((p.donnees as Partial<DonneesVendu>).vendu) {
         const parti = await envoyerConfirmationPlanVendu(email, p.donnees as DonneesVendu, `${site.url}/app/plan`,
-          { montantCentimes: achat.montant_centimes, payeLe: achat.paye_le, dureeMois: (p.donnees as DonneesVendu).vendu.duree_mois });
+          { montantCentimes: achat.montant_centimes, payeLe: achat.paye_le, dureeMois: (p.donnees as DonneesVendu).vendu.duree_mois },
+          await adresseDInvitation(String(p.compte_id), String(p.id), String(p.nolio_email || email)));
         if (!parti) continue;
         await service.from('plans').update({ bienvenue_envoyee_le: new Date().toISOString() }).eq('id', p.id);
         comptes.push({ plan: String(p.id), quoi: 'confirmation de commande renvoyée' });

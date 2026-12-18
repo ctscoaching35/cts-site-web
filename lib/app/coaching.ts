@@ -10,6 +10,7 @@ import { API_URL } from '@/lib/plan';
 import { enTetesMoteur } from './cleMoteur';
 import { corpsNolioSeances, lireSeancesNolio } from './moteurV9';
 import { moteurEstV9 } from './moteurEnLigne';
+import { monterRenfo } from './renfoNolio';
 import { actionsTrame, corpsPatch, dateDe, empreinte, empreinteSeance, type Voulu, envoyerAvecRepli } from './trameNolio';
 import { noteFicheCourse } from './ficheCourse';
 import { ajouterJours, jMoins, joursEntre, type Plan, type Semaine } from './plan';
@@ -256,7 +257,7 @@ export function reponsesDe(intake: unknown): Record<string, string | string[]> {
 // Les jours d'une semaine traduits par le moteur (cts_nolio), avec les valeurs de l'athlète (N8) : la séance, ou
 // pour un jour de repos la note « Repos » (V6) ; le bandeau de la semaine (V7) ; et les séances de renfo (RF1 à RF4),
 // rangées comme des jours de plus (« S6-jeudi:renfo »), leurs exercices montés pour le lecteur Nolio.
-type JourTraduit = { id: string; nolio: Record<string, unknown> | null; note: Record<string, unknown> | null };
+export type JourTraduit = { id: string; nolio: Record<string, unknown> | null; note: Record<string, unknown> | null };
 const SEMAINE = 'semaine';
 const RENFO = ':renfo';
 // LA NOTE « REPOS » (décision 281 du coach, 29/11/2026, « Repos seul ») : chaque jour sans séance de course ni renfo reçoit une note Nolio titrée « Repos », sans texte, le dimanche du Hooper compris, comme sous la
@@ -349,29 +350,6 @@ export async function seancesDuMoteur(plan: Plan, planId: string, semaine: Semai
   // sans, ses jours et son renfo seulement.
   if (!avecTrame) return { jours, cycle: null, renfo };
   return { jours, cycle: (corps.cycle ?? null) as Record<string, unknown> | null, renfo: [...renfo, ...fiches] };
-}
-
-type Noeud = Record<string, unknown> & { kind: string };
-
-// Les exercices du renfo, nommés par le moteur, remplacés par leur identifiant Nolio : la bibliothèque du coach
-// d'abord (ses vidéos), sinon le catalogue de Nolio. Un exercice absent (à filmer) part en étape décrite, sans vidéo.
-async function monterRenfo(seances: { id: string; nolio: Record<string, unknown> }[]): Promise<JourTraduit[]> {
-  const exercices = await listeNolio<{ id: string; name: string; scope: string }>('library/exercises/');
-  const idDe = (nom: string) => (exercices.find((e) => e.name === nom && e.scope === 'perso') ?? exercices.find((e) => e.name === nom))?.id;
-  const monter = (n: Noeud): Noeud => {
-    if (n.kind === 'superset') return { ...n, exercises: (n.exercises as Noeud[]).map(monter) };
-    if (n.kind !== 'exercise') return n;
-    const { exercice_nom: nom, ...reste } = n as Noeud & { exercice_nom: string; sets: Record<string, { value: number }>[] };
-    const id = idDe(nom);
-    if (id) return { ...reste, exercise: id };
-    const series = (n.sets as { reps?: number; duration?: { value: number }; rest: { value: number } }[]);
-    const duree = series.reduce((t, x) => t + (x.duration?.value ?? (x.reps ?? 0) * 4) + x.rest.value, 0);
-    const dose = `${series.length} × ${series[0]?.reps ?? `${series[0]?.duration?.value}″`}`;
-    return { kind: 'step', intensity: 'work', duration: { value: duree, unit: 's' }, targets: [{ type: 'no_target' }],
-      comment: [`${nom} : ${dose}`, n.comment].filter(Boolean).join(', ') };
-  };
-  return seances.map((s) => ({ id: s.id, note: null,
-    nolio: { ...s.nolio, workout: (s.nolio.workout as Noeud[]).map(monter) } }));
 }
 
 // Ce qu'un envoi dans Nolio demande, d'où que vienne le plan : un objectif coaché (son compte coach, sa fiche) ou le
