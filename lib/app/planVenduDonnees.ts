@@ -66,9 +66,9 @@ export function rappelDuJour(d: DonneesVendu, jour: string): Rappel | null {
   // Le dimanche : le plan commence demain (écrit), sauf s'il l'a acheté le jour même.
   if (jour === j(1)) return v.plan && v.date_achat < jour && !v.rappels?.j1 ? 'j1' : null;
   if (!tempsDeVerifier(d, jour)) return null;
-  // J−7 se rattrape jusqu'au mercredi ; la relance, le jeudi seulement. Qui a déjà validé ou modifié, même avant J−7,
-  // ne reçoit ni l'un ni l'autre.
-  if (jour < j(4)) return v.reponses_validees || v.rappels?.j7 ? null : 'j7';
+  // J−7 se rattrape jusqu'au mercredi et part toujours, même après une correction faite des mois avant (coach, 18/12) ;
+  // la relance, le jeudi seulement, à qui n'a jamais validé ni modifié.
+  if (jour < j(4)) return v.rappels?.j7 ? null : 'j7';
   return jour === j(4) && !v.reponses_validees && !v.rappels?.j4 ? 'j4' : null;
 }
 

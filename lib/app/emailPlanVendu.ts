@@ -120,7 +120,7 @@ export function contenuRappelPlanVendu(rappel: Rappel, donnees: DonneesVendu, li
         `Ton plan pour ${course.nom} commence le ${debut}. Il s’écrit le ${ecriture} au soir, d’après tes réponses.`,
         'Tu les as données à l’achat : vérifie qu’elles disent encore ce que tu cours. Si rien n’a changé, un clic suffit. '
           + 'Ta course, ton chrono visé et ta formule ne changent pas.',
-        'Sans réponse de ta part, ton plan s’écrit avec les réponses de ton achat.',
+        'Sans réponse de ta part, ton plan s’écrit avec tes dernières réponses.',
       ],
       bouton: 'Vérifier mes réponses',
     },
