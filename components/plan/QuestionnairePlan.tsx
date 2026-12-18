@@ -58,7 +58,9 @@ function Curseur({ nom, crans, choisi, onChoisir }: { nom: string; crans: { libe
   const marge = `${50 / crans.length}%`;
   return (
     <div className="relative" role="radiogroup" aria-label={nom}>
-      <div className="absolute top-[13px] h-1 rounded bg-bord" style={{ left: marge, right: marge }} />
+      <div className="absolute top-[13px] h-1 rounded bg-bord overflow-hidden" style={{ left: marge, right: marge }} aria-hidden="true">
+        {choisi !== null && crans.length > 1 && <div className="h-full bg-vert transition-[width]" style={{ width: `${(choisi / (crans.length - 1)) * 100}%` }} />}
+      </div>
       <div className="relative grid" style={{ gridTemplateColumns: `repeat(${crans.length}, minmax(0, 1fr))` }}>
         {crans.map((c, i) => (
           <button key={c.libelle + i} type="button" role="radio" aria-checked={choisi === i} disabled={c.grise} onClick={() => onChoisir(i)}
@@ -80,7 +82,7 @@ const Refus = ({ children }: { children: React.ReactNode }) => (
 
 const Coche = ({ coche, onChange, children }: { coche: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) => (
   <label className="flex gap-3 items-start cursor-pointer text-t-texte text-indigo leading-relaxed">
-    <input type="checkbox" checked={coche} onChange={(e) => onChange(e.target.checked)} className="mt-1 accent-teal" />
+    <input type="checkbox" checked={coche} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-teal" />
     <span>{children}</span>
   </label>
 );
@@ -344,13 +346,13 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         {manque.length > 0 && <p className={aideCls}>Pour continuer, {manque.join(', puis ')}.</p>}
         {message && <Refus><p>{message}</p></Refus>}
         {simulation && (
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-dashed border-indigo/25 p-4">
-            <p className="text-[0.8125rem] text-[#4A4866] leading-relaxed flex-[1_1_260px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-blanc rounded-carte border border-dashed border-bord-survol p-[var(--dans)]">
+            <p className="text-t-detail text-gris leading-relaxed flex-[1_1_260px]">
               Coach connecté : tu peux simuler l’achat, sans paiement. Le plan se range comme après un paiement, à 0 €, hors
               des Chiffres.
             </p>
             <button type="button" onClick={() => payer(true)} disabled={manque.length > 0 || envoi}
-              className="min-h-11 px-4 rounded-xl border border-indigo/30 text-indigo text-sm font-bold disabled:opacity-50">
+              className="min-h-11 px-4 rounded-bouton border-[1.5px] border-indigo text-indigo text-t-detail font-bold disabled:opacity-50">
               Simuler l’achat (sans paiement)
             </button>
           </div>
@@ -415,7 +417,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         </Question>
         {format?.avant && <Coche coche={e.honneur === format.code} onChange={(v) => maj({ honneur: v ? format.code : '' })}>{Q.caseHonneur(format.avant)}</Coche>}
         <Question titre="Tu as la trace GPX ?" facultatif aide="On y lit la forme de tes montées. Pas de trace ? On fait avec le D+.">
-          <input type="file" accept=".gpx" aria-label="Trace GPX" className="block text-t-detail text-indigo" onChange={(ev) => choisirTrace(ev.target.files?.[0] ?? null)} />
+          <input type="file" accept=".gpx" aria-label="Trace GPX" className="block w-full text-t-detail text-gris file:mr-3 file:min-h-11 file:px-4 file:rounded-bouton file:border file:border-solid file:border-bord-champ file:bg-blanc file:text-t-detail file:font-semibold file:text-indigo file:cursor-pointer" onChange={(ev) => choisirTrace(ev.target.files?.[0] ?? null)} />
           {e.gpxNom && <p className="text-t-detail text-vert font-semibold">{e.gpxNom}</p>}
           {avisTrace && <p role="status" className={aideCls}>{avisTrace}</p>}
         </Question>
@@ -543,8 +545,8 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
             choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
           <div className="grid grid-cols-2 gap-2">
             {([['Ta 1ʳᵉ sortie longue', choisie?.depart], ['Ta plus longue avant la course', choisie?.plusLongue]] as const).map(([nom, v]) => (
-              <div key={nom} className="rounded-champ border border-bord px-3 py-2 text-t-note text-gris leading-snug">
-                {nom}<b className="block text-t-section text-indigo tabular-nums">{v ? Q.duMin(v) : '…'}</b>
+              <div key={nom} className="flex flex-col justify-between gap-1 rounded-champ border border-bord px-3 py-2 text-t-note text-gris leading-snug">
+                {nom}<b className="block text-t-section text-indigo tabular-nums whitespace-nowrap">{v ? Q.duMin(v) : '…'}</b>
               </div>
             ))}
           </div>
@@ -629,7 +631,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
             {debut && <><br />Début le lundi {Q.dateFr(debut.debut)}</>}
           </p>
         </BlocSauge>
-        {p?.depart && p.plusLongue && <BlocSauge><p className="text-t-texte text-indigo">Ta sortie longue passe de <b>{Q.duMin(p.depart)}</b> à <b>{Q.duMin(p.plusLongue)}</b></p></BlocSauge>}
+        {p?.depart && p.plusLongue && <BlocSauge><p className="text-t-texte text-indigo">Ta sortie longue passe de <b className="whitespace-nowrap">{Q.duMin(p.depart)}</b> à <b className="whitespace-nowrap">{Q.duMin(p.plusLongue)}</b></p></BlocSauge>}
         <BlocSauge>
           <p className="text-t-texte text-indigo leading-relaxed">Fait pour toi : {jours}, ta sortie longue le {e.jourSl}, ta côte de {coteEnClair(e.cote)}, {e.tapis === 'oui' ? 'avec' : 'sans'} tapis</p>
         </BlocSauge>
