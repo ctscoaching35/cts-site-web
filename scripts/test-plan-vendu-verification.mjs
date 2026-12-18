@@ -115,7 +115,7 @@ test('dès l’achat : les refus du moteur sont tous dits et rien n’est gardé
   assert.equal(appels[0].route, '/v1/plan-vendu/resume');
   appels = reseau();
   for (const jour of ['2027-03-01', '2027-03-04']) await R.envoyerLesRappelsVendus(jour);
-  assert.equal(appels.length, 0);
+  assert.deepEqual(mails(appels).map((x) => x.subject), ['Vérifie tes réponses avant que ton plan s’écrive']);
 });
 
 test('les e-mails : J−7, J−4 seulement sans validation, J−1 ; une fois chacun', async () => {
@@ -130,10 +130,12 @@ test('les e-mails : J−7, J−4 seulement sans validation, J−1 ; une fois cha
   await R.envoyerLesRappelsVendus('2027-03-07');
   assert.deepEqual(mails(appels).map((x) => x.subject), ['Ton plan commence demain']);
   assert.match(mails(appels)[0].textContent, /dès que tu as accepté l’invitation/);
-  monde({ reponses_validees: REPONSES, rappels: { j7: '2027-03-01' } });
+  // Corrigé des mois avant : J−7 part quand même, sans relance J−4.
+  monde({ reponses_validees: REPONSES });
   appels = reseau();
-  await R.envoyerLesRappelsVendus('2027-03-04');
-  assert.equal(appels.length, 0);
+  for (const jour of ['2027-03-01', '2027-03-04']) await R.envoyerLesRappelsVendus(jour);
+  assert.deepEqual(mails(appels).map((x) => x.subject), ['Vérifie tes réponses avant que ton plan s’écrive']);
+  assert.match(mails(appels)[0].textContent, /avec tes dernières réponses/);
 });
 
 test('J−3 : écrit au passage du soir sur les dernières réponses validées, pas à celui de la nuit qui le précède', async () => {
