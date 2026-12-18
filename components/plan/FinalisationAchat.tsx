@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import { Carte } from '@/components/app/habillage/Briques';
+import habillage from '@/components/app/habillage/habillage.module.css';
 import { finaliserAchat } from '@/lib/app/actionsAchat';
 
 // Le retour du paiement, avec les comptes : le plan (écrit, ou à écrire à J−3) se range dans le compte, et
@@ -35,19 +38,30 @@ export default function FinalisationAchat({ sessionId }: { sessionId: string }) 
       .catch(() => setErreur('Le service de génération ne répond pas. Vérifie ta connexion et recharge cette page.'));
   }, [router, sessionId]);
 
-  if (erreur) {
-    return (
-      <div className="bg-white rounded-r-xl border-l-4 border-red-400 p-6">
-        <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight mb-3">Un souci est survenu</h1>
-        <p className="text-indigo/80 leading-relaxed">{erreur}</p>
-      </div>
-    );
-  }
+  // L'habillage du questionnaire (trame de l'app) : l'acheteur ne change pas de décor entre le paiement et son app.
   return (
-    <div className="bg-white rounded-2xl border border-indigo/[0.08] p-8 text-center">
-      <div className="mx-auto w-10 h-10 border-4 border-teal/20 border-t-teal rounded-full animate-spin mb-6" />
-      <h1 className="text-[1.375rem] font-extrabold text-indigo tracking-tight mb-2">Ton plan se prépare</h1>
-      <p className="text-indigo/60">Quelques secondes, et ton app s’ouvre dessus.</p>
+    <CadreAchat titre={erreur ? 'Un souci est survenu' : 'Ton plan se prépare'} sous={erreur ? undefined : 'Quelques secondes, et ton app s’ouvre dessus.'}>
+      {erreur ? (
+        <Carte attention><p className="text-t-texte text-ambre-texte leading-relaxed">{erreur}</p></Carte>
+      ) : (
+        <Carte>
+          <div className="mx-auto my-4 w-10 h-10 border-4 border-sauge border-t-vert rounded-full animate-spin" aria-hidden="true" />
+        </Carte>
+      )}
+    </CadreAchat>
+  );
+}
+
+// Le cadre des pages qui suivent le paiement : le bandeau de la trame, « Retour au site » à droite.
+export function CadreAchat({ titre, sous, children }: { titre?: string; sous?: string; children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-sand">
+      <Page className={habillage.etroite}>
+        <Bandeau accueil="/" droite={<a href="/" className={habillage.lienClair}>Retour au site</a>}>
+          {titre && <Titre titre={titre}>{sous && <p>{sous}</p>}</Titre>}
+        </Bandeau>
+        <Corps>{children}</Corps>
+      </Page>
     </div>
   );
 }

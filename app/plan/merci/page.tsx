@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import EnTetePlan from '@/components/plan/EnTetePlan';
-import FinalisationAchat from '@/components/plan/FinalisationAchat';
+import { Carte } from '@/components/app/habillage/Briques';
+import FinalisationAchat, { CadreAchat } from '@/components/plan/FinalisationAchat';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { planOuvert } from '@/lib/planAcces';
 
@@ -18,18 +18,10 @@ export const metadata: Metadata = {
 export default async function PageMerci({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   if (!(await planOuvert())) notFound();
   const { session_id: sessionId = '' } = await searchParams;
+  if (supabaseConfigure()) return <FinalisationAchat sessionId={sessionId} />;
   return (
-    <div className="min-h-screen bg-sand">
-      <EnTetePlan />
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-        {supabaseConfigure() ? (
-          <FinalisationAchat sessionId={sessionId} />
-        ) : (
-          <p className="bg-white rounded-2xl border border-indigo/[0.08] p-6 text-indigo/80 leading-relaxed">
-            Démonstration sans comptes : le plan ne se range pas ici.
-          </p>
-        )}
-      </main>
-    </div>
+    <CadreAchat>
+      <Carte><p className="text-t-texte text-gris leading-relaxed">Démonstration sans comptes : le plan ne se range pas ici.</p></Carte>
+    </CadreAchat>
   );
 }
