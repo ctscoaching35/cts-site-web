@@ -91,12 +91,12 @@ test('chaque écran choisit par moteurEstV9() côté serveur, et ne garde plus l
   for (const p of ['app/app/coach/nouveau/page.tsx', 'app/app/coach/athlete/[id]/page.tsx', 'app/app/objectif/nouveau/page.tsx']) assert.ok(source(p).includes('pointDuDimanche={v9}'), p);
 });
 
-test('les textes fixes de l’achat et de la FAQ ne disent ni le jour ni le nom : « chaque semaine », vrai sous les deux moteurs', () => {
+test('les textes fixes de l’achat et de la FAQ ne disent ni le jour ni le nom : « chaque semaine » au coaching, rien de tel pour le plan figé', () => {
   const plan = source('lib/plan.ts');
   assert.ok(plan.includes('Chaque semaine, un court questionnaire dans Nolio te permet de changer tes jours de la semaine suivante.'));
   const contenu = source('lib/content.ts');
-  assert.ok(contenu.includes('Chaque semaine, le questionnaire de Nolio te demande tes jours disponibles de la semaine qui vient'));
-  assert.ok(contenu.includes('Chaque semaine, Nolio te demande tes jours disponibles de la semaine qui vient ; le dimanche soir,'));
+  // Le plan vendu est figé (398) : sa page ne promet plus de semaine écrite chaque dimanche.
+  assert.ok(!/le questionnaire de Nolio te demande tes jours|Ta semaine s’écrit chaque dimanche/.test(sansCommentaires('lib/content.ts')));
   assert.ok(source('lib/app/emailBienvenue.ts').includes('Chaque semaine, Nolio te pose quelques questions sur ta semaine à venir'));
   for (const t of ['lib/plan.ts', 'lib/content.ts', 'lib/app/emailBienvenue.ts']) assert.ok(!/Chaque samedi|point du dimanche/.test(sansCommentaires(t)), t);
 });

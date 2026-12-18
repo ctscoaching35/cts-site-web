@@ -200,7 +200,7 @@ test('temps minimum : l’avertissement d’un plan « commencé il y a… » n�
 
 test('temps minimum : la page des plans dit les semaines minimales et plus les règles retirées', () => {
   const contenu = lire('lib/content.ts');
-  assert.match(contenu, /12 semaines pour un Trail Court ou un Trail Marathon, 16 pour un Trail Long, 24 pour un ultra/);
+  assert.match(contenu, /12 semaines pour une course de moins de 4 h, 16 de 4 à 10 h, 24 au-delà/);
   assert.ok(!/formats ouverts dépendent de ton niveau|moitié de sa taille|commence en entier dans les 14 jours|ses semaines passées sont sautées/.test(contenu));
 });
 
