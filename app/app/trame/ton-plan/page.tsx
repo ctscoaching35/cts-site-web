@@ -54,7 +54,7 @@ export default async function PageTonPlanDeTravail({ searchParams }: { searchPar
     );
   }
   if (etat === 'avant') {
-    return <ApercuTonPlan plan={plan} formule="Trail Court — 4 mois" prixEur={49}>{reperes}</ApercuTonPlan>;
+    return <ApercuTonPlan plan={plan} formule="Trail Court — 4 mois" prixEur={79}>{reperes}</ApercuTonPlan>;
   }
   return <TonPlan plan={plan} enCours={{ semaine: 6 }} retour={retour}>{reperes}</TonPlan>;
 }

@@ -1,14 +1,14 @@
 {
  "resume": {
   "chiffres": {
-   "depart": "3 h 42",
-   "depart_min": 222,
-   "plus_grosse_semaine": "5 h 42",
-   "plus_grosse_semaine_min": 342,
-   "sl_depart": "1 h 25",
-   "sl_depart_min": 85,
-   "sl_plus_longue": "2 h 30",
-   "sl_plus_longue_min": 150
+   "depart": "3 h 21",
+   "depart_min": 201,
+   "plus_grosse_semaine": "5 h 32",
+   "plus_grosse_semaine_min": 332,
+   "sl_depart": "1 h 15",
+   "sl_depart_min": 75,
+   "sl_plus_longue": "2 h 25",
+   "sl_plus_longue_min": 145
   },
   "course": "Trail fictif",
   "duree_semaines": 16,
@@ -17,7 +17,7 @@
     "au": "2027-03-07",
     "cle": "fondations",
     "du": "2027-02-08",
-    "ligne": "la base, sans brusquer",
+    "ligne": "On pose la base, sans brûler les étapes. Le volume monte petit à petit et tes jambes font connaissance avec le trail : ça monte, ça descend, elles vont s'y faire. On développe le Seuil 1, ton endurance active : ça travaille, mais tu peux encore raconter ton week-end en phrases courtes.",
     "nom": "Fondations",
     "semaines": [
      1,
@@ -28,7 +28,7 @@
     "au": "2027-04-04",
     "cle": "developpement",
     "du": "2027-03-08",
-    "ligne": "monter ton plafond",
+    "ligne": "La base est là, on passe à l'étage au-dessus. Tes sorties longues s'allongent et on développe le Seuil 2, l'effort où la conversation se limite à quelques mots. Idéal pour courir avec quelqu'un de trop bavard. On développe aussi le Tempo, entre tes deux seuils.",
     "nom": "Développement",
     "semaines": [
      5,
@@ -39,7 +39,7 @@
     "au": "2027-05-23",
     "cle": "specifique",
     "du": "2027-04-05",
-    "ligne": "l'allure et le terrain de ta course",
+    "ligne": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises.",
     "nom": "Spécifique",
     "semaines": [
      9,
@@ -50,7 +50,7 @@
     "au": "2027-05-30",
     "cle": "affutage",
     "du": "2027-05-24",
-    "ligne": "arriver frais",
+    "ligne": "Le travail est fait, maintenant on arrive en forme. Le volume baisse, on garde un peu de Tempo pour le rythme. Des fourmis dans les jambes ? C'est bon signe : garde-les pour la ligne de départ.",
     "nom": "Affûtage",
     "semaines": [
      16,
@@ -86,14 +86,14 @@
     "semaines": 16
    },
    "chiffres": {
-    "depart": "3 h 42",
-    "depart_min": 222,
-    "plus_grosse_semaine": "5 h 42",
-    "plus_grosse_semaine_min": 342,
-    "sl_depart": "1 h 25",
-    "sl_depart_min": 85,
-    "sl_plus_longue": "2 h 30",
-    "sl_plus_longue_min": 150
+    "depart": "3 h 21",
+    "depart_min": 201,
+    "plus_grosse_semaine": "5 h 32",
+    "plus_grosse_semaine_min": 332,
+    "sl_depart": "1 h 15",
+    "sl_depart_min": 75,
+    "sl_plus_longue": "2 h 25",
+    "sl_plus_longue_min": 145
    },
    "course": {
     "date": "2027-05-30",
@@ -123,7 +123,7 @@
       "allegees": [
        {
         "semaine": 4,
-        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes."
+        "texte": "On lève le pied, et c'est prévu : c'est là que ton corps digère les semaines d'avant et progresse. Le canapé fait partie du plan."
        }
       ],
       "au": "2027-03-07",
@@ -134,13 +134,13 @@
        1,
        4
       ],
-      "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+      "texte": "On pose la base, sans brûler les étapes. Le volume monte petit à petit et tes jambes font connaissance avec le trail : ça monte, ça descend, elles vont s'y faire. On développe le Seuil 1, ton endurance active : ça travaille, mais tu peux encore raconter ton week-end en phrases courtes."
      },
      {
       "allegees": [
        {
         "semaine": 8,
-        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 2 et le Seuil 1."
+        "texte": "On lève le pied, ton corps digère les semaines d'avant. On garde le Seuil 2 et le Seuil 1."
        }
       ],
       "au": "2027-04-04",
@@ -151,13 +151,13 @@
        5,
        8
       ],
-      "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Tempo."
+      "texte": "La base est là, on passe à l'étage au-dessus. Tes sorties longues s'allongent et on développe le Seuil 2, l'effort où la conversation se limite à quelques mots. Idéal pour courir avec quelqu'un de trop bavard. On développe aussi le Tempo, entre tes deux seuils."
      },
      {
       "allegees": [
        {
         "semaine": 12,
-        "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Tempo et le Seuil 2."
+        "texte": "On lève le pied, ton corps digère les semaines d'avant. On garde le Tempo et le Seuil 2."
        }
       ],
       "au": "2027-05-23",
@@ -168,7 +168,7 @@
        9,
        15
       ],
-      "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+      "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
      },
      {
       "allegees": [],
@@ -180,61 +180,61 @@
        16,
        16
       ],
-      "texte": "Arriver frais : le volume baisse, tu gardes le Tempo, plus court."
+      "texte": "Le travail est fait, maintenant on arrive en forme. Le volume baisse, on garde un peu de Tempo pour le rythme. Des fourmis dans les jambes ? C'est bon signe : garde-les pour la ligne de départ."
      }
     ],
     "semaines": [
      {
       "bandeau": {
        "nom": "Fondations",
-       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+       "texte": "On pose la base, sans brûler les étapes. Le volume monte petit à petit et tes jambes font connaissance avec le trail : ça monte, ça descend, elles vont s'y faire. On développe le Seuil 1, ton endurance active : ça travaille, mais tu peux encore raconter ton week-end en phrases courtes."
       },
       "bloc": "fondations",
       "lundi": "2027-02-08",
       "numero": 1,
-      "sl_min": 85,
+      "sl_min": 75,
       "tests": [],
       "type": "charge",
-      "volume": "3 h 42",
-      "volume_min": 222
+      "volume": "3 h 21",
+      "volume_min": 201
      },
      {
       "bandeau": {
        "nom": "Fondations",
-       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+       "texte": "On pose la base, sans brûler les étapes. Le volume monte petit à petit et tes jambes font connaissance avec le trail : ça monte, ça descend, elles vont s'y faire. On développe le Seuil 1, ton endurance active : ça travaille, mais tu peux encore raconter ton week-end en phrases courtes."
       },
       "bloc": "fondations",
       "lundi": "2027-02-15",
       "numero": 2,
-      "sl_min": 90,
+      "sl_min": 80,
       "tests": [],
       "type": "charge",
-      "volume": "3 h 53",
-      "volume_min": 233
+      "volume": "3 h 31",
+      "volume_min": 211
      },
      {
       "bandeau": {
        "nom": "Fondations",
-       "texte": "La base, sans brusquer. Tu développes le Seuil 1."
+       "texte": "On pose la base, sans brûler les étapes. Le volume monte petit à petit et tes jambes font connaissance avec le trail : ça monte, ça descend, elles vont s'y faire. On développe le Seuil 1, ton endurance active : ça travaille, mais tu peux encore raconter ton week-end en phrases courtes."
       },
       "bloc": "fondations",
       "lundi": "2027-02-22",
       "numero": 3,
-      "sl_min": 100,
+      "sl_min": 90,
       "tests": [],
       "type": "charge",
-      "volume": "4 h 11",
-      "volume_min": 251
+      "volume": "3 h 51",
+      "volume_min": 231
      },
      {
       "bandeau": {
        "nom": "Semaine allégée",
-       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes."
+       "texte": "On lève le pied, et c'est prévu : c'est là que ton corps digère les semaines d'avant et progresse. Le canapé fait partie du plan."
       },
       "bloc": "fondations",
       "lundi": "2027-03-01",
       "numero": 4,
-      "sl_min": 65,
+      "sl_min": 60,
       "tests": [
        {
         "date": "2027-03-02",
@@ -252,13 +252,13 @@
        }
       ],
       "type": "allegee",
-      "volume": "3 h 23",
-      "volume_min": 203
+      "volume": "3 h 12",
+      "volume_min": 192
      },
      {
       "bandeau": {
        "nom": "Développement",
-       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Tempo."
+       "texte": "La base est là, on passe à l'étage au-dessus. Tes sorties longues s'allongent et on développe le Seuil 2, l'effort où la conversation se limite à quelques mots. Idéal pour courir avec quelqu'un de trop bavard. On développe aussi le Tempo, entre tes deux seuils."
       },
       "bloc": "developpement",
       "lundi": "2027-03-08",
@@ -274,55 +274,55 @@
        }
       ],
       "type": "charge",
-      "volume": "3 h 46",
-      "volume_min": 226
+      "volume": "3 h 41",
+      "volume_min": 221
      },
      {
       "bandeau": {
        "nom": "Développement",
-       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Tempo."
+       "texte": "La base est là, on passe à l'étage au-dessus. Tes sorties longues s'allongent et on développe le Seuil 2, l'effort où la conversation se limite à quelques mots. Idéal pour courir avec quelqu'un de trop bavard. On développe aussi le Tempo, entre tes deux seuils."
       },
       "bloc": "developpement",
       "lundi": "2027-03-15",
       "numero": 6,
-      "sl_min": 105,
+      "sl_min": 100,
       "tests": [],
       "type": "charge",
-      "volume": "3 h 56",
-      "volume_min": 236
+      "volume": "3 h 45",
+      "volume_min": 225
      },
      {
       "bandeau": {
        "nom": "Développement",
-       "texte": "Monter ton plafond. Tu développes le Seuil 2 et le Tempo."
+       "texte": "La base est là, on passe à l'étage au-dessus. Tes sorties longues s'allongent et on développe le Seuil 2, l'effort où la conversation se limite à quelques mots. Idéal pour courir avec quelqu'un de trop bavard. On développe aussi le Tempo, entre tes deux seuils."
       },
       "bloc": "developpement",
       "lundi": "2027-03-22",
       "numero": 7,
-      "sl_min": 115,
+      "sl_min": 110,
       "tests": [],
       "type": "charge",
-      "volume": "4 h 15",
-      "volume_min": 255
+      "volume": "4 h 05",
+      "volume_min": 245
      },
      {
       "bandeau": {
        "nom": "Semaine allégée",
-       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Seuil 2 et le Seuil 1."
+       "texte": "On lève le pied, ton corps digère les semaines d'avant. On garde le Seuil 2 et le Seuil 1."
       },
       "bloc": "developpement",
       "lundi": "2027-03-29",
       "numero": 8,
-      "sl_min": 75,
+      "sl_min": 70,
       "tests": [],
       "type": "allegee",
-      "volume": "3 h 18",
-      "volume_min": 198
+      "volume": "3 h 13",
+      "volume_min": 193
      },
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-04-05",
@@ -330,13 +330,13 @@
       "sl_min": 105,
       "tests": [],
       "type": "charge",
-      "volume": "4 h 20",
-      "volume_min": 260
+      "volume": "4 h 15",
+      "volume_min": 255
      },
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-04-12",
@@ -350,21 +350,21 @@
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-04-19",
       "numero": 11,
-      "sl_min": 135,
+      "sl_min": 130,
       "tests": [],
       "type": "charge",
-      "volume": "5 h 07",
-      "volume_min": 307
+      "volume": "4 h 57",
+      "volume_min": 297
      },
      {
       "bandeau": {
        "nom": "Semaine allégée",
-       "texte": "Le volume baisse pour que ton corps intègre le travail des semaines précédentes. Tu gardes le Tempo et le Seuil 2."
+       "texte": "On lève le pied, ton corps digère les semaines d'avant. On garde le Tempo et le Seuil 2."
       },
       "bloc": "specifique",
       "lundi": "2027-04-26",
@@ -372,55 +372,55 @@
       "sl_min": 80,
       "tests": [],
       "type": "allegee",
-      "volume": "3 h 41",
-      "volume_min": 221
+      "volume": "3 h 36",
+      "volume_min": 216
      },
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-05-03",
       "numero": 13,
-      "sl_min": 120,
+      "sl_min": 125,
       "tests": [],
       "type": "charge",
-      "volume": "4 h 45",
-      "volume_min": 285
+      "volume": "4 h 50",
+      "volume_min": 290
      },
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-05-10",
       "numero": 14,
-      "sl_min": 150,
+      "sl_min": 145,
       "tests": [],
       "type": "charge",
-      "volume": "5 h 42",
-      "volume_min": 342
+      "volume": "5 h 32",
+      "volume_min": 332
      },
      {
       "bandeau": {
        "nom": "Spécifique",
-       "texte": "L'allure et le terrain de ta course. Tu développes le Tempo et le Seuil 2."
+       "texte": "On se rapproche de ta course : son allure, son terrain, et des sorties longues dans les conditions du jour J. On développe le Tempo, entre tes deux seuils, et le Seuil 2, l'effort où la conversation se limite à quelques mots. C'est aussi le moment de tout tester, du petit-déjeuner aux chaussettes : le jour J, on évite les surprises."
       },
       "bloc": "specifique",
       "lundi": "2027-05-17",
       "numero": 15,
-      "sl_min": 110,
+      "sl_min": 105,
       "tests": [],
       "type": "charge",
-      "volume": "5 h 05",
-      "volume_min": 305
+      "volume": "5 h 00",
+      "volume_min": 300
      },
      {
       "bandeau": {
        "nom": "Semaine de course",
-       "texte": "Arriver frais : le volume baisse, tu gardes le Tempo, plus court."
+       "texte": "Le travail est fait, maintenant on arrive en forme. Le volume baisse, on garde un peu de Tempo pour le rythme. Des fourmis dans les jambes ? C'est bon signe : garde-les pour la ligne de départ."
       },
       "bloc": "affutage",
       "lundi": "2027-05-24",
