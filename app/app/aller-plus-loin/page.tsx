@@ -53,13 +53,13 @@ export default async function AllerPlusLoin() {
 
         {/* Le plan, en tête et en grand. */}
         {ouvert && (
-        <section className="bg-indigo text-white rounded-carte p-5 space-y-4 ring-2 ring-menthe">
+        <section className={clsx(s.contours, 'bg-indigo text-white rounded-carte p-5 space-y-4 ring-2 ring-menthe')}>
           <Surtitre ton="clair">Le plan</Surtitre>
           <h2 className="text-t-bande leading-tight font-extrabold">Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type.</h2>
           <ul className="space-y-3">
             {ATOUTS.map((a) => (
               <li key={a.texte} className="flex items-start gap-3">
-                <span className="w-9 h-9 shrink-0 rounded-champ bg-white/10 text-menthe flex items-center justify-center">
+                <span className="w-9 h-9 shrink-0 rounded-champ bg-verre border border-verre-bord text-menthe flex items-center justify-center">
                   <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden>{a.icone}</svg>
                 </span>
                 <span className="text-t-detail leading-snug pt-1.5">{a.texte}</span>
@@ -70,19 +70,19 @@ export default async function AllerPlusLoin() {
             <>
               <div className="grid grid-cols-3 gap-2">
                 {formules.map((m) => (
-                  <div key={m} className="bg-white/10 rounded-champ px-2 py-3 text-center">
+                  <div key={m} className="bg-verre border border-verre-bord rounded-bouton px-2 py-3 text-center">
                     <span className="block text-t-sur font-bold text-sur-indigo-discret">{m} mois</span>
-                    <span className="block mt-0.5 text-t-bande font-extrabold">{prix[m]}&nbsp;€</span>
+                    <span className="block mt-0.5 text-t-bande font-extrabold tabular-nums">{prix[m]}&nbsp;€</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs leading-relaxed text-sur-indigo-discret">
+              <p className="text-t-note leading-relaxed text-sur-indigo-discret">
                 Paiement unique. La formule qui colle à ta date est proposée d’office.
               </p>
             </>
           )}
-          {formules.length === 0 && <p className="text-xs leading-relaxed text-sur-indigo-discret">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
-          <Link href="/plan" className="flex items-center justify-center min-h-[52px] rounded-champ bg-white text-indigo text-t-fort font-bold">Construire mon plan</Link>
+          {formules.length === 0 && <p className="text-t-note leading-relaxed text-sur-indigo-discret">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
+          <Bouton href="/plan" ton="clair">Construire mon plan</Bouton>
         </section>
         )}
 
