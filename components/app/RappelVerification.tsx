@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Carte } from '@/components/app/habillage/Briques';
+import { BlocSauge, Carte } from '@/components/app/habillage/Briques';
 import ResumeReponses from '@/components/plan/ResumeReponses';
 import { aujourdhuiIso } from '@/lib/app/plan';
 import type { PlanAchete } from '@/lib/app/planVenduCompte';
@@ -16,9 +16,8 @@ export default function RappelVerification({ plan, avecReponses = false }: { pla
   const valide = Boolean(vendu.reponses_validees);
   const demande = tempsDeVerifier(plan.donnees, aujourdhuiIso());
   return (
-    <Carte>
-      <p className="text-t-fort font-bold text-indigo">{!demande ? 'Tes réponses' : valide ? 'Tes réponses sont validées' : 'Vérifie tes réponses'}</p>
-      {avecReponses && <ResumeReponses e={etatDesReponses(vendu.reponses_validees ?? plan.intake)} />}
+    <Carte titre={!demande ? 'Tes réponses' : valide ? 'Tes réponses sont validées' : 'Vérifie tes réponses'}>
+      {avecReponses && <BlocSauge><ResumeReponses e={etatDesReponses(vendu.reponses_validees ?? plan.intake)} /></BlocSauge>}
       <p className="text-t-detail text-gris leading-relaxed">
         {!demande
           ? `Tu peux les modifier jusqu’au ${jour(vendu.ecrire_le)} au soir. Ton plan s’écrit alors, d’après elles.`

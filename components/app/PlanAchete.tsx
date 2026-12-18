@@ -26,8 +26,7 @@ export default async function PlanAchete({ plan }: { plan: Ligne }) {
   const semaine = semaineEnCours(vue.debut, vue.semaines.length, aujourdhuiIso());
   // Jusqu'à l'écriture : ses réponses, et de quoi les modifier (444). Arrêtée et remboursée : le dire (texte de l'accueil, validé).
   const note = vendu.arretee_le ? (
-    <Carte>
-      <p className="text-t-fort font-bold text-indigo">Ta préparation est arrêtée</p>
+    <Carte titre="Ta préparation est arrêtée">
       <p className="text-t-detail text-gris leading-relaxed">Elle a été arrêtée après ton remboursement : plus rien ne s’écrit dans ton Nolio. Ton compte Nolio et les séances déjà passées restent à toi.</p>
     </Carte>
   ) : verificationOuverte(plan.donnees, aujourdhuiIso()) ? <RappelVerification plan={plan} avecReponses /> : null;
