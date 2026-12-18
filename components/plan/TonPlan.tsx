@@ -16,13 +16,15 @@ import { jourDeLaSemaine, jourEtMois, lundiDe, moisCourt, plage } from './tonPla
 
 export type EtatTonPlan = { semaine: number } | null;
 
-export default function TonPlan({ plan, enCours = null, retour = null, tete = null, children = null }: {
+export default function TonPlan({ plan, enCours = null, retour = null, tete = null, fiche = null, children = null }: {
   plan: VueTonPlan;
   // Dans l'app : la semaine où il en est. Avant l'achat : null.
   enCours?: EtatTonPlan;
   retour?: { href: string; libelle: string } | null;
   // En tête de page, dans l'app : la revérification ou l'arrêt.
   tete?: React.ReactNode;
+  // Dans l'app, pour l'acheteur : l'accès à la fiche de sa course, sous ses rendez-vous.
+  fiche?: React.ReactNode;
   // Ce qui suit la page : avant l'achat, la formule, le prix et le paiement.
   children?: React.ReactNode;
 }) {
@@ -104,6 +106,7 @@ export default function TonPlan({ plan, enCours = null, retour = null, tete = nu
             </Carte>
           </>
         )}
+        {fiche}
 
         <TitreSection titre="Vivre ton plan" />
         <Carte>

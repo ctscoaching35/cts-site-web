@@ -3,11 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Carte } from '@/components/app/habillage/Briques';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
+import FicheDeMaCourse from '@/components/app/FicheDeMaCourse';
 import ApercuTonPlan from '@/components/plan/ApercuTonPlan';
 import FriseDuPlan from '@/components/plan/FriseDuPlan';
 import TonPlan, { ReperesDeTravail } from '@/components/plan/TonPlan';
 import court from '@/lib/app/tonPlanExemple/trail-court.json';
 import long from '@/lib/app/tonPlanExemple/trail-long.json';
+import { ID_DEMONSTRATION } from '@/lib/app/demonstrationFiche';
 import { lireTonPlan } from '@/lib/tonPlan';
 
 export const metadata: Metadata = { title: 'Ton plan (page de travail)' };
@@ -56,5 +58,6 @@ export default async function PageTonPlanDeTravail({ searchParams }: { searchPar
   if (etat === 'avant') {
     return <ApercuTonPlan plan={plan} formule="Trail Court — 4 mois" prixEur={79}>{reperes}</ApercuTonPlan>;
   }
-  return <TonPlan plan={plan} enCours={{ semaine: 6 }} retour={retour}>{reperes}</TonPlan>;
+  return <TonPlan plan={plan} enCours={{ semaine: 6 }} retour={retour}
+    fiche={<FicheDeMaCourse planId="" demonstration={`/app/courses/${ID_DEMONSTRATION}`} />}>{reperes}</TonPlan>;
 }
