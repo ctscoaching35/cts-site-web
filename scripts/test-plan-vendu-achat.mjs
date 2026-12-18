@@ -132,6 +132,20 @@ test('un échec ou un refus à l’écriture : retenté le lendemain avec la mê
   assert.equal(appels[0].corps.date_achat, '2027-03-05');
 });
 
+test('707 : la stratégie gardée dans la fiche de sa course part avec l’écriture, hors de ses réponses', async () => {
+  const m = M.nouveauMonde();
+  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME });
+  await R.rangerLePlan('test_abc', 'http://site');
+  const cartes = ['45 à 55 g', '500 à 700 mL', 'Rien', '170 à 200 mg'].map((valeur) => ({ valeur, sous: 'x' }));
+  m.tables.courses_gratuites = [{ compte_id: m.tables.plans[0].compte_id, course_date: '2027-05-30', strategie: { entrees: { heures: '4' }, cartes } }];
+  const appels = moteur({ '/v1/plan-vendu': () => [200, { plan: { semaines: [] } }] });
+  await P.ecrireLesPlansVendus('2027-03-05');
+  assert.equal(appels[0].corps.questionnaire.strategie.niveau, 'int');
+  const garde = m.tables.plans[0].donnees.vendu;
+  assert.equal(garde.nutrition, JSON.stringify(appels[0].corps.questionnaire.strategie));
+  assert.equal(m.tables.plans[0].intake.strategie, undefined);
+});
+
 test('la semaine en cours, et le plan acheté montré', () => {
   assert.equal(D.semaineEnCours('2027-03-08', 12, '2027-03-07'), null);
   assert.equal(D.semaineEnCours('2027-03-08', 12, '2027-03-08'), 1);
