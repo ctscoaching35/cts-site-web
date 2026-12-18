@@ -12,6 +12,9 @@
  * Sans dépendance au serveur (lu par les e-mails, qui ne doivent pas tirer la session du site).
  *
  * L'historique du texte (repris des commentaires de la page) :
+ * - 18/12/2026, plan figé (398) : écrit en une fois, réponses modifiables jusqu'au vendredi (699), course annulée ou déplacée
+ *   remboursée tant que le plan n'est pas écrit, pas de remboursement pour une blessure ; l'article « Ta préparation évolue »
+ *   est retiré. Rétractation et garanties à faire relire par un juriste avant l'ouverture.
  * - les CGV des plans (CTS_LANCEMENT_CADRAGE.md dans le dépôt du moteur, L5), écrites le 15/10/2026 à partir de ce que le
  *   site et l'app font réellement, relues par le coach ; la case du récapitulatif les fait accepter
  *   (components/plan/Questionnaire.tsx), l'API en garde la date chez Stripe (E4) ;
@@ -24,7 +27,7 @@
 import { FORMULAIRE_RETRACTATION, mediateur, vendeur, VERSION_CGV } from './vendeur';
 import { site } from './content';
 
-export type CleArticle = 'qui' | 'couvrent' | 'plan' | 'nolio' | 'course' | 'evolue' | 'sante' | 'prix' | 'commande'
+export type CleArticle = 'qui' | 'couvrent' | 'plan' | 'nolio' | 'course' | 'sante' | 'prix' | 'commande'
   | 'paiement' | 'retractation' | 'garanties' | 'propriete' | 'donnees' | 'reclamations' | 'droit';
 // Un lien : vers une page du site (« /confidentialite »), une adresse (mailto:, tel:) ou un autre site (externe).
 export type Lien = { lien: string; texte: string; externe?: boolean };
@@ -41,7 +44,7 @@ export type Bloc =
 export type Article = { cle: CleArticle; titre: string; blocs: Bloc[] };
 
 // Le « X » du modèle de la fourniture continue (J2) : la période contractuelle de fourniture.
-export const PERIODE_FOURNITURE = 'la durée de la préparation (du paiement à la fin de la récupération qui suit la course)';
+export const PERIODE_FOURNITURE = 'la durée de la préparation (du paiement au jour de ta course)';
 
 // Le prix sans la liste de l'API (la page, quand l'API ne répond pas).
 export const PRIX_SANS_LISTE = 'Le prix de chaque durée est affiché sur la page des plans.';
@@ -77,16 +80,16 @@ export const ARTICLES: Article[] = [
   // n'était pas vrai, le coach voit l'équipe Nolio.
   {
     cle: 'plan', titre: 'Le plan', blocs: [
-      p('Une préparation de trail, construite automatiquement par la méthode CTS à partir de tes réponses au questionnaire : ta course (date, distance, dénivelé, trace GPX si tu en as une), ton niveau, ce que tu cours en ce moment, ton terrain d’entraînement et tes jours disponibles, puis ajustée chaque semaine par des règles automatiques. Elle est construite et ajustée sans échange avec un coach : aucun coach ne suit ta préparation au jour le jour ni ne répond à tes commentaires dans Nolio. Juliette et Romain, les coachs de l’équipe CTS dans Nolio, y voient tes séances comme celles de tout athlète de l’équipe, et peuvent y corriger une séance ; pour une question, écris-nous.'),
+      p('Une préparation de trail, construite automatiquement par la méthode CTS à partir de tes réponses au questionnaire : ta course (date, distance, dénivelé, trace GPX si tu en as une), ton niveau, ce que tu cours en ce moment, ton terrain d’entraînement et tes jours disponibles. Elle est écrite en une seule fois, le vendredi qui précède ta première semaine (ou dès ton paiement, si ta préparation commence dans les 7 jours), puis elle ne change plus. Jusqu’à ce vendredi, tu peux modifier dans l’app tes réponses d’entraînement ; ta course, sa date, ton chrono visé et ta formule sont fixés à l’achat. Elle est construite sans échange avec un coach : aucun coach ne suit ta préparation ni ne répond à tes commentaires dans Nolio. Juliette et Romain, les coachs de l’équipe CTS dans Nolio, y voient tes séances comme celles de tout athlète de l’équipe.'),
       p('Elle comprend :'),
       liste(
-        'ta trame jusqu’à ta course, sur la durée choisie (3, 4 ou 6 mois), dans l’app (« Mon plan ») : pour chaque semaine, son type, son volume et ses séances clés, les week-ends choc annoncés d’avance ;',
-        'une invitation dans l’équipe CTS sur Nolio, la plateforme d’entraînement que nous utilisons (un compte d’athlète gratuit, créé à ton adresse si tu n’en as pas), envoyée le lundi de la semaine qui précède ton départ, ou dès ton paiement si ta préparation commence dans les 7 jours : tes séances détaillées y sont écrites chaque dimanche pour la semaine suivante, d’après ta semaine écoulée, tes réponses au questionnaire du samedi et, si tu l’acceptes, ton effort ressenti et ton Hooper ; après ta course, ta récupération y est écrite aussi, puis tu quittes l’équipe, ton compte Nolio et tes séances restent à toi ;',
-        'l’accès à l’app CTS, ton tableau de bord : ta course, ta trame, ta jauge de préparation et tes graphiques, ta fiche de course et la bibliothèque de fiches ; si ton achat date de plus de 3 semaines au moment de ton invitation, l’app te demande alors si ce que tu cours a changé, et ta première semaine s’écrit sur ta réponse.',
+        'la vue d’ensemble de ta préparation jusqu’à ta course, sur la durée choisie (3, 4 ou 6 mois), dans l’app (« Ton plan ») : ses étapes, le type et le volume de chaque semaine, tes rendez-vous ;',
+        'une invitation dans l’équipe CTS sur Nolio, la plateforme d’entraînement que nous utilisons (un compte d’athlète gratuit, créé à ton adresse si tu n’en as pas), envoyée le lundi de la semaine qui précède ton départ, ou dès ton paiement si ta préparation commence dans les 7 jours : ton plan entier y est écrit, séances détaillées jusqu’à ta course, dès qu’il est prêt et que tu as accepté l’invitation ; après ta course, tu quittes l’équipe, ton compte Nolio et tes séances restent à toi ;',
+        'l’accès à l’app CTS : ta course, la vue d’ensemble de ton plan, tes tests, qui ajoutent tes cibles d’intensité aux séances à venir, et la bibliothèque de fiches.',
       ),
       p('Elle ne comprend ni suivi ni échange avec un coach, ne convient pas à une blessure en cours, et ne remplace pas un avis médical (article ', art('sante'), '). Nolio s’utilise dans son application et sur son site, selon ses propres conditions ; l’envoi des séances sur une montre dépend de Nolio et de ta montre.'),
       p('L’app s’ouvre dans un navigateur récent, sur téléphone ou sur ordinateur, et peut s’ajouter à l’écran d’accueil du téléphone. Il faut une connexion internet pour s’y connecter : la connexion se fait par un code à 6 chiffres envoyé par e-mail, sans mot de passe.'),
-      p('Ton plan reste accessible dans l’app au moins jusqu’à la fin de ta récupération après ta course, et tant que ton compte existe. Un compte resté 3 ans sans activité est supprimé, après un e-mail d’avertissement 30 jours avant (voir la ', CONFIDENTIALITE, ').'),
+      p('Ton plan reste accessible dans l’app au moins jusqu’à ta course, et tant que ton compte existe. Un compte resté 3 ans sans activité est supprimé, après un e-mail d’avertissement 30 jours avant (voir la ', CONFIDENTIALITE, ').'),
       p('Les durées proposées dépendent de ta course et de ton niveau. Avant tout paiement, le questionnaire te dit si la préparation demandée ne lui paraît pas possible, et pourquoi.'),
     ],
   },
@@ -95,7 +98,7 @@ export const ARTICLES: Article[] = [
     cle: 'nolio', titre: 'Nolio', blocs: [
       p('Tes séances détaillées s’écrivent dans Nolio : il te faut un compte Nolio (gratuit), que l’invitation crée si tu n’en as pas.'),
       liste(
-        ['Si tu ne rejoins pas l’équipe CTS (une invitation refusée ou jamais acceptée), si tu la quittes ou si tu coupes l’accès de Nolio à ton compte, tes séances ne peuvent plus t’arriver : ta trame reste dans l’app, et ton achat n’est pas remboursé en dehors de ton droit de rétractation (article ', art('retractation'), '). Écris-nous : nous t’envoyons une nouvelle invitation.'],
+        ['Si tu ne rejoins pas l’équipe CTS (une invitation refusée ou jamais acceptée), si tu la quittes ou si tu coupes l’accès de Nolio à ton compte, tes séances ne peuvent plus t’arriver : la vue d’ensemble de ton plan reste dans l’app, et ton achat n’est pas remboursé en dehors de ton droit de rétractation (article ', art('retractation'), '). Écris-nous : nous t’envoyons une nouvelle invitation.'],
         'Si Nolio est en panne, tes séances s’écrivent dès qu’il répond de nouveau. Si Nolio ne nous permet plus de les écrire et que nous ne pouvons pas te les fournir autrement, nous te remboursons la part du prix des semaines qui restent jusqu’à ta course.',
       ),
     ],
@@ -105,22 +108,15 @@ export const ARTICLES: Article[] = [
   {
     cle: 'course', titre: 'Ta course change', blocs: [
       liste(
-        'Avant ton départ (ta première semaine dans Nolio), ta course change de date : écris-nous, nous déplaçons ta préparation sur la nouvelle date, sans frais.',
-        'Ta course est annulée avant ton départ : nous te remboursons intégralement.',
-        ['Après ton départ, ta préparation continue jusqu’à la date prévue : un report ou une annulation de ta course ne donne pas de remboursement en dehors de ton droit de rétractation (article ', art('retractation'), ') ; écris-nous, nous voyons avec toi la meilleure suite.'],
+        ['Ta course est annulée ou change de date avant que ton plan ne soit écrit : nous te remboursons intégralement. Dis-le-nous ', ...CONTACT, '.'],
+        ['Une fois ton plan écrit, un report ou une annulation de ta course ne donne pas de remboursement en dehors de ton droit de rétractation (article ', art('retractation'), ').'],
       ),
-    ],
-  },
-  // J6 (audits du 05/11/2026, S3) : le moteur refait les plans en cours avec ses améliorations, chaque nuit qui suit une
-  // mise à jour ; la clause qui le prévoit (une modification d'un service fourni en continu). À relire par Romain.
-  {
-    cle: 'evolue', titre: 'Ta préparation évolue', blocs: [
-      p('La méthode CTS s’améliore au fil des semaines : ses améliorations s’appliquent à tes semaines suivantes, sans frais, jamais à celles déjà écrites dans ton Nolio. Elles ne changent ni ta course, ni ta formule, ni ton prix. Si l’une te gêne, écris-nous : nous voyons avec toi. Une modification qui pourrait gêner ta préparation t’est annoncée à l’avance par e-mail, avec sa date ; si elle la gêne autrement que de façon mineure, tu peux mettre fin au contrat, sans frais, dans les 30 jours qui suivent son annonce ou, si c’est plus tard, son application, et nous te remboursons la part du prix des semaines qui restent jusqu’à ta course (article L. 224-25-26 du code de la consommation).'),
     ],
   },
   {
     cle: 'sante', titre: 'Ta santé', blocs: [
       p('Le plan ne remplace pas un avis médical. Avant de commencer, lis l’avertissement affiché au récapitulatif et en tête de ton plan : si tu as un doute de santé, une douleur, une blessure en cours ou un antécédent qui pourrait interagir avec l’entraînement, consulte un professionnel de santé. En cours de préparation, adapte ou interromps une séance en cas de douleur inhabituelle, de fatigue excessive ou de tout signe qui te semble anormal : le plan ne peut pas remplacer ton propre jugement sur ce que ton corps te dit.'),
+      p('Une blessure survenue après ton achat ne donne pas de remboursement en dehors de ton droit de rétractation (article ', art('retractation'), ').'),
     ],
   },
   {
@@ -137,6 +133,7 @@ export const ARTICLES: Article[] = [
         'Tu réponds au questionnaire.',
         ['Au récapitulatif, tu relis tes réponses et peux les corriger, tu lis l’avertissement santé et ce que tu achètes, puis tu coches la case qui accepte ces conditions et celle qui demande que ton accès commence dès ton paiement (article ', art('retractation'), ').'],
         'Tu payes sur la page de paiement sécurisée de notre prestataire Stripe.',
+        'Si ton plan s’écrit plus tard, tu peux modifier dans l’app tes réponses d’entraînement jusqu’au vendredi soir qui précède ta première semaine.',
       ),
       // Leur texte entier dans la confirmation (5B ; ajouté à l'article le 05/11/2026 au soir, décision coach « 2 A », la
       // version restant celle du 5 novembre 2026 : aucun plan n'était encore vendu).
@@ -155,8 +152,8 @@ export const ARTICLES: Article[] = [
   // la demande porte sur l'accès, qui commence au paiement ; la première séance a sa date.
   {
     cle: 'retractation', titre: 'Début de ta préparation et droit de rétractation', blocs: [
-      p('Ton accès commence dès ton paiement confirmé : ton plan s’affiche dans l’app, ton compte est créé, l’e-mail de bienvenue t’est envoyé, et Nolio t’invite dans l’équipe CTS le lundi de la semaine qui précède ton départ (dès ton paiement, s’il tombe dans les 7 jours) ; ta première séance tombe à la date donnée au récapitulatif, et tes séances s’écrivent ensuite chaque dimanche, jusqu’à ta course. Si ton plan n’a pas pu être construit, la page te le dit : écris-nous, nous te le livrons ou, si nous ne le pouvons pas, nous te remboursons intégralement.'),
-      p('Tu disposes d’un délai de rétractation de 14 jours à compter de ton paiement, sans avoir à te justifier. Ton accès commence tout de suite parce que tu l’as demandé expressément, par la case prévue au récapitulatif ; l’e-mail de confirmation de ta commande le redit. Si tu te rétractes, tu nous dois la part du prix qui correspond aux jours de préparation déjà écoulés le jour où tu nous le dis, rapportés à sa durée jusqu’à la fin de ta récupération après ta course (article L221-25 du code de la consommation) ; avant ta première séance, rien. Nous te remboursons le reste sous 14 jours, par le moyen de paiement que tu as utilisé, sans frais. Les garanties légales de l’article ', art('garanties'), ' restent entières.'),
+      p('Ton accès commence dès ton paiement confirmé : ta page « Ton plan » s’affiche dans l’app, ton compte est créé, l’e-mail de bienvenue t’est envoyé, et Nolio t’invite dans l’équipe CTS le lundi de la semaine qui précède ton départ (dès ton paiement, s’il tombe dans les 7 jours) ; ta première séance tombe à la date donnée au récapitulatif, et ton plan entier s’écrit le vendredi qui la précède (ou dès ton paiement, si elle tombe dans les 7 jours). Si ton plan n’a pas pu être construit, la page te le dit : écris-nous, nous te le livrons ou, si nous ne le pouvons pas, nous te remboursons intégralement.'),
+      p('Tu disposes d’un délai de rétractation de 14 jours à compter de ton paiement, sans avoir à te justifier. Ton accès commence tout de suite parce que tu l’as demandé expressément, par la case prévue au récapitulatif ; l’e-mail de confirmation de ta commande le redit. Si tu te rétractes, tu nous dois la part du prix qui correspond aux jours de préparation déjà écoulés le jour où tu nous le dis, rapportés à sa durée jusqu’au jour de ta course (article L221-25 du code de la consommation) ; avant ta première séance, rien. Nous te remboursons le reste sous 14 jours, par le moyen de paiement que tu as utilisé, sans frais. Les garanties légales de l’article ', art('garanties'), ' restent entières.'),
       p('Pour te rétracter, écris-nous ', ...CONTACT, ', en le disant clairement ; tu peux utiliser ce formulaire, qui est aussi dans l’e-mail de confirmation de ta commande :'),
       { type: 'formulaire' },
     ],
@@ -166,7 +163,7 @@ export const ARTICLES: Article[] = [
   // LEGIARTI000045981322), mot pour mot, « X » remplacé par cette période. À relire par Romain.
   {
     cle: 'garanties', titre: 'Garanties légales', blocs: [
-      p(`${vendeur.nom} (${vendeur.nomCommercial}) répond des garanties légales ci-dessous. Ta préparation est fournie en continu, de ton paiement à la fin de ta récupération après ta course. Pour mettre ces garanties en œuvre, contacte-nous `, ...CONTACT, '.'),
+      p(`${vendeur.nom} (${vendeur.nomCommercial}) répond des garanties légales ci-dessous. Ta préparation est fournie en continu, de ton paiement au jour de ta course. Pour mettre ces garanties en œuvre, contacte-nous `, ...CONTACT, '.'),
       {
         type: 'encadre', paragraphes: [
           [`Le consommateur a droit à la mise en œuvre de la garantie légale de conformité en cas d’apparition d’un défaut de conformité durant un délai de ${PERIODE_FOURNITURE} à compter de la fourniture du contenu numérique ou du service numérique. Durant ce délai, le consommateur n’est tenu d’établir que l’existence du défaut de conformité et non la date d’apparition de celui-ci.`],
