@@ -24,7 +24,7 @@ export async function mettreAJourLesCibles(planId: string, { budgetMs = BUDGET_E
   const debut = Date.now();
   const p = await lirePlanVendu(planId);
   const plan = p?.donnees.vendu.plan as unknown as PlanVendu | null | undefined;
-  if (!p || !plan || p.nolio_statut !== 'actif' || !p.nolio_athlete_id || p.course_date < aujourdhui) return null;
+  if (!p || !plan || p.donnees.vendu.arretee_le || p.nolio_statut !== 'actif' || !p.nolio_athlete_id || p.course_date < aujourdhui) return null;
   const profil = await profilDeLApp(p.compte_id);
   const dispo = metriquesDisponibles(profil);
   const sig = signature(profil);

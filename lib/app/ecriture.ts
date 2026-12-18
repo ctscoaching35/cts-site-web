@@ -2196,8 +2196,9 @@ export async function retirerAccordLecture(planId: string): Promise<void> {
 // depuis : à partir de quel jour les séances, notes, bandeaux et courses partent (demain par défaut ; le lundi qui
 // vient quand l'athlète change de mode, décision coach du 23/10/2026 : sa semaine en cours reste) ; les questionnaires
 // partent toujours dès demain.
-export async function retirerDeNolio(planId: string, { depuis }: { depuis?: string } = {}): Promise<string[]> {
-  const o = await objectifEcrit(planId);
+// ecrit : ce qu'un plan acheté figé a posé (ecritDuPlanVendu), qu'objectifEcrit ne connaît pas.
+export async function retirerDeNolio(planId: string, { depuis, ecrit }: { depuis?: string; ecrit?: EcritAPoser } = {}): Promise<string[]> {
+  const o = ecrit ?? await objectifEcrit(planId);
   if (!o?.nolioAthlete || !o.envois.length) return [];
   const d = await destinataire(o.nolioAthlete);
   const qui = d.moi ? '' : `athlete=${d.usr}`;
@@ -3003,6 +3004,34 @@ export async function reprendreLesSemainesDues(budgetMs = 90_000, jour = aujourd
   return comptes;
 }
 
+type EcritAPoser = { nolioAthlete: string | null; envois: { semaine: string; seances: unknown }[]; plan: { course: { date: string } } };
+
+// Ce qu'un plan acheté figé a posé dans le Nolio de son acheteur (lib/app/planVenduEnvoi.ts, lignes « vendu: ») : seuls
+// ces identifiants se retirent. L'envoi en cours voit la marque de l'arrêt et s'arrête ; on attend son verrou (deux
+// minutes au plus). sansReponse : des poses tentées sans identifiant, à vérifier à la main.
+async function retirerPlanVendu(planId: string, usr: string, courseDate: string): Promise<string[]> {
+  const { prendreLeVerrou, rendreLeVerrou } = await import('./planVenduEnvoi');
+  const coachId = await compteDuCoach();
+  if (!coachId) throw new Error('compte du coach introuvable');
+  let pris = await prendreLeVerrou(planId, coachId);
+  for (let i = 0; !pris && i < 60; i++) {
+    await new Promise((ok) => setTimeout(ok, 2_000));
+    pris = await prendreLeVerrou(planId, coachId);
+  }
+  if (!pris) throw new Error('un envoi de ses séances est en cours : reclique sur « Arrêter » dans quelques minutes');
+  try {
+    const { data, error } = await clientService().from('nolio_envois').select('semaine, seances').eq('plan_id', planId);
+    if (error) throw new Error(`nolio_envois : ${error.message}`);
+    const envois = (data ?? []).filter((e) => String(e.semaine).startsWith('vendu:') && e.semaine !== 'vendu:verrou');
+    const soucis = await retirerDeNolio(planId, { ecrit: { nolioAthlete: usr, envois, plan: { course: { date: courseDate } } } });
+    const sansReponse = envois.flatMap((e) => (e.seances ?? []) as { tentative?: true }[]).filter((x) => x.tentative).length;
+    if (sansReponse) soucis.push(`${sansReponse} envoi(s) resté(s) sans réponse de Nolio : regarde son calendrier`);
+    return soucis;
+  } finally {
+    await rendreLeVerrou(planId);
+  }
+}
+
 // E3 (audits du 05/11/2026, lot 1) : « Arrêter cette préparation (remboursée) », dans Chiffres › Plans. Le remboursement
 // reste fait dans Stripe ; ici, plus rien ne part : ce que la préparation a posé et qui est encore à venir quitte son
 // Nolio (séances, notes, bandeaux, courses, questionnaires de cet objectif), le statut passe à « sorti » (plus
@@ -3011,13 +3040,23 @@ export async function reprendreLesSemainesDues(budgetMs = 90_000, jour = aujourd
 // Rend ce qui n'a pas pu partir de Nolio, en phrases.
 export async function arreterLaPreparation(planId: string): Promise<string[]> {
   const service = clientService();
-  const { data: p } = await service.from('plans').select('id, nolio_athlete_id, nolio_statut, demarre_le, parametres').eq('id', planId).maybeSingle();
-  if (!p?.parametres || !p.nolio_statut || p.nolio_statut === 'coaching') throw new Error('Ce plan n’est pas une préparation achetée en cours.');
+  const { data: p } = await service.from('plans').select('id, nolio_athlete_id, nolio_statut, demarre_le, parametres, schema, course_date').eq('id', planId).maybeSingle();
+  // Un plan acheté figé n'a pas de paramètres : il s'arrête aussi (son écriture et son envoi).
+  const fige = p?.schema === SCHEMA_VENDU;
+  if (!p || (!p.parametres && !fige) || !p.nolio_statut || p.nolio_statut === 'coaching') throw new Error('Ce plan n’est pas une préparation achetée en cours.');
   const { data: coache } = await service.from('coaching').select('plan_id').eq('plan_id', planId).maybeSingle();
   if (coache) throw new Error('C’est un objectif de coaching : retire-le depuis la fiche de l’athlète.');
   const soucis: string[] = [];
   const usr = (p.nolio_athlete_id ?? null) as string | null;
-  if (usr && p.demarre_le) soucis.push(...await retirerDeNolio(planId).catch((e) => [e instanceof Error ? e.message : String(e)]));
+  if (fige) {
+    // La marque d'abord : plus d'écriture, d'e-mail ni d'envoi, même si la suite est coupée (le bouton reste alors).
+    const { majVendu } = await import('./planVenduBase');
+    await majVendu(planId, { arretee_le: new Date().toISOString() });
+    if (usr) soucis.push(...await retirerPlanVendu(planId, usr, String(p.course_date)).catch((e) => {
+      if (String(e instanceof Error ? e.message : e).startsWith('un envoi')) throw e;
+      return [e instanceof Error ? e.message : String(e)];
+    }));
+  } else if (usr && p.demarre_le) soucis.push(...await retirerDeNolio(planId).catch((e) => [e instanceof Error ? e.message : String(e)]));
   const { error } = await service.from('plans').update({ nolio_statut: 'sorti', depart_prevu: null, etat_ecriture: null }).eq('id', planId);
   if (error) throw new Error(error.message);
   // La date de l'arrêt, que l'app de l'acheteur lit (migration du 05/11/2026 ; sans elle, l'app le dit comme une sortie).

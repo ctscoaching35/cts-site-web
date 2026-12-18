@@ -14,6 +14,7 @@
 import { jourParis } from '@/lib/apercu';
 import { compteDuCoach, rangerAcheteurVendu } from './ecriture';
 import { appelNolio, listeNolio, moiNolio, refusNolio, type ReponseNolio } from './nolio';
+import { majVendu } from './planVenduBase';
 import { SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
 import { signalerIncidentAchat } from './rangement';
 import { monterRenfo } from './renfoNolio';
@@ -191,10 +192,7 @@ export async function lirePlanVendu(planId: string): Promise<LignePlanVendu | nu
   return data && data.schema === SCHEMA_VENDU ? (data as unknown as LignePlanVendu) : null;
 }
 export async function noterLEnvoi(p: LignePlanVendu, envoi: NonNullable<DonneesVendu['vendu']['envoi']>) {
-  const donnees = { ...p.donnees, vendu: { ...p.donnees.vendu, envoi } };
-  const { error } = await clientService().from('plans').update({ donnees }).eq('id', p.id);
-  if (error) throw new Error(`plans : ${error.message}`);
-  p.donnees = donnees;
+  p.donnees = await majVendu(p.id, { envoi });
 }
 
 async function prevenir(planId: string, quoi: string, texte: string) {
@@ -224,6 +222,7 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
   const p = await lirePlanVendu(planId);
   const bilan = (quoi: string, plus: Partial<BilanEnvoi> = {}) => ({ plan: planId, quoi, ...plus });
   if (!p) return bilan('pas un plan acheté');
+  if (p.donnees.vendu.arretee_le) return bilan('préparation arrêtée');
   const plan = p.donnees.vendu.plan as unknown as PlanVendu | null;
   if (!plan) return bilan('plan pas encore écrit');
   if (p.nolio_statut !== 'actif' || !p.nolio_athlete_id) return bilan('pas encore dans l’équipe Nolio');
@@ -275,6 +274,8 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
         const avant = ligne[i];
         if (avant && !avant.tentative && !avant.erreur) continue;
         if (Date.now() - debut > budgetMs) return bilan('à reprendre (temps écoulé)', { poses });
+        // Arrêtée pendant l'envoi : plus rien ne part.
+        if ((await lirePlanVendu(planId))?.donnees.vendu.arretee_le) return bilan('préparation arrêtée', { poses });
         const ecrire = async (x: Pose) => {
           const j = ligne.findIndex((y) => y.jour_id === e.id);
           if (j < 0) ligne.push(x); else ligne[j] = x;

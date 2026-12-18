@@ -1,9 +1,10 @@
+import RappelVerification from '@/components/app/RappelVerification';
 import TonPlan from '@/components/plan/TonPlan';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { Carte } from '@/components/app/habillage/Briques';
 import { aujourdhuiIso } from '@/lib/app/plan';
 import type { PlanAchete as Ligne } from '@/lib/app/planVenduCompte';
-import { semaineEnCours } from '@/lib/app/planVenduDonnees';
+import { semaineEnCours, verificationOuverte } from '@/lib/app/planVenduDonnees';
 import { resumeDuPlanVendu } from '@/lib/app/planVenduMoteur';
 import { lireTonPlan } from '@/lib/tonPlan';
 
@@ -23,5 +24,12 @@ export default async function PlanAchete({ plan }: { plan: Ligne }) {
     );
   }
   const semaine = semaineEnCours(vue.debut, vue.semaines.length, aujourdhuiIso());
-  return <TonPlan plan={vue} enCours={semaine ? { semaine } : null} />;
+  // La semaine avant le début : la revérification (444). Arrêtée et remboursée : le dire (texte de l'accueil, validé).
+  const note = vendu.arretee_le ? (
+    <Carte>
+      <p className="text-t-fort font-bold text-indigo">Ta préparation est arrêtée</p>
+      <p className="text-t-detail text-gris leading-relaxed">Elle a été arrêtée après ton remboursement : plus rien ne s’écrit dans ton Nolio. Ton compte Nolio et les séances déjà passées restent à toi.</p>
+    </Carte>
+  ) : verificationOuverte(plan.donnees, aujourdhuiIso()) ? <RappelVerification plan={plan} /> : null;
+  return <TonPlan plan={vue} enCours={semaine ? { semaine } : null} tete={note} />;
 }

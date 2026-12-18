@@ -16,11 +16,13 @@ import { jourDeLaSemaine, jourEtMois, lundiDe, moisCourt, plage } from './tonPla
 
 export type EtatTonPlan = { semaine: number } | null;
 
-export default function TonPlan({ plan, enCours = null, retour = null, children = null }: {
+export default function TonPlan({ plan, enCours = null, retour = null, tete = null, children = null }: {
   plan: VueTonPlan;
   // Dans l'app : la semaine où il en est. Avant l'achat : null.
   enCours?: EtatTonPlan;
   retour?: { href: string; libelle: string } | null;
+  // En tête de page, dans l'app : la revérification ou l'arrêt.
+  tete?: React.ReactNode;
   // Ce qui suit la page : avant l'achat, la formule, le prix et le paiement.
   children?: React.ReactNode;
 }) {
@@ -44,6 +46,7 @@ export default function TonPlan({ plan, enCours = null, retour = null, children 
         ]} />
       </Bandeau>
       <Corps monte>
+        {tete}
         {plan.faitPourToi.length > 0 && (
           <Carte surtitre="Fait pour toi">
             <ul className={s.pour}>{plan.faitPourToi.map((p) => <li key={p}>{p}</li>)}</ul>

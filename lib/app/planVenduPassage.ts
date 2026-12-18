@@ -1,11 +1,13 @@
 /**
  * LE PASSAGE QUOTIDIEN DES PLANS ACHETÉS TÔT (443, 444, 445) : avec celui de la nuit (app/api/plans/actualiser, pas de
  * passage de plus). Une semaine avant la première semaine (J−7), les réponses gardées sont repassées au moteur : un refus
- * prévient le coach tant qu'il reste du temps. Le vendredi (J−3, `ecrire_le`), le plan s'écrit une fois, avec
- * `date_achat` = `ecrire_le`, et ne change plus. Un échec se retente le lendemain.
+ * prévient le coach tant qu'il reste du temps. Le vendredi (J−3, `ecrire_le`) au soir, le plan s'écrit une fois, avec
+ * `date_achat` = `ecrire_le`, et ne change plus (444 : app/api/relance/envoyer). Un échec se retente la nuit suivante
+ * (soir : false, le passage de la nuit, qui n'écrit pas avant le soir du vendredi). Une préparation arrêtée : rien.
  */
 import { jourParis } from '@/lib/apercu';
 import { ajouterJoursIso, SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
+import { majVendu } from './planVenduBase';
 import { ecrireAuMoteur, resumeDuPlanVendu } from './planVenduMoteur';
 import { signalerIncidentAchat } from './rangement';
 import { clientService } from './supabase';
@@ -18,7 +20,7 @@ async function prevenir(cle: string, planId: string, quoi: string) {
     .catch((e) => console.error(`Incident du plan ${planId} :`, e instanceof Error ? e.message : e));
 }
 
-export async function ecrireLesPlansVendus(aujourdhui = jourParis()): Promise<ComptePassage[]> {
+export async function ecrireLesPlansVendus(aujourdhui = jourParis(), { soir = true } = {}): Promise<ComptePassage[]> {
   const service = clientService();
   const { data, error } = await service.from('plans').select('id, donnees, intake').eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
@@ -27,11 +29,11 @@ export async function ecrireLesPlansVendus(aujourdhui = jourParis()): Promise<Co
     const id = String(p.id);
     const donnees = p.donnees as DonneesVendu;
     const v = donnees.vendu;
-    if (v.plan) continue;
+    if (v.plan || v.arretee_le) continue;
     const semaineAvant = aujourdhui >= ajouterJoursIso(donnees.course.date_debut_plan, -7);
     if (aujourdhui < v.ecrire_le && !semaineAvant) continue;
     const reponses = v.reponses_validees ?? (p.intake as Record<string, unknown>);
-    const ecrire = aujourdhui >= v.ecrire_le;
+    const ecrire = aujourdhui > v.ecrire_le || (soir && aujourdhui === v.ecrire_le);
     try {
       const r = ecrire ? await ecrireAuMoteur(reponses, v.ecrire_le) : await resumeDuPlanVendu(reponses, v.ecrire_le);
       if ('refus' in r) {
@@ -39,12 +41,9 @@ export async function ecrireLesPlansVendus(aujourdhui = jourParis()): Promise<Co
         comptes.push({ plan: id, quoi: 'réponses refusées par le moteur', erreur: r.refus });
         continue;
       }
-      const vendu = 'plan' in r
-        ? { ...v, plan: r.plan, ton_plan: r.plan.ton_plan ?? v.ton_plan, version_moteur: r.version }
-        : { ...v, ton_plan: r.tonPlan };
-      const { error: e } = await service.from('plans')
-        .update({ donnees: { ...donnees, vendu }, ...('plan' in r ? { version_moteur: r.version } : {}) }).eq('id', id);
-      if (e) throw new Error(e.message);
+      await majVendu(id, 'plan' in r
+        ? { plan: r.plan, ton_plan: r.plan.ton_plan ?? v.ton_plan, version_moteur: r.version }
+        : { ton_plan: r.tonPlan }, 'plan' in r ? { version_moteur: r.version } : {});
       comptes.push({ plan: id, quoi: 'plan' in r ? 'plan écrit' : 'réponses revérifiées' });
     } catch (e) {
       const raison = e instanceof Error ? e.message : String(e);

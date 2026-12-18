@@ -14,6 +14,8 @@ import { coursesDeDemonstration, testsDeDemonstration } from '@/lib/app/demonstr
 import { saisonDuCompteOuvert } from '@/lib/app/saisonDonnees';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { planOuvert } from '@/lib/planAcces';
+import { planAVerifier } from '@/lib/app/planVenduCompte';
+import RappelVerification from '@/components/app/RappelVerification';
 import { contexte, lien, objectifAVenir, type Recherche } from '@/lib/app/contexte';
 import { nombreDeDossiers } from '@/lib/app/dossiersGratuit';
 
@@ -41,7 +43,9 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
     if (acces.cas === 'gratuit' && acces.compteId) {
       const [saison, profil, dossiers] = await Promise.all([
         saisonDuCompteOuvert(acces, searchParams), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
-      return <AccueilCompte initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
+      // Un plan acheté dont les réponses sont à vérifier (444) : le même rappel que l'e-mail.
+      const aVerifier = await planAVerifier(jour);
+      return <AccueilCompte avis={aVerifier && <RappelVerification plan={aVerifier} />} initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
         disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} />;
     }
     return <AccueilGratuit familles={familles} planOuvert={plans} />;

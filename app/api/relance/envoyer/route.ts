@@ -6,6 +6,9 @@ import { saisonsDuJour, saisonsDuV1 } from '@/lib/app/fond';
 import { signauxDesALaMain } from '@/lib/app/pointALaMain';
 import { passageQuotidienLeger, passageQuotidienLong, retirerLaTrameAuDela } from '@/lib/app/ecriture';
 import { envoyerRelancesDues } from '@/lib/app/relance';
+import { envoyerLesPlansVendus } from '@/lib/app/planVenduEnvoi';
+import { ecrireLesPlansVendus } from '@/lib/app/planVenduPassage';
+import { envoyerLesRappelsVendus } from '@/lib/app/planVenduRappels';
 import { effacerLesAchatsEchus, renvoyerLesConfirmations } from '@/lib/app/rangement';
 import { supabaseConfigure } from '@/lib/app/supabase';
 
@@ -31,6 +34,14 @@ export async function GET(request: Request) {
   const envoyees = await envoyerRelancesDues();
   // J1 (audits du 05/11/2026) : la confirmation de commande qui n'est pas partie, renvoyée (14 jours au plus).
   const confirmations = await renvoyerLesConfirmations().catch((e) => [{ plan: '', quoi: 'confirmations en échec', erreur: e instanceof Error ? e.message : String(e) }]);
+  // Les plans achetés (442, 444) : écrits le vendredi soir (J−3), leurs e-mails du lundi J−7, du jeudi J−4 et du dimanche
+  // J−1, puis leur envoi dans Nolio (le passage de la nuit finit ce qui reste).
+  const echec = (quoi: string) => (e: unknown) => [{ plan: '', quoi, erreur: e instanceof Error ? e.message : String(e) }];
+  const vendus = [
+    ...await ecrireLesPlansVendus().catch(echec('plans achetés non écrits')),
+    ...await envoyerLesRappelsVendus().catch(echec('rappels des plans achetés en échec')),
+    ...await envoyerLesPlansVendus(60_000).catch(echec('envois des plans achetés non faits')),
+  ];
   // 3A : les achats gardés 10 ans pour la comptabilité, puis effacés (une requête, sans toucher aux comptes ni aux plans).
   const achats = await effacerLesAchatsEchus().catch((e) => [{ plan: '', quoi: 'achats échus en échec', erreur: e instanceof Error ? e.message : String(e) }]);
   // Les invitations, les alertes, les départs, les semaines du dimanche à reprendre : avant tout le reste (X1).
@@ -55,5 +66,5 @@ export async function GET(request: Request) {
   const reste = Math.max(20_000, BUDGET_MS - (Date.now() - debut));
   const long = await passageQuotidienLong(reste).catch((e) => [{ plan: '', quoi: 'passage en échec', erreur: e instanceof Error ? e.message : String(e) }]);
   return Response.json({ envoyees, comptes_inactifs: comptesInactifs, demandes_coaching_effacees: demandesEchues,
-    ecriture: [...confirmations, ...achats, ...leger, ...dimanches, ...saisons, ...aLaMain, ...trames, ...long].map(({ plan, quoi, erreur }) => ({ plan, quoi, erreur: erreur ?? null })) });
+    ecriture: [...vendus, ...confirmations, ...achats, ...leger, ...dimanches, ...saisons, ...aLaMain, ...trames, ...long].map(({ plan, quoi, erreur }) => ({ plan, quoi, erreur: erreur ?? null })) });
 }

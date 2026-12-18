@@ -152,6 +152,9 @@ export function debutFormule(date: string, mois: number, aujourdhui: string): { 
   return { debut, semaines, entamee: entree > debut };
 }
 
+/** 443 : la semaine 1 à plus de 7 jours, le plan ne s'écrit pas à l'achat mais la semaine d'avant. */
+export const ecritPlusTard = (debut: number, aujourdhui: string): boolean => debut - enUtc(aujourdhui) > 7 * JOUR_MS;
+
 // L'aide du chrono (450 à 452, CTS_CHRONO_RECHERCHE.md) : au site seulement.
 const vitesseMedianeTrail = (ke: number) => (ke <= 120 ? 18.94 * ke ** -0.162 : ke <= 190 ? 8.9 * (ke / 60) ** -0.07 : 8.2 * (ke / 190) ** -0.58);
 const QUANTILES = [1.645, 0.755, -0.063, -1.036]; // P5, P22,5, P52,5, P85 de la loi normale
@@ -301,3 +304,24 @@ const ECRAN_DU_CHAMP: Record<string, number> = {
 };
 /** La question d'un refus du moteur (`champ`) ; un champ inconnu : la course. */
 export const ecranDuChamp = (champ: string): number => ECRAN_DU_CHAMP[champ] ?? 2;
+
+// ─── La revérification avant le début (443, 444, 445) ──────────────────────
+
+/** Ses réponses gardées à l'achat (celles que le moteur lit), remises dans le questionnaire ; la santé n'y est pas. */
+export function etatDesReponses(r: Record<string, unknown>): Etat {
+  const texte = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? String(v).replace('.', ',') : '');
+  const [, h = '', m = ''] = /^(\d+)\s*h\s*(\d*)/.exec(String(r.temps_cible ?? '')) ?? [];
+  const c = (r.criteres ?? {}) as { intensite?: Cran; mecanique?: Cran; renfo?: Cran };
+  const e: Etat = {
+    ...ETAT_VIDE, courseNom: String(r.course_nom ?? ''), date: String(r.date_course ?? ''), km: texte(r.distance_km), dplus: texte(r.dplus_m),
+    dmoins: texte(r.dmoins_m), heures: h, minutes: m, mois: Number(r.duree_mois) || null,
+    intensite: c.intensite ?? '', mecanique: c.mecanique ?? '', renfo: c.renfo ?? '',
+    sl: typeof r.sl_position === 'number' ? r.sl_position : null, jours: JOURS.filter((j) => (r.jours_disponibles as string[] | undefined)?.includes(j)),
+    seances: Number(r.freq_hebdo) || null, jourSl: String(r.jour_sl ?? ''), terrain: String(r.terrain_sl ?? ''), cote: texte(r.cote_min),
+    tapis: r.tapis === 'oui' || r.tapis === 'non' ? r.tapis : '',
+  };
+  return { ...e, slCle: cleDesPositions(e) ?? '' };
+}
+
+// Les écrans qui se revérifient : « D'où tu pars » à « Ton terrain de jeu ».
+export const ECRANS_REVUS = [5, 6, 7, 8] as const;

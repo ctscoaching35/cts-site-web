@@ -11,7 +11,9 @@ import ApercuTonPlan from './ApercuTonPlan';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { BlocSauge, Bouton, Carte, Champ } from '@/components/app/habillage/Briques';
 import habillage from '@/components/app/habillage/habillage.module.css';
+import { useRouter } from 'next/navigation';
 import { jourParis, PHRASE_AUTRE_JOUR } from '@/lib/apercu';
+import { positionsAVerifier, validerReponses } from '@/lib/app/actionsVerification';
 import { coteEnClair } from '@/lib/cote';
 import { compterEtape } from '@/lib/mesure';
 import { API_URL, type ConfigPlan } from '@/lib/plan';
@@ -82,12 +84,15 @@ const Coche = ({ coche, onChange, children }: { coche: boolean; onChange: (v: bo
   </label>
 );
 
-export default function QuestionnairePlan({ lienCoaching, simulation = false }: {
+export default function QuestionnairePlan({ lienCoaching, simulation = false, verification = null }: {
   lienCoaching: string;
   // Le coach connecté : il peut simuler l'achat, sans paiement (/plan/simuler).
   simulation?: boolean;
+  // La revérification d'avant le début (444) : ses réponses pré-remplies, les écrans 5 à 8 seuls, puis la validation.
+  verification?: { planId: string; reponses: Record<string, unknown>; ecrireLe: string } | null;
 }) {
-  const [e, setE] = useState<Q.Etat>(Q.ETAT_VIDE);
+  const router = useRouter();
+  const [e, setE] = useState<Q.Etat>(() => (verification ? Q.etatDesReponses(verification.reponses) : Q.ETAT_VIDE));
   const [repris, setRepris] = useState(false);
   const [etape, setEtape] = useState(0);
   const [message, setMessage] = useState('');
@@ -111,6 +116,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
     fetch(`${API_URL}/v1/config`).then((r) => (r.ok ? r.json() : Promise.reject())).then(setConfig).catch(() => {});
   };
   useEffect(() => {
+    if (verification) return;
     chargerConfig();
     try {
       const brut = localStorage.getItem(CLE_BROUILLON);
@@ -119,7 +125,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
     setRepris(true);
   }, []);
   useEffect(() => {
-    if (!repris) return;
+    if (!repris || verification) return;
     try { localStorage.setItem(CLE_BROUILLON, JSON.stringify(Q.brouillonDe(e))); } catch { /* sans conséquence */ }
   }, [e, repris]);
 
@@ -143,7 +149,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   }, [rappel, e.email]);
 
   function maj(patch: Partial<Q.Etat>) {
-    compterEtape('questionnaire');
+    if (!verification) compterEtape('questionnaire');
     setMessage('');
     setE((p) => {
       const n = { ...p, ...patch };
@@ -167,9 +173,26 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   const continuer = () => {
     const b = Q.blocage(etape, e, aujourdhui);
     if (b) return setMessage(b);
+    if (verification && etape === Q.ECRANS_REVUS[Q.ECRANS_REVUS.length - 1]) return aller(Q.ETAPE_RECAP);
     aller(etape + 1);
     if (etape + 1 === Q.ETAPE_RECAP) compterEtape('recap');
   };
+  const reculer = () => aller(!verification ? etape - 1 : etape === Q.ETAPE_RECAP ? Q.ECRANS_REVUS[Q.ECRANS_REVUS.length - 1]
+    : etape === Q.ECRANS_REVUS[0] ? 0 : etape - 1);
+
+  // `changees` faux : « rien n'a changé ».
+  async function valider(changees: boolean) {
+    if (!verification) return;
+    const bloque = changees ? Q.ECRANS_REVUS.find((n) => Q.blocage(n, e, jourParis())) : undefined;
+    if (bloque) return aller(bloque, Q.blocage(bloque, e, jourParis()) ?? '');
+    setEnvoi(true);
+    setMessage('');
+    const r = await validerReponses(verification.planId, changees ? Q.questionnaireDuMoteur(e) : null)
+      .catch(() => ({ ok: false as const, message: Q.MOTEUR_MUET }));
+    if (r.ok) return router.replace('/app/plan');
+    setEnvoi(false);
+    setMessage(r.message);
+  }
   // Un refus du moteur (422) : son message, à la question en cause.
   const ramener = (refus: RefusPlan[]) => {
     setApercu(null);
@@ -182,14 +205,14 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   const cle = Q.cleDesPositions(e);
   const plusLongues = e.mois && duree ? Q.formulesDe(duree).filter((m) => m > e.mois!) : [];
   const ouvertes = plusLongues.filter((m) => !Q.debutFormule(e.date, m, aujourdhui)?.entamee);
-  const moisPlusLong = ouvertes.length ? Math.max(...ouvertes) : null;
+  const moisPlusLong = !verification && ouvertes.length ? Math.max(...ouvertes) : null;
   const clePlusLong = moisPlusLong ? Q.cleDesPositions(e, moisPlusLong) : null;
 
   function chargerPositions(k: string, mois: number) {
     if (demandees.current.has(k)) return;
     demandees.current.add(k);
-    fetch('/plan/positions', { method: 'POST', body: JSON.stringify({ questionnaire: Q.questionnaireDesPositions(e, mois) }) })
-      .then((r) => r.json())
+    (verification ? positionsAVerifier(verification.planId)
+      : fetch('/plan/positions', { method: 'POST', body: JSON.stringify({ questionnaire: Q.questionnaireDesPositions(e, mois) }) }).then((r) => r.json()))
       .catch(() => ({ type: 'indisponible' }))
       .then((r: ResultatPositions) => {
         const lu: ResultatPositions = r?.type === 'ok' || r?.type === 'refus' ? r : { type: 'indisponible' };
@@ -305,6 +328,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
           <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
         </Coche>
         <p className="text-t-detail text-gris leading-relaxed">
+          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> La semaine d’avant, on te demandera de vérifier tes réponses : il s’écrit le vendredi, d’après elles. </>}
           <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
           arrivent dans Nolio : il te faut un compte Nolio, gratuit, créé par l’invitation si tu n’en as pas.
         </p>
@@ -336,9 +360,11 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   }
 
   const format = Q.formatDe(e.km);
-  const ecran = Q.ECRANS[etape];
+  const ecran = !verification ? Q.ECRANS[etape]
+    : etape === 0 ? { titre: 'Vérifie tes réponses', sous: 'Ton plan s’écrit d’après elles. Si rien n’a changé, un clic suffit.' }
+    : etape === Q.ETAPE_RECAP ? { titre: 'Tes réponses, à jour', sous: 'Relis, et valide.' } : Q.ECRANS[etape];
   const titre = etape === 2 ? (e.prenom.trim() ? `Alors ${e.prenom.trim()}, ${ecran.titre}` : `Alors, ${ecran.titre}`) : ecran.titre;
-  const surtitre = etape === 0 ? 'Cinq minutes' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';
+  const surtitre = verification ? 'Avant ta première semaine' : etape === 0 ? 'Cinq minutes' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';
   const pct = Math.round((Math.min(etape, Q.ETAPE_RECAP) / Q.ETAPE_RECAP) * 100);
   const champ = (libelle: string, cleEtat: 'prenom' | 'email' | 'courseNom' | 'date' | 'km' | 'dplus' | 'dmoins' | 'refKm' | 'refDplus' | 'refHeures' | 'refMinutes' | 'heures' | 'minutes' | 'cote', props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <Champ libelle={libelle}>
@@ -349,7 +375,17 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   const entier = { type: 'text', inputMode: 'numeric' as const };
 
   let contenu: React.ReactNode = null;
-  if (etape === 1) {
+  if (verification && etape === 0) {
+    contenu = (
+      <BlocSauge>
+        <p className="text-t-texte text-indigo leading-relaxed">
+          <b>{e.courseNom}</b> · {e.km} km · {e.dplus} m D+ · chrono visé {Q.hm(Q.dureeH(e.heures, e.minutes) ?? 0)} · formule {e.mois} mois<br />
+          {e.seances} séances par semaine ({e.jours.join(', ')}), ta sortie longue le {e.jourSl}, ta côte de {coteEnClair(e.cote)}, {e.tapis === 'oui' ? 'avec' : 'sans'} tapis
+        </p>
+        <p className={aideCls}>Ta course, ton chrono visé et ta formule ne changent pas.</p>
+      </BlocSauge>
+    );
+  } else if (etape === 1) {
     contenu = (
       <>
         {champ('Ton prénom ?', 'prenom', { autoComplete: 'given-name' })}
@@ -488,8 +524,8 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
       contenu = (
         <Refus>
           {lu.refus.map((r) => <p key={r.code}>{r.message}</p>)}
-          <p><button type="button" className={lienCls} onClick={() => aller(Q.ecranDuChamp(lu.refus[0].champ), lu.refus[0].message)}>← Modifier mes réponses</button></p>
-          <p>{coaching}</p>
+          {!verification && <p><button type="button" className={lienCls} onClick={() => aller(Q.ecranDuChamp(lu.refus[0].champ), lu.refus[0].message)}>← Modifier mes réponses</button></p>}
+          {!verification && <p>{coaching}</p>}
         </Refus>
       );
     } else if (lu?.type === 'indisponible') {
@@ -521,7 +557,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
                 : 'Place le curseur : c’est toi qui choisis, rien n’est pré-rempli.'}
             </p>
           </BlocSauge>
-          {bas !== null && (!moisPlusLong || basLong !== null) && (
+          {!verification && bas !== null && (!moisPlusLong || basLong !== null) && (
             <p className={aideCls}>
               {Q.duMin(bas)}, c’est le minimum pour cette course en {e.mois} mois. Pas encore couru {Q.duMin(bas)} ?{' '}
               {moisPlusLong ? `Prends ${moisPlusLong} mois (${Q.duMin(basLong!)}) ou une course plus courte.` : plusLongues.length ? 'Choisis une course plus courte, ou plus lointaine.' : 'Choisis une course plus courte.'}
@@ -603,7 +639,12 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
     );
   }
 
-  const principal = etape === 0
+  const principal = verification && etape === 0
+    ? <><Bouton onClick={() => valider(false)} disabled={envoi}>{envoi ? 'Vérification…' : 'Rien n’a changé, je valide'}</Bouton>
+      <Bouton ton="contour" onClick={() => aller(Q.ECRANS_REVUS[0])}>Modifier mes réponses</Bouton></>
+    : verification && etape === Q.ETAPE_RECAP
+    ? <Bouton onClick={() => valider(true)} disabled={envoi}>{envoi ? 'Vérification…' : 'Je valide mes réponses'}</Bouton>
+    : etape === 0
     ? <Bouton onClick={() => aller(1)}>C’est parti</Bouton>
     : etape === Q.ETAPE_RECAP
       ? <Bouton onClick={() => voirLePlan()} disabled={envoi}>{envoi ? 'Vérification…' : 'Je lance ma prépa'}</Bouton>
@@ -612,9 +653,9 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
   return (
     <div className="min-h-screen bg-sand">
     <Page className={habillage.etroite}>
-      <Bandeau accueil="/" droite={<a href="/" className={habillage.lienClair}>Retour au site</a>}>
+      <Bandeau accueil={verification ? '/app' : '/'} droite={<a href={verification ? '/app/plan' : '/'} className={habillage.lienClair}>{verification ? 'Ton plan' : 'Retour au site'}</a>}>
         <Titre surtitre={surtitre} titre={titre}><p>{ecran.sous}</p></Titre>
-        <div className="mx-5 mt-4 h-[5px] rounded bg-verre-bord" aria-hidden="true"><div className="h-full rounded bg-menthe" style={{ width: `${pct}%` }} /></div>
+        <div className={clsx('mx-5 mt-4 h-[5px] rounded bg-verre-bord', verification && 'hidden')} aria-hidden="true"><div className="h-full rounded bg-menthe" style={{ width: `${pct}%` }} /></div>
       </Bandeau>
       <Corps>
         {contenu && <Carte><div className="flex flex-col gap-6">{contenu}</div></Carte>}
@@ -626,7 +667,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false }: 
           </Refus>
         )}
         {principal}
-        {etape > 0 && <Bouton ton="contour" onClick={() => aller(etape - 1)}>← Retour</Bouton>}
+        {etape > 0 && <Bouton ton="contour" onClick={reculer}>← Retour</Bouton>}
         {/* A-41 : les liens légaux sur le parcours d'achat. */}
         <nav aria-label="Informations légales" className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-t-detail text-gris">
           <a href="/mentions-legales" className="underline underline-offset-4">Mentions légales</a>

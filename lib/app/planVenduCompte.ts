@@ -2,7 +2,7 @@
  * Les plans achetés d'un compte (l'onglet « Plan » de l'acheteur). Ils ne sont pas dans plansDuCompte() : l'acheteur garde
  * l'app gratuite entière, plus sa page « Ton plan ».
  */
-import { SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
+import { SCHEMA_VENDU, verificationOuverte, type DonneesVendu } from './planVenduDonnees';
 import { clientServeur, supabaseConfigure } from './supabase';
 
 export type PlanAchete = { id: string; course_date: string; donnees: DonneesVendu; intake: Record<string, unknown> };
@@ -44,4 +44,24 @@ export async function planAcheteAffiche(voulu: string | undefined, aUnAutrePlan:
   if (error) throw new Error(`Plan acheté illisible : ${error.message}`);
   const plans = (data ?? []) as PlanAchete[];
   return plans.length ? choisirPlanAchete(plans, voulu, plans.some((p) => p.id === voulu) ? false : await aUnAutrePlan(), aujourdhui) : null;
+}
+
+export async function planAcheteDuCompte(planId: string): Promise<PlanAchete | null> {
+  const supabase = await compteConnecte();
+  if (!supabase) return null;
+  const { data } = await supabase.from('plans').select('id, course_date, donnees, intake').eq('schema', SCHEMA_VENDU).eq('id', planId).maybeSingle();
+  return (data as PlanAchete | null) ?? null;
+}
+
+// Le rappel de l'accueil (444) : un plan du compte dont les réponses sont à vérifier. Au moindre doute, rien.
+export async function planAVerifier(jour: string): Promise<PlanAchete | null> {
+  try {
+    const supabase = await compteConnecte();
+    if (!supabase) return null;
+    const { data } = await supabase.from('plans').select('id, course_date, donnees, intake').eq('schema', SCHEMA_VENDU);
+    return ((data ?? []) as PlanAchete[]).find((p) => !p.donnees.vendu.reponses_validees && verificationOuverte(p.donnees, jour)) ?? null;
+  } catch (e) {
+    console.error('Plan à vérifier illisible :', e instanceof Error ? e.message : e);
+    return null;
+  }
 }

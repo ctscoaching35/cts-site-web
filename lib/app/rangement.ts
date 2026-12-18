@@ -312,6 +312,7 @@ export async function renvoyerLesConfirmations(): Promise<{ plan: string; quoi: 
       const email = u?.user?.email;
       if (!email) continue;
       if ((p.donnees as Partial<DonneesVendu>).vendu) {
+        if ((p.donnees as DonneesVendu).vendu.arretee_le) continue;
         const parti = await envoyerConfirmationPlanVendu(email, p.donnees as DonneesVendu, `${site.url}/app/plan`,
           { montantCentimes: achat.montant_centimes, payeLe: achat.paye_le, dureeMois: (p.donnees as DonneesVendu).vendu.duree_mois },
           await adresseDInvitation(String(p.compte_id), String(p.id), String(p.nolio_email || email)));

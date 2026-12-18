@@ -20,6 +20,10 @@ export type Vendu = {
   version_moteur: string | null;
   // Ses réponses revérifiées avant le début (444) ; absentes : celles de l'achat (`intake`).
   reponses_validees?: Record<string, unknown>;
+  // Les e-mails partis avant le début (442, 444), à leur jour : jamais deux fois.
+  rappels?: Partial<Record<Rappel, string>>;
+  // La préparation arrêtée, remboursée : plus rien ne s'écrit ni ne part.
+  arretee_le?: string;
   // L'envoi dans Nolio (lib/app/planVenduEnvoi.ts) : « fait » quand tout est posé ; profil : les repères déjà portés
   // par ses zones Nolio (lib/app/planVenduCibles.ts).
   envoi?: { etat: 'en_cours' | 'fait'; erreurs?: number; profil?: string };
@@ -29,6 +33,39 @@ export type DonneesVendu = {
   course: { nom: string; date: string; date_debut_plan: string };
   vendu: Vendu;
 };
+
+export type Rappel = 'j7' | 'j4' | 'j1';
+
+// Les réponses qui se revérifient avant le début (445 : la course, le chrono et la formule restent verrouillés).
+export const REPONSES_MODIFIABLES = ['criteres', 'sl_position', 'cote_min', 'terrain_sl', 'tapis', 'jours_disponibles', 'freq_hebdo', 'jour_sl'] as const;
+
+/** Ses réponses de l'achat, où seules les réponses modifiables viennent de la revérification. */
+export function reponsesRevues(achat: Record<string, unknown>, revues: Record<string, unknown>): Record<string, unknown> {
+  return { ...achat, ...Object.fromEntries(REPONSES_MODIFIABLES.filter((c) => revues[c] !== undefined).map((c) => [c, revues[c]])) };
+}
+
+/**
+ * La revérification est ouverte du lundi J−7 au jour de l'écriture (J−3), pour un plan qui s'écrit après l'achat (443, 444),
+ * pas encore écrit ni arrêté.
+ */
+export function verificationOuverte(d: DonneesVendu, jour: string): boolean {
+  const v = d.vendu;
+  return !v.plan && !v.arretee_le && v.ecrire_le > v.date_achat
+    && jour >= ajouterJoursIso(d.course.date_debut_plan, -7) && jour <= v.ecrire_le;
+}
+
+/** L'e-mail dû ce jour-là (442, 444), pas encore parti ; null sinon. */
+export function rappelDuJour(d: DonneesVendu, jour: string): Rappel | null {
+  const v = d.vendu;
+  const j = (n: number) => ajouterJoursIso(d.course.date_debut_plan, -n);
+  if (v.arretee_le) return null;
+  // Le dimanche : le plan commence demain (écrit), sauf s'il l'a acheté le jour même.
+  if (jour === j(1)) return v.plan && v.date_achat < jour && !v.rappels?.j1 ? 'j1' : null;
+  if (!verificationOuverte(d, jour)) return null;
+  // J−7 se rattrape jusqu'au mercredi ; la relance, le jeudi seulement, s'il n'a rien validé.
+  if (jour < j(4)) return v.reponses_validees || v.rappels?.j7 ? null : 'j7';
+  return jour === j(4) && !v.reponses_validees && !v.rappels?.j4 ? 'j4' : null;
+}
 
 // La santé n'est jamais rangée (440) : le moteur ne la rend pas, et rien de tel ne passerait.
 const SANTE = /blessure|douleur|coeur|cœur|medecin|médecin|sante|santé|coupure/i;

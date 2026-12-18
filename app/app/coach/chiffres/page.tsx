@@ -19,6 +19,8 @@ import { espaceCoachOuvert } from '@/lib/app/supabase';
 
 // Toujours calculée à la visite : la page lit la session du coach.
 export const dynamic = 'force-dynamic';
+// « Arrêter cette préparation » d'un plan acheté retire de Nolio ce qu'il a posé à venir, élément par élément.
+export const maxDuration = 300;
 
 // « CHIFFRES », SA COMPTABILITÉ (l'espace par athlète, maquette validée par le coach le 08/11/2026, Q11 à Q13 « A » ;
 // première étape) : en tête, ce que les plans ont encaissé, par mois, d'après ce que le site connaît (lib/app/
