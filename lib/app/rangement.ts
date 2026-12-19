@@ -275,6 +275,9 @@ async function rangerPlanVendu(o: {
     return deja.id;
   }
   if (error || !plan) throw new Error(`plans : ${error?.message}`);
+  // La course achetée entre dans « Ta saison » (coach, 19/12/2026) : l'accueil ne la redemande pas.
+  await poserLaCourseEnSaison(compteId, resume, corps.questionnaire)
+    .catch((e) => console.error(`Course de l'achat ${sessionId} au calendrier :`, e instanceof Error ? e.message : e));
   try {
     const parti = await envoyerConfirmationPlanVendu(o.email, donnees, `${o.origine}/app/plan`, {
       montantCentimes: simule ? 0 : resume.montant_paye_centimes ?? Math.round(resume.prix_eur * 100), payeLe: o.payeLe, dureeMois: resume.duree_mois,
@@ -290,6 +293,23 @@ async function rangerPlanVendu(o: {
     }
   }
   return plan.id;
+}
+
+// Sa course sur « Ta saison » (table courses_saison), en course principale ; rien si la personne en a déjà une ce jour-là.
+// Elle ne part pas dans le calendrier Nolio. Un échec ne bloque jamais le rangement de l'achat.
+async function poserLaCourseEnSaison(compteId: string, resume: { course: string; date_course: string }, reponses: Record<string, unknown>) {
+  const service = clientService();
+  const { data: deja, error } = await service.from('courses_saison').select('id').eq('compte_id', compteId).eq('course_date', resume.date_course).limit(1);
+  if (error) throw new Error(error.message);
+  if (deja?.length) return;
+  const nombre = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const km = nombre(reponses.distance_km);
+  const dplus = nombre(reponses.dplus_m);
+  const { error: e } = await service.from('courses_saison').insert({
+    compte_id: compteId, nom: resume.course.trim().slice(0, 80), course_date: resume.date_course, principale: true,
+    distance_km: km !== null && km > 0 && km < 10000 ? km : null, dplus_m: dplus !== null && dplus >= 0 ? Math.round(dplus) : null,
+  });
+  if (e) throw new Error(e.message);
 }
 
 // LE RENVOI DE LA CONFIRMATION DE COMMANDE (J1, audits du 05/11/2026) : chaque jour, les plans achetés ces 14 derniers
