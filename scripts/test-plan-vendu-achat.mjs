@@ -83,6 +83,27 @@ test('semaine 1 lointaine : les réponses gardées avec l’achat, sans la sant�
   assert.equal(m.tables.achats.length, 1);
 });
 
+test('la course achetée entre dans « Ta saison », une seule fois ; jamais en double d’une course déjà posée ce jour-là', async () => {
+  const acheter = async (m) => {
+    m.session = 'compte-1';
+    moteur({ '/v1/plans': () => [200, reponsePlans({ questionnaire: { ...QUESTIONNAIRE, dplus_m: 1200 } })], '/v1/plan-vendu/resume': RESUME });
+    await R.rangerLePlan('cs_test_1', 'https://exemple.fr');
+  };
+  let m = M.nouveauMonde();
+  await acheter(m);
+  await acheter(m);
+  assert.equal(m.tables.courses_saison.length, 1);
+  const { compte_id, nom, course_date, principale, distance_km, dplus_m } = m.tables.courses_saison[0];
+  assert.deepEqual({ compte_id, nom, course_date, principale, distance_km, dplus_m },
+    { compte_id: m.tables.plans[0].compte_id, nom: 'Trail des Lacs', course_date: '2027-05-30', principale: true, distance_km: 28, dplus_m: 1200 });
+
+  m = M.nouveauMonde();
+  m.tables.courses_saison = [{ id: 'deja', compte_id: 'compte-1', nom: 'Lacs', course_date: '2027-05-30' }];
+  await acheter(m);
+  assert.equal(m.tables.plans.length, 1);
+  assert.deepEqual(m.tables.courses_saison.map((c) => c.id), ['deja']);
+});
+
 test('semaine 1 proche : le plan entier rangé avec sa page ; le moteur muet au résumé ne bloque pas un achat lointain', async () => {
   let m = M.nouveauMonde();
   moteur({ '/v1/plans': () => [200, reponsePlans({ donnees_url: '/v1/plans/abc/donnees', ecrire_le: '2026-12-18' })],
