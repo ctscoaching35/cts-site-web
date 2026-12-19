@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Liste, PageLegale, Section } from '@/components/PageLegale';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
-import { motsDuQuestionnaire } from '@/lib/app/motsDuQuestionnaire';
 import { plansVisibles, vendeur, VERSION_CONFIDENTIALITE } from '@/lib/legal';
 
 // TEXTE CORRIGÉ LE 05/11/2026 d'après les audits A et B de la Préparation CTS (S3, « A » : corrigé sans juriste, relu par
@@ -26,7 +25,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Confidentialite() {
   const plans = await plansVisibles();
-  // Ce que la semaine suivante lit chaque dimanche : le questionnaire du samedi sous la 8.x, « Ton point du dimanche » sous le moteur 9.0.
+  // Sous le moteur 9.0, le questionnaire du coaché s'appelle « Ton point du dimanche » (section coaching).
   const v9 = await moteurEstV9().catch(() => false);
   // L'app gratuite (lot A2) : ce qu'elle garde ne se dit que lorsqu'elle est ouverte (comme les plans, derrière leur porte).
   const gratuit = modeAppGratuite() !== 'coupe';
@@ -114,9 +113,14 @@ export default async function Confidentialite() {
         <Section titre={no('Quand tu construis ton plan')}>
           <Liste>
             <li>
-              <strong>Tes réponses en cours.</strong> Tant que tu n’as pas payé, tes réponses au questionnaire restent dans
-              ton navigateur, pour que tu puisses reprendre plus tard ; elles sont effacées à ton retour sur le site après le
-              paiement. Tu peux aussi les effacer en supprimant les données du site dans ton navigateur.
+              <strong>Tes réponses en cours.</strong> Tant que tu n’as pas payé, tes réponses au questionnaire sont gardées
+              dans ton navigateur, pour que tu puisses reprendre plus tard ; elles sont effacées à ton retour sur le site
+              après le paiement. Tu peux aussi les effacer en supprimant les données du site dans ton navigateur.
+            </li>
+            <li>
+              <strong>Pour te montrer ton plan avant l’achat</strong>, tes réponses, sans ton nom ni ton e-mail, partent
+              vers notre service, qui calcule la page « Ton plan » sans les garder. Ta trace GPX, si tu en joins une, est
+              vérifiée dès que tu la choisis, sans être gardée.
             </li>
             <li>
               <strong>Les questions sur une blessure et sur ton cœur</strong> ne quittent jamais ton appareil : elles servent
@@ -128,9 +132,9 @@ export default async function Confidentialite() {
               tard 30 jours après (ton consentement).
             </li>
             <li>
-              <strong>Quand tu passes au paiement.</strong> Ton nom, ton e-mail, ta course, ton niveau, ton volume et ta plus longue sortie
-              actuels, ton terrain, tes jours disponibles et ta trace GPX partent vers notre service, qui construit ton plan. Ce
-              dossier est effacé 30 jours après, que tu aies payé ou non (le contrat).
+              <strong>Quand tu passes au paiement.</strong> Ton prénom, ton e-mail, ton adresse Nolio si tu nous en donnes
+              une autre, et tes réponses (ta course, ton point de départ, ton terrain, tes jours, ta trace GPX) partent vers
+              notre service. Ce dossier est effacé 30 jours après, que tu aies payé ou non (le contrat).
             </li>
           </Liste>
         </Section>
@@ -138,11 +142,11 @@ export default async function Confidentialite() {
         <Section titre={no('Ton achat et ton compte')}>
           <Liste>
             <li>
-              <strong>Ton compte</strong> : ton e-mail, ton nom, ton plan (ses données), les réponses qui ont
-              servi à le construire, la trace GPX de ta course ou de tes courses de préparation si tu en ajoutes une dans
-              l’app, les dates de création et de connexion. Nous le gardons tant qu’il existe : tu peux le
-              supprimer à tout moment dans l’app (Compte, puis « Supprimer mon compte ») ; s’il reste 3 ans sans activité,
-              il est supprimé, après un e-mail d’avertissement 30 jours avant (le contrat).
+              <strong>Ton compte</strong> : ton e-mail, ton nom, ton plan, les réponses qui servent à l’écrire (et leurs
+              changements, tant que tu peux les modifier), ta course, posée sur « Ta saison », les dates de création et de
+              connexion. Nous le gardons tant qu’il existe : tu peux le supprimer à tout moment dans l’app (Compte, puis
+              « Supprimer mon compte ») ; s’il reste 3 ans sans activité, il est supprimé, après un e-mail d’avertissement
+              30 jours avant (le contrat).
             </li>
             <li>
               <strong>Ton achat</strong> : la date, le montant payé et la référence du paiement, gardés 10 ans pour notre
@@ -155,75 +159,43 @@ export default async function Confidentialite() {
               Nous ne voyons jamais tes numéros de carte.
             </li>
             <li>
-              <strong>Les e-mails</strong> (la confirmation de ta commande et la bienvenue, codes de connexion, rappel si tu l’as
-              demandé, relance de ton invitation Nolio ou de ta confirmation, avertissement avant suppression) partent par
-              Brevo.
+              <strong>Les e-mails</strong> (la confirmation de ta commande, les codes de connexion, les rappels avant
+              l’écriture et le début de ton plan, la relance de ton invitation Nolio, l’avertissement avant suppression, et
+              le rappel du questionnaire si tu l’as demandé) partent par Brevo.
             </li>
           </Liste>
         </Section>
 
-        {/* Le texte de CTS_TEXTES_A_VALIDER.md (§B2), mis à jour le 04/11/2026 : l'adresse donnée à Nolio (B-PL-68), la
-            sortie après la récupération (PL5), l'accord de lecture juste (PL7). Validé par le coach le 04/11/2026 au soir,
-            avec l'invitation le lundi de la semaine qui précède le départ (lib/app/invitation.ts), la confirmation de
-            charge avant un départ éloigné, et trois corrections : Nolio est la plateforme que nous utilisons, pas la
-            nôtre ; seule l'adresse Nolio donnée en plus est effacée après l'invitation (nolio_email remis à null,
-            inviterAcheteur), celle de l'achat est celle du compte ; les commentaires dans Nolio « ne sont pas suivis ». */}
-        <Section titre={no('Tes séances dans Nolio')}>
+        {/* Le plan figé (398, réécrit le 19/12/2026) : écrit une fois, envoyé dans Nolio, rien de réalisé n'y est lu. */}
+        <Section titre={no('Ton plan dans Nolio')}>
           <p>
-            Ta préparation vit dans Nolio, la plateforme d’entraînement que nous utilisons (une société française). Le lundi
-            de la semaine qui précède ton départ (ou dès ton achat, si ta préparation commence dans les 7 jours), nous
+            Ton plan est écrit en une fois, d’après tes réponses, par les règles de la méthode CTS : à l’achat, ou le
+            vendredi qui précède ta première semaine. Il ne change pas ensuite selon ce que tu cours.
+          </p>
+          <p>
+            Il vit dans Nolio, la plateforme d’entraînement que nous utilisons (une société française). Le lundi de la
+            semaine qui précède ton départ (ou dès ton achat, si ta préparation commence dans les 7 jours), nous
             transmettons à Nolio l’adresse e-mail de ton achat, ou celle de ton compte Nolio si tu nous en as donné une
             autre, pour t’inviter dans l’équipe CTS ou te créer un compte. Cette autre adresse, nous la gardons jusqu’à ce
-            que tu aies rejoint l’équipe, pour suivre ton invitation, puis nous l’effaçons de notre côté ; celle de ton achat reste
-            celle de ton compte CTS. Tu restes dans l’équipe jusqu’à la fin de ta récupération après ta course ; ton compte
-            Nolio et tes séances restent à toi, sous la politique de confidentialité de Nolio.
+            que tu aies rejoint l’équipe, puis nous l’effaçons de notre côté. Tu restes dans l’équipe jusqu’à la fin de ta
+            récupération après ta course ; ton compte Nolio et tes séances restent à toi, sous la politique de
+            confidentialité de Nolio.
           </p>
           <Liste>
             <li>
-              <strong>Si ton achat date de plus de 3 semaines</strong> au moment de ton invitation, ton app CTS te demande
-              si ce que tu cours a changé (ton volume par semaine, ta plus longue sortie) : ta réponse rejoint celles de ton
-              achat, et ta première semaine est construite dessus (le contrat).
+              <strong>Ce que nous y écrivons</strong> : tes séances, leurs repères de semaine et ta course ; tes zones et les
+              cibles de tes séances à venir quand tu entres un test dans l’app ; la nutrition de tes sorties longues à venir
+              quand tu gardes une stratégie dans ta fiche de course (le contrat).
             </li>
             <li>
-              <strong>Chaque dimanche</strong>, ta semaine suivante est construite d’après {motsDuQuestionnaire('confidentialite', v9)},
-              et tes séances faites ou manquées et leur durée,
-              que nous consultons dans Nolio (le contrat : c’est le service que tu as acheté).
-            </li>
-            {/* Décision 209 du coach (24/11/2026), sous le moteur 9.0 : la cause d'un arrêt est une donnée de santé, lue avec l'accord de lecture seulement. Ses mots, tels quels. */}
-            {v9 && (
-              <li>
-                Ton point du dimanche te demande si tu t’es arrêté, combien de temps et pourquoi. La cause est une donnée de santé : nous ne la lisons qu’avec ton accord de lecture, seulement pour adapter ta reprise.
-                {/* Décision 276 (27/11/2026) : le feu vert et la douleur d'une reprise ; phrase validée par le coach, telle quelle. */}
-                {' '}Après un arrêt pour blessure, ton point du dimanche te demande aussi si tu peux reprendre et, pendant la reprise, si tu as eu mal : ce sont des données de santé, posées et lues seulement avec ton accord de lecture, pour régler ta reprise.
-              </li>
-            )}
-            <li>
-              <strong>Avec ton accord de lecture</strong> (une case facultative, recommandée), nous consultons aussi ton effort
-              ressenti (RPE), ton ressenti,{v9 ? ' ta réponse à « Séance tenue ? » après chaque séance,' : ''} ton Hooper (fatigue, sommeil, stress, courbatures) et la trace de tes séances
-              test (distance, fréquence cardiaque), pour ajuster ta semaine à ta fatigue et en tirer tes repères. Ce sont des
-              données liées à ta santé : nous ne les consultons qu’avec cet accord exprès (ton consentement explicite), que tu
-              retires quand tu veux.
-            </li>
-            <li>
-              <strong>Tes badges</strong>, avec ce même accord : nous consultons toutes tes séances de course et de trail
-              réalisées dans Nolio, depuis le début de ton historique (date, distance, durée, dénivelé), et ne gardons que
-              tes badges débloqués, avec leur date, et tes totaux de kilomètres et de dénivelé par mois.
-            </li>
-            <li>
-              <strong>Nous gardons</strong>, pour chaque semaine préparée, ce qui a été prévu et un résumé chiffré (charge
-              faite, séances faites, plus longue sortie, Hooper), pour ta jauge et tes graphiques.
+              <strong>Ce que nous y lisons</strong> : que ton invitation est acceptée, et les séances à venir que nous avons
+              posées, pour ne pas les poser deux fois et y ajouter tes cibles. Nous ne lisons ni tes séances réalisées, ni
+              ton ressenti, ni ton Hooper.
             </li>
           </Liste>
           <p>
-            <strong>Une semaine décidée par des règles.</strong> Ta semaine suivante est préparée par les règles de la méthode CTS.
-            Tu peux demander qu’un coach la revoie, donner ton point de vue et contester une décision : écris-nous à{' '}
-            <a href={`mailto:${vendeur.email}`}>{vendeur.email}</a>.
-          </p>
-          <p>
-            Dans Nolio, Juliette et Romain, les coachs de l’équipe CTS, voient tes séances et ce que tu en remplis, comme pour
-            tout athlète de l’équipe ; ils ne suivent pas ta préparation au jour le jour. Retirer ton accord, dans ton
-            Compte, arrête la lecture de ces données et efface ces chiffres et tes badges. Tes commentaires dans Nolio ne
-            sont pas suivis : pour une question, écris-nous.
+            Dans Nolio, Juliette et Romain, les coachs de l’équipe CTS, voient tes séances et ce que tu en remplis, comme
+            pour tout athlète de l’équipe ; ils ne suivent pas ta préparation.
           </p>
         </Section>
 
@@ -235,7 +207,7 @@ export default async function Confidentialite() {
           <Liste>
             <li>
               <strong>Tes zones</strong> : ta fréquence cardiaque aux seuils, ta vitesse critique, tes allures. Elles servent
-              seulement à établir tes zones et tes repères, et à régler tes séances. Tu les effaces quand tu veux (« Effacer mes valeurs »).
+              seulement à établir tes zones et tes repères, et à régler tes séances. Si tu as un plan, elles sont aussi écrites dans ton Nolio. Tu les effaces quand tu veux (« Effacer mes valeurs »).
             </li>
           </Liste>
           <p>
@@ -351,7 +323,7 @@ export default async function Confidentialite() {
           recevoir dans un format lisible pour les emporter ailleurs, retirer à tout moment un consentement donné, et
           dire ce qu’elles deviennent après ton décès. Écris-nous à <a href={`mailto:${vendeur.email}`}>{vendeur.email}</a>{' '}
           ou au {vendeur.adresse} : nous répondons sous un mois.
-          {plans && ' Beaucoup se font directement dans l’app : effacer tes zones, retirer ton accord de lecture ou supprimer ton compte.'}
+          {plans && ' Beaucoup se font directement dans l’app : effacer tes zones ou supprimer ton compte.'}
         </p>
         <p>
           Si tu penses que tes droits ne sont pas respectés, tu peux saisir la CNIL, 3 place de Fontenoy, TSA 80715, 75334
