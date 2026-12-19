@@ -32,7 +32,7 @@ const sansCommentaires = (chemin) => source(chemin).split('\n').filter((l) => !/
 const CLES = Object.keys(TOUS_LES_TEXTES);
 
 test('sous la 8.x, les textes d’avant (samedi, « Ta semaine prochaine ») ; sous la 9.0, « ton point du dimanche », sans samedi', () => {
-  assert.equal(CLES.length, 6);
+  assert.equal(CLES.length, 5);
   for (const cle of CLES) {
     const avant = motsDuQuestionnaire(cle, false);
     const v9 = motsDuQuestionnaire(cle, true);
@@ -67,12 +67,7 @@ test('« Deux voix » (24/11/2026) : sous la 9.0, deux textes ont la voix du coa
   assert.ok(motsDuQuestionnaire('uneSeuleChose', true, true).endsWith('Sans ça, je garde ta semaine au même niveau, puis je la remets à jour dès que tu actualises.'));
   assert.ok(motsDuQuestionnaire('uneSeuleChose', true).endsWith('Sans ça, elle reste au même niveau, puis est remise à jour dès que tu actualises.'));
   // Les autres textes n'ont qu'une voix.
-  for (const cle of ['profilSemaineMoi', 'profilSemaineSon', 'compteCoacheSansAccord', 'confidentialite']) assert.equal(motsDuQuestionnaire(cle, true, true), motsDuQuestionnaire(cle, true), cle);
-});
-
-test('la vie privée dit ce que « Ton point du dimanche » lit : l’arrêt et sa cause, les séances clés pas faites, les jours, le nombre, la sortie longue', () => {
-  const t = motsDuQuestionnaire('confidentialite', true);
-  for (const mot of ['arrêt', 'sa cause', 'séances clés', 'tes jours', 'ton nombre de séances', 'sortie longue']) assert.ok(t.includes(mot), mot);
+  for (const cle of ['profilSemaineMoi', 'profilSemaineSon', 'compteCoacheSansAccord']) assert.equal(motsDuQuestionnaire(cle, true, true), motsDuQuestionnaire(cle, true), cle);
 });
 
 test('chaque écran choisit par moteurEstV9() côté serveur, et ne garde plus l’ancien texte en dur', () => {

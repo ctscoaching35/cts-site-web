@@ -64,29 +64,10 @@ test('208 : après « Ajouter la trace », sous la 9.x le message dit les monté
   assert.ok(!/moteur|automat|calcul|lue?\b|écrit/i.test('Trace ajoutée : tes prochaines semaines tiendront compte de ses montées.'));
 });
 
-test('209 : la page de confidentialité dit, sous la 9.x seulement, ce que le point du dimanche demande et que la cause n’est lue qu’avec l’accord de lecture', () => {
-  const page = source('app/confidentialite/page.tsx');
-  const phrase = 'Ton point du dimanche te demande si tu t’es arrêté, combien de temps et pourquoi. La cause est une donnée de santé : nous ne la lisons qu’avec ton accord de lecture, seulement pour adapter ta reprise.';
-  assert.equal(page.split(phrase).length - 1, 1, 'une fois, mot pour mot');
-  // Dans la section Nolio, à la suite du dimanche, derrière la garde du moteur v1 ; sous la 8.x la page est celle d'avant.
-  assert.match(page, /\{v9 && \(\n\s+<li>\n\s+Ton point du dimanche te demande/);
-  assert.ok(page.indexOf(phrase) > page.indexOf('<strong>Chaque dimanche</strong>') && page.indexOf(phrase) < page.indexOf('<strong>Avec ton accord de lecture</strong>'));
-  // Aucune mention visible « plus de question d'arrêt » : seul un commentaire d'historique la garde.
-  const visible = page.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
-  assert.ok(!/plus de question d(’|')arrêt/i.test(visible));
-  // « Deux voix » (24/11/2026) : la phrase « personne ne la relit avant qu'elle parte » est remplacée, pour tous, par une phrase factuelle ; le coaché lit en plus, dans sa section, que nous suivons sa semaine (décision 236 : « nous », pas un prénom).
-  assert.ok(!page.includes('personne ne la relit'));
-  assert.ok(page.includes('<strong>Une semaine décidée par des règles.</strong> Ta semaine suivante est préparée par les règles de la méthode CTS.'));
-  assert.ok(page.includes('Tu peux demander qu’un coach la revoie, donner ton point de vue et contester une décision'), 'la suite est gardée telle quelle');
-  assert.equal(page.split('Nous la suivons et la corrigeons dans Nolio.').length - 1, 1, 'une fois, mot pour mot');
-  const coache = page.slice(page.indexOf('Si tu es coaché par CTS sur Nolio'), page.indexOf('Qui y a accès'));
-  assert.ok(coache.includes('Nous la suivons et la corrigeons dans Nolio.'), 'dans la section du coaché');
-});
-
-test('209 : la page de confidentialité (9.x) dit l’arrêt, sa durée, et sa cause seulement avec l’accord de lecture ; le texte de la 8.x ne change pas', async () => {
-  const { motsDuQuestionnaire } = await import(pathToFileURL(`${RACINE}lib/app/motsDuQuestionnaire.ts`).href);
-  const v9 = motsDuQuestionnaire('confidentialite', true);
-  assert.ok(v9.includes('ton arrêt éventuel et sa durée, et sa cause (blessure, maladie, autre) si tu nous as donné ton accord de lecture, les séances clés que tu n’as pas faites'), v9);
-  assert.ok(!v9.includes('ton arrêt éventuel et sa cause,'), 'plus de cause lue sans condition');
-  assert.equal(motsDuQuestionnaire('confidentialite', false), 'tes réponses au questionnaire du samedi (tes jours, ton jour de sortie longue, ton nombre de séances)', 'sous la 8.x, mot pour mot comme avant');
+test('la page de confidentialité ne dit plus qu’une semaine de plan s’adapte : le plan est écrit une fois (398, 19/12/2026)', () => {
+  const visible = source('app/confidentialite/page.tsx').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n').replace(/\s+/g, ' ');
+  assert.ok(visible.includes('Ton plan est écrit en une fois'), 'le plan figé');
+  assert.ok(!/<strong>Chaque dimanche<\/strong>|Une semaine décidée par des règles|ton point du dimanche te demande|accord de lecture|Tes badges/.test(visible));
+  const coache = visible.slice(visible.indexOf('Si tu es coaché par CTS sur Nolio'), visible.indexOf('Qui y a accès'));
+  assert.ok(coache.includes('Nous la suivons et la corrigeons dans Nolio.'), 'la section du coaché ne change pas');
 });
