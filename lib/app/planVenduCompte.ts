@@ -53,15 +53,21 @@ export async function planAcheteDuCompte(planId: string): Promise<PlanAchete | n
   return (data as PlanAchete | null) ?? null;
 }
 
-// Le rappel de l'accueil (444) : un plan du compte dont les réponses sont à vérifier. Au moindre doute, rien.
-export async function planAVerifier(jour: string): Promise<PlanAchete | null> {
+// L'accueil de l'acheteur, en une lecture : le plan dont les réponses sont à vérifier (le rappel, 444) et celui que sa page
+// « Ton plan » ouvre (la carte, lib/app/carteTonPlanPur.ts). Au moindre doute, rien.
+export async function plansDeLAccueil(voulu: string | undefined, jour: string): Promise<{ aVerifier: PlanAchete | null; affiche: PlanAchete | null }> {
   try {
     const supabase = await compteConnecte();
-    if (!supabase) return null;
-    const { data } = await supabase.from('plans').select('id, course_date, donnees, intake').eq('schema', SCHEMA_VENDU);
-    return ((data ?? []) as PlanAchete[]).find((p) => !p.donnees.vendu.reponses_validees && tempsDeVerifier(p.donnees, jour)) ?? null;
+    if (!supabase) return { aVerifier: null, affiche: null };
+    const { data, error } = await supabase.from('plans').select('id, course_date, donnees, intake').eq('schema', SCHEMA_VENDU);
+    if (error) throw new Error(error.message);
+    const plans = (data ?? []) as PlanAchete[];
+    return {
+      aVerifier: plans.find((p) => !p.donnees.vendu.reponses_validees && tempsDeVerifier(p.donnees, jour)) ?? null,
+      affiche: choisirPlanAchete(plans, voulu, false, jour),
+    };
   } catch (e) {
-    console.error('Plan à vérifier illisible :', e instanceof Error ? e.message : e);
-    return null;
+    console.error('Plans de l’accueil illisibles :', e instanceof Error ? e.message : e);
+    return { aVerifier: null, affiche: null };
   }
 }

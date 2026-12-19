@@ -14,7 +14,11 @@ import { coursesDeDemonstration, testsDeDemonstration } from '@/lib/app/demonstr
 import { saisonDuCompteOuvert } from '@/lib/app/saisonDonnees';
 import { supabaseConfigure } from '@/lib/app/supabase';
 import { planOuvert } from '@/lib/planAcces';
-import { planAVerifier } from '@/lib/app/planVenduCompte';
+import { carteTonPlan } from '@/lib/app/carteTonPlanPur';
+import { COOKIE_PLAN } from '@/lib/app/planChoisi';
+import { plansDeLAccueil } from '@/lib/app/planVenduCompte';
+import { lireTonPlan } from '@/lib/tonPlan';
+import CarteTonPlan from '@/components/app/CarteTonPlan';
 import RappelVerification from '@/components/app/RappelVerification';
 import { contexte, lien, objectifAVenir, type Recherche } from '@/lib/app/contexte';
 import { nombreDeDossiers } from '@/lib/app/dossiersGratuit';
@@ -44,8 +48,11 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
       const [saison, profil, dossiers] = await Promise.all([
         saisonDuCompteOuvert(acces, searchParams), profilDuCompteGratuit(acces.compteId), nombreDeDossiers(acces.compteId)]);
       // Un plan acheté dont les réponses sont à vérifier (444) : le même rappel que l'e-mail.
-      const aVerifier = await planAVerifier(jour);
-      return <AccueilCompte avis={aVerifier && <RappelVerification plan={aVerifier} />} initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
+      // Son plan en une carte, qui mène à sa page « Ton plan » ; jamais en double du rappel (19/12/2026).
+      const { aVerifier, affiche } = await plansDeLAccueil((await cookies()).get(COOKIE_PLAN)?.value.split('@')[0], jour);
+      const vue = affiche ? lireTonPlan(affiche.donnees.vendu.ton_plan) : null;
+      const tonPlan = carteTonPlan(affiche, jour, aVerifier?.id ?? null, vue && { debut: vue.debut, semaines: vue.semaines.length });
+      return <AccueilCompte avis={<>{tonPlan && <CarteTonPlan carte={tonPlan} />}{aVerifier && <RappelVerification plan={aVerifier} />}</>} initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
         disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} />;
     }
     return <AccueilGratuit familles={familles} planOuvert={plans} />;

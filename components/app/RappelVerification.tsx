@@ -10,7 +10,7 @@ const jour = (iso: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC'
   .format(new Date(`${iso}T12:00:00Z`)).replace(/(^| )1 /, '$11er ');
 
 // Ses réponses dans l'app (444) : sur l'onglet « Plan » (avecReponses) tant qu'elles se modifient, sur l'accueil à partir de
-// J−7 seulement (planAVerifier). Avant J−7, rien n'est demandé.
+// J−7 seulement (plansDeLAccueil). Avant J−7, rien n'est demandé.
 export default function RappelVerification({ plan, avecReponses = false }: { plan: PlanAchete; avecReponses?: boolean }) {
   const { vendu, course } = plan.donnees;
   const valide = Boolean(vendu.reponses_validees);
