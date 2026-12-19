@@ -76,7 +76,7 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
         <div className={clsx(s.corps, s.colonnes)}>
           {demarrage && (
             <PourBienDemarrer acheteur={false} nolio="coache" accord={d.accord} questionnaire={d.ecrit && !ctx.aLaMain} installer={`${compte}#installer`}
-              profil={profil} lienProfil={lienProfil} demonstration={ctx.demonstration} adapte={!ctx.aLaMain}
+              profil={profil} lienProfil={lienProfil} demonstration={ctx.demonstration}
               planId={ctx.sansObjectif ? 'sans-objectif' : ctx.cle} pointDuDimanche={v9} />
           )}
           {/* Sans l'accord de lecture, il reste demandé même « Pour bien démarrer » masquée. */}

@@ -172,7 +172,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
               <Carte id="accord">
                 <BlocSauge titre="Nolio">
                   <p>
-                    {ctx.aLaMain ? 'Ton coach y écrit tes séances.' : (ctx.coache ? 'J’y prépare tes séances chaque dimanche soir, d’après ta semaine et ton questionnaire.' : 'Tes séances y arrivent chaque dimanche soir, d’après ta semaine et ton questionnaire.')}
+                    {ctx.aLaMain ? 'Ton coach y écrit tes séances.' : (ctx.coache ? 'J’y prépare tes séances chaque dimanche soir, d’après ta semaine et ton questionnaire.' : 'Tes séances y sont écrites.')}
                     {/* Nolio ne relie une activité à sa séance que le même jour (décision coach du 04/11/2026 au soir) : la
                         phrase de l'acheteur et du coaché, ici et dans l'e-mail de bienvenue. */}
                     {' Tu cours une séance un autre jour ? Déplace-la d’abord dans ton calendrier Nolio.'}
@@ -188,8 +188,8 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
                       // L'accord de lecture de l'acheteur (PL7, décision coach du 04/11/2026) : facultatif, recommandé, et juste
                       // sur ce qui est lu (les séances faites et leur durée, dans tous les cas).
                       : affiche?.accord_lecture_le
-                        ? `Depuis le ${dateLongue(String(affiche.accord_lecture_le).slice(0, 10), true)}, l’app lit aussi dans Nolio ton RPE, ton ressenti, ton Hooper et la trace de tes séances test, pour ajuster ton plan à ta fatigue et en tirer tes repères. Tes séances faites ou manquées et leur durée sont lues dans tous les cas.`
-                        : motsDuQuestionnaire('compteAcheteurSansAccord', v9)}
+                        ? `Depuis le ${dateLongue(String(affiche.accord_lecture_le).slice(0, 10), true)}, l’app lit aussi dans Nolio ton RPE, ton ressenti, ton Hooper et la trace de tes séances test, pour en tirer tes repères. Tes séances faites ou manquées et leur durée sont lues dans tous les cas.`
+                        : 'Sans accord de lecture, l’app lit seulement tes séances faites ou manquées et leur durée, et tu donnes toi-même tes repères. L’accord est recommandé.'}
                   </p>
                   {!ctx.coache && affiche?.parametres && affiche.accord_lecture_le && <RetirerAccord planId={ctx.cle} />}
                   {!ctx.coache && affiche?.parametres && !affiche.accord_lecture_le && <DonnerAccord planId={ctx.cle} demonstration={ctx.demonstration} />}

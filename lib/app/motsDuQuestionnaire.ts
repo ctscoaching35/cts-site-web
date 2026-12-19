@@ -2,14 +2,14 @@
  * LES MOTS DU QUESTIONNAIRE DE LA SEMAINE, DITS À L'ATHLÈTE (entrées 198 et 199 du coach, 24/11/2026) : sous la 8.x, c'est « Ta semaine prochaine », le samedi à 8 h ;
  * sous le moteur 9.0, c'est « Ton point du dimanche », le dimanche vers midi (heure de Paris), à répondre d'ici dimanche 18 h, la semaine s'écrivant dimanche soir.
  * Chaque texte existe dans les deux versions ; l'écran prend la bonne par `moteurEstV9()` (lib/app/moteurEnLigne.ts), côté serveur : sous la 8.x rien ne change.
- * Sous le moteur 9.0, trois textes (`pourBienDemarrer`, `sAdapte`, `uneSeuleChose`) existent en deux voix (« Deux voix », 24/11/2026) : `v9` est celle de l'acheteur
+ * Sous le moteur 9.0, deux textes (`pourBienDemarrer`, `uneSeuleChose`) existent en deux voix (« Deux voix », 24/11/2026) : `v9` est celle de l'acheteur
  * (neutre, sans « je ») et `v9Coache` celle du coaché (la voix du coach, « je ») ; l'écran qui connaît le coaché passe `coache`. Sous la 8.x, une seule voix.
  * Les textes « avant » sont ceux d'avant, mot pour mot. Les textes « v9 » sont NOUVEAUX : le coach les valide en regardant l'écran avant l'OK de mise en ligne.
  * Fonctions pures, sans réseau ni base.
  */
 export type Cle =
-  | 'profilSemaineMoi' | 'profilSemaineSon' | 'profilAcheteur' | 'compteCoacheSansAccord' | 'compteAcheteurSansAccord'
-  | 'pourBienDemarrer' | 'sAdapte' | 'uneSeuleChose' | 'confidentialite';
+  | 'profilSemaineMoi' | 'profilSemaineSon' | 'compteCoacheSansAccord'
+  | 'pourBienDemarrer' | 'uneSeuleChose' | 'confidentialite';
 
 const TEXTES: Record<Cle, { avant: string; v9: string; v9Coache?: string }> = {
   // components/app/ProfilAthlete.tsx : la semaine habituelle, vue par l'athlète (« ta ») ou par le coach (« sa »).
@@ -21,31 +21,16 @@ const TEXTES: Record<Cle, { avant: string; v9: string; v9Coache?: string }> = {
     avant: 'Sa semaine de tous les jours : sa préparation se construit dessus. Chaque samedi, son questionnaire « Ta semaine prochaine » change la semaine qui vient.',
     v9: 'Sa semaine de tous les jours : sa préparation se construit dessus. Chaque dimanche vers midi, son « Ton point du dimanche » change la semaine qui vient.',
   },
-  // app/app/profil/page.tsx : sous la carte de coureur d'un acheteur.
-  profilAcheteur: {
-    avant: 'Il sert à tes prochains objectifs. Ta semaine, elle, s’ajuste chaque week-end avec ton questionnaire du samedi.',
-    v9: 'Il sert à tes prochains objectifs. Ta semaine, elle, s’ajuste chaque dimanche avec ton point du dimanche.',
-  },
   // app/app/compte/page.tsx : « Tes données », sans l'accord de lecture.
   compteCoacheSansAccord: {
     avant: 'Sans ton accord, ta préparation suit son plan, ton questionnaire du samedi et tes séances faites ou manquées, et tes séances ne s’affichent pas ici. Pour les voir dans l’app, réponds « oui » au message de ton coach dans Nolio.',
     v9: 'Sans ton accord, ta préparation suit son plan, ton point du dimanche et tes séances faites ou manquées, et tes séances ne s’affichent pas ici. Pour les voir dans l’app, réponds « oui » au message de ton coach dans Nolio.',
-  },
-  compteAcheteurSansAccord: {
-    avant: 'Sans accord de lecture, l’app lit seulement tes séances faites ou manquées et leur durée : ton plan suit sa trame et ton questionnaire du samedi, sans s’ajuster à ta fatigue, et tu donnes toi-même tes repères. L’accord est recommandé.',
-    v9: 'Sans accord de lecture, l’app lit seulement tes séances faites ou manquées et leur durée : ton plan suit sa trame et ton point du dimanche, sans s’ajuster à ta fatigue, et tu donnes toi-même tes repères. L’accord est recommandé.',
   },
   // components/app/PourBienDemarrer.tsx : la phrase au bas de « Pour bien démarrer ».
   pourBienDemarrer: {
     avant: 'Chaque samedi à 8 h, le questionnaire « Ta semaine prochaine » t’attend dans Nolio : réponds d’ici dimanche 18 h, ta semaine suivante s’écrit dimanche soir d’après tes réponses.',
     v9: 'Chaque dimanche vers midi, « Ton point du dimanche » t’attend dans Nolio : réponds d’ici dimanche 21 h, ta semaine suivante est préparée dimanche soir d’après tes réponses.',
     v9Coache: 'Chaque dimanche vers midi, « Ton point du dimanche » t’attend dans Nolio : réponds d’ici dimanche 21 h, je prépare ta semaine suivante dimanche soir d’après tes réponses.',
-  },
-  // components/app/PourBienDemarrer.tsx : pour un acheteur dont la préparation s'adapte.
-  sAdapte: {
-    avant: 'Ta préparation s’adapte chaque semaine : le samedi, un court questionnaire dans Nolio te demande tes jours et ton nombre de séances ; le dimanche soir, ta semaine s’écrit d’après tes réponses et ce que tu as couru.',
-    v9: 'Ta préparation s’adapte chaque semaine : le dimanche vers midi, « Ton point du dimanche », un court questionnaire dans Nolio, te demande tes jours et ton nombre de séances ; le dimanche soir, ta semaine est préparée d’après tes réponses et ce que tu as couru.',
-    v9Coache: 'J’adapte ta préparation chaque semaine : le dimanche vers midi, « Ton point du dimanche », un court questionnaire dans Nolio, te demande tes jours et ton nombre de séances ; le dimanche soir, je prépare ta semaine d’après tes réponses et ce que tu as couru.',
   },
   // components/app/AccueilAthlete.tsx : « Une seule chose à faire chaque semaine ».
   uneSeuleChose: {

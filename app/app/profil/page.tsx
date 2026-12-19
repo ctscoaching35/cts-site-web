@@ -149,7 +149,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
             {ctx.aLaMain
               // C47 : Validé par le coach le 05/11/2026 (1A).
               ? 'Il sert à tes prochains objectifs ; ton coach en tient compte pour ta semaine suivante.'
-              : motsDuQuestionnaire('profilAcheteur', v9)}
+              : 'Il sert à tes prochains objectifs.'}
           </p>
           <div className="pt-2"><ProfilAthlete profil={entrainement} pourMoi pointDuDimanche={v9} manquants={[]} /></div>
         </details>

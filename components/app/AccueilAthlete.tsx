@@ -77,7 +77,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             <ProchainObjectif ctx={ctx} attente={attente} />
           </ApresTaCourse> : <CarteProchainObjectif ctx={ctx} attente={attente} />}
           {demarrage && <PourBienDemarrer acheteur={false} nolio="coache" accord={Boolean(ctx.fiche?.accord)} questionnaire={false} installer={installer} profil={profil} lienProfil={lienProfil}
-            demonstration={ctx.demonstration} adapte={!ctx.aLaMain} planId="sans-objectif" />}
+            demonstration={ctx.demonstration} planId="sans-objectif" />}
           {/* B-AT-2 : la carte reste, avec sa raison (ses séances seulement, décision coach du 12/11/2026). */}
           <CetteSemaine semaine={null} ligne={null} nolio={lecture.seances} raison={lecture.raison} coache
             lundi={lundiCourant} jour={jour} />
@@ -172,7 +172,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             <ProchainObjectif ctx={ctx} attente={attente} />
           </ApresTaCourse> : <CarteProchainObjectif ctx={ctx} attente={attente} />}
           {demarrage && <PourBienDemarrer acheteur={false} nolio="coache" accord={d.accord} questionnaire={false} installer={installer} profil={profil} lienProfil={lienProfil}
-            demonstration={ctx.demonstration} adapte={!ctx.aLaMain} planId={ctx.cle} />}
+            demonstration={ctx.demonstration} planId={ctx.cle} />}
           <CetteSemaine semaine={null} ligne={null} nolio={lectureEntreDeux.seances} raison={lectureEntreDeux.raison}
             coache lundi={lundiCourant} jour={jour} />
           {/* Q3 : « Voir ma préparation », un seul nom (avant : « Revoir ta préparation »). */}
@@ -197,7 +197,7 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
         {etape !== 'apres' && demarrage && d.nolio !== 'sorti' && d.nolio !== 'coaching' && (
           <PourBienDemarrer acheteur={!ctx.coache} nolio={d.nolio} accord={d.accord} questionnaire={d.ecrit && !ctx.aLaMain} installer={installer}
             profil={profil} lienProfil={lienProfil} seanceFaite={d.realises.some((r) => r.seances_faites > 0)} montre={montre}
-            inviteLe={inviteLe ? dateLongue(inviteLe) : null} confirmer={confirmer} demonstration={ctx.demonstration} adapte={!ctx.aLaMain} planId={ctx.cle} pointDuDimanche={v9} />
+            inviteLe={inviteLe ? dateLongue(inviteLe) : null} confirmer={confirmer} demonstration={ctx.demonstration} planId={ctx.cle} pointDuDimanche={v9} />
         )}
     </>
   );
@@ -266,8 +266,6 @@ export default async function AccueilAthlete({ ctx, demarrage, montre = false, d
             le dit donc tout de suite, comme une sortie ou un arrêt (avant le 05/11/2026 au soir, son accueil restait sans
             elle tant que la liste n'était pas masquée). */}
         {etape !== 'apres' && (!demarrage || d.nolio === 'sorti' || d.nolio === 'coaching') && <CarteNolio etat={d.nolio} inviteLe={inviteLe} confirmer={confirmer} avantCourse={plan.course.date >= jour} />}
-        {/* Décision du coach du 16/11/2026 : la seule rigueur demandée, sur l'accueil de l'athlète (acheteur ou coaché) dont la semaine est écrite par le moteur. */}
-        {etape !== 'apres' && !ctx.aLaMain && <CarteUneSeuleChose pointDuDimanche={v9} coache={Boolean(ctx.coache)} />}
         {vcNonRepropose && <CarteTestVitesseCritique saisie={plan.zones ? `${lien('/app/plan/zones', ctx)}#vitesse_critique` : null} />}
 
         {/* Q10 (décision coach du 05/11/2026 au soir, « A ») : la carte ouvre la fiche de course à « Ton jour J » ; la page
