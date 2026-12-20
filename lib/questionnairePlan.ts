@@ -22,7 +22,7 @@ export const NB_ETAPES = 9;
 export const ETAPE_RECAP = 10;
 
 export const ECRANS: { titre: string; sous: string }[] = [
-  { titre: 'On construit ta prépa ensemble ?', sous: 'Neuf étapes pour individualiser ton plan : ta course, ton point de départ, ton environnement, ton expérience… Cinq minutes pour y répondre.' },
+  { titre: 'On construit ta prépa ensemble ?', sous: 'Neuf étapes pour individualiser ton plan : ta course, ton point de départ, ton environnement, ton expérience et tes disponibilités. Cinq minutes pour y répondre.' },
   { titre: 'Faisons connaissance', sous: '' },
   { titre: 'c’est quoi le projet ?', sous: '' },
   { titre: 'Un mot sur ta santé', sous: '' },
