@@ -50,9 +50,9 @@ test('un questionnaire complet passe les neuf écrans et ne porte que les répon
   assert.deepEqual(avec.gpx, { montees: [{ dplus_m: 100 }] });
 });
 
-test('la santé et la case sur l’honneur ne sont ni gardées ni reprises', () => {
-  const garde = Q.brouillonDe({ ...coureur(), blessure: 'oui', coeur: 'oui', medecin: true, honneur: 'TM' });
-  for (const cle of ['blessure', 'coeur', 'medecin', 'honneur']) assert.ok(!(cle in garde), cle);
+test('la santé n’est ni gardée ni reprise', () => {
+  const garde = Q.brouillonDe({ ...coureur(), blessure: 'oui', coeur: 'oui', medecin: true });
+  for (const cle of ['blessure', 'coeur', 'medecin']) assert.ok(!(cle in garde), cle);
   const repris = Q.etatDuBrouillon({ ...garde, blessure: 'non', medecin: true });
   assert.equal(repris.blessure, '');
   assert.equal(repris.medecin, false);
@@ -67,15 +67,14 @@ test('la santé : une blessure arrête l’achat, le cœur demande l’accord du
   assert.equal(Q.blocage(3, { ...coureur(), coeur: 'oui', medecin: true }, JOUR), null);
 });
 
-test('la course : bornes (500 km), date passée, vitesse, case sur l’honneur', () => {
-  const long = { ...coureur(), km: '500', dplus: '20000', heures: '72', minutes: '0', honneur: 'UT' };
+test('la course : bornes (500 km), date passée, vitesse, sans condition d’expérience', () => {
+  const long = { ...coureur(), km: '500', dplus: '20000', heures: '72', minutes: '0' };
   assert.equal(Q.blocage(2, long, JOUR), null);
   assert.match(Q.blocage(2, { ...long, km: '501' }, JOUR), /de 1 à 500 km/);
   assert.match(Q.blocage(2, { ...coureur(), date: '2026-04-04' }, JOUR), /déjà passée \(le 04\/04\/2026\)/);
   assert.match(Q.blocage(2, { ...coureur(), km: '100', dplus: '6000', heures: '1', minutes: '50' }, JOUR), /^Ton chrono \(1 h 50\) ne colle pas/);
   const tm = { ...coureur(), km: '45', dplus: '2000', heures: '6', minutes: '' };
-  assert.match(Q.blocage(2, tm, JOUR), /^Pas encore de trail court au compteur/);
-  assert.equal(Q.blocage(2, { ...tm, honneur: 'TM' }, JOUR), null);
+  assert.equal(Q.blocage(2, tm, JOUR), null);
 });
 
 test('la sortie longue ne vaut que pour la course et la formule qui l’ont proposée', () => {
