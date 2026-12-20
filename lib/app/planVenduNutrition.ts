@@ -10,8 +10,8 @@ import { appelNolio, moiNolio, refusNolio } from './nolio';
 import { majVendu } from './planVenduBase';
 import { ajouterJoursIso, SCHEMA_VENDU } from './planVenduDonnees';
 import {
-  BUDGET_ENVOI_MS, CHEMINS, empreinteDeCibles, empreinteDeTexte, garderLesPoses, lireLesPoses, lirePlanVendu, prendreLeVerrou,
-  rendreLeVerrou, requete, type BilanEnvoi, type PlanVendu,
+  avecLignesSansTest, BUDGET_ENVOI_MS, CHEMINS, empreinteDeCibles, empreinteDeTexte, garderLesPoses, lireLesPoses, lirePlanVendu, metriquesDisponibles, prendreLeVerrou,
+  profilDeLApp, rendreLeVerrou, requete, type BilanEnvoi, type PlanVendu,
 } from './planVenduEnvoi';
 import { nutritionAuMoteur } from './planVenduMoteur';
 import { strategieDuVendu } from './planVenduStrategie';
@@ -30,7 +30,7 @@ export async function mettreAJourLaNutrition(planId: string, { budgetMs = BUDGET
   const signature = strategie && JSON.stringify(strategie);
   const aRecrire = signature !== null && signature !== avant.donnees.vendu.nutrition;
   const posee = avant.nolio_statut === 'actif' && Boolean(avant.nolio_athlete_id);
-  if (!aRecrire && (!posee || !(await enRetard(planId, avant.donnees.vendu.plan as unknown as PlanEcrit, aujourdhui)).length)) return null;
+  if (!aRecrire && (!posee || !(await enRetard(planId, avant.compte_id, avant.donnees.vendu.plan as unknown as PlanEcrit, aujourdhui)).length)) return null;
   const coachId = await compteDuCoach();
   if (!coachId) throw new Error('compte du coach introuvable');
   if (!await prendreLeVerrou(planId, coachId)) return { plan: planId, quoi: 'envoi déjà en cours' };
@@ -45,14 +45,17 @@ export async function mettreAJourLaNutrition(planId: string, { budgetMs = BUDGET
           const n = nouvelles.get(x.id);
           if (n) Object.assign(x, { texte: n.texte, glucides_g_h: n.glucides_g_h });
         }
-        for (const x of s.nolio?.seances ?? []) x.nolio = nouvelles.get(x.id)?.nolio ?? x.nolio;
+        for (const x of s.nolio?.seances ?? []) {
+          const n = nouvelles.get(x.id);
+          if (n) Object.assign(x, { nolio: n.nolio, ...(n.sans_test ? { sans_test: n.sans_test } : {}) });
+        }
       }
       await majVendu(planId, { plan: plan as unknown as Record<string, unknown>, nutrition: signature! });
     }
     if (!posee) return { plan: planId, quoi: 'nutrition à jour', poses: 0 };
     const d = { usr: p.nolio_athlete_id!, moi: (await moiNolio()).id === p.nolio_athlete_id };
     const soucis: string[] = [];
-    for (const { cle, ligne, x, corps } of await enRetard(planId, plan, aujourdhui)) {
+    for (const { cle, ligne, x, corps } of await enRetard(planId, p.compte_id, plan, aujourdhui)) {
       if (Date.now() - debut > budgetMs) break;
       const chemin = `${CHEMINS.seance}${x.nolio_id}/${requete(d)}`;
       const vue = await appelNolio('GET', chemin);
@@ -83,8 +86,11 @@ export async function mettreAJourLaNutrition(planId: string, { budgetMs = BUDGET
 }
 
 // Les séances à venir posées dans Nolio dont le texte n'est plus celui du plan.
-async function enRetard(planId: string, plan: PlanEcrit, aujourdhui: string) {
-  const corps = new Map(plan.semaines.flatMap((s) => s.nolio?.seances ?? []).map((x) => [x.id, x.nolio]));
+async function enRetard(planId: string, compteId: string, plan: PlanEcrit, aujourdhui: string) {
+  // 714 : le texte voulu porte la ligne « Sans test » selon les valeurs de l'app, comme à l'envoi.
+  const dispo = metriquesDisponibles(await profilDeLApp(compteId));
+  const corps = new Map(plan.semaines.flatMap((s) => s.nolio?.seances ?? [])
+    .map((x) => [x.id, avecLignesSansTest(x.nolio, x.sans_test, dispo)]));
   return [...await lireLesPoses(planId)].flatMap(([cle, ligne]) => ligne.flatMap((x) => {
     const c = corps.get(x.jour_id);
     if (!x.nolio_id || x.genre || !x.texte || !c?.description_html || String(c.date_start) <= aujourdhui) return [];

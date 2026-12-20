@@ -1,19 +1,20 @@
 /**
  * LES CIBLES APRÈS UN TEST (689) : quand l'acheteur entre un test dans « Tes tests », le site écrit ses zones dans son
  * Nolio, puis ajoute les cibles aux séances À VENIR que l'app a posées. Une mise à jour (PATCH des étapes seules) : rien
- * n'est supprimé, le texte et la séance ne changent pas ; une séance qu'il a retouchée ou supprimée reste comme il l'a
- * laissée. Ce qui manque se rattrape au passage de la nuit (lib/app/planVenduEnvoi.ts, envoyerLesPlansVendus).
+ * n'est supprimé, la séance ne change pas, et le texte ne perd que la ligne « Sans test » de la valeur arrivée (714) ; une
+ * séance ou un texte qu'il a retouché ou supprimé reste comme il l'a laissé. Ce qui manque se rattrape au passage de la nuit (lib/app/planVenduEnvoi.ts, envoyerLesPlansVendus).
  */
 import { jourParis } from '@/lib/apercu';
 import { compteDuCoach } from './ecriture';
 import { appelNolio, listeNolio, moiNolio, refusNolio } from './nolio';
 import {
-  BUDGET_ENVOI_MS, empreinteDeCibles, filtrerCibles, garderLesPoses, lireLesPoses, lirePlanVendu, metriquesDisponibles,
+  avecLignesSansTest, BUDGET_ENVOI_MS, empreinteDeCibles, empreinteDeTexte, filtrerCibles, garderLesPoses, lireLesPoses, lirePlanVendu, metriquesDisponibles,
   noterLEnvoi, prendreLeVerrou, profilDeLApp, rendreLeVerrou, requete, CHEMINS, type BilanEnvoi, type PlanVendu,
 } from './planVenduEnvoi';
 import { SCHEMA_VENDU } from './planVenduDonnees';
 import { reperesDeBase } from './reperes';
 import { clientService } from './supabase';
+import { envoyerAvecRepli } from './trameNolio';
 import { ecrireZonesNolio } from './zonesNolio';
 
 const signature = (p: { vc_ms: number | null; fc_seuil1: number | null; v_seuil1_ms: number | null; fc_seuil2: number | null }) =>
@@ -62,15 +63,21 @@ export async function mettreAJourLesCibles(planId: string, { budgetMs = BUDGET_E
         // Absente : passée, ou supprimée par lui. On ne la repose jamais.
         if (!vue || String(vue.date_start ?? '').slice(0, 10) <= aujourdhui) continue;
         let version = vue.revision ?? null;
+        let texteIntact = true;
         if (version !== x.revision) {
           // Sa révision a bougé (déplacée, ou retouchée) : retouchée, elle reste comme il l'a laissée.
           const r = await appelNolio('GET', `${CHEMINS.seance}${x.nolio_id}/${requete(d)}`);
           if (r.statut !== 200 || !r.corps || empreinteDeCibles(r.corps) !== x.contenu) continue;
           version = (r.corps.revision as string) ?? version;
+          texteIntact = empreinteDeTexte(r.corps) === x.texte;
         }
         const originale = originales.get(x.jour_id)!;
         const workout = filtrerCibles(originale.nolio.workout, dispo) as unknown;
-        const r = await appelNolio('PATCH', `${CHEMINS.seance}${x.nolio_id}/${requete(d)}`, { workout }, version ? { 'If-Match': version } : {});
+        // 714 : la description repart sans la ligne de la valeur arrivée, sauf s'il a retouché le texte.
+        const perimee = texteIntact && Object.keys(originale.sans_test ?? {}).some((m) => dispo.has(m));
+        const texte = perimee ? avecLignesSansTest(originale.nolio, originale.sans_test, dispo).description_html : undefined;
+        const r = await envoyerAvecRepli({ workout, ...(texte ? { description_html: texte } : {}) },
+          (c) => appelNolio('PATCH', `${CHEMINS.seance}${x.nolio_id}/${requete(d)}`, c, version ? { 'If-Match': version } : {}));
         if (r.statut === 429) break;
         if (r.statut === 409) continue;
         if (r.statut !== 200) { soucis.push(refusNolio(r, `les cibles de la séance du ${String(originale.nolio.date_start)}`)); break; }
@@ -78,6 +85,7 @@ export async function mettreAJourLesCibles(planId: string, { budgetMs = BUDGET_E
         x.revision = (r.corps?.revision as string) ?? version;
         x.contenu = empreinteDeCibles(r.corps && Array.isArray(r.corps.workout) ? r.corps : { ...originale.nolio, workout });
         x.cibles = originale.metriques.filter((m) => dispo.has(m));
+        if (texte) x.texte = empreinteDeTexte(r.corps?.description_html || r.corps?.description ? r.corps : { description_html: texte });
         await garderLesPoses(planId, coachId, cle, ligne);
         ajoutees += 1;
       }

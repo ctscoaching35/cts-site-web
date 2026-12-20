@@ -41,7 +41,7 @@ export type Pose = { jour_id: string; nolio_id: string | null; genre?: Genre; re
 type Corps = Record<string, unknown>;
 type Element = { id: string; genre: Genre; date: string; corps: Corps; metriques?: string[] };
 export type SemaineVendue = { numero: number; nolio?: { cycle: Corps | null;
-  seances: { id: string; famille: string; metriques: string[]; nolio: Corps }[];
+  seances: { id: string; famille: string; metriques: string[]; sans_test?: Record<string, string>; nolio: Corps }[];
   notes: { moment: string; note: Corps | null }[] } };
 export type PlanVendu = { course: { nom: string; date: string; distance_km: number; dplus_m: number }; semaines: SemaineVendue[] };
 
@@ -64,6 +64,13 @@ export function filtrerCibles(workout: unknown, dispo: Set<string>): unknown {
     const gardees = n.targets.filter((c) => c.type !== 'metric' || dispo.has(String(c.metric)));
     return { ...n, targets: gardees.length ? gardees : [{ type: 'no_target' }] };
   });
+}
+
+// 714 : tant que l'app n'a pas la valeur d'un test, la ligne du moteur ferme la description de la séance ; elle part avec
+// l'arrivée de la cible. La clé absente (plan écrit avant) : aucune ligne.
+export function avecLignesSansTest(corps: Corps, sansTest: Record<string, string> | undefined, dispo: Set<string>): Corps {
+  const lignes = Object.entries(sansTest ?? {}).filter(([m]) => !dispo.has(m)).map(([, ligne]) => ligne).join('');
+  return lignes ? { ...corps, description_html: `${String(corps.description_html ?? '')}${lignes}` } : corps;
 }
 
 // L'empreinte d'une séance, sans les valeurs que Nolio calcule d'un pourcentage (elles changent avec les zones).
@@ -98,7 +105,7 @@ export function elementsDeLaSemaine(s: SemaineVendue, dispo: Set<string>, aujour
   if (n.cycle && String(n.cycle.date_end) >= aujourdhui)
     elements.push({ id: `S${s.numero}:cycle`, genre: 'cycle', date: String(n.cycle.date_start), corps: n.cycle });
   for (const x of n.seances) {
-    const corps = { ...x.nolio, workout: filtrerCibles(x.nolio.workout, dispo) };
+    const corps = avecLignesSansTest({ ...x.nolio, workout: filtrerCibles(x.nolio.workout, dispo) }, x.sans_test, dispo);
     elements.push({ id: x.id, genre: 'seance', date: String(x.nolio.date_start), corps, metriques: x.metriques.filter((m) => dispo.has(m)) });
   }
   for (const x of n.notes) {

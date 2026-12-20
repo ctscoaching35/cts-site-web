@@ -48,7 +48,7 @@ export async function nutritionAuMoteur(plan: unknown, strategie: Record<string,
   });
   const corps = (await r.json().catch(() => null)) as { seances?: unknown } | null;
   if (r.status !== 200 || !Array.isArray(corps?.seances)) throw new Error(`/v1/plan-vendu/nutrition : ${r.status}`);
-  return corps.seances as { id: string; date: string; texte: string; glucides_g_h: unknown; nolio: Record<string, unknown> }[];
+  return corps.seances as { id: string; date: string; texte: string; glucides_g_h: unknown; sans_test?: Record<string, string>; nolio: Record<string, unknown> }[];
 }
 
 const messageDuRefus = (corps: Record<string, unknown> | null) =>
