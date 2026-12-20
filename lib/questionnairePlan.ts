@@ -27,25 +27,13 @@ export const ECRANS: { titre: string; sous: string }[] = [
   { titre: 'c’est quoi le projet ?', sous: '' },
   { titre: 'Un mot sur ta santé', sous: '' },
   { titre: 'Ta formule', sous: '' },
-  { titre: 'Lequel de ces profils te ressemble le plus ?', sous: '' },
+  { titre: 'Ton entraînement ces 3 derniers mois', sous: '' },
   { titre: 'Ta sortie longue de départ', sous: '' },
   { titre: 'Ta semaine type', sous: '' },
   { titre: 'Ton terrain de jeu', sous: '' },
   { titre: 'Dernière ligne droite', sous: '' },
   { titre: 'Ta prépa, en un coup d’œil', sous: 'Vérifie, et c’est parti. Tes séances arrivent dans ton Nolio.' },
 ];
-
-export const PROFILS: { nom: string; texte: string; intensite: Cran; mecanique: Cran }[] = [
-  { nom: 'Je découvre', texte: 'Tu cours surtout en footing. Le fractionné et les côtes ? On va faire les présentations.', intensite: 'jamais', mecanique: 'jamais' },
-  { nom: 'Je viens de la route', texte: 'Le fractionné et le seuil, tu connais par cœur. Le dénivelé, c’est nouveau pour tes jambes.', intensite: 'regulier', mecanique: 'jamais' },
-  { nom: 'Je cours aux sensations', texte: 'Des chemins, des côtes, des trails : tes jambes ont l’habitude. Le fractionné ? Ta montre n’en a jamais vu.', intensite: 'jamais', mecanique: 'regulier' },
-  { nom: 'Je m’entraîne à l’envie', texte: 'Un peu de fractionné, quelques côtes, quand l’envie te prend.', intensite: 'parfois', mecanique: 'parfois' },
-  { nom: 'Ça traîne pas sur les sentiers', texte: 'Du fractionné ou du seuil presque chaque semaine, du dénivelé régulièrement : le trail, c’est ta routine.', intensite: 'regulier', mecanique: 'regulier' },
-];
-export const profilDe = (intensite: string, mecanique: string): number | null => {
-  const i = PROFILS.findIndex((p) => p.intensite === intensite && p.mecanique === mecanique);
-  return i < 0 ? null : i;
-};
 
 const QUI: Record<Cran, string> = { jamais: 'quelqu’un qui n’en fait jamais', parfois: 'quelqu’un qui en fait de temps en temps', regulier: 'quelqu’un qui en fait régulièrement' };
 export const ditIntensite = (v: Cran) => `Tes séances de fractionné et de seuil démarrent à un niveau, et montent jusqu’à un plafond, faits pour ${QUI[v]}.${v === 'jamais' ? ' Le choix de tes séances en tient compte aussi.' : ''}`;

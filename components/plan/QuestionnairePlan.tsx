@@ -499,34 +499,22 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
       </Question>
     );
   } else if (etape === 5) {
-    const profil = Q.profilDe(e.intensite, e.mecanique);
     const curseur = (nom: string, v: Q.Cran | '', libelles: string[], choisir: (c: Q.Cran) => void) => (
       <Curseur nom={nom} crans={libelles.map((libelle) => ({ libelle }))} choisi={v ? Q.CRANS.indexOf(v) : null} onChoisir={(i) => choisir(Q.CRANS[i])} />
     );
-    const dit = (texte: string | null) => <BlocSauge><p className={aideCls}>{texte ?? 'Choisis un profil, ou place le curseur toi-même.'}</p></BlocSauge>;
+    const dit = (texte: string) => <BlocSauge><p className={aideCls}>{texte}</p></BlocSauge>;
     contenu = (
       <>
-        <Question
-          aide={profil === null && (e.intensite || e.mecanique) ? 'Tu as réglé les curseurs toi-même : c’est eux qui comptent.' : 'Aucun ne te ressemble tout à fait ? Prends le plus proche, puis déplace les curseurs.'}>
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ton profil">
-            {Q.PROFILS.map((p, i) => (
-              <button key={p.nom} type="button" role="radio" aria-checked={profil === i} className={carteCls(profil === i)}
-                onClick={() => maj({ intensite: p.intensite, mecanique: p.mecanique })}>
-                <b className="block text-indigo">{p.nom}</b>{p.texte}
-              </button>
-            ))}
-          </div>
-        </Question>
-        <Question titre="Ces 3 derniers mois, tu as fait du fractionné ou du seuil ?">
+        <Question titre="Du fractionné ou du seuil ?">
           {curseur('Fractionné ou seuil', e.intensite, Q.NOMS_CRANS, (v) => maj({ intensite: v }))}
-          {dit(e.intensite ? Q.ditIntensite(e.intensite) : null)}
+          {e.intensite && dit(Q.ditIntensite(e.intensite))}
         </Question>
-        <Question titre="Et du dénivelé (côtes, trails) ?">
+        <Question titre="Du dénivelé (côtes, trails) ?">
           <p className={aideCls}>À l’entraînement, pas le relief autour de chez toi.</p>
           {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
-          {dit(e.mecanique ? Q.ditMecanique(e.mecanique) : null)}
+          {e.mecanique && dit(Q.ditMecanique(e.mecanique))}
         </Question>
-        <Question titre="Sur les 3 derniers mois, as-tu fait du renforcement ?">
+        <Question titre="Du renforcement ?">
           {curseur('Renforcement', e.renfo, Q.NOMS_RENFO, (v) => maj({ renfo: v }))}
         </Question>
       </>
