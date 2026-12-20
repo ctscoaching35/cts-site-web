@@ -505,7 +505,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     const dit = (texte: string) => <BlocSauge><p className={aideCls}>{texte}</p></BlocSauge>;
     contenu = (
       <>
-        <Question titre="Du fractionné ou du seuil ?">
+        <Question titre="En temps normal, fais-tu du fractionné ou du seuil ?">
           {curseur('Fractionné ou seuil', e.intensite, Q.NOMS_CRANS, (v) => maj({ intensite: v }))}
           {e.intensite && dit(Q.ditIntensite(e.intensite))}
         </Question>
