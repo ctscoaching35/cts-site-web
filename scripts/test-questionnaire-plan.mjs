@@ -96,12 +96,17 @@ test('les formules selon le chrono et le début à rebours', () => {
   assert.equal(Q.debutFormule('2027-04-04', 6, JOUR).entamee, true);
 });
 
-test('l’aide du chrono : la table (450), puis la course récente', () => {
+test('l’aide du chrono : les quatre allures (450), la course récente, le report dans les champs', () => {
   const e = { ...coureur() };
-  assert.match(Q.aideDuChrono(e), /Ici : 1 h 25, 1 h 39, 1 h 54 ou 2 h 14\.$/);
-  assert.match(Q.aideDuChrono(e), /« Devant, avec les cadors », « Dans le bon wagon », « À mon rythme » ou « Je profite du paysage »/);
-  assert.match(Q.aideDuChrono({ ...e, refKm: '21', refDplus: '500', refHeures: '2', refMinutes: '5' }), /on te propose 1 h 4\d\.$/);
+  assert.deepEqual(Q.quatreChronos(Q.kmEffort(e.km, e.dplus)).map(Q.hm), ['1 h 25', '1 h 39', '1 h 54', '2 h 14']);
+  assert.equal(Q.NIVEAUX_CHRONO.length, 4);
+  assert.match(Q.hm(Q.chronoDepuisReference({ ...e, refKm: '21', refDplus: '500', refHeures: '2', refMinutes: '5' })), /^1 h 4\d$/);
   assert.equal(Q.chronoDepuisReference({ ...e, refKm: '80', refDplus: '3000', refHeures: '10' }), null);
+  assert.equal(Q.chronoDepuisReference(e), null);
+  assert.deepEqual(Q.champsDuChrono(1.9), { heures: '1', minutes: '54' });
+  assert.deepEqual(Q.champsDuChrono(1.9999), { heures: '2', minutes: '0' });
+  const c = Q.champsDuChrono(Q.quatreChronos(Q.kmEffort(e.km, e.dplus))[1]);
+  assert.equal(Q.hm(Q.dureeH(c.heures, c.minutes)), '1 h 39');
 });
 
 test('un refus du moteur ramène à sa question', () => {
