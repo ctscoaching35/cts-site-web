@@ -369,9 +369,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     contenu = (
       <>
         {champ('Ton prénom ?', 'prenom', { autoComplete: 'given-name' })}
-        <Question aide="Pour recevoir ton plan et tes reçus.">
-          {champ('Ton e-mail ?', 'email', { type: 'email', autoComplete: 'email' })}
-        </Question>
+        {champ('Ton e-mail ?', 'email', { type: 'email', autoComplete: 'email' })}
         <p className={aideCls}>Ce que nous gardons : <a href="/confidentialite" target="_blank" rel="noopener" className="underline underline-offset-2">politique de confidentialité</a>.</p>
       </>
     );
