@@ -172,13 +172,10 @@ export function chronoDepuisReference(e: Etat): number | null {
   const t = tRef * (ke / keRef) ** 1.2;
   return t > 30 && tRef < 24 ? null : t;
 }
-export function aideDuChrono(e: Etat): string {
-  const base = 'Une estimation suffit, personne ne te chronomètre ici. ';
-  const propose = chronoDepuisReference(e);
-  if (propose !== null) return `${base}Avec ta course d’avant, on te propose ${hm(Math.round(propose * 60) / 60)}.`;
-  const ke = kmEffort(e.km, e.dplus);
-  const t = ke ? quatreChronos(ke).map((x) => hm(x)) : null;
-  return `${base}Sans elle, on te montre où finissent les coureurs sur une course comme la tienne : « ${NIVEAUX_CHRONO.join(' », « ').replace(/, « ([^«]*)$/, ' ou « $1')} ».${t ? ` Ici : ${t[0]}, ${t[1]}, ${t[2]} ou ${t[3]}.` : ''}`;
+/** Un chrono (en heures) dans les deux champs du temps visé, à la minute. */
+export function champsDuChrono(t: number): { heures: string; minutes: string } {
+  const m = Math.round(t * 60);
+  return { heures: String(Math.floor(m / 60)), minutes: String(m % 60) };
 }
 
 export function refusVitesse(e: Etat): string | null {

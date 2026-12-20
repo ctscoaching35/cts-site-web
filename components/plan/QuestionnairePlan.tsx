@@ -76,6 +76,17 @@ function Curseur({ nom, crans, choisi, onChoisir }: { nom: string; crans: { libe
   );
 }
 
+// Une aide repliée, jamais obligatoire : le titre s'ouvre au clic, à Entrée ou à Espace.
+const Repli = ({ titre, children }: { titre: string; children: React.ReactNode }) => (
+  <details className="group rounded-bloc border border-bord-champ bg-blanc">
+    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-bloc px-4 py-2 text-t-detail font-semibold text-indigo [&::-webkit-details-marker]:hidden">
+      {titre}
+      <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0 text-gris transition-transform group-open:rotate-180"><path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </summary>
+    <div className="flex flex-col gap-3 border-t border-bord px-4 py-3">{children}</div>
+  </details>
+);
+
 const Refus = ({ children }: { children: React.ReactNode }) => (
   <div role="alert" className="rounded-bloc border border-ambre-bord bg-ambre-fond px-4 py-3 text-t-detail text-ambre-texte leading-relaxed space-y-2">{children}</div>
 );
@@ -357,6 +368,11 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   const nombreProps = { type: 'text', inputMode: 'decimal' as const };
   const entier = { type: 'text', inputMode: 'numeric' as const };
 
+  const keCourse = Q.kmEffort(e.km, e.dplus);
+  const chronos = keCourse ? Q.quatreChronos(keCourse) : null;
+  const chronoRef = Q.chronoDepuisReference(e);
+  const tempsSaisi = Q.dureeH(e.heures, e.minutes);
+
   let contenu: React.ReactNode = null;
   if (verification && etape === 0) {
     contenu = (
@@ -395,22 +411,53 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           {e.gpxNom && <p className="text-t-detail text-vert font-semibold">{e.gpxNom}</p>}
           {avisTrace && <p role="status" className={aideCls}>{avisTrace}</p>}
         </Question>
-        <Question titre="Tu as couru récemment une course de taille proche ?" facultatif
-          aide="Pas plus du double de ta course en km-effort (les km, plus le D+ divisé par 100). On s’en sert pour te proposer un chrono, puis on l’oublie.">
-          <div className="grid grid-cols-2 gap-3">
-            {champ('km', 'refKm', nombreProps)}
-            {champ('m D+', 'refDplus', entier)}
-            {champ('h', 'refHeures', entier)}
-            {champ('min', 'refMinutes', entier)}
-          </div>
-        </Question>
-        <Question titre="Tu te vois finir en combien de temps ?" aide={Q.aideDuChrono(e)}>
+        <Question titre="Tu te vois finir en combien de temps ?">
           <div className="grid grid-cols-2 gap-3">
             {champ('h', 'heures', entier)}
             {champ('min', 'minutes', entier)}
           </div>
           {Q.refusVitesse(e) && message !== Q.refusVitesse(e) && <Refus><p>{Q.refusVitesse(e)}</p></Refus>}
         </Question>
+        <div className="flex flex-col gap-2">
+          <p className={aideCls}>Tu ne sais pas ? Trois façons de l’estimer.</p>
+          <Repli titre="Une course récente proche">
+            <p className={aideCls}>Au plus le double de ta course en km-effort (km + D+ / 100).</p>
+            <div className="grid grid-cols-2 gap-3">
+              {champ('km', 'refKm', nombreProps)}
+              {champ('m D+', 'refDplus', entier)}
+              {champ('h', 'refHeures', entier)}
+              {champ('min', 'refMinutes', entier)}
+            </div>
+            {chronoRef !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p role="status" className="text-t-texte text-encre">Sur ta course : <b className="text-indigo">{Q.hm(chronoRef)}</b></p>
+                <button type="button" className={chipCls(false)} onClick={() => maj(Q.champsDuChrono(chronoRef))}>Reprendre ce temps</button>
+              </div>
+            )}
+          </Repli>
+          <Repli titre="Choisir ton allure">
+            {chronos ? (
+              <div className="flex flex-col gap-2">
+                {chronos.map((t, i) => {
+                  const c = Q.champsDuChrono(t);
+                  const choisi = tempsSaisi !== null && Math.round(tempsSaisi * 60) === Math.round(t * 60);
+                  return (
+                    <button key={Q.NIVEAUX_CHRONO[i]} type="button" aria-pressed={choisi} className={clsx(carteCls(choisi), 'flex items-center justify-between gap-3 min-h-11')} onClick={() => maj(c)}>
+                      <span>{Q.NIVEAUX_CHRONO[i]}</span>
+                      <b className="shrink-0 text-indigo">{Q.hm(t)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : <p className={aideCls}>Indique d’abord les km et le D+ de ta course.</p>}
+          </Repli>
+          <Repli titre="Regarder du côté de l’ITRA">
+            <p className={aideCls}>
+              Compare ta cote ITRA à celles des coureurs des éditions précédentes, et regarde leurs temps.{' '}
+              <a href="https://itra.run" target="_blank" rel="noopener" className={lienCls}>itra.run</a>
+            </p>
+          </Repli>
+        </div>
       </>
     );
   } else if (etape === 3) {
