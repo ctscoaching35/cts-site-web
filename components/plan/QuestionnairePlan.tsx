@@ -549,7 +549,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     } else {
       contenu = (
         <Question titre="Ta première sortie longue, tu la veux de combien ?">
-          <p className={aideCls}>Une durée que tu as déjà courue ces 4 dernières semaines.</p>
+          <p className={aideCls}>Choisis une durée que tu peux faire sans problème. Partir plus de 10 % au-dessus de tes sorties longues du dernier mois augmente le risque de blessure.</p>
           <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.depart), grise: p.depart === null }))}
             choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
           <div className="grid grid-cols-2 gap-2">
