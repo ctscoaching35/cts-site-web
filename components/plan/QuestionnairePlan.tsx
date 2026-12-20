@@ -506,7 +506,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     const dit = (texte: string | null) => <BlocSauge><p className={aideCls}>{texte ?? 'Choisis un profil, ou place le curseur toi-même.'}</p></BlocSauge>;
     contenu = (
       <>
-        <Question titre="Lequel te ressemble, en ce moment ?"
+        <Question
           aide={profil === null && (e.intensite || e.mecanique) ? 'Tu as réglé les curseurs toi-même : c’est eux qui comptent.' : 'Aucun ne te ressemble tout à fait ? Prends le plus proche, puis déplace les curseurs.'}>
           <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ton profil">
             {Q.PROFILS.map((p, i) => (
