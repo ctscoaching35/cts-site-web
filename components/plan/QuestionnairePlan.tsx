@@ -507,11 +507,11 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
       <>
         <Question titre="En temps normal, fais-tu du fractionné ou du seuil ?">
           {curseur('Fractionné ou seuil', e.intensite, Q.NOMS_CRANS, (v) => maj({ intensite: v }))}
-          {e.intensite && dit(Q.ditIntensite(e.intensite))}
+          {e.intensite && dit(Q.ditCran(e.intensite))}
         </Question>
         <Question titre="En temps normal, fais-tu du dénivelé ?">
           {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
-          {e.mecanique && dit(Q.ditMecanique(e.mecanique))}
+          {e.mecanique && dit(Q.ditCran(e.mecanique))}
         </Question>
         <Question titre="En temps normal, fais-tu du renforcement ?">
           {curseur('Renforcement', e.renfo, Q.NOMS_RENFO, (v) => maj({ renfo: v }))}

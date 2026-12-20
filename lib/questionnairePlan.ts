@@ -36,8 +36,7 @@ export const ECRANS: { titre: string; sous: string }[] = [
 ];
 
 const QUI: Record<Cran, string> = { jamais: 'quelqu’un qui n’en fait jamais', parfois: 'quelqu’un qui en fait de temps en temps', regulier: 'quelqu’un qui en fait régulièrement' };
-export const ditIntensite = (v: Cran) => `Tes séances de fractionné et de seuil démarrent à un niveau, et montent jusqu’à un plafond, faits pour ${QUI[v]}.${v === 'jamais' ? ' Le choix de tes séances en tient compte aussi.' : ''}`;
-export const ditMecanique = (v: Cran) => `Tes côtes, tes descentes et les sauts de ton renfo sont dosés pour ${QUI[v]}. Les allers-retours en côte en fin de sortie longue aussi.`;
+export const ditCran = (v: Cran) => `Tes séances seront dosées pour ${QUI[v]}.`;
 
 export type Etat = {
   prenom: string; email: string; nolioEmail: string | null;
