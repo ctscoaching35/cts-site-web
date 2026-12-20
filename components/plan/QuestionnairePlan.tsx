@@ -628,19 +628,45 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   } else if (etape === Q.ETAPE_RECAP) {
     const lu = cle ? positions[cle] : undefined;
     const p = lu?.type === 'ok' && e.sl !== null ? lu.positions[e.sl] : null;
-    const jours = e.jours.length < 2 ? e.jours.join('') : `${e.jours.slice(0, -1).join(', ')} et ${e.jours[e.jours.length - 1]}`;
+    // Chaque réponse sur sa ligne, dans l'ordre des écrans ; une réponse vide ne s'affiche pas, la santé jamais.
+    const cran = (v: Q.Cran | '') => (v ? Q.NOMS_CRANS[Q.CRANS.indexOf(v)] : '');
+    const court = (j: string) => Q.JOURS_COURTS[(Q.JOURS as readonly string[]).indexOf(j)] ?? '';
+    const unite = (v: string, u: string) => (v.trim() ? `${v.trim()} ${u}` : '');
+    const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.date);
+    const nolio = e.nolioEmail?.trim() ?? '';
+    const groupes: [string, [string, string][]][] = [
+      ['Ta course', [
+        ['Course', e.courseNom.trim()], ['Date', date ? `${date[3]}/${date[2]}/${date[1]}` : ''], ['Distance', unite(e.km, 'km')],
+        ['D+', unite(e.dplus, 'm')], ['D−', unite(e.dmoins, 'm')], ['Trace GPX', e.gpxNom], ['Temps visé', tempsSaisi ? Q.hm(tempsSaisi) : ''],
+      ]],
+      ['Ta formule', [
+        ['Formule', e.mois ? `${e.mois} mois` : ''], ['Durée', debut ? `${debut.semaines} semaines` : ''], ['Début', debut ? `lundi ${Q.dateFr(debut.debut)}` : ''],
+      ]],
+      ['Ton profil', [['Fractionné ou seuil', cran(e.intensite)], ['Dénivelé', cran(e.mecanique)], ['Renforcement', cran(e.renfo)]]],
+      ['Ta sortie longue', [['La première', p?.depart ? Q.duMin(p.depart) : ''], ['La plus longue', p?.plusLongue ? Q.duMin(p.plusLongue) : '']]],
+      ['Ta semaine', [
+        ['Jours possibles', e.jours.map(court).join(', ')], ['Séances par semaine', e.seances ? String(e.seances) : ''], ['Jour de la sortie longue', court(e.jourSl)],
+      ]],
+      ['Ton terrain', [
+        ['Terrain', Q.TERRAINS.find((t) => t.cle === e.terrain)?.libelle ?? ''], ['Plus longue côte', coteEnClair(e.cote) ?? ''],
+        ['Tapis qui monte', e.tapis === 'oui' ? 'Oui' : e.tapis === 'non' ? 'Non' : ''],
+      ]],
+      ['Tes coordonnées', [['Prénom', e.prenom.trim()], ['E-mail', e.email.trim()], ['Compte Nolio', nolio && nolio !== e.email.trim() ? nolio : '']]],
+    ];
     contenu = (
       <>
-        <BlocSauge>
-          <p className="text-t-texte text-indigo leading-relaxed">
-            <b>{e.courseNom}</b>{debut ? ` · ${debut.semaines} semaines` : ''} · {e.seances} séances par semaine
-            {debut && <><br />Début le lundi {Q.dateFr(debut.debut)}</>}
-          </p>
-        </BlocSauge>
-        {p?.depart && p.plusLongue && <BlocSauge><p className="text-t-texte text-indigo">Ta sortie longue passe de <b className="whitespace-nowrap">{Q.duMin(p.depart)}</b> à <b className="whitespace-nowrap">{Q.duMin(p.plusLongue)}</b></p></BlocSauge>}
-        <BlocSauge>
-          <p className="text-t-texte text-indigo leading-relaxed">Fait pour toi : {jours}, ta sortie longue le {e.jourSl}, ta côte de {coteEnClair(e.cote)}, {e.tapis === 'oui' ? 'avec' : 'sans'} tapis</p>
-        </BlocSauge>
+        {groupes.map(([nom, lignes]) => [nom, lignes.filter(([, v]) => v)] as const).filter(([, lignes]) => lignes.length).map(([nom, lignes]) => (
+          <BlocSauge key={nom} titre={nom}>
+            <dl className="flex flex-col gap-1.5">
+              {lignes.map(([libelle, valeur]) => (
+                <div key={libelle} className="flex items-baseline justify-between gap-3">
+                  <dt className="shrink-0 text-t-detail text-gris">{libelle}</dt>
+                  <dd className="min-w-0 text-right text-t-texte font-bold text-indigo tabular-nums break-words">{valeur}</dd>
+                </div>
+              ))}
+            </dl>
+          </BlocSauge>
+        ))}
       </>
     );
   }
