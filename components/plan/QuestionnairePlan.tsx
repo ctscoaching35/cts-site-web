@@ -390,7 +390,6 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
             </button>
           )}
         </Question>
-        {format?.avant && <Coche coche={e.honneur === format.code} onChange={(v) => maj({ honneur: v ? format.code : '' })}>{Q.caseHonneur(format.avant)}</Coche>}
         <Question titre="Tu as la trace GPX ?" facultatif>
           <input type="file" accept=".gpx" aria-label="Trace GPX" className="block w-full text-t-detail text-gris file:mr-3 file:min-h-11 file:px-4 file:rounded-bouton file:border file:border-solid file:border-bord-champ file:bg-blanc file:text-t-detail file:font-semibold file:text-indigo file:cursor-pointer" onChange={(ev) => choisirTrace(ev.target.files?.[0] ?? null)} />
           {e.gpxNom && <p className="text-t-detail text-vert font-semibold">{e.gpxNom}</p>}
@@ -638,7 +637,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <Refus>
             <p>{message}</p>
             {/* 690 : un refus du plan donne aussi le lien vers le coaching ; une réponse à corriger, non. */}
-            {(etape === 2 && format?.avant && message === Q.honneurNonCoche(format.avant, format.nom)) || message === Q.PLAN_TROP_PROCHE || message.includes('Choisis une course plus lointaine') ? <p>{coaching}</p> : null}
+            {message === Q.PLAN_TROP_PROCHE || message.includes('Choisis une course plus lointaine') ? <p>{coaching}</p> : null}
           </Refus>
         )}
         {principal}

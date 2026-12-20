@@ -54,7 +54,7 @@ export const ditMecanique = (v: Cran) => `Tes côtes, tes descentes et les sauts
 export type Etat = {
   prenom: string; email: string; nolioEmail: string | null;
   courseNom: string; date: string; km: string; dplus: string; dmoins: string;
-  honneur: string; refKm: string; refDplus: string; refHeures: string; refMinutes: string; heures: string; minutes: string;
+  refKm: string; refDplus: string; refHeures: string; refMinutes: string; heures: string; minutes: string;
   blessure: '' | 'oui' | 'non'; coeur: '' | 'oui' | 'non'; medecin: boolean;
   mois: number | null;
   intensite: Cran | ''; mecanique: Cran | ''; renfo: Cran | '';
@@ -66,15 +66,15 @@ export type Etat = {
 };
 
 export const ETAT_VIDE: Etat = {
-  prenom: '', email: '', nolioEmail: null, courseNom: '', date: '', km: '', dplus: '', dmoins: '', honneur: '', refKm: '', refDplus: '', refHeures: '', refMinutes: '',
+  prenom: '', email: '', nolioEmail: null, courseNom: '', date: '', km: '', dplus: '', dmoins: '', refKm: '', refDplus: '', refHeures: '', refMinutes: '',
   heures: '', minutes: '', blessure: '', coeur: '', medecin: false, mois: null, intensite: '', mecanique: '', renfo: '', sl: null, slCle: '',
   jours: [], seances: null, jourSl: '', terrain: '', cote: '', tapis: '', gpx: null, gpxNom: '',
 };
 
-/** Ce qui reste sur l'appareil entre deux visites : ni la santé, ni la case sur l'honneur (440). */
+/** Ce qui reste sur l'appareil entre deux visites : pas la santé (440). */
 export function brouillonDe(e: Etat): Partial<Etat> {
-  const { blessure, coeur, medecin, honneur, ...reste } = e;
-  void blessure; void coeur; void medecin; void honneur;
+  const { blessure, coeur, medecin, ...reste } = e;
+  void blessure; void coeur; void medecin;
   return reste;
 }
 export function etatDuBrouillon(brut: unknown): Etat {
@@ -201,8 +201,6 @@ export const COEUR_CASE = 'J’ai vu un médecin, et j’ai son accord pour m’
 export const COEUR_ATTENTE = 'Reviens quand tu as son feu vert : ta prépa t’attendra.';
 export const QUESTION_BLESSURE = 'Une blessure ou une douleur t’empêche de courir normalement en ce moment ?';
 export const QUESTION_COEUR = 'À l’effort, as-tu déjà ressenti une douleur dans la poitrine, un malaise ou un essoufflement inhabituel, ou as-tu une maladie du cœur connue ?';
-export const caseHonneur = (avant: string) => `Sur l’honneur : j’ai déjà couru ${avant}.`;
-export const honneurNonCoche = (avant: string, format: string) => `Pas encore de ${avant.replace(/^un /, '')} au compteur ? C’est la marche à franchir avant un ${format}. Vise d’abord ${avant}, ou passe par le coaching individualisé pour y aller pas à pas.`;
 export const PLAN_TROP_PROCHE = 'Ta course arrive trop vite pour un plan entier. Choisis une course plus lointaine.';
 export const MOTEUR_MUET = 'On vérifie ton plan et notre serveur prend son temps. Réessaie dans quelques minutes : tes réponses restent là.';
 
@@ -218,7 +216,7 @@ export function questionnaireDesPositions(e: Etat, mois: number): Record<string,
   return { date_course: e.date, distance_km: nombre(e.km), dplus_m: nombre(e.dplus), temps_cible: tempsCible(e), duree_mois: mois };
 }
 
-/** Le questionnaire du moteur : rien d'autre (ni identité, ni santé, ni course de référence, ni case sur l'honneur). */
+/** Le questionnaire du moteur : rien d'autre (ni identité, ni santé, ni course de référence). */
 export function questionnaireDuMoteur(e: Etat): Record<string, unknown> {
   return {
     course_nom: e.courseNom.trim(), date_course: e.date, distance_km: nombre(e.km), dplus_m: nombre(e.dplus),
@@ -255,8 +253,6 @@ export function blocage(etape: number, e: Etat, aujourdhui: string): string | nu
     if (t === null || t < 0.25 || t > 72) return horsBornes('ton chrono visé', `${e.heures || 0} h ${e.minutes || 0} min`, 'de 15 min à 72 h');
     const v = refusVitesse(e);
     if (v) return v;
-    const f = formatDe(e.km)!;
-    if (f.avant && e.honneur !== f.code) return honneurNonCoche(f.avant, f.nom);
   }
   if (etape === 3) {
     if (!e.blessure) return manquante('ta blessure ou ta douleur');

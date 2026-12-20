@@ -284,9 +284,7 @@ export const plansOffre = {
     items: [
       'Elle se suit dans Nolio : il te faut un compte Nolio, gratuit (Nolio te le crée si tu n’en as pas), et son appli sur ton téléphone.',
       'Pas de coach qui suit ta préparation : ton plan est écrit d’après tes réponses, puis ne change plus. Pour un suivi par Juliette ou Romain, il y a le coaching individualisé.',
-      // Doctrine du 19 et du 21/11/2026 : l'attestation sur l'honneur par format, le temps minimum par format. TEXTES : BROUILLONS, à
-      // faire valider par le coach (avec les conditions générales de vente).
-      'Le Trail Marathon, le Trail Long et l’ultra demandent d’avoir déjà couru le format d’avant et de pouvoir t’entraîner 3 ou 4 fois par semaine : tu l’attestes sur l’honneur au questionnaire, sans justificatif.',
+      'Le Trail Long et l’ultra demandent de pouvoir t’entraîner au moins 4 fois par semaine, les formats plus courts au moins 3.',
       'Chaque formule a un temps minimum : 12 semaines pour une course de moins de 4 h, 16 de 4 à 10 h, 24 au-delà. Une course plus proche ne se prépare pas en plan : notre check-list avant course est gratuite.',
       'Elle ne remplace pas un avis médical.',
     ],
