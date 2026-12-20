@@ -127,11 +127,6 @@ export default async function Confidentialite() {
               seulement à t’afficher un conseil.
             </li>
             <li>
-              <strong>Le rappel.</strong> Si tu coches « Envoie-moi un rappel », nous gardons ton e-mail et la date de ton
-              accord, pour un seul e-mail le lendemain. Ils sont effacés à ton achat, si tu décoches la case, et au plus
-              tard 30 jours après (ton consentement).
-            </li>
-            <li>
               <strong>Quand tu passes au paiement.</strong> Ton prénom, ton e-mail, ton adresse Nolio si tu nous en donnes
               une autre, et tes réponses (ta course, ton point de départ, ton terrain, tes jours, ta trace GPX) partent vers
               notre service. Ce dossier est effacé 30 jours après, que tu aies payé ou non (le contrat).

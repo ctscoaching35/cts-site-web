@@ -110,8 +110,6 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   const [avis, setAvis] = useState('');
   const [avertissementLu, setAvertissementLu] = useState(false);
   const [debutImmediat, setDebutImmediat] = useState(false);
-  const [rappel, setRappel] = useState(false);
-  const rappelEnregistre = useRef('');
   const aujourdhui = jourParis();
   const coaching = <a href={lienCoaching} className={lienCls}>Le coaching CTS</a>;
 
@@ -132,24 +130,6 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     try { localStorage.setItem(CLE_BROUILLON, JSON.stringify(Q.brouillonDe(e))); } catch { /* sans conséquence */ }
   }, [e, repris]);
 
-  // La relance (L3) : une seule, seulement si la case est cochée ; l'accord part avec l'e-mail, rien d'autre.
-  useEffect(() => {
-    const email = e.email.trim().toLowerCase();
-    const valable = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    const minuteur = setTimeout(() => {
-      const precedent = rappelEnregistre.current;
-      const envoyer = (corps: object) =>
-        fetch('/api/relance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).catch(() => {});
-      if (rappel && valable && email !== precedent) {
-        envoyer({ email, accord: true, precedent });
-        rappelEnregistre.current = email;
-      } else if (!rappel && precedent) {
-        envoyer({ email: precedent, accord: false });
-        rappelEnregistre.current = '';
-      }
-    }, 1000);
-    return () => clearTimeout(minuteur);
-  }, [rappel, e.email]);
 
   function maj(patch: Partial<Q.Etat>) {
     if (!verification) compterEtape('questionnaire');
@@ -389,12 +369,9 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     contenu = (
       <>
         {champ('Ton prénom ?', 'prenom', { autoComplete: 'given-name' })}
-        <Question aide="Ton plan, tes reçus, et un petit rappel si tu t’arrêtes en route.">
+        <Question aide="Pour recevoir ton plan et tes reçus.">
           {champ('Ton e-mail ?', 'email', { type: 'email', autoComplete: 'email' })}
         </Question>
-        <Coche coche={rappel} onChange={setRappel}>
-          Envoie-moi un rappel si je ne termine pas mon questionnaire. <span className="text-gris">Un seul e-mail, le lendemain. Tes réponses restent sur ton appareil.</span>
-        </Coche>
         <p className={aideCls}>Ce que nous gardons : <a href="/confidentialite" target="_blank" rel="noopener" className="underline underline-offset-2">politique de confidentialité</a>.</p>
       </>
     );
