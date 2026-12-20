@@ -515,6 +515,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         </Question>
         <Question titre="En temps normal, fais-tu du renforcement ?">
           {curseur('Renforcement', e.renfo, Q.NOMS_RENFO, (v) => maj({ renfo: v }))}
+          {e.renfo && dit(Q.ditCran(e.renfo))}
         </Question>
       </>
     );
