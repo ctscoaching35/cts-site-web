@@ -347,7 +347,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     : etape === 0 ? { titre: 'Vérifie tes réponses', sous: 'Ton plan s’écrit d’après elles. Si rien n’a changé, un clic suffit.' }
     : etape === Q.ETAPE_RECAP ? { titre: 'Tes réponses, à jour', sous: 'Relis, et valide.' } : Q.ECRANS[etape];
   const titre = etape === 2 ? (e.prenom.trim() ? `Alors ${e.prenom.trim()}, ${ecran.titre}` : `Alors, ${ecran.titre}`) : ecran.titre;
-  const surtitre = verification ? 'Avant ta première semaine' : etape === 0 ? 'Cinq minutes' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';
+  const surtitre = verification ? 'Avant ta première semaine' : etape === 0 ? '' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';
   const pct = Math.round((Math.min(etape, Q.ETAPE_RECAP) / Q.ETAPE_RECAP) * 100);
   const champ = (libelle: string, cleEtat: 'prenom' | 'email' | 'courseNom' | 'date' | 'km' | 'dplus' | 'dmoins' | 'refKm' | 'refDplus' | 'refHeures' | 'refMinutes' | 'heures' | 'minutes' | 'cote', props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <Champ libelle={libelle}>
