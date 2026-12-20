@@ -318,3 +318,41 @@ test('707 : gardée avant l’envoi, la stratégie part d’emblée, même avant
   assert.equal(n.appels.length, 0);
   assert.ok(n.tables.plans[0].donnees.vendu.nutrition);
 });
+
+const LIGNE = { FCSEUIL2: '<p>Sans test de FC au seuil 2, cours au ressenti.</p>', VITESSECRITIQUERUNNING: '<p>Sans test de vitesse critique, cours au ressenti.</p>' };
+const avecLigne = (s) => ({ ...s, sans_test: { [s.metriques[0]]: LIGNE[s.metriques[0]] } });
+const planSansTest = () => ({ ...PLAN, semaines: PLAN.semaines.map((s) => ({ ...s, nolio: { ...s.nolio,
+  seances: s.nolio.seances.map((x) => (x.metriques.length ? avecLigne(x) : { ...x, sans_test: {} })) } })) });
+const seanceNommee = (m, nom) => m.nolio['planned/trainings/'].find((x) => x.name === nom);
+const TOUS = { ...TESTS_VC, fc2: { fc_seuil2: 168, le: '2027-02-13' } };
+
+test('714 : la ligne « Sans test » part tant que la valeur manque, puis s’en va avec l’arrivée de la cible', async () => {
+  const m = monde({ donnees: { athlete: { nom: 'Camille' }, course: {}, vendu: { plan: planSansTest() } } });
+  await envoyer();
+  assert.equal(seanceNommee(m, 'Séance S1-mardi').description_html, `<p>Texte</p>${LIGNE.VITESSECRITIQUERUNNING}`);
+  assert.equal(seanceNommee(m, 'Renfo').description_html, undefined);
+  // Il retouche le texte de la S2 : il le garde, la cible arrive quand même.
+  Object.assign(seanceNommee(m, 'Séance S2-mardi'), { description_html: '<p>Ma note.</p>', revision: 'sienne' });
+  m.tables.profils_gratuits.push({ compte_id: 'c1', tests: TOUS });
+  m.appels.length = 0;
+  assert.equal((await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI })).poses, 2);
+  assert.equal(seanceNommee(m, 'Séance S1-mardi').description_html, '<p>Texte</p>');
+  assert.equal(seanceNommee(m, 'Séance S2-mardi').description_html, '<p>Ma note.</p>');
+  assert.equal(seanceNommee(m, 'Séance S2-mardi').workout[0].steps[0].targets[0].metric, 'FCSEUIL2');
+  m.appels.length = 0;
+  await C.mettreAJourLesCibles('p1', { aujourdhui: AUJOURDHUI });
+  assert.ok(!m.appels.some((a) => a.methode === 'PATCH'));
+});
+
+test('714 : la nutrition récrite garde la ligne selon les mêmes valeurs, et ne la prend pas pour une retouche', async () => {
+  moteur();
+  const plan = planSL();
+  for (const s of plan.semaines) s.nolio.seances = s.nolio.seances.map(avecLigne);
+  const m = monde({ donnees: { athlete: { nom: 'Camille' }, course: {}, vendu: { plan } } });
+  await envoyer();
+  assert.equal(await nutrition(), null);
+  m.tables.courses_gratuites = [FICHE];
+  assert.equal((await nutrition()).poses, 2);
+  assert.ok(sorties(m).every((s) => s.description_html === `${texte(40)}${LIGNE.FCSEUIL2}`));
+  assert.equal(await nutrition(), null);
+});
