@@ -510,7 +510,6 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           {e.intensite && dit(Q.ditIntensite(e.intensite))}
         </Question>
         <Question titre="En temps normal, fais-tu du dénivelé ?">
-          <p className={aideCls}>À l’entraînement, pas le relief autour de chez toi.</p>
           {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
           {e.mecanique && dit(Q.ditMecanique(e.mecanique))}
         </Question>
