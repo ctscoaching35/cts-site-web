@@ -509,12 +509,12 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           {curseur('Fractionné ou seuil', e.intensite, Q.NOMS_CRANS, (v) => maj({ intensite: v }))}
           {e.intensite && dit(Q.ditIntensite(e.intensite))}
         </Question>
-        <Question titre="Du dénivelé (côtes, trails) ?">
+        <Question titre="En temps normal, fais-tu du dénivelé (côtes, trails) ?">
           <p className={aideCls}>À l’entraînement, pas le relief autour de chez toi.</p>
           {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
           {e.mecanique && dit(Q.ditMecanique(e.mecanique))}
         </Question>
-        <Question titre="Du renforcement ?">
+        <Question titre="En temps normal, fais-tu du renforcement ?">
           {curseur('Renforcement', e.renfo, Q.NOMS_RENFO, (v) => maj({ renfo: v }))}
         </Question>
       </>
