@@ -27,7 +27,7 @@ export const ECRANS: { titre: string; sous: string }[] = [
   { titre: 'c’est quoi le projet ?', sous: '' },
   { titre: 'Un mot sur ta santé', sous: '' },
   { titre: 'Ta formule', sous: '' },
-  { titre: 'Ton profil de coureur', sous: '' },
+  { titre: 'Ton profil de coureur', sous: 'Inutile de te surestimer : répondre honnêtement limite le risque de blessure.' },
   { titre: 'Ta sortie longue de départ', sous: '' },
   { titre: 'Ta semaine type', sous: '' },
   { titre: 'Ton terrain de jeu', sous: '' },
