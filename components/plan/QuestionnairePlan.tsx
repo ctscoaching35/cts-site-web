@@ -595,10 +595,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <Puces nom="Séances par semaine" choisi={e.seances} onChoisir={(v) => maj({ seances: v })}
             options={Array.from({ length: Q.SEANCES_MAX - min + 1 }, (_, i) => ({ valeur: min + i, libelle: String(min + i), grise: min + i > nj }))} />
           {note && <p className="text-t-detail font-bold text-indigo">{note}</p>}
-          <p className={aideCls}>
-            Choisis ce que tu peux tenir, même les semaines chargées. 6 au plus : un jour de repos, ça fait aussi partie de l’entraînement.
-            {min === 4 && ` Un ${format?.nom} avec 3 séances par semaine ? On aimerait bien aussi. Ici, on démarre à 4 : tes jambes nous remercieront le jour J.`}
-          </p>
+          {min === 4 && <p className={aideCls}>{`Un ${format?.nom} avec 3 séances par semaine ? On aimerait bien aussi. Ici, on démarre à 4 : tes jambes nous remercieront le jour J.`}</p>}
         </Question>
         <Question titre="Ta sortie longue, plutôt quel jour ?">
           <Puces nom="Jour de la sortie longue" choisi={e.jourSl || null} onChoisir={(v) => maj({ jourSl: v })}
