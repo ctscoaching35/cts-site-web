@@ -609,7 +609,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         <Question titre="Ton terrain de jeu au quotidien, c’est plutôt :">
           <Puces nom="Terrain de jeu" choisi={e.terrain || null} onChoisir={(v) => maj({ terrain: v })} options={Q.TERRAINS.map((t) => ({ valeur: t.cle as string, libelle: t.libelle }))} />
         </Question>
-        <Question aide="En trottinant, de bas en haut, sans t’arrêter. Un pont ou des escaliers comptent.">
+        <Question aide="En trottinant, de bas en haut, sans t’arrêter.">
           {champ('Ta plus longue côte près de chez toi : tu la montes en combien de minutes ?', 'cote', { inputMode: 'text', placeholder: '6' })}
         </Question>
         <Question titre="Un tapis de course qui monte, tu y as accès ?">
