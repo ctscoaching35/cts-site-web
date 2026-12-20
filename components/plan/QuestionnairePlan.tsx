@@ -528,7 +528,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     const long = clePlusLong ? positions[clePlusLong] : undefined;
     const basLong = long?.type === 'ok' ? long.positions.find((p) => p.depart !== null)?.depart ?? null : null;
     if (!e.mois) {
-      contenu = <Question titre="Ta première sortie longue, tu la veux de combien ?"><p className={aideCls}>Choisis d’abord ta formule, à l’étape 4 : les durées dépendent de ta course et de ta formule.</p></Question>;
+      contenu = <Question><p className={aideCls}>Choisis d’abord ta formule, à l’étape 4 : les durées dépendent de ta course et de ta formule.</p></Question>;
     } else if (lu?.type === 'refus') {
       contenu = (
         <Refus>
@@ -548,7 +548,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
       contenu = <p className={aideCls} role="status">Vérification…</p>;
     } else {
       contenu = (
-        <Question titre="Ta première sortie longue, tu la veux de combien ?">
+        <Question>
           <p className={aideCls}>Choisis une durée que tu peux faire sans problème. Partir plus de 10 % au-dessus de tes sorties longues du dernier mois augmente le risque de blessure.</p>
           <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.depart), grise: p.depart === null }))}
             choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
