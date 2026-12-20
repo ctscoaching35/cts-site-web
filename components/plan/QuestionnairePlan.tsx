@@ -654,7 +654,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     <div className="min-h-screen bg-sand">
     <Page className={habillage.etroite}>
       <Bandeau accueil={verification ? '/app' : '/'} droite={<a href={verification ? '/app/plan' : '/'} className={habillage.lienClair}>{verification ? 'Ton plan' : 'Retour au site'}</a>}>
-        <Titre surtitre={surtitre} titre={titre}><p>{ecran.sous}</p></Titre>
+        <Titre surtitre={surtitre} titre={titre}>{ecran.sous && <p>{ecran.sous}</p>}</Titre>
         <div className={clsx('mx-5 mt-4 h-[5px] rounded bg-verre-bord', verification && 'hidden')} aria-hidden="true"><div className="h-full rounded bg-menthe" style={{ width: `${pct}%` }} /></div>
       </Bandeau>
       <Corps>

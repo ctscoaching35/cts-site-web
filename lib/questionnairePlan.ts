@@ -23,7 +23,7 @@ export const ETAPE_RECAP = 10;
 
 export const ECRANS: { titre: string; sous: string }[] = [
   { titre: 'On construit ta prépa ?', sous: 'Neuf étapes, cinq minutes. Ta course, ton point de départ, ton terrain, tes jours : chaque réponse sert à construire ton plan sur mesure.' },
-  { titre: 'Faisons connaissance', sous: 'Pour t’envoyer ton plan, et t’appeler par ton prénom.' },
+  { titre: 'Faisons connaissance', sous: '' },
   { titre: 'c’est quoi le projet ?', sous: 'Parle-nous de ta course.' },
   { titre: 'Un mot sur ta santé', sous: 'Deux questions rapides, pour partir du bon pied.' },
   { titre: 'Ta formule', sous: 'Dès qu’on connaît ta course, on sait quelles formules lui vont.' },
