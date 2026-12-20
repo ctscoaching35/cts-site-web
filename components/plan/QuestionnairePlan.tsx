@@ -377,7 +377,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     contenu = (
       <>
         {champ('Elle s’appelle comment ?', 'courseNom', { maxLength: 120 })}
-        <Question aide="On compte à rebours à partir de là.">{champ('C’est quand ?', 'date', { type: 'date', min: aujourdhui })}</Question>
+        <Question>{champ('C’est quand ?', 'date', { type: 'date', min: aujourdhui })}</Question>
         <Question titre="Combien de km, et combien de D+ ?">
           <div className="grid grid-cols-2 gap-3">
             {champ('km', 'km', nombreProps)}
@@ -391,7 +391,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           )}
         </Question>
         {format?.avant && <Coche coche={e.honneur === format.code} onChange={(v) => maj({ honneur: v ? format.code : '' })}>{Q.caseHonneur(format.avant)}</Coche>}
-        <Question titre="Tu as la trace GPX ?" facultatif aide="On y lit la forme de tes montées. Pas de trace ? On fait avec le D+.">
+        <Question titre="Tu as la trace GPX ?" facultatif>
           <input type="file" accept=".gpx" aria-label="Trace GPX" className="block w-full text-t-detail text-gris file:mr-3 file:min-h-11 file:px-4 file:rounded-bouton file:border file:border-solid file:border-bord-champ file:bg-blanc file:text-t-detail file:font-semibold file:text-indigo file:cursor-pointer" onChange={(ev) => choisirTrace(ev.target.files?.[0] ?? null)} />
           {e.gpxNom && <p className="text-t-detail text-vert font-semibold">{e.gpxNom}</p>}
           {avisTrace && <p role="status" className={aideCls}>{avisTrace}</p>}
@@ -437,7 +437,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     const formules = duree ? Q.formulesDe(duree) : [];
     const toutesPassees = formules.length > 0 && formules.every((m) => Q.debutFormule(e.date, m, aujourdhui)?.entamee);
     contenu = (
-      <Question titre="Ta formule" aide="Ton plan finit le jour de ta course. Seules les formules qui collent à ton chrono s’affichent. Une formule qui aurait déjà dû commencer n’est plus proposée : ton plan commence toujours en semaine 1.">
+      <Question titre="Ta formule">
         <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ta formule">
           {formules.map((m) => {
             const d = Q.debutFormule(e.date, m, aujourdhui);
@@ -476,7 +476,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           {dit(e.intensite ? Q.ditIntensite(e.intensite) : null)}
         </Question>
         <Question titre="Et du dénivelé (côtes, trails) ?">
-          <p className={aideCls}>Ce que tes jambes encaissent à l’entraînement, pas le relief autour de chez toi : celui-là, on te le demande plus loin.</p>
+          <p className={aideCls}>À l’entraînement, pas le relief autour de chez toi.</p>
           {curseur('Dénivelé à l’entraînement', e.mecanique, Q.NOMS_CRANS, (v) => maj({ mecanique: v }))}
           {dit(e.mecanique ? Q.ditMecanique(e.mecanique) : null)}
         </Question>
@@ -515,7 +515,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     } else {
       contenu = (
         <Question titre="Ta première sortie longue, tu la veux de combien ?">
-          <p className={aideCls}>Choisis une durée que tu as déjà courue ces 4 dernières semaines, et que tu assumes. Sois honnête : trop haut, la première semaine pique ; trop bas, ta plus longue sortie avant la course sera plus courte.</p>
+          <p className={aideCls}>Une durée que tu as déjà courue ces 4 dernières semaines.</p>
           <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.depart), grise: p.depart === null }))}
             choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
           <div className="grid grid-cols-2 gap-2">
@@ -566,7 +566,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
             {min === 4 && ` Un ${format?.nom} avec 3 séances par semaine ? On aimerait bien aussi. Ici, on démarre à 4 : tes jambes nous remercieront le jour J.`}
           </p>
         </Question>
-        <Question titre="Ta sortie longue, plutôt quel jour ?" aide="Le jour où tu as le plus de temps devant toi. Les boutons sont tes jours cochés.">
+        <Question titre="Ta sortie longue, plutôt quel jour ?">
           <Puces nom="Jour de la sortie longue" choisi={e.jourSl || null} onChoisir={(v) => maj({ jourSl: v })}
             options={e.jours.map((j) => ({ valeur: j, libelle: Q.JOURS_COURTS[(Q.JOURS as readonly string[]).indexOf(j)] }))} />
         </Question>
@@ -578,10 +578,10 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         <Question titre="Ton terrain de jeu au quotidien, c’est plutôt :">
           <Puces nom="Terrain de jeu" choisi={e.terrain || null} onChoisir={(v) => maj({ terrain: v })} options={Q.TERRAINS.map((t) => ({ valeur: t.cle as string, libelle: t.libelle }))} />
         </Question>
-        <Question aide="En trottinant tranquille, de bas en haut, sans t’arrêter (trop raide : en marchant vite). Pas de vraie côte ? Un pont, une rampe de parking, les escaliers de ton immeuble : tout compte. Tu ne sais pas ? Chronomètre-la à ta prochaine sortie.">
+        <Question aide="En trottinant, de bas en haut, sans t’arrêter. Un pont ou des escaliers comptent.">
           {champ('Ta plus longue côte près de chez toi : tu la montes en combien de minutes ?', 'cote', { inputMode: 'text', placeholder: '6' })}
         </Question>
-        <Question titre="Un tapis de course qui monte, tu y as accès ?" aide="La montagne des citadins.">
+        <Question titre="Un tapis de course qui monte, tu y as accès ?">
           <Puces nom="Tapis" choisi={e.tapis || null} onChoisir={(v) => maj({ tapis: v })} options={[{ valeur: 'oui' as const, libelle: 'Oui' }, { valeur: 'non' as const, libelle: 'Non' }]} />
         </Question>
       </>

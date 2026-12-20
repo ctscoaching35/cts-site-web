@@ -24,14 +24,14 @@ export const ETAPE_RECAP = 10;
 export const ECRANS: { titre: string; sous: string }[] = [
   { titre: 'On construit ta prépa ?', sous: 'Neuf étapes, cinq minutes. Ta course, ton point de départ, ton terrain, tes jours : chaque réponse sert à construire ton plan sur mesure.' },
   { titre: 'Faisons connaissance', sous: '' },
-  { titre: 'c’est quoi le projet ?', sous: 'Parle-nous de ta course.' },
-  { titre: 'Un mot sur ta santé', sous: 'Deux questions rapides, pour partir du bon pied.' },
-  { titre: 'Ta formule', sous: 'Dès qu’on connaît ta course, on sait quelles formules lui vont.' },
-  { titre: 'D’où tu pars', sous: 'Choisis le profil qui te ressemble le plus : il règle les deux curseurs. Tu peux les déplacer ensuite.' },
-  { titre: 'Ta sortie longue de départ', sous: 'Ton plan démarre de ce que tu cours aujourd’hui.' },
-  { titre: 'Ta semaine type', sous: 'Dis-nous quand tu peux courir. Ton plan s’y tient jusqu’au jour J.' },
-  { titre: 'Ton terrain de jeu', sous: 'Pas besoin d’habiter à la montagne : on fait avec ce que tu as autour de toi.' },
-  { titre: 'Dernière ligne droite', sous: 'Encore une chose et on écrit ta prépa.' },
+  { titre: 'c’est quoi le projet ?', sous: '' },
+  { titre: 'Un mot sur ta santé', sous: '' },
+  { titre: 'Ta formule', sous: '' },
+  { titre: 'D’où tu pars', sous: '' },
+  { titre: 'Ta sortie longue de départ', sous: '' },
+  { titre: 'Ta semaine type', sous: '' },
+  { titre: 'Ton terrain de jeu', sous: '' },
+  { titre: 'Dernière ligne droite', sous: '' },
   { titre: 'Ta prépa, en un coup d’œil', sous: 'Vérifie, et c’est parti. Tes séances arrivent dans ton Nolio.' },
 ];
 
