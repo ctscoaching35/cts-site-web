@@ -2,13 +2,15 @@
  * LE PLAN D'UN COACHING : le préparer, le générer, le garder (21/12, 732 à 746). Côté serveur, sans interface : l'écran du coach
  * (components/app/coach) appelle ces fonctions (lib/app/actionsPlanCoaching.ts en est la porte, réservée au coach de l'athlète).
  *
- * Le moteur écrit le plan UNE fois (POST /v1/plan-coaching) ; il est gardé sur la ligne `plans` de l'objectif du coaché, sans rien
- * envoyer à Nolio (l'envoi est un autre geste du coach : planCoachingEnvoi.ts). Regénérer avant l'envoi remplace le brouillon ;
- * après l'envoi (ou pendant), le plan ne se touche plus. Voir planCoachingDonnees.ts pour la protection (740).
+ * Le moteur écrit le plan UNE fois (POST /v1/plan-coaching) ; il est gardé À PART, dans la table `plans_coaching` (planCoachingStockage.ts), sans
+ * rien changer à la ligne `plans` de l'objectif que lit l'app du coaché, et sans rien envoyer à Nolio (l'envoi est un autre geste du coach :
+ * planCoachingEnvoi.ts). Regénérer avant l'envoi remplace le brouillon ; après l'envoi (ou pendant), le plan ne se touche plus.
+ * Voir planCoachingDonnees.ts pour la protection (740).
  */
 import { jourParis } from '@/lib/apercu';
 import { lireGpx } from './gpxV9';
-import { SCHEMA_COACHING, STATUT_COACHING, type DonneesCoaching } from './planCoachingDonnees';
+import type { DonneesCoaching } from './planCoachingDonnees';
+import { garderLePlanDeCoaching, lirePlanDeCoaching } from './planCoachingStockage';
 import {
   estUnRefus, genererPlanDeCoaching, questionnaireDeCoaching, slMinimaleDuCoaching,
   type ChampDuQuestionnaire, type CourseDeLObjectif, type ProfilDuDossier, type RefusCoach, type SaisieDuCoach,
@@ -46,14 +48,14 @@ export async function objectifDuCoach(planId: string, coachId: string | null): P
   return { plan: p as unknown as Ligne, athleteId: String(lien.athlete_id), profil, nolioAthlete: (a?.nolio_athlete_id ?? p.nolio_athlete_id ?? null) as string | null };
 }
 
-/** La course de l'objectif : ses réponses (`intake`), sinon son plan v1 ; jamais le plan du moteur d'un coaching (il en a une autre forme). */
-export function courseDeLObjectif(p: Pick<Ligne, 'course_nom' | 'course_date' | 'intake' | 'donnees' | 'schema'> & { parametres?: Ligne['parametres'] }): CourseDeLObjectif {
+/** La course de l'objectif : ses réponses (`intake`), sinon son plan v1 (la ligne n'a jamais le plan d'un coaching : il vit dans plans_coaching). */
+export function courseDeLObjectif(p: Pick<Ligne, 'course_nom' | 'course_date' | 'intake' | 'donnees'> & { parametres?: Ligne['parametres'] }): CourseDeLObjectif {
   const i = p.intake ?? {};
-  const v1 = p.schema === SCHEMA_COACHING ? null : ((p.donnees?.course ?? null) as Record<string, unknown> | null);
+  const v1 = (p.donnees?.course ?? null) as Record<string, unknown> | null;
   const texte = (...v: unknown[]) => { const x = v.find((y) => y !== undefined && y !== null && String(y).trim() !== ''); return x === undefined ? null : (x as string | number); };
-  // La trace de l'objectif, si le coach ou l'athlète l'a donnée (`parametres.champs.gpx`, lib/app/gpxV9.ts ; après la génération, les paramètres d'avant) :
+  // La trace de l'objectif, si le coach ou l'athlète l'a donnée (`parametres.champs.gpx`, lib/app/gpxV9.ts) :
   // elle part au moteur sans rien demander. Facultative : sans elle, ou sans dénivelé lisible, le plan part de la distance et du D+.
-  const champs = ((p.parametres ?? (p.donnees as { parametres_avant?: unknown } | null)?.parametres_avant ?? null) as { champs?: { gpx?: unknown } } | null)?.champs;
+  const champs = ((p.parametres ?? null) as { champs?: { gpx?: unknown } } | null)?.champs;
   const lue = lireGpx(champs?.gpx ?? i.gpx);
   const gpx = lue && lue.montees.reduce((t, m) => t + m.dplus_m, 0) + Object.values(lue.dplus_par_pente).reduce((t, v) => t + v, 0) > 0 ? lue : null;
   return {
@@ -73,8 +75,8 @@ export type EtatDuPlanCoaching =
 
 /** `aucun` : pas encore généré ; `brouillon` : généré, rien dans Nolio (regénérable) ; `envoye` : l'envoi a commencé, plus rien ne l'écrase. */
 export async function etatDuPlanDeCoaching(l: LienDeCoaching): Promise<EtatDuPlanCoaching> {
-  const d = l.plan.donnees as Partial<DonneesCoaching> | null;
-  if (l.plan.schema !== SCHEMA_COACHING || d?.coaching !== true) return { etat: 'aucun' };
+  const d = await lirePlanDeCoaching(l.plan.id);
+  if (!d) return { etat: 'aucun' };
   if (d.envoi?.etat) return { etat: 'envoye', envoi: d.envoi.etat };
   // Une pose peut exister sans que la ligne l'ait notée (coupure en plein envoi) : elle compte comme envoyé.
   const { data } = await clientService().from('nolio_envois').select('semaine').eq('plan_id', l.plan.id);
@@ -122,9 +124,10 @@ export async function preparerLePlanDeCoaching({ coachId, planId, saisie = {}, a
 export type PlanGenere = { ok: true; regenere: boolean; date_debut: string; semaines: number; sl_actuelle_min: number | null; sl_minimale_min: number | null; version: string | null };
 
 /**
- * Le moteur écrit le plan du coaching ; il est gardé sur la ligne de l'objectif : `donnees` = le plan (drapeau `coaching: true`), `parametres` = null,
- * `schema` = 101, `nolio_statut` = « coaching ». RIEN n'est envoyé à Nolio. Avant l'envoi, regénérer remplace le brouillon ; après l'envoi, refus.
- * Un objectif déjà lancé dans Nolio par l'ancienne écriture semaine par semaine (`demarre_le`) n'est pas converti : ses semaines posées existent déjà.
+ * Le moteur écrit le plan du coaching ; il est gardé dans `plans_coaching` (drapeau `coaching: true`, jour de génération, version, saisie du coach). La ligne `plans`
+ * de l'objectif ne change PAS : ni `schema`, ni `parametres`, ni `donnees`, ni `nolio_statut` (l'app du coaché la lit comme avant). RIEN n'est envoyé à Nolio.
+ * Avant l'envoi, regénérer remplace le brouillon ; après l'envoi, refus. Un objectif déjà lancé dans Nolio par l'ancienne écriture semaine par semaine
+ * (`demarre_le`) n'est pas converti : ses semaines posées existent déjà.
  */
 export async function genererLePlanDeCoaching({ coachId, planId, saisie, aujourdhui = jourParis() }:
   { coachId: string | null; planId: string; saisie: SaisieDuCoach; aujourdhui?: string }): Promise<PlanGenere | Echec> {
@@ -133,7 +136,7 @@ export async function genererLePlanDeCoaching({ coachId, planId, saisie, aujourd
   const p = l.plan;
   const etat = await etatDuPlanDeCoaching(l);
   if (etat.etat === 'envoye') return { ok: false, message: 'Ce plan est déjà parti dans Nolio : il ne se regénère plus. Retouche-le à la main, dans Nolio.' };
-  if (p.schema !== SCHEMA_COACHING && p.demarre_le) return { ok: false, message: 'Cet objectif est déjà lancé dans Nolio avec l’ancienne écriture, semaine par semaine : il n’est pas converti en plan de coaching.' };
+  if (etat.etat === 'aucun' && p.demarre_le) return { ok: false, message: 'Cet objectif est déjà lancé dans Nolio avec l’ancienne écriture, semaine par semaine : il n’est pas converti en plan de coaching.' };
   const course = courseDeLObjectif(p);
   const { questionnaire, manquants } = questionnaireDeCoaching({ profil: l.profil, course, saisie });
   if (manquants.length) {
@@ -143,15 +146,9 @@ export async function genererLePlanDeCoaching({ coachId, planId, saisie, aujourd
   const r = await genererPlanDeCoaching(questionnaire, aujourdhui);
   if (estUnRefus(r)) return { ok: false, message: r.texte, refus: r.refus };
   const plan = r.plan as Record<string, unknown> & { date_debut?: string; semaines?: unknown[]; sl_actuelle_min?: number; sl_minimale_min?: number | null; course?: { nom?: string; date?: string } };
-  // Les paramètres de l'écriture d'avant se gardent (une fois) : le plan de coaching les remplace, rien ne se perd.
-  const avant = (p.donnees as { parametres_avant?: unknown } | null)?.parametres_avant ?? (p.schema === SCHEMA_COACHING ? null : p.parametres);
-  const donnees = { ...plan, coaching: true, genere_le: aujourdhui, version_moteur: r.version, saisie,
-    ...(avant ? { parametres_avant: avant } : {}) } as Record<string, unknown>;
-  const { error } = await clientService().from('plans').update({
-    donnees, parametres: null, schema: SCHEMA_COACHING, nolio_statut: STATUT_COACHING, version_moteur: r.version,
-    ...(plan.date_debut ? { debut_plan: plan.date_debut } : {}),
-  }).eq('id', planId);
-  if (error) throw new Error(`plans : ${error.message}`);
-  return { ok: true, regenere: p.schema === SCHEMA_COACHING, date_debut: String(plan.date_debut ?? ''), semaines: plan.semaines?.length ?? 0,
+  const donnees = { ...plan, coaching: true, genere_le: aujourdhui, version_moteur: r.version, saisie } as DonneesCoaching;
+  const garde = await garderLePlanDeCoaching(planId, donnees);
+  if (!garde.ok) return { ok: false, message: garde.message };
+  return { ok: true, regenere: etat.etat === 'brouillon', date_debut: String(plan.date_debut ?? ''), semaines: plan.semaines?.length ?? 0,
     sl_actuelle_min: plan.sl_actuelle_min ?? null, sl_minimale_min: plan.sl_minimale_min ?? null, version: r.version };
 }

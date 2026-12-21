@@ -68,6 +68,7 @@ import { reperesDeBase } from '@/lib/app/reperes';
 import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoach';
 import { recuperationAEcrire } from '@/lib/app/ecriture';
 import { etatDuBouton } from '@/lib/app/ecranPlanCoaching';
+import { plansDeCoachingDe } from '@/lib/app/planCoachingStockage';
 import { deQui } from '@/lib/app/elision';
 import { attendLeCoach, TEXTES_UN_MOT } from '@/lib/app/unMot';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
@@ -164,10 +165,12 @@ export default async function PageAthlete({ params, searchParams }: {
   const gardesManquent = !espace.signaux;
   const septJours = etat?.signaux ?? null;
   const { data: plans } = a.objectifs.length
-    ? await service.from('plans').select('id, schema, parametres, intake, demarre_le, depart_prevu, debut_plan, coaching:donnees->coaching, envoi:donnees->envoi, donnees->course->>distance_km, donnees->course->>dplus_m, zones:donnees->zones, lignes_zones:donnees->mode_emploi->effort->zones')
+    ? await service.from('plans').select('id, schema, parametres, intake, demarre_le, depart_prevu, debut_plan, donnees->course->>distance_km, donnees->course->>dplus_m, zones:donnees->zones, lignes_zones:donnees->mode_emploi->effort->zones')
       .in('id', a.objectifs.map((o) => o.plan_id))
     : { data: [] };
   const parPlan = new Map((plans ?? []).map((p) => [p.id as string, p as Record<string, unknown>]));
+  // Le plan de coaching de chaque objectif (plans_coaching, 22/12) : il ne vit plus sur la ligne `plans` ; sans la migration, aucun.
+  const plansDeCoaching = await plansDeCoachingDe(a.objectifs.map((o) => o.plan_id));
   // Ses saisons de fond (décisions coach du 24/10/2026) : à part de ses objectifs ; la saison en cours, en une ligne.
   const saisons = new Set((plans ?? []).filter((p) => (p.parametres as { fond?: unknown } | null)?.fond).map((p) => p.id as string));
   const objectifs = a.objectifs.filter((o) => !saisons.has(o.plan_id));
@@ -352,7 +355,7 @@ export default async function PageAthlete({ params, searchParams }: {
       distance_km: texte(reponses.distance_km) || String(p?.distance_km ?? ''), dplus_m: texte(reponses.dplus_m) || String(p?.dplus_m ?? ''),
       route: estUneCourseSurRoute(reponses), trace: Boolean(lireGpx(parametres?.champs?.gpx)), preparations: parametres?.courses_secondaires ?? [], parametres,
       // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou déjà lancé à l'ancienne (pas de génération).
-      plan: etatDuBouton({ schema: p?.schema, coaching: p?.coaching, envoi: p?.envoi, demarre_le: p?.demarre_le }) };
+      plan: etatDuBouton({ coaching: plansDeCoaching.has(o.plan_id) ? true : undefined, envoi: plansDeCoaching.get(o.plan_id)?.envoi, demarre_le: p?.demarre_le }) };
   });
   const lignesObjectifs: LigneObjectif[] = rangerSesCourses(objectifsLus).map(({ majeur: o, mineures }) => (
     { planId: o.planId, nom: o.nom, date: o.date, principal: o.planId === prochain,

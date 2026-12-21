@@ -10,6 +10,7 @@ import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoachPorte';
 import { etatDeDemonstration, etatVoulu } from '@/lib/app/demonstrationCoachPlan';
 import { departPropose, etatDuBouton, lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
 import { exigerCoach } from '@/lib/app/nolio';
+import { plansDeCoachingDe } from '@/lib/app/planCoachingStockage';
 import { dateLongue, jMoins } from '@/lib/app/plan';
 import { clientService, espaceCoachOuvert } from '@/lib/app/supabase';
 
@@ -29,14 +30,14 @@ export default async function PlanDeCoaching({ params, searchParams }: { params:
   const { id } = await params;
   const o = await objectifCoache(coach.compteId, id);
   if (!o) notFound();
-  const { data: ligne } = await clientService().from('plans').select('schema, demarre_le, course_nom, course_date, parametres').eq('id', id).maybeSingle();
+  const { data: ligne } = await clientService().from('plans').select('demarre_le, course_nom, course_date, parametres').eq('id', id).maybeSingle();
   if (!ligne || (ligne.parametres as { fond?: unknown } | null)?.fond) notFound();
   const demonstration = demonstrationCoachOuverte();
   const voulu = demonstration ? etatVoulu((await searchParams).etat) : 'aucun';
   const jour = jourParis();
   const course = { nom: String(ligne.course_nom ?? ''), date: String(ligne.course_date ?? '') };
-  const donnees = (o.plan ?? null) as { coaching?: unknown; envoi?: unknown } | null;
-  const ancien = etatDuBouton({ schema: ligne.schema, demarre_le: ligne.demarre_le, coaching: donnees?.coaching, envoi: donnees?.envoi }) === 'ancien';
+  const stocke = (await plansDeCoachingDe([id])).get(id) ?? null;
+  const ancien = etatDuBouton({ demarre_le: ligne.demarre_le, coaching: stocke ? true : undefined, envoi: stocke?.envoi }) === 'ancien';
   const prenom = o.athlete.nom.split(' ')[0];
   const debut = departPropose(jour, course.date);
 

@@ -9,19 +9,21 @@
  */
 import { jourParis } from '@/lib/apercu';
 import { objectifDuCoach, type LienDeCoaching } from './planCoaching';
-import { estPlanDeCoaching, SCHEMA_COACHING, type DonneesCoaching } from './planCoachingDonnees';
+import type { DonneesCoaching } from './planCoachingDonnees';
+import { lirePlanDeCoaching as lireLePlanGarde, TABLE_PLANS_COACHING } from './planCoachingStockage';
 import { BUDGET_ENVOI_MS, envoyerCeQuiManque, metriquesDisponibles, type Cadre, type LignePlanVendu } from './planVenduEnvoi';
 import { clientService } from './supabase';
 
-type LigneCoaching = { id: string; compte_id: string; course_date: string; schema: number; nolio_athlete_id: string | null; donnees: DonneesCoaching };
+type LigneCoaching = { id: string; compte_id: string; course_date: string; nolio_athlete_id: string | null; donnees: DonneesCoaching };
 
 /** La ligne du plan de coaching, vue comme celle d'un plan acheté (le plan sous `vendu.plan`), avec l'athlète de la fiche ; null si ce n'est pas un plan de coaching. */
 async function lirePlanDeCoaching(planId: string): Promise<LignePlanVendu | null> {
   const service = clientService();
-  const { data: p, error } = await service.from('plans').select('id, compte_id, course_date, schema, nolio_athlete_id, donnees').eq('id', planId).maybeSingle();
+  const { data: p, error } = await service.from('plans').select('id, compte_id, course_date, nolio_athlete_id').eq('id', planId).maybeSingle();
   if (error) throw new Error(`plans : ${error.message}`);
-  if (!p || p.schema !== SCHEMA_COACHING || !estPlanDeCoaching(p)) return null;
-  const ligne = p as unknown as LigneCoaching;
+  const stocke = p ? await lireLePlanGarde(planId) : null;
+  if (!p || !stocke) return null;
+  const ligne = { ...p, donnees: stocke } as unknown as LigneCoaching;
   const { data: lien } = await service.from('coaching').select('athlete_id').eq('plan_id', planId).maybeSingle();
   const { data: a } = lien?.athlete_id ? await service.from('athletes_coaches').select('nolio_athlete_id').eq('id', lien.athlete_id).maybeSingle() : { data: null };
   return {
@@ -35,13 +37,13 @@ async function lirePlanDeCoaching(planId: string): Promise<LignePlanVendu | null
 export const CADRE_COACHING: Cadre = {
   sujet: 'le plan d’un coaché', libelle: 'Le plan de coaching', inconnu: 'pas un plan de coaching', pasPret: 'pas encore dans l’équipe Nolio',
   lire: lirePlanDeCoaching,
-  // Relue avant d'écrire : l'envoi est la seule chose qui change `donnees` après la génération.
+  // Relue avant d'écrire : l'envoi est la seule chose qui change le plan gardé après la génération. La ligne `plans` de l'objectif n'est jamais écrite.
   noter: async (p, envoi) => {
     const service = clientService();
-    const { data, error } = await service.from('plans').select('donnees').eq('id', p.id).maybeSingle();
-    if (error || !data) throw new Error(`plans : ${error?.message ?? 'plan introuvable'}`);
-    const { error: e } = await service.from('plans').update({ donnees: { ...(data.donnees as object), envoi } }).eq('id', p.id);
-    if (e) throw new Error(`plans : ${e.message}`);
+    const { data, error } = await service.from(TABLE_PLANS_COACHING).select('donnees').eq('plan_id', p.id).maybeSingle();
+    if (error || !data) throw new Error(`${TABLE_PLANS_COACHING} : ${error?.message ?? 'plan introuvable'}`);
+    const { error: e } = await service.from(TABLE_PLANS_COACHING).update({ donnees: { ...(data.donnees as object), envoi }, mis_a_jour_le: new Date().toISOString() }).eq('plan_id', p.id);
+    if (e) throw new Error(`${TABLE_PLANS_COACHING} : ${e.message}`);
     p.donnees.vendu.envoi = envoi;
   },
   pret: (p) => Boolean(p.nolio_athlete_id),

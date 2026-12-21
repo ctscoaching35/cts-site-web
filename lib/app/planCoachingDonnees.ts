@@ -1,15 +1,17 @@
 /**
- * LE PLAN D'UN COACHING DANS LA BASE (21/12, décisions 737 à 746) : écrit une fois par le moteur (POST /v1/plan-coaching), gardé
- * sur la ligne `plans` de l'objectif du coaché, envoyé dans Nolio au clic du coach, puis PLUS RIEN D'AUTOMATIQUE (740) : le coach
- * retouche à la main. Pur : sans réseau ni base ; les accès à la base vivent dans planCoachingBase.ts.
+ * LE PLAN D'UN COACHING DANS LA BASE (21/12, décisions 737 à 746 ; revu le 22/12) : écrit une fois par le moteur (POST /v1/plan-coaching), gardé
+ * dans la table `plans_coaching` (planCoachingStockage.ts), JAMAIS sur la ligne `plans` de l'objectif : l'app du coaché lit cette ligne (objectif, course,
+ * fiche de course, saison) et rien ne doit y changer. Envoyé dans Nolio au clic du coach, puis PLUS RIEN D'AUTOMATIQUE (740) : le coach retouche à la main.
+ * Pur : sans réseau ni base.
  *
  * LA PROTECTION (740), plusieurs verrous qui se recoupent :
- *   1. `parametres = null` : la ligne sort de actualiserPlans, plansActifs, plansEnRecuperation, objectifEcrit ;
- *   2. `schema = SCHEMA_COACHING` (101), hors des schémas lus par l'app (SCHEMA_PLAN) et des plans achetés (SCHEMA_VENDU) ;
- *   3. le drapeau `donnees.coaching = true` (déjà posé par le moteur dans son plan), sans migration SQL ;
- *   4. `nolio_statut = 'coaching'` (valeur déjà admise par la contrainte de la table), jamais « actif ».
- * Chaque passage automatique écarte ces lignes avec UN seul helper : estPlanDeCoaching (en mémoire) ou `.neq('schema', SCHEMA_COACHING)`
- * (en requête). scripts/test-plan-coaching-protection.mjs échoue si un passage ne l'applique pas.
+ *   1. la table n'est lue par aucun passage automatique : seuls planCoaching.ts, planCoachingEnvoi.ts et planCoachingStockage.ts l'ouvrent ;
+ *   2. l'objectif qui a un plan de coaching compte parmi ceux qu'on programme « à la main » (plansALaMain, lib/app/ecriture.ts) : ni semaine, ni trame,
+ *      ni départ, ni questionnaire, ni réalignement ne s'écrivent dans son Nolio ;
+ *   3. le plan envoyé n'est écrit que par le clic du coach (lib/app/actionsPlanCoaching.ts).
+ * Les verrous d'avant le 22/12 (schéma 101, `parametres = null`, `nolio_statut = 'coaching'`) ne servent plus : aucune ligne n'est écrite ainsi. Les filtres
+ * `estPlanDeCoaching` / `SCHEMA_COACHING` restent dans les passages, inoffensifs (aucune ligne n'a ce schéma).
+ * scripts/test-plan-coaching-protection.mjs échoue si un passage écrit dans Nolio pour un objectif qui a un plan de coaching.
  */
 
 export const SCHEMA_COACHING = 101;

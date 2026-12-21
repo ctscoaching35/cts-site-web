@@ -40,6 +40,7 @@ import { allure, coefficientRiegel, kmh, PROFIL_VIDE } from './zones';
 import { reperesDeBase } from './reperes';
 import { aDesReperes } from './reperesLus';
 import { estPlanDeCoaching, SCHEMA_COACHING, sansPlansDeCoaching } from './planCoachingDonnees';
+import { objectifsAvecUnPlanDeCoaching } from './planCoachingStockage';
 import { SCHEMA_VENDU } from './planVenduDonnees';
 import { ecrireZonesNolio } from './zonesNolio';
 import { allureViseeKmh, ecrireAllureVisee } from './metriquesNolio';
@@ -966,6 +967,8 @@ export async function retirerLaTrameAuDela(): Promise<Compte[]> {
     ? await service.from('plans').select('id, schema, donnees').in('id', (trames ?? []).map((t) => String(t.plan_id)))
     : { data: [] as { id: string; schema: number; donnees: unknown }[] };
   const figes = new Set((lignes ?? []).filter((l) => estPlanDeCoaching(l)).map((l) => String(l.id)));
+  // Et tout objectif qui a un plan de coaching dans plans_coaching (22/12) : sa ligne `plans` garde son schéma d'origine, la table le dit.
+  for (const id of await objectifsAvecUnPlanDeCoaching()) figes.add(id);
   const aujourdhui = aujourdhuiParis();
   const limite = ajouterJours(aujourdhui, 13 - ((new Date(`${aujourdhui}T12:00:00Z`).getUTCDay() + 6) % 7));
   const comptes: Compte[] = [];
@@ -1611,9 +1614,15 @@ export async function plansALaMain(): Promise<Set<string>> {
   const service = clientService();
   const { data: toutes, error } = await service.from('athletes_coaches').select('*');
   const fiches = (toutes ?? []).filter(sansEcriture);
-  if (error || !fiches.length) return new Set();
-  const { data } = await service.from('coaching').select('plan_id').in('athlete_id', fiches.map((f) => f.id));
-  return new Set((data ?? []).map((c) => c.plan_id as string));
+  const mains = new Set<string>();
+  if (!error && fiches.length) {
+    const { data } = await service.from('coaching').select('plan_id').in('athlete_id', fiches.map((f) => f.id));
+    for (const c of data ?? []) mains.add(c.plan_id as string);
+  }
+  // Un objectif qui a un plan de coaching (planCoachingStockage.ts, 22/12) se programme à la main, dans Nolio : le plan généré y est posé par le clic du
+  // coach, et plus rien d'automatique n'y écrit (ni semaine, ni trame, ni départ, ni réalignement), comme pour un athlète programmé à la main (740).
+  for (const id of await objectifsAvecUnPlanDeCoaching()) mains.add(id);
+  return mains;
 }
 
 export async function plansActifs(): Promise<string[]> {

@@ -1,7 +1,7 @@
 import { nomCourt } from '@/lib/app/codeSeance';
 import Link from 'next/link';
 import clsx from 'clsx';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import BanniereSemaine from '@/components/app/BanniereSemaine';
 import CadreCoach from '@/components/app/CadreCoach';
 import hab from '@/components/app/habillage/habillage.module.css';
@@ -24,7 +24,6 @@ import { legendeDesSemainesLues } from '@/lib/app/semainePasseeSimple';
 import { typeCoteCoach } from '@/lib/app/nomsSeances';
 import { lienFicheCourse } from '@/lib/app/ficheCourse';
 import { exigerCoach } from '@/lib/app/nolio';
-import { lienDuPlan } from '@/lib/app/ecranPlanCoaching';
 import { ajouterJours, dateLongue, jMoins, jourMois } from '@/lib/app/plan';
 import { aujourdhuiParis } from '@/lib/app/signauxSuivi';
 import { allureDepuisVitesse } from '@/lib/app/allureCoach';
@@ -65,8 +64,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
   const { id } = await params;
   const o = await objectifCoache(coach.compteId, id);
   if (!o) notFound();
-  // Le plan d'un coaching (schéma 101, écrit en entier par le moteur) n'a pas la forme lue ici : il a son écran (générer et envoyer).
-  if ((o.plan as { coaching?: unknown } | null)?.coaching === true) redirect(lienDuPlan(id));
+  // Le plan d'un coaching vit à part (plans_coaching) : la ligne de l'objectif garde sa forme d'origine, lue ici comme avant ; son écran est « générer et envoyer ».
   const service = clientService();
   // Sous le moteur v1 : la semaine part vers 21 h (décision 211), « Annuler » n'est plus affiché (décision 213) : le coach corrige la semaine dans Nolio, le moteur repart de sa correction ;
   // et ce que la v1 ne porte pas encore est caché (décision 220, lib/app/cacherSousLaV1.ts).

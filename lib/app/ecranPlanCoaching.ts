@@ -10,8 +10,9 @@ import { deQui } from './elision';
 /** `ancien` : l'objectif est déjà lancé dans Nolio par l'écriture semaine par semaine ; le socle ne le convertit pas. */
 export type EtatDuBouton = 'aucun' | 'brouillon' | 'envoye' | 'ancien';
 
-export function etatDuBouton(l: { schema?: unknown; coaching?: unknown; envoi?: unknown; demarre_le?: unknown }): EtatDuBouton {
-  if (Number(l.schema) === 101 || l.coaching === true) return l.envoi ? 'envoye' : 'brouillon';
+/** `coaching` : le plan de coaching existe dans plans_coaching (planCoachingStockage.ts) ; `envoi`, son état d'envoi. La ligne `plans` n'en porte rien. */
+export function etatDuBouton(l: { coaching?: unknown; envoi?: unknown; demarre_le?: unknown }): EtatDuBouton {
+  if (l.coaching === true) return l.envoi ? 'envoye' : 'brouillon';
   return l.demarre_le ? 'ancien' : 'aucun';
 }
 
