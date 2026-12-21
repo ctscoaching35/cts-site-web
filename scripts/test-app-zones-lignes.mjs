@@ -73,5 +73,7 @@ test('VO2max : « FC au-dessus du seuil 2 », atteinte seulement en fin de séan
 });
 
 test('la liste des zones donne au VO2max « au-dessus du seuil 2 », comme ses séances (coach, 07/12/2026)', () => {
-  assert.match(zones, /i === 5 && !fc && profil\.fc_seuil2 \? `au-dessus de \$\{profil\.fc_seuil2\}`/);
+  // Décision 735 (21/12/2026) : le tableau lui-même porte « au-dessus du seuil 2 » (FC « bas » seule), plus de cas à part dans la liste.
+  assert.doesNotMatch(zones, /i === 5 && !fc/);
+  assert.match(readFileSync('lib/app/zonesDuProfil.ts', 'utf8'), /"fc": \{"bas": \["seuil2", 0\]\}, "allure_vc": \[100, 112\]/);
 });

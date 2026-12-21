@@ -65,10 +65,34 @@ test('« Aller plus loin » : hors vente, l’encart ne mène qu’au coaching e
 test('les zones du profil sont celles du moteur, et ses calculs ceux de lib/app/zones', async () => {
   const { ZONES_DU_PROFIL, NOMS_DES_ZONES } = await import(`${RACINE}lib/app/zonesDuProfil.ts`);
   const zones = await import(`${RACINE}lib/app/zones.ts`);
-  const moteur = JSON.parse(lire('lib/app/exemples/app.json')).plans.L4.plan.zones;
+  // Le tableau de la décision 735 du coach (21/12/2026), tel que le moteur 10.2 le rend (contenu_zones()) : la FC et les allures
+  // se suivent, plus aucune allure décalée par le seuil 1 recoupé. L'exemple de plan (app.json) date d'avant : il n'est plus la référence.
+  const moteur = {
+    tableau: { colonnes: ['Ta FC', 'Ton allure sur le plat'], lignes: [
+      { fc: { haut: ['seuil1', -15] }, allure_vc: null, allure_sous_vc: 70 },
+      { fc: { bas: ['seuil1', -15], haut: ['seuil1', -5] }, allure_vc: [70, 80] },
+      { fc: { bas: ['seuil1', -5], haut: ['seuil1', 5] }, allure_vc: [80, 86] },
+      { fc: { bas: ['seuil1', 5], haut: ['seuil2', -5] }, allure_vc: [86, 92] },
+      { fc: { bas: ['seuil2', -5], haut: ['seuil2', 0] }, allure_vc: [92, 100] },
+      { fc: { bas: ['seuil2', 0] }, allure_vc: [100, 112] },
+      { fc: null, allure_vc: null, allure_sur_vc: 112 },
+    ] },
+  };
   assert.deepEqual(ZONES_DU_PROFIL.tableau, moteur.tableau);
-  assert.deepEqual(ZONES_DU_PROFIL.recoupement, moteur.recoupement);
+  assert.deepEqual(ZONES_DU_PROFIL.recoupement.decalage, [0, 0]);
   assert.equal(NOMS_DES_ZONES.length, moteur.tableau.lignes.length);
+  // Continuité : chaque zone commence où la précédente finit, en FC comme en allure (VC).
+  const L = ZONES_DU_PROFIL.tableau.lignes;
+  for (let i = 1; i < 6; i += 1) {
+    assert.deepEqual(L[i].fc.bas, L[i - 1].fc.haut ?? L[i].fc.bas, `FC ${i}`);
+    if (i < 5) assert.equal(L[i].allure_vc[1], L[i + 1].allure_vc[0], `allure ${i}`);
+  }
+  assert.equal(L[0].allure_sous_vc, L[1].allure_vc[0]);
+  assert.equal(L[5].allure_vc[1], L[6].allure_sur_vc);
+  const pz = { ...zones.PROFIL_VIDE, fc_seuil1: 159, fc_seuil2: 175, vc_ms: 4 };
+  assert.equal(zones.texteFc(L[0].fc, pz), 'FC sous 144');
+  assert.equal(zones.texteFc(L[5].fc, pz), 'FC au-dessus de 175');
+  assert.match(zones.texteAllureLigne(L[6], pz), /^Plus vite que /);
   const p = { ...zones.PROFIL_VIDE, fc_seuil1: 152, vc_ms: 4 };
   assert.equal(zones.texteFc(ZONES_DU_PROFIL.tableau.lignes[2].fc, p), 'FC de 147 à 157');
   assert.equal(zones.texteAllureLigne(ZONES_DU_PROFIL.tableau.lignes[4], p), '4:32 à 4:10/km');
