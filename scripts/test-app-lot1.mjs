@@ -225,3 +225,17 @@ test('le temps visé d’une course : les trois aides sont celles du questionnai
   for (const m of [/Q\.quatreChronos/, /Q\.chronoDepuisReference/, /Q\.NIVEAUX_CHRONO/, /Une course récente proche/, /Choisir ton allure/, /Regarder du côté de l’ITRA/]) assert.match(f, m);
   assert.doesNotMatch(f, /Je ne sais pas quel temps viser/);
 });
+
+test('« à venir » passe seul à « ouvertes » à l’heure d’ouverture (Paris) ; les autres états ne bougent pas', () => {
+  const t = (iso) => Date.parse(iso);
+  // 24/12/2026 12:00 à Paris = 11:00 UTC (heure d'hiver).
+  assert.equal(saison.etatAffiche('avenir', '2026-12-24T12:00', t('2026-12-24T10:59:00Z')), 'avenir');
+  assert.equal(saison.etatAffiche('avenir', '2026-12-24T12:00', t('2026-12-24T11:00:00Z')), 'ouvertes');
+  assert.equal(saison.etatAffiche('avenir', '2026-12-24T12:00', t('2027-01-10T00:00:00Z')), 'ouvertes');
+  assert.equal(saison.etatAffiche('avenir', null, t('2027-01-10T00:00:00Z')), 'avenir');
+  for (const e of ['attente', 'dossard', 'paspris', 'ouvertes']) assert.equal(saison.etatAffiche(e, '2026-01-01T10:00', t('2027-01-10T00:00:00Z')), e);
+  assert.equal(saison.etatAffiche(null, '2026-01-01T10:00'), null);
+  // L'été : 12:00 à Paris = 10:00 UTC.
+  assert.equal(saison.etatAffiche('avenir', '2027-07-01T12:00', t('2027-07-01T09:59:00Z')), 'avenir');
+  assert.equal(saison.etatAffiche('avenir', '2027-07-01T12:00', t('2027-07-01T10:00:00Z')), 'ouvertes');
+});
