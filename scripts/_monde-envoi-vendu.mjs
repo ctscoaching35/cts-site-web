@@ -10,7 +10,7 @@ export function nouveauMonde(tables = {}) {
 }
 
 // ─── La base ──────────────────────────────────────────────────────────────
-const CLES = { nolio_envois: ['plan_id', 'semaine'] };
+const CLES = { nolio_envois: ['plan_id', 'semaine'], plans_coaching: ['plan_id'] };
 function requete(nom) {
   const t = () => (monde().tables[nom] ??= []);
   const filtres = [];

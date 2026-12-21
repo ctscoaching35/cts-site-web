@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /**
- * LA PROTECTION DU PLAN D'UN COACHING (740) : écrit une fois, plus rien d'automatique ne le touche. Deux niveaux :
+ * LA PROTECTION DU PLAN D'UN COACHING (740, revue le 22/12) : écrit une fois, plus rien d'automatique ne le touche. Le plan vit dans la table `plans_coaching`,
+ * la ligne `plans` de l'objectif garde son schéma d'origine (l'app du coaché la lit). Trois niveaux :
+ *  - la table n'est ouverte que par planCoaching, planCoachingEnvoi, planCoachingStockage (et son drapeau par plansALaMain) ;
+ *  - l'objectif qui a un plan de coaching est « à la main » : chaque passage qui écrit dans Nolio passe par plansALaMain, et le test le vérifie ;
+ *  - les lignes d'avant (schéma 101, drapeau dans `donnees`) restent écartées, inoffensives. Le reste du fichier :
  *  - le comportement : des lignes fictives (un plan de coaching, un plan acheté) passent dans chaque passage qui tourne sans réseau ;
  *    le plan de coaching n'est ni écrit, ni envoyé, ni lu pour sa nutrition ou ses cibles ;
  *  - le code : chaque passage automatique applique le helper unique (estPlanDeCoaching / sansPlansDeCoaching / SCHEMA_COACHING).
@@ -34,6 +38,7 @@ const Passage = await import(`${RACINE}lib/app/planVenduPassage.ts`);
 const Envoi = await import(`${RACINE}lib/app/planVenduEnvoi.ts`);
 const Nutrition = await import(`${RACINE}lib/app/planVenduNutrition.ts`);
 const Cibles = await import(`${RACINE}lib/app/planVenduCibles.ts`);
+const Stockage = await import(`${RACINE}lib/app/planCoachingStockage.ts`);
 
 const AUJOURDHUI = '2027-02-12';
 const PLAN = { course: { nom: 'Trail inventé', date: '2027-03-28', distance_km: 20, dplus_m: 500 }, semaines: [] };
@@ -145,4 +150,77 @@ test('seul le geste du coach (actionsPlanCoaching.ts) importe l’écriture et l
   const importeurs = fichiers.filter((f) => /from '[^']*(planCoachingEnvoi|\/planCoaching)'|import\('[^']*planCoaching(Envoi)?'\)/.test(lire(f)));
   // planCoachingEnvoi importe planCoaching (l'accès du coach) ; l'écran, plus tard, passera par actionsPlanCoaching.
   assert.deepEqual(importeurs.sort(), ['lib/app/actionsPlanCoaching.ts', 'lib/app/planCoachingEnvoi.ts']);
+});
+
+// ─── 22/12 : le plan vit à part, la ligne de l'objectif garde son schéma d'origine ───────────────────────────────────────
+
+// Le coaché « à la main » : sa ligne `plans` est celle d'avant (schéma 1, paramètres, statut actif), son plan de coaching est dans `plans_coaching`.
+const v1Avec = (suite = {}) => ({ id: 'pg', compte_id: 'c3', course_date: '2027-03-28', schema: 1, nolio_statut: 'actif', nolio_athlete_id: 'usr_c', demarre_le: null,
+  parametres: { champs: {} }, donnees: { schema: 1, course: { nom: 'Trail inventé' } }, intake: {}, ...suite });
+const PLAN_STOCKE = { id: 'pg', donnees: { ...PLAN, coaching: true, date_debut: '2027-02-15', semaines: [{ numero: 1, nolio: { seances: [{ id: 's1' }] } }] } };
+
+test('les passages de plans achetés (écriture, envoi, nutrition, cibles, rappels) ne lisent, n’écrivent ni n’envoient rien pour un objectif qui a un plan de coaching', async () => {
+  const m = M.nouveauMonde({ plans: [v1Avec(), achete()], plans_coaching: [{ plan_id: 'pg', donnees: PLAN_STOCKE.donnees }] });
+  const avant = JSON.stringify([m.tables.plans[0], m.tables.plans_coaching]);
+  const fetchAvant = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('réseau interdit'); };
+  try {
+    await Envoi.envoyerLesPlansVendus(60_000, AUJOURDHUI);
+    assert.equal(await Envoi.lirePlanVendu('pg'), null);
+    assert.equal(await Nutrition.mettreAJourLaNutrition('pg', { aujourdhui: AUJOURDHUI }), null);
+    assert.equal(await Cibles.mettreAJourLesCibles('pg', { aujourdhui: AUJOURDHUI }), null);
+    assert.equal((await Envoi.envoyerPlanVendu('pg', { aujourdhui: AUJOURDHUI })).quoi, 'pas un plan acheté');
+  } finally { globalThis.fetch = fetchAvant; }
+  assert.equal(JSON.stringify([m.tables.plans[0], m.tables.plans_coaching]), avant);
+  assert.equal(m.appels.filter((a) => a.methode !== 'GET').length, 0);
+  assert.ok(m.tables.nolio_envois.every((e) => e.plan_id !== 'pg'));
+});
+
+test('le drapeau « a un plan de coaching » : les objectifs de la table, rien sans elle ; une panne n’est pas prise pour « aucun »', async () => {
+  M.nouveauMonde({ plans_coaching: [{ plan_id: 'pg', donnees: {} }, { plan_id: 'ph', donnees: {} }] });
+  assert.deepEqual([...await Stockage.objectifsAvecUnPlanDeCoaching()].sort(), ['pg', 'ph']);
+  M.nouveauMonde({});
+  assert.equal((await Stockage.objectifsAvecUnPlanDeCoaching()).size, 0);
+  assert.equal(Stockage.tableAbsente({ code: '42P01' }), true);
+  assert.equal(Stockage.tableAbsente({ code: 'PGRST205', message: 'Could not find the table' }), true);
+  assert.equal(Stockage.tableAbsente({ code: '08006', message: 'connection failure' }), false);
+});
+
+// Chaque passage qui écrit dans Nolio sans clic du coach écarte, par plansALaMain, un objectif qui a un plan de coaching.
+test('plansALaMain ajoute les objectifs qui ont un plan de coaching (le drapeau unique des passages qui écrivent dans Nolio)', () => {
+  assert.match(corps('lib/app/ecriture.ts', 'plansALaMain'), /objectifsAvecUnPlanDeCoaching\(\)/);
+  assert.match(corps('lib/app/ecriture.ts', 'retirerLaTrameAuDela'), /objectifsAvecUnPlanDeCoaching\(\)/);
+});
+const ECRIVENT = [
+  ['lib/app/ecriture.ts', 'plansActifs', 'le dimanche, le lundi, Hooper, la reprise du soir, les rappels : tout passe par plansActifs'],
+  ['lib/app/ecriture.ts', 'plansEnRecuperation', 'les semaines de récupération'],
+  ['lib/app/ecriture.ts', 'departsDuJour', 'les départs programmés et le passage du soir'],
+  ['lib/app/ecriture.ts', 'demarrerObjectif', 'un départ (relire l’équipe, adhésion, départ du coach)'],
+  ['lib/app/ecriture.ts', 'rattraperLaSemaine', '« Réessayer » et la reprise du soir'],
+  ['lib/app/actualisation.ts', 'actualiserPlans', 'la nuit (c) : le plan v1 se refait dans la base, mais Nolio n’est pas réaligné'],
+];
+for (const [fichier, nom, quoi] of ECRIVENT) {
+  test(`${nom} passe par plansALaMain (${quoi})`, () => {
+    assert.match(corps(fichier, nom), /plansALaMain\(\)/, `${nom} (${fichier}) n’écarte pas les objectifs « à la main » : il écrirait dans le Nolio d’un coaché qui a un plan de coaching`);
+  });
+}
+
+test('actualiserPlans : le réalignement de la trame dans Nolio est sauté pour tout objectif « à la main » ou qui a un plan de coaching', () => {
+  assert.match(corps('lib/app/actualisation.ts', 'actualiserPlans'), /o && !aLaMain\.has\(p\.id as string\)\s*\? await realignerTrame/);
+});
+
+test('la table plans_coaching n’est ouverte que par le plan de coaching (génération, envoi, stockage) et par le drapeau de plansALaMain', async () => {
+  const { readdirSync } = await import('node:fs');
+  const fichiers = ['lib', 'app', 'components'].flatMap((d) => readdirSync(`${RACINE}${d}`, { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.(ts|tsx)$/.test(f));
+  const lecteurs = fichiers.filter((f) => /plans_coaching|TABLE_PLANS_COACHING/.test(lire(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+  assert.deepEqual(lecteurs.sort(), ['lib/app/planCoachingEnvoi.ts', 'lib/app/planCoachingStockage.ts']);
+  // Les autres passent par ses fonctions : seuls ces fichiers importent le stockage.
+  const importeurs = fichiers.filter((f) => /from '[^']*planCoachingStockage'/.test(lire(f)));
+  assert.deepEqual(importeurs.sort(), ['app/app/coach/athlete/[id]/page.tsx', 'app/app/coach/plan/[id]/generer/page.tsx', 'lib/app/ecriture.ts', 'lib/app/planCoaching.ts', 'lib/app/planCoachingEnvoi.ts']);
+});
+
+test('aucun passage automatique ne lit le plan gardé : ni plansActifs, ni la nuit, ni le soir, ni les envois de plans achetés', () => {
+  for (const f of ['lib/app/actualisation.ts', 'lib/app/planVenduEnvoi.ts', 'lib/app/planVenduPassage.ts', 'lib/app/planVenduRappels.ts', 'app/api/plans/actualiser/route.ts', 'app/api/relance/envoyer/route.ts']) {
+    assert.doesNotMatch(lire(f), /plans_coaching|planCoachingStockage|lirePlanDeCoaching|garderLePlanDeCoaching/, f);
+  }
 });

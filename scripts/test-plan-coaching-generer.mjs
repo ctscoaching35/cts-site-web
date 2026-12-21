@@ -24,7 +24,6 @@ registerHooks({
 });
 const M = await import(MONDE);
 const C = await import(`${RACINE}lib/app/planCoaching.ts`);
-const D = await import(`${RACINE}lib/app/planCoachingDonnees.ts`);
 
 const AUJOURDHUI = '2026-12-21';
 const PROFIL = { critere_intensite: 'parfois', critere_denivele: 'regulier', cote_min: '6', tapis: 'non', jours_disponibles: ['mardi', 'jeudi', 'samedi', 'dimanche'], jour_sl: 'dimanche', freq_hebdo: '4' };
@@ -78,8 +77,9 @@ test('préparer : le questionnaire prérempli, ce qui manque, la SL minimale (ca
   } finally { mt.rendre(); }
 });
 
-test('générer : le plan est gardé sur la ligne de l’objectif, paramètres retirés, drapeau et statut posés, rien envoyé à Nolio', async () => {
+test('générer : le plan est gardé dans plans_coaching ; la ligne de l’objectif (lue par l’app du coaché) ne bouge pas ; rien envoyé à Nolio', async () => {
   const m = monde();
+  const avant = JSON.stringify(m.tables.plans);
   const mt = moteur(OK);
   try {
     const r = await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
@@ -89,23 +89,26 @@ test('générer : le plan est gardé sur la ligne de l’objectif, paramètres r
     assert.ok(!('sl_position' in q) && !('duree_mois' in q));
     assert.equal(q.sl_actuelle_min, 100);
   } finally { mt.rendre(); }
+  // La ligne `plans` : octet pour octet la même (schema, parametres, donnees, nolio_statut, debut_plan, version_moteur).
+  assert.equal(JSON.stringify(m.tables.plans), avant);
   const l = m.tables.plans[0];
-  assert.equal(l.parametres, null);
-  assert.equal(l.schema, D.SCHEMA_COACHING);
-  assert.equal(l.nolio_statut, 'coaching');
-  assert.equal(l.donnees.coaching, true);
-  assert.equal(l.donnees.genere_le, AUJOURDHUI);
-  assert.deepEqual(l.donnees.saisie, SAISIE);
-  assert.deepEqual(l.donnees.parametres_avant, { fond: false, quoi: 'ancien' });
-  assert.equal(l.debut_plan, '2027-01-11');
-  assert.equal(l.course_date, '2027-04-18');
-  assert.ok(D.estPlanDeCoaching(l));
+  assert.equal(l.schema, 1);
+  assert.deepEqual(l.parametres, { fond: false, quoi: 'ancien' });
+  assert.equal(l.nolio_statut, 'actif');
+  assert.equal(m.tables.plans_coaching.length, 1);
+  const g = m.tables.plans_coaching[0];
+  assert.equal(g.plan_id, 'p1');
+  assert.equal(g.donnees.coaching, true);
+  assert.equal(g.donnees.genere_le, AUJOURDHUI);
+  assert.equal(g.donnees.version_moteur, '10.3');
+  assert.deepEqual(g.donnees.saisie, SAISIE);
   assert.equal(m.appels.length, 0);
   assert.equal(m.tables.nolio_envois.length, 0);
 });
 
-test('regénérer avant l’envoi remplace le brouillon et garde les paramètres d’origine ; l’état dit « brouillon »', async () => {
+test('regénérer avant l’envoi remplace le brouillon (une seule ligne), la ligne de l’objectif ne bouge pas ; l’état dit « brouillon »', async () => {
   const m = monde();
+  const avant = JSON.stringify(m.tables.plans);
   const mt = moteur({ ...OK, '/v1/plan-coaching': { statut: 200, corps: { plan: { ...PLAN, date_debut: '2027-01-12', semaines: [{ numero: 3 }] }, version_moteur: '10.4' } } });
   try {
     await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
@@ -116,22 +119,22 @@ test('regénérer avant l’envoi remplace le brouillon et garde les paramètres
     assert.equal(r.regenere, true);
     assert.equal(r.semaines, 1);
   } finally { mt.rendre(); }
-  const l = m.tables.plans[0];
-  assert.equal(l.donnees.version_moteur, '10.4');
-  assert.equal(l.donnees.saisie.sl_actuelle_min, 110);
-  assert.deepEqual(l.donnees.parametres_avant, { fond: false, quoi: 'ancien' });
-  assert.equal(l.parametres, null);
+  assert.equal(m.tables.plans_coaching.length, 1);
+  const g = m.tables.plans_coaching[0].donnees;
+  assert.equal(g.version_moteur, '10.4');
+  assert.equal(g.saisie.sl_actuelle_min, 110);
+  assert.equal(JSON.stringify(m.tables.plans), avant);
 });
 
 test('après l’envoi (noté, en cours, ou une pose seule) : refus, jamais écrasé', async () => {
-  for (const [suite, tables] of [
-    [{ donnees: { ...PLAN, envoi: { etat: 'fait' } } }, {}],
-    [{ donnees: { ...PLAN, envoi: { etat: 'en_cours' } } }, {}],
-    [{ donnees: { ...PLAN } }, { nolio_envois: [{ plan_id: 'p1', semaine: 'vendu:S3', seances: [] }] }],
-    [{ donnees: { ...PLAN } }, { nolio_envois: [{ plan_id: 'p1', semaine: 'vendu:verrou', seances: [] }] }],
+  for (const [envoi, tables] of [
+    [{ etat: 'fait' }, {}],
+    [{ etat: 'en_cours' }, {}],
+    [undefined, { nolio_envois: [{ plan_id: 'p1', semaine: 'vendu:S3', seances: [] }] }],
+    [undefined, { nolio_envois: [{ plan_id: 'p1', semaine: 'vendu:verrou', seances: [] }] }],
   ]) {
-    const m = monde([objectif({ schema: D.SCHEMA_COACHING, parametres: null, nolio_statut: 'coaching', ...suite })], tables);
-    const avant = JSON.stringify(m.tables.plans);
+    const m = monde([objectif()], { plans_coaching: [{ plan_id: 'p1', donnees: { ...PLAN, ...(envoi ? { envoi } : {}) } }], ...tables });
+    const avant = JSON.stringify([m.tables.plans, m.tables.plans_coaching]);
     const mt = moteur(OK);
     try {
       const r = await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
@@ -139,8 +142,18 @@ test('après l’envoi (noté, en cours, ou une pose seule) : refus, jamais écr
       assert.match(r.message, /déjà parti dans Nolio/);
       assert.equal(mt.appels.length, 0);
     } finally { mt.rendre(); }
-    assert.equal(JSON.stringify(m.tables.plans), avant);
+    assert.equal(JSON.stringify([m.tables.plans, m.tables.plans_coaching]), avant);
   }
+});
+
+test('l’état d’un objectif sans plan de coaching est « aucun » ; avec un plan sans envoi « brouillon » ; envoyé « envoye »', async () => {
+  const l = (d) => ({ plan: objectif(), athleteId: 'a1', profil: PROFIL, nolioAthlete: null, d });
+  monde();
+  assert.deepEqual(await C.etatDuPlanDeCoaching(l()), { etat: 'aucun' });
+  monde([objectif()], { plans_coaching: [{ plan_id: 'p1', donnees: { ...PLAN, genere_le: AUJOURDHUI } }] });
+  assert.equal((await C.etatDuPlanDeCoaching(l())).etat, 'brouillon');
+  monde([objectif()], { plans_coaching: [{ plan_id: 'p1', donnees: { ...PLAN, envoi: { etat: 'fait' } } }] });
+  assert.deepEqual(await C.etatDuPlanDeCoaching(l()), { etat: 'envoye', envoi: 'fait' });
 });
 
 test('un objectif déjà lancé par l’ancienne écriture (demarre_le) n’est pas converti', async () => {
@@ -188,8 +201,8 @@ test('la trace de l’objectif part au moteur sans rien demander au coach ; sans
   const base = objectif();
   assert.equal('gpx' in C.courseDeLObjectif(base), false);
   assert.deepEqual(C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: TRACE } } }).gpx, TRACE);
-  // Après une génération, `parametres` est retiré : la trace se relit dans les paramètres d'avant, gardés avec le plan.
-  assert.deepEqual(C.courseDeLObjectif({ ...base, schema: D.SCHEMA_COACHING, parametres: null, donnees: { coaching: true, parametres_avant: { champs: { gpx: TRACE } } } }).gpx, TRACE);
+  // Après une génération, la ligne garde ses paramètres : la trace se relit au même endroit.
+  assert.deepEqual(C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: TRACE } } }).gpx, TRACE);
   // Une trace illisible ou sans dénivelé ne part pas : le moteur la refuserait, alors qu'elle est facultative.
   assert.equal('gpx' in C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: { montees: 'x' } } } }), false);
   assert.equal('gpx' in C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: { montees: [], dplus_par_pente: { vallonne: 0, cote_moderee: 0, cote_raide: 0 } } } } }), false);

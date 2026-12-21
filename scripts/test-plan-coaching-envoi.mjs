@@ -24,7 +24,6 @@ registerHooks({
 });
 const M = await import(MONDE);
 const E = await import(`${RACINE}lib/app/planCoachingEnvoi.ts`);
-const D = await import(`${RACINE}lib/app/planCoachingDonnees.ts`);
 
 const metrique = (metric) => ({ type: 'metric', metric, percent: 70, percent_max: 80 });
 const etape = (metric) => ({ kind: 'step', intensity: 'work', duration: { value: 600, unit: 's' }, targets: [metrique(metric), { type: 'rpe', rpe: 3 }] });
@@ -39,17 +38,21 @@ const PLAN = { coaching: true, date_debut: '2027-02-15', sl_actuelle_min: 100, s
       notes: [note('premiere_semaine', '2027-02-15', 'Ta semaine'), note('repos', '2027-02-17', 'Repos'), { moment: 'test', note: null }] } },
     { numero: 2, nolio: { cycle: cycle('2027-02-22', '2027-02-28'), seances: [seance('S2-mardi', '2027-02-23', 'FCSEUIL2')], notes: [note('repos', '2027-02-22', 'Repos')] } },
   ] };
-const ligne = (suite = {}) => ({ id: 'p1', compte_id: 'compte_coach', course_date: '2027-02-28', schema: D.SCHEMA_COACHING, nolio_statut: 'coaching', nolio_athlete_id: null,
-  parametres: null, demarre_le: null, intake: {}, donnees: structuredClone(PLAN), ...suite });
-const monde = (suite, tables) => M.nouveauMonde({ plans: [ligne(suite)], coaching: [{ plan_id: 'p1', athlete_id: 'a1', coach_id: 'coach1' }],
+// La ligne `plans` de l'objectif du coaché : celle d'avant la génération, que l'app du coaché lit ; le plan de coaching est dans `plans_coaching`.
+const LIGNE_V1 = { id: 'p1', compte_id: 'compte_coach', course_date: '2027-02-28', schema: 1, nolio_statut: 'actif', nolio_athlete_id: null,
+  parametres: { quoi: 'v1' }, demarre_le: null, intake: { course_nom: 'Trail inventé' }, donnees: { schema: 1, course: { nom: 'Trail inventé' } } };
+const ligne = (suite = {}) => ({ ...structuredClone(LIGNE_V1), ...suite });
+// `plan` : le plan gardé dans plans_coaching (null : aucun).
+const monde = (suite, tables, plan = PLAN) => M.nouveauMonde({ plans: [ligne(suite)], plans_coaching: plan ? [{ plan_id: 'p1', donnees: structuredClone(plan) }] : [], coaching: [{ plan_id: 'p1', athlete_id: 'a1', coach_id: 'coach1' }],
   athletes_coaches: [{ id: 'a1', profil: {}, nolio_athlete_id: 'usr_a', vc_ms: 4.2, fc_seuil2: null }], ...tables });
 const envoyer = (o) => E.envoyerLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', aujourdhui: '2027-02-10', ...o });
 const posts = (m) => m.appels.filter((a) => a.methode === 'POST' && a.chemin.startsWith('planned/'));
 const stock = (m) => Object.fromEntries(Object.entries(m.nolio).map(([k, v]) => [k.split('/')[1], v.length]));
 
-test('le clic envoie tout, à l’athlète de la fiche, sans rien supprimer ; l’état est noté sur le plan, le plan n’est pas retouché', async () => {
+test('le clic envoie tout, à l’athlète de la fiche, sans rien supprimer ; l’état est noté sur le plan de coaching, la ligne de l’objectif n’est pas touchée', async () => {
   const m = monde();
-  const avant = structuredClone(m.tables.plans[0].donnees);
+  const avant = structuredClone(m.tables.plans_coaching[0].donnees);
+  const ligneAvant = structuredClone(m.tables.plans[0]);
   const r = await envoyer();
   assert.deepEqual([r.ok, r.fini, r.aReprendre], [true, true, false]);
   assert.equal(r.message, 'Le plan est dans le Nolio du coaché.');
@@ -61,12 +64,10 @@ test('le clic envoie tout, à l’athlète de la fiche, sans rien supprimer ; l�
   assert.equal(vc.workout[0].steps[0].targets.length, 2);
   const fc = m.nolio['planned/trainings/'].find((x) => x.name === 'Séance S1-jeudi');
   assert.deepEqual(fc.workout[0].steps[0].targets, [{ type: 'rpe', rpe: 3 }]);
-  const l = m.tables.plans[0];
-  assert.equal(l.donnees.envoi.etat, 'fait');
-  assert.deepEqual({ ...l.donnees, envoi: undefined }, { ...avant, envoi: undefined });
-  assert.equal(l.schema, D.SCHEMA_COACHING);
-  assert.equal(l.nolio_statut, 'coaching');
-  assert.equal(l.parametres, null);
+  const gardee = m.tables.plans_coaching[0].donnees;
+  assert.equal(gardee.envoi.etat, 'fait');
+  assert.deepEqual({ ...gardee, envoi: undefined }, { ...avant, envoi: undefined });
+  assert.deepEqual(m.tables.plans[0], ligneAvant, 'la ligne de l’objectif (lue par l’app du coaché) n’a pas bougé');
   assert.equal(m.rangements, 0, 'le coaché ne rejoint pas le groupe des acheteurs');
   assert.ok(!m.appels.some((a) => a.chemin.startsWith('settings/zones')), 'aucune zone Nolio réécrite');
   assert.ok(!m.tables.nolio_envois.some((x) => x.semaine === 'vendu:verrou'));
@@ -82,7 +83,7 @@ test('rien du passé : un envoi tardif ne pose que ce qui est à partir d’aujo
   const noms = m.nolio['planned/trainings/'].map((x) => x.name).sort();
   assert.deepEqual(noms, ['Séance S1-jeudi', 'Séance S2-mardi']);
   // Un jour de départ dans le futur : rien ne part avant lui, même si aujourd'hui est plus tôt.
-  const m2 = monde({ donnees: { ...structuredClone(PLAN), date_debut: '2027-02-22' } });
+  const m2 = monde({}, {}, { ...structuredClone(PLAN), date_debut: '2027-02-22' });
   await envoyer();
   assert.ok(m2.nolio['planned/trainings/'].every((x) => x.date_start >= '2027-02-22'));
   assert.ok(m2.nolio['planned/notes/'].every((x) => x.date_start >= '2027-02-22'));
@@ -96,7 +97,7 @@ test('un quota Nolio : arrêt propre, la reprise ne repose que ce qui manque, sa
   const r1 = await envoyer();
   assert.deepEqual([r1.ok, r1.fini, r1.aReprendre], [false, false, true]);
   assert.match(r1.message, /quota|limite/i);
-  assert.equal(m.tables.plans[0].donnees.envoi.etat, 'en_cours');
+  assert.equal(m.tables.plans_coaching[0].donnees.envoi.etat, 'en_cours');
   assert.ok(!m.tables.nolio_envois.some((x) => x.semaine === 'vendu:verrou'));
   const r2 = await envoyer();
   assert.equal(r2.fini, true);
@@ -111,9 +112,9 @@ test('seul le coach de l’objectif peut envoyer ; un autre coach, rien ne part'
   assert.equal((await envoyer({ coachId: null })).ok, false);
 });
 
-test('seulement un plan de coaching généré : un objectif v1 ou un plan acheté ne part pas par ce chemin', async () => {
+test('seulement un plan de coaching généré : un objectif v1 sans plan gardé ou un plan acheté ne part pas par ce chemin', async () => {
   for (const suite of [{ schema: 1, parametres: { quoi: 'v1' }, donnees: { schema: 1 } }, { schema: 100, donnees: { athlete: { nom: 'X' }, course: {}, vendu: { plan: PLAN } } }]) {
-    const m = monde(suite);
+    const m = monde(suite, {}, null);
     const r = await envoyer();
     assert.equal(r.ok, false);
     assert.match(r.message, /pas de plan de coaching/);

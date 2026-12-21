@@ -33,15 +33,16 @@ const OBJECTIFS = lire('components/app/ObjectifsAVerifier.tsx');
 const ACTIONS = lire('lib/app/actionsPlanCoaching.ts');
 
 test('le bouton, sur la page du coaché : à générer, brouillon, envoyé ; un objectif déjà lancé à l’ancienne n’a pas de génération', () => {
-  assert.equal(E.etatDuBouton({ schema: 1, demarre_le: null }), 'aucun');
-  assert.equal(E.etatDuBouton({ schema: 1, demarre_le: '2026-11-01T18:00:00Z' }), 'ancien');
-  assert.equal(E.etatDuBouton({ schema: 101, coaching: true, envoi: null }), 'brouillon');
-  assert.equal(E.etatDuBouton({ schema: 101, coaching: true, envoi: { etat: 'en_cours' } }), 'envoye');
-  assert.equal(E.etatDuBouton({ schema: 101, coaching: true, envoi: { etat: 'fait' }, demarre_le: '2026-11-01' }), 'envoye');
+  // `coaching` : un plan existe dans plans_coaching ; la ligne de l'objectif, elle, garde son schéma d'origine.
+  assert.equal(E.etatDuBouton({ demarre_le: null }), 'aucun');
+  assert.equal(E.etatDuBouton({ demarre_le: '2026-11-01T18:00:00Z' }), 'ancien');
+  assert.equal(E.etatDuBouton({ coaching: true, envoi: null }), 'brouillon');
+  assert.equal(E.etatDuBouton({ coaching: true, envoi: { etat: 'en_cours' } }), 'envoye');
+  assert.equal(E.etatDuBouton({ coaching: true, envoi: { etat: 'fait' }, demarre_le: '2026-11-01' }), 'envoye');
   assert.equal(E.TEXTES_PLAN.generer, 'Générer le plan de cette course');
   assert.match(E.TEXTES_PLAN.ancien, /semaine par semaine/);
   // La page du coaché le pose sur chaque objectif à venir ; la liste montre un geste par état, et la phrase pour l'ancien.
-  assert.match(lire('app/app/coach/athlete/[id]/page.tsx'), /plan: etatDuBouton\(\{ schema: p\?\.schema, coaching: p\?\.coaching, envoi: p\?\.envoi, demarre_le: p\?\.demarre_le \}\)/);
+  assert.match(lire('app/app/coach/athlete/[id]/page.tsx'), /plan: etatDuBouton\(\{ coaching: plansDeCoaching\.has\(o\.plan_id\) \? true : undefined, envoi: plansDeCoaching\.get\(o\.plan_id\)\?\.envoi, demarre_le: p\?\.demarre_le \}\)/);
   assert.match(OBJECTIFS, /o\.plan === 'aucun' \? TEXTES_PLAN\.generer : o\.plan === 'brouillon' \? TEXTES_PLAN\.reprendreCourt : TEXTES_PLAN\.voir/);
   assert.match(OBJECTIFS, /o\.plan === 'ancien' && <p[^>]*>\{TEXTES_PLAN\.ancien\}/);
   assert.match(OBJECTIFS, /href=\{lienDuPlan\(o\.planId\)\}/);
@@ -182,7 +183,7 @@ test('le dénivelé et la trace : le D− ne se demande pas s’il manque, le D+
   assert.equal(E.TEXTES_PLAN.sansTrace, 'Sans trace GPX, le plan part de la distance et du D+.');
 });
 
-test('la page de l’objectif renvoie un plan de coaching vers son écran ; rien n’invite le coaché à écrire au coach', () => {
-  assert.match(lire('app/app/coach/plan/[id]/page.tsx'), /coaching === true\) redirect\(lienDuPlan\(id\)\)/);
+test('la page de l’objectif ne renvoie plus nulle part (la ligne garde sa forme d’origine) ; rien n’invite le coaché à écrire au coach', () => {
+  assert.doesNotMatch(lire('app/app/coach/plan/[id]/page.tsx'), /redirect\(/);
   for (const f of [ECRAN, PAGE, lire('lib/app/ecranPlanCoaching.ts')]) assert.doesNotMatch(f, /écris à ton coach|contacte ton coach|Écris-nous|échange avec/i);
 });
