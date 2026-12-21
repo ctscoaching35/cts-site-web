@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 const RACINE = new URL('..', import.meta.url);
 const lire = (f) => readFileSync(new URL(f, RACINE), 'utf8');
-const { seancesDeLaZone, LEGENDE_RECUP } = await import(new URL('lib/app/seancesParZone.ts', RACINE).href);
+const { seancesDeLaZone } = await import(new URL('lib/app/seancesParZone.ts', RACINE).href);
 const { NOMS_DES_ZONES } = await import(new URL('lib/app/zonesDuProfil.ts', RACINE).href);
 
 const ZONES = NOMS_DES_ZONES.map((z, i) => ({ ...z, ...seancesDeLaZone(i) }));
@@ -58,7 +58,6 @@ test('l’astuce de chaque zone ; en VO2max, la FC qui arrive tard', () => {
   assert.equal(zone('Endurance').astuce, 'C’est l’effort qui règle l’allure, pas le relief.');
   assert.equal(zone('Seuil 2').astuce, 'La même intensité de la première à la dernière.');
   assert.equal(zone('VO2max').astuce, 'Ta FC n’atteint cette zone qu’en fin de séance.');
-  assert.equal(LEGENDE_RECUP, 'récup : en trottinant sur le plat, la redescente en côte.');
 });
 
 test('le dessin suit la séance : la largeur dit la durée, la hauteur l’intensité, la récupération en gris', () => {
@@ -92,12 +91,12 @@ test('un seul composant, branché dans toutes les versions de l’app : gratuite
   // L'app gratuite (et le coaché, qui l'utilise) : « Tes zones » de la trame.
   const gratuit = lire('components/app/habillage/Zones.tsx');
   assert.match(gratuit, /<SeancesTypes zone=\{i\} couleur=\{z\.couleur\} \/>/);
-  assert.match(gratuit, /<LegendeSeances \/>/);
+  assert.doesNotMatch(gratuit, /LegendeSeances/);
   // Le plan et le coaching (app/app/profil/page.tsx), et la page de l'athlète côté coach : le tableau des zones.
   const plan = lire('components/app/ZonesEtStyle.tsx');
   assert.match(plan, /<SeancesTypes zone=\{i\} couleur=\{TEINTES\[i\] \?\? '#2F2D4E'\} \/>/);
   assert.match(plan, /const avecSeances = lignes\.length === 7;/, 'seulement sur les sept zones du tableau');
-  assert.match(plan, /\{avecSeances && <LegendeSeances \/>\}/);
+  assert.doesNotMatch(plan, /LegendeSeances/);
   assert.match(lire('app/app/profil/page.tsx'), /<TableauZones zones=\{zones\} lignes=\{lignes\} profil=\{profil\} titre="Tes zones" saisie=\{saisie\} \/>/);
   // Personne d'autre ne réécrit les séances : le contenu vit à un seul endroit.
   for (const f of ['components/app/habillage/Zones.tsx', 'components/app/ZonesEtStyle.tsx']) assert.ok(!lire(f).includes('seancesParZone'), f);
