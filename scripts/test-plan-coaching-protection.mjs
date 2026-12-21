@@ -137,3 +137,12 @@ test('aucun fichier de cron ne référence le module du plan de coaching (un cro
     try { assert.doesNotMatch(lire(f), /planCoaching/, f); } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
   }
 });
+
+test('seul le geste du coach (actionsPlanCoaching.ts) importe l’écriture et l’envoi du plan de coaching : aucune route, aucun passage', async () => {
+  const { readdirSync } = await import('node:fs');
+  const fichiers = ['lib', 'app', 'components'].flatMap((d) => readdirSync(`${RACINE}${d}`, { recursive: true }).map((f) => `${d}/${f}`))
+    .filter((f) => /\.(ts|tsx)$/.test(f));
+  const importeurs = fichiers.filter((f) => /from '[^']*(planCoachingEnvoi|\/planCoaching)'|import\('[^']*planCoaching(Envoi)?'\)/.test(lire(f)));
+  // planCoachingEnvoi importe planCoaching (l'accès du coach) ; l'écran, plus tard, passera par actionsPlanCoaching.
+  assert.deepEqual(importeurs.sort(), ['lib/app/actionsPlanCoaching.ts', 'lib/app/planCoachingEnvoi.ts']);
+});
