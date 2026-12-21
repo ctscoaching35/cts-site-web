@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · les séances types sous « Tes zones » (21/12)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Maquette statique. Coureur inventé de l'app (VC 13 km/h, 150 et 170 bpm). Les couleurs, rayons et tailles reprennent
+   components/app/habillage/habillage.module.css ; chaque séance vient de lib/app/seancesParZone.ts, raccourcie, sans chiffre nouveau. */
+:root {
+  --indigo: #2F2D4E; --indigo-nuit: #211F38; --vert: #0C6E5F; --menthe: #8FD1C3;
+  --creme: #F3F7F0; --sauge: #E8EFE3; --sauge-clair: #F7FAF4; --blanc: #FFFFFF; --encre: #1A1A1A; --gris: #5E5C78;
+  --ambre-fond: #FBF4E3; --ambre-bord: #EBDDB8; --ambre-texte: #6B4A0C;
+  --bord: #DCE6D7; --repos: #D3D2DE; --sur-indigo: #E8EFE3; --sur-indigo-discret: #C9C7DC;
+  --rayon-bouton: 14px; --rayon-bloc: 16px; --rayon: 20px;
+  --relief: 0 1px 2px rgba(33, 31, 56, .04), 0 16px 32px -26px rgba(33, 31, 56, .45);
+  --ombre-fenetre: 0 2px 4px rgba(33, 31, 56, .05), 0 30px 70px -20px rgba(33, 31, 56, .55);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; color: var(--encre); background: var(--creme); }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+.page { max-width: 1260px; margin: 0 auto; padding: 0 20px 64px; }
+.tete { margin: 0 -20px; padding: 34px 20px 30px; background: var(--indigo); color: var(--blanc); }
+.tete > div { max-width: 1220px; margin: 0 auto; }
+.tete .sur { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--menthe); }
+.tete h1 { margin-top: 6px; font-size: 27px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+.tete p { margin-top: 10px; max-width: 62ch; font-size: 14px; color: var(--sur-indigo); }
+
+.bloc { margin-top: 44px; }
+.bloc > .sur { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+.bloc > h2 { margin-top: 2px; font-size: 22px; font-weight: 800; color: var(--indigo); letter-spacing: -.01em; }
+.bloc > .dit { margin-top: 6px; max-width: 70ch; color: var(--gris); }
+
+/* L'écran d'aujourd'hui, pour comparer. */
+.avant { margin-top: 14px; max-width: 760px; padding: 14px 16px; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); }
+.avant dt { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.avant dd { margin: 2px 0 0; font-size: 13px; color: var(--encre); }
+
+/* Les deux cadres : l'ordinateur à gauche, le téléphone (375 px) à droite. */
+.cadres { display: grid; grid-template-columns: minmax(0, 1fr) 375px; gap: 28px; align-items: start; margin-top: 18px; }
+.cadre { min-width: 0; }
+.cadre > .nom { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.ecran { padding: 18px; border-radius: var(--rayon); background: var(--creme); border: 1px solid var(--bord); box-shadow: var(--ombre-fenetre); }
+.mob .ecran { width: 375px; padding: 16px 16px 22px; border-radius: 34px; border: 6px solid var(--indigo-nuit); }
+.titreS { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.titreS h3 { font-size: 19px; font-weight: 800; color: var(--indigo); }
+.titreS span { font-size: 12px; color: var(--gris); }
+@media (max-width: 900px) {
+  .cadres { grid-template-columns: minmax(0, 1fr); }
+  .ord .ecran { overflow-x: auto; }
+  .ord .zones { min-width: 640px; }
+  .mob .ecran { max-width: 100%; }
+}
+
+/* Une zone : sa ligne (inchangée), puis son volet. */
+.zones { display: flex; flex-direction: column; gap: 8px; }
+.zone { border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--sauge); overflow: hidden; }
+.ligne { display: grid; grid-template-columns: minmax(0, 1fr) 84px 150px 122px 12px; gap: 12px; align-items: center; padding: 12px 16px; }
+.n { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.n i { display: block; width: 14px; height: 14px; border-radius: 5px; flex: none; }
+.n b { font-size: 14px; font-weight: 800; color: var(--indigo); }
+.rpe { font-size: 11px; font-weight: 700; color: var(--gris); white-space: nowrap; }
+.v span { display: none; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.v b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chev { width: 8px; height: 8px; border-right: 2px solid var(--gris); border-bottom: 2px solid var(--gris); transform: rotate(-135deg); margin-top: 4px; }
+.fermee .chev { transform: rotate(45deg); margin-top: -4px; }
+.teteZ { display: grid; grid-template-columns: minmax(0, 1fr) 84px 150px 122px 12px; gap: 12px; padding: 0 17px 2px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.mob .teteZ { display: none; }
+.mob .ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 12px; gap: 6px 12px; padding: 11px 14px; }
+.mob .n { grid-column: 1 / 3; }
+.mob .n b { flex: 1; }
+.mob .ligne > .rpe { display: none; }
+.ord .n .rpe { display: none; }
+.mob .v span { display: block; }
+.mob .v b { display: block; }
+.mob .chev { grid-row: 1; grid-column: 3; }
+
+.volet { padding: 12px 16px 14px; border-top: 1px solid var(--sauge); background: var(--sauge-clair); }
+.mob .volet { padding: 12px 14px 14px; }
+.astuce { margin-top: 10px; font-size: 12px; color: var(--gris); }
+.astuce::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--vert); vertical-align: 2px; }
+.legende { margin-top: 12px; font-size: 12px; color: var(--gris); }
+.legende i { display: inline-block; width: 16px; height: 5px; margin: 0 5px 0 0; border-radius: 2px; background: var(--repos); vertical-align: 2px; }
+.legende b { font-weight: 700; color: var(--indigo); }
+
+/* Piste A : une ligne par séance, le dessin (hauteur = intensité, largeur = durée) puis la notation. */
+.sa { display: grid; grid-template-columns: 96px 132px minmax(0, 1fr); gap: 14px; align-items: center; padding: 5px 0; }
+.sa .t { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.pic { display: flex; align-items: flex-end; gap: 2px; height: 30px; padding-bottom: 1px; border-bottom: 1px solid var(--bord); }
+.pic span { flex: var(--d, 1) 1 0; min-width: 2px; height: calc(var(--h) * 1%); border-radius: 2px 2px 0 0; background: var(--c); }
+.pic .r { height: 20%; background: var(--repos); }
+.pic .s { flex: 0 0 8px; height: 0; }
+.pic.fin { gap: 1px; }
+.pic.fin .s { flex-basis: 2px; }
+.pic.fin .r { flex: 0 0 12px; }
+.dose b { font-size: 14px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dose em { margin-left: 10px; font-style: normal; font-size: 12px; color: var(--gris); }
+.mob .sa { grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 14px; padding: 7px 0; }
+.mob .sa .pic { grid-row: 1 / 3; grid-column: 1; align-self: center; }
+.mob .sa .t { grid-row: 1; grid-column: 2; }
+.mob .sa .dose { grid-row: 2; grid-column: 2; }
+.mob .dose em { display: block; margin-left: 0; }
+
+/* Piste B : une puce par terrain, la récupération en gris à côté. */
+.sb { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.sb > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: 999px; background: var(--blanc); border: 1px solid var(--bord); font-size: 14px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip svg { flex: none; width: 20px; height: 14px; }
+.chip small { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.sb em { font-style: normal; font-size: 12px; color: var(--gris); }
+.mob .sb { flex-direction: column; gap: 10px; }
+.mob .sb > div { flex-direction: column; align-items: flex-start; gap: 3px; }
+.mob .sb em { padding-left: 12px; }
+
+/* L'avis et les questions. */
+.avis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.carte { padding: 18px; border-radius: var(--rayon-bloc); background: var(--blanc); border: 1px solid var(--bord); box-shadow: var(--relief); }
+.carte h3 { font-size: 15px; font-weight: 800; color: var(--indigo); }
+.carte li, .carte p { margin-top: 8px; font-size: 13px; }
+.carte li { position: relative; padding-left: 16px; }
+.carte li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--vert); }
+.carte.reco { background: var(--indigo); border-color: var(--indigo); color: var(--sur-indigo); }
+.carte.reco h3 { color: var(--blanc); }
+.carte.reco li::before { background: var(--menthe); }
+.carte.reco b { color: var(--blanc); }
+@media (max-width: 900px) { .avis { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="tete"><div>
+  <p class="sur">Maquette · app gratuite · page Profil</p>
+  <h1>Les séances types sous « Tes zones », en épuré</h1>
+  <p>Deux pistes, sur trois zones (EF, Seuil 2, VO2max), ordinateur et téléphone. La ligne de la zone ne change pas : elle dit déjà le RPE, la FC et l’allure. Le volet ne dit plus que la séance.</p>
+</div></header>
+
+<main class="page">
+
+<section class="bloc">
+  <p class="sur">Aujourd’hui</p>
+  <h2>Le volet du VO2max, tel qu’il est écrit</h2>
+  <dl class="avant">
+    <dt>Sur le plat</dt>
+    <dd>Blocs décroissants 4 / 3 / 2 / 1 min, 3 min en trottinant, puis 2 min 30, puis 2 min entre les blocs, 4:24 à 4:16 au km, RPE 8, FC au-dessus de 170 bpm : la cinétique du VO2max ne la fait atteindre qu’en fin de séance.</dd>
+  </dl>
+</section>
+
+<section class="bloc">
+  <p class="sur">Piste A</p>
+  <h2>Une ligne par séance, avec son dessin</h2>
+  <p class="dit">Chaque barre est un bloc : plus elle est haute, plus c’est intense ; plus elle est large, plus c’est long. En gris, la récupération. On voit la forme de la séance avant de lire.</p>
+  <div class="cadres">
+    <div class="cadre ord">
+      <p class="nom">Ordinateur</p>
+      <div class="ecran" id="a">
+        <div class="titreS"><h3>Tes zones</h3><span>Exemple</span></div>
+        <div class="teteZ"><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span><span></span></div>
+        <ul class="zones">
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#8FD1C3"></i><b>Endurance fondamentale (EF)</b><span class="rpe">RPE 3</span></div>
+              <span class="rpe">RPE 3</span>
+              <div class="v"><span>FC</span><b>135 à 145</b></div>
+              <div class="v"><span>Allure /km</span><b>6:36 à 5:46</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sa"><span class="t">Plat</span><span class="pic" style="--c:#8FD1C3"><span style="--h:30"></span></span><span class="dose"><b>45 min</b><em>d’un seul tenant</em></span></div>
+              <div class="sa"><span class="t">Vallonné</span><span class="pic" style="--c:#8FD1C3"><span style="--h:30"></span></span><span class="dose"><b>45 min</b><em>au même effort</em></span></div>
+              <p class="astuce">C’est l’effort qui règle l’allure, pas le relief.</p>
+            </div>
+          </li>
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#E0A12E"></i><b>Seuil 2</b><span class="rpe">RPE 7</span></div>
+              <span class="rpe">RPE 7</span>
+              <div class="v"><span>FC</span><b>165 à 170</b></div>
+              <div class="v"><span>Allure /km</span><b>5:01 à 4:37</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sa"><span class="t">Plat</span>
+                <span class="pic" style="--c:#E0A12E"><span style="--d:4;--h:70"></span><span class="r" style="--d:2"></span><span style="--d:6;--h:70"></span><span class="r" style="--d:2"></span><span style="--d:8;--h:70"></span><span class="r" style="--d:2"></span><span style="--d:6;--h:70"></span><span class="r" style="--d:2"></span><span style="--d:4;--h:70"></span></span>
+                <span class="dose"><b>4 · 6 · 8 · 6 · 4 min</b><em>récup 2 min</em></span></div>
+              <div class="sa"><span class="t">Côte</span>
+                <span class="pic" style="--c:#E0A12E"><span style="--d:4;--h:70"></span><span class="s"></span><span style="--d:4;--h:70"></span><span class="s"></span><span style="--d:4;--h:70"></span><span class="s"></span><span style="--d:4;--h:70"></span><span class="s"></span><span style="--d:4;--h:70"></span></span>
+                <span class="dose"><b>5 × 4 min</b><em>en montée</em></span></div>
+              <div class="sa"><span class="t">Côte d’1 min</span>
+                <span class="pic" style="--c:#E0A12E"><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span class="s"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span><span style="--h:70"></span></span>
+                <span class="dose"><b>2 × (10 × 1 min)</b><em>redescente RPE 3</em></span></div>
+              <p class="astuce">La même intensité de la première à la dernière.</p>
+            </div>
+          </li>
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#E57F4E"></i><b>VO2max</b><span class="rpe">RPE 8</span></div>
+              <span class="rpe">RPE 8</span>
+              <div class="v"><span>FC</span><b>au-dessus de 170</b></div>
+              <div class="v"><span>Allure /km</span><b>4:37 à 4:07</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sa"><span class="t">Plat</span>
+                <span class="pic" style="--c:#E57F4E"><span style="--d:4;--h:80"></span><span class="r" style="--d:3"></span><span style="--d:3;--h:80"></span><span class="r" style="--d:2.5"></span><span style="--d:2;--h:80"></span><span class="r" style="--d:2"></span><span style="--d:1;--h:80"></span></span>
+                <span class="dose"><b>4 · 3 · 2 · 1 min</b><em>récup 3 min · 2 min 30 · 2 min</em></span></div>
+              <div class="sa"><span class="t">Côte</span>
+                <span class="pic fin" style="--c:#E57F4E"><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="r" style="--d:3"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span><span class="s"></span><span style="--h:80"></span></span>
+                <span class="dose"><b>2 × (6 × 1 min)</b><em>récup 3 min entre les séries</em></span></div>
+              <p class="astuce">Ta FC n’atteint cette zone qu’en fin de séance.</p>
+            </div>
+          </li>
+          <li class="zone fermee">
+            <div class="ligne">
+              <div class="n"><i style="background:#2F2D4E"></i><b>Sprint</b><span class="rpe">RPE 9</span></div>
+              <span class="rpe">RPE 9</span>
+              <div class="v"><span>FC</span><b>RPE seul</b></div>
+              <div class="v"><span>Allure /km</span><b>4:07 et plus vite</b></div>
+              <span class="chev"></span>
+            </div>
+          </li>
+        </ul>
+        <p class="legende"><i></i>récup : en trottinant sur le plat, la redescente en côte.</p>
+      </div>
+    </div>
+    <div class="cadre mob">
+      <p class="nom">Téléphone · 375 px</p>
+      <div class="ecran" data-copie="a"></div>
+    </div>
+  </div>
+</section>
+
+<section class="bloc">
+  <p class="sur">Piste B</p>
+  <h2>Une puce par terrain</h2>
+  <p class="dit">Pas de dessin : la séance tient dans une puce, la récupération en gris à côté. Plus léger, mais on lit, on ne voit pas.</p>
+  <div class="cadres">
+    <div class="cadre ord">
+      <p class="nom">Ordinateur</p>
+      <div class="ecran" id="b">
+        <div class="titreS"><h3>Tes zones</h3><span>Exemple</span></div>
+        <div class="teteZ"><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span><span></span></div>
+        <ul class="zones">
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#8FD1C3"></i><b>Endurance fondamentale (EF)</b><span class="rpe">RPE 3</span></div>
+              <span class="rpe">RPE 3</span>
+              <div class="v"><span>FC</span><b>135 à 145</b></div>
+              <div class="v"><span>Allure /km</span><b>6:36 à 5:46</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sb">
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round"><path d="M2 11h16"/></svg><small>Plat</small>45 min</span><em>d’un seul tenant</em></div>
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c3-6 5-6 8 0s5 0 8-4"/></svg><small>Vallonné</small>45 min</span><em>au même effort</em></div>
+              </div>
+              <p class="astuce">C’est l’effort qui règle l’allure, pas le relief.</p>
+            </div>
+          </li>
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#E0A12E"></i><b>Seuil 2</b><span class="rpe">RPE 7</span></div>
+              <span class="rpe">RPE 7</span>
+              <div class="v"><span>FC</span><b>165 à 170</b></div>
+              <div class="v"><span>Allure /km</span><b>5:01 à 4:37</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sb">
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round"><path d="M2 11h16"/></svg><small>Plat</small>4 · 6 · 8 · 6 · 4 min</span><em>récup 2 min</em></div>
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12L18 3"/></svg><small>Côte</small>5 × 4 min</span><em>en montée</em></div>
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l5-7 3 7 5-7 3 7"/></svg><small>Côte d’1 min</small>2 × (10 × 1 min)</span><em>redescente RPE 3</em></div>
+              </div>
+              <p class="astuce">La même intensité de la première à la dernière.</p>
+            </div>
+          </li>
+          <li class="zone">
+            <div class="ligne">
+              <div class="n"><i style="background:#E57F4E"></i><b>VO2max</b><span class="rpe">RPE 8</span></div>
+              <span class="rpe">RPE 8</span>
+              <div class="v"><span>FC</span><b>au-dessus de 170</b></div>
+              <div class="v"><span>Allure /km</span><b>4:37 à 4:07</b></div>
+              <span class="chev"></span>
+            </div>
+            <div class="volet">
+              <div class="sb">
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round"><path d="M2 11h16"/></svg><small>Plat</small>4 · 3 · 2 · 1 min</span><em>récup 3 min · 2 min 30 · 2 min</em></div>
+                <div><span class="chip"><svg viewBox="0 0 20 14" fill="none" stroke="#5E5C78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12L18 3"/></svg><small>Côte</small>2 × (6 × 1 min)</span><em>récup 3 min entre les séries</em></div>
+              </div>
+              <p class="astuce">Ta FC n’atteint cette zone qu’en fin de séance.</p>
+            </div>
+          </li>
+          <li class="zone fermee">
+            <div class="ligne">
+              <div class="n"><i style="background:#2F2D4E"></i><b>Sprint</b><span class="rpe">RPE 9</span></div>
+              <span class="rpe">RPE 9</span>
+              <div class="v"><span>FC</span><b>RPE seul</b></div>
+              <div class="v"><span>Allure /km</span><b>4:07 et plus vite</b></div>
+              <span class="chev"></span>
+            </div>
+          </li>
+        </ul>
+        <p class="legende">récup : en trottinant sur le plat, la redescente en côte.</p>
+      </div>
+    </div>
+    <div class="cadre mob">
+      <p class="nom">Téléphone · 375 px</p>
+      <div class="ecran" data-copie="b"></div>
+    </div>
+  </div>
+</section>
+
+<section class="bloc">
+  <p class="sur">Mon avis</p>
+  <h2>On y arrive : je garderais la partie, en piste A</h2>
+  <div class="avis">
+    <div class="carte reco">
+      <h3>Pourquoi A</h3>
+      <ul>
+        <li><b>On voit la séance.</b> Pyramide, blocs qui raccourcissent, séries : la forme se comprend sans lire.</li>
+        <li><b>Rien d’utile ne part.</b> Le RPE, la FC et l’allure restent dans la ligne de la zone, juste au-dessus.</li>
+        <li>B est propre aussi, et plus simple à coder. Mais c’est du texte raccourci : ta demande était « plus visuel ».</li>
+        <li>Limite de A : en EF, en récupération et en sprint, le dessin n’apporte presque rien (une seule barre).</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Ce que tu tranches</h3>
+      <ul>
+        <li><b>A, B, ou on supprime.</b> Ma réponse : A.</li>
+        <li><b>L’astuce, une par zone.</b> J’ai gardé ton conseil, sauf en VO2max où j’ai mis la FC qui arrive tard. La même remarque sur la FC disparaît en Tempo et en Seuil 2 : d’accord ?</li>
+        <li><b>« Traileur citadin » devient « Côte d’1 min ».</b> En VO2max sa ligne est fondue dans « Côte » : c’est la même séance.</li>
+        <li><b>Seuil 2 en côte :</b> ton texte ne dit pas la récupération des 5 × 4 min. Je n’ai rien ajouté.</li>
+      </ul>
+      <p style="color:var(--gris)">Dans l’app, un seul volet s’ouvre à la fois. Ici les trois sont ouverts pour comparer.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+// Le cadre du téléphone reprend le même contenu que celui de l'ordinateur : une seule écriture par piste.
+document.querySelectorAll('[data-copie]').forEach(function (c) { c.innerHTML = document.getElementById(c.dataset.copie).innerHTML; });
+</script>
+</body>
+</html>
