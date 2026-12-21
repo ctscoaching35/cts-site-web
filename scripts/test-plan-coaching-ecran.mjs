@@ -35,7 +35,7 @@ const ACTIONS = lire('lib/app/actionsPlanCoaching.ts');
 test('le bouton, sur la page du coaché : à générer, brouillon, envoyé ; un objectif déjà lancé à l’ancienne n’a pas de génération', () => {
   // `coaching` : un plan existe dans plans_coaching ; la ligne de l'objectif, elle, garde son schéma d'origine.
   assert.equal(E.etatDuBouton({ demarre_le: null }), 'aucun');
-  assert.equal(E.etatDuBouton({ demarre_le: '2026-11-01T18:00:00Z' }), 'ancien');
+  assert.equal(E.etatDuBouton({ demarre_le: '2026-11-01T18:00:00Z' }), 'aucun'); // lancé à l'ancienne : la génération reste proposée (22/12)
   assert.equal(E.etatDuBouton({ coaching: true, envoi: null }), 'brouillon');
   assert.equal(E.etatDuBouton({ coaching: true, envoi: { etat: 'en_cours' } }), 'envoye');
   assert.equal(E.etatDuBouton({ coaching: true, envoi: { etat: 'fait' }, demarre_le: '2026-11-01' }), 'envoye');

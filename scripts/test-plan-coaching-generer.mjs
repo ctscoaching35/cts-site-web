@@ -156,15 +156,14 @@ test('l’état d’un objectif sans plan de coaching est « aucun » ; avec un 
   assert.deepEqual(await C.etatDuPlanDeCoaching(l()), { etat: 'envoye', envoi: 'fait' });
 });
 
-test('un objectif déjà lancé par l’ancienne écriture (demarre_le) n’est pas converti', async () => {
+test('un objectif déjà lancé par l’ancienne écriture (demarre_le) peut recevoir un plan de coaching, sans que sa ligne bouge', async () => {
   const m = monde([objectif({ demarre_le: '2026-12-01T10:00:00Z' })]);
   const avant = JSON.stringify(m.tables.plans);
   const mt = moteur(OK);
   try {
     const r = await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
-    assert.equal(r.ok, false);
-    assert.match(r.message, /ancienne écriture/);
-    assert.equal(mt.appels.length, 0);
+    assert.equal(r.ok, true);
+    assert.equal(mt.appels.length, 1);
   } finally { mt.rendre(); }
   assert.equal(JSON.stringify(m.tables.plans), avant);
 });
