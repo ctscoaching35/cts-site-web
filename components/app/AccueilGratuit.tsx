@@ -23,7 +23,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
           <Link href="/app/me-connecter" data-compte className={clsx(s.lienClair, s.press)}>Me connecter</Link>
         </div>
         <div className={s.heroTxt}>
-          <span className={s.eyebrow}>City to Summit</span>
+          <span className={s.eyebrow}>CTS · De la ville aux sommets</span>
           <h1>Connais ton profil. Comprends ta course.</h1>
           <p>Quelques tests, tes zones, et ce que ta course te demande vraiment : les repères de deux kinés, offerts.</p>
         </div>
