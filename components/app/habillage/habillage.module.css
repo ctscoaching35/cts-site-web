@@ -127,13 +127,15 @@
 .coach span { display: block; font-size: var(--t-note); line-height: 1.4; color: var(--sur-indigo); margin-top: 4px; }
 .coach span.sp { color: var(--menthe); font-weight: 700; }
 .porte { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 16px; border-radius: var(--rayon); }
-.porte.pourCoaching { background: var(--creme); color: var(--encre); }
+.porte.pourCoaching { background: var(--creme); color: var(--encre); border: 1px solid transparent; }
 .porte.pourPlan { border: 1px solid rgba(255, 255, 255, .28); }
 .porte h3 { font-size: var(--t-carte); font-weight: 800; line-height: 1.2; color: var(--indigo); }
 .porte.pourPlan h3 { color: var(--blanc); }
 .porte.pourCoaching p { color: var(--gris); }
 .porte.pourPlan p { color: var(--sur-indigo); }
 .porte p { font-size: var(--t-detail); line-height: 1.5; }
+/* Deux cartes côte à côte : le bouton colle en bas de chacune, à la même hauteur quelle que soit la longueur des textes. */
+.porte > .btn { margin-top: auto; }
 .prix { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .prix b { font-size: 28px; font-weight: 800; color: var(--indigo); letter-spacing: -.02em; line-height: 1; }
 .prix b small { font-size: var(--t-detail); font-weight: 700; letter-spacing: 0; }
