@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · la page d’une course (21/12)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Maquette statique, données fictives. Les couleurs, rayons et tailles reprennent components/app/habillage/habillage.module.css. */
+:root {
+  --indigo: #2F2D4E; --indigo-nuit: #211F38; --vert: #0C6E5F; --vert-fonce: #085044; --menthe: #8FD1C3;
+  --creme: #F3F7F0; --sauge: #E8EFE3; --sauge-clair: #F7FAF4; --blanc: #FFFFFF; --encre: #1A1A1A; --gris: #5E5C78;
+  --ambre: #E0A12E; --ambre-fond: #FBF4E3; --ambre-bord: #EBDDB8; --ambre-texte: #6B4A0C; --danger: #9A3B2C;
+  --bord: #DCE6D7; --bord-champ: #D5DED0; --sur-indigo: #E8EFE3; --sur-indigo-discret: #C9C7DC;
+  --rayon-champ: 12px; --rayon-bouton: 14px; --rayon-bloc: 16px; --rayon: 20px; --rayon-bandeau: 28px;
+  --relief: 0 1px 2px rgba(33, 31, 56, .04), 0 16px 32px -26px rgba(33, 31, 56, .45);
+  --ombre-fenetre: 0 2px 4px rgba(33, 31, 56, .05), 0 30px 70px -20px rgba(33, 31, 56, .55);
+  --halo: 0 0 0 3px rgba(12, 110, 95, .18);
+  --doux: cubic-bezier(.22, .8, .26, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45; color: var(--encre); background: #E4E3EC; }
+h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; }
+:focus-visible { outline: none; box-shadow: var(--halo); }
+
+/* ——— L'habillage de la maquette (hors de l'app) ——— */
+.maq { max-width: 1240px; margin: 0 auto; padding: 20px 16px 8px; }
+.maq h1 { font-size: 20px; font-weight: 800; color: var(--indigo); letter-spacing: -.01em; text-wrap: balance; }
+.maq > p { margin-top: 4px; color: var(--gris); font-size: 13px; max-width: 70ch; }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.etats button { min-height: 44px; padding: 0 16px; border: 1.5px solid transparent; border-radius: 999px; background: var(--blanc); color: var(--indigo); font-size: 13px; font-weight: 700; }
+.etats button[aria-selected="true"] { background: var(--indigo); color: var(--blanc); }
+.lecture { margin-top: 12px; padding: 12px 14px; border-radius: var(--rayon-bloc); background: var(--blanc); border-left: 4px solid var(--menthe); font-size: 13px; color: var(--indigo); max-width: 86ch; }
+.lecture b { font-weight: 800; }
+.scene { max-width: 1240px; margin: 14px auto 40px; padding: 0 16px; }
+.cadre { border-radius: 22px; overflow: hidden; background: var(--creme); box-shadow: var(--ombre-fenetre); }
+.cadre.mobile { width: 375px; max-width: 100%; margin: 0 auto; border-radius: 34px; border: 8px solid var(--indigo-nuit); }
+
+/* ——— L'app ——— */
+.app { container-type: inline-size; container-name: app; background: var(--creme); }
+.barre { display: none; align-items: center; gap: 6px; padding: 12px 28px; background: var(--indigo); color: var(--blanc); border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.barre .logo { display: grid; place-items: center; width: 40px; height: 40px; margin-right: 18px; border-radius: 50%; background: var(--blanc); color: var(--vert-fonce); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.barre span { padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.barre span.ici { background: var(--menthe); color: var(--indigo); font-weight: 800; }
+.bandeau { position: relative; padding: 14px 16px 20px; background: radial-gradient(120% 90% at 100% 100%, #2B5B5A 0%, rgba(43, 91, 90, 0) 60%), var(--indigo); color: var(--blanc); border-radius: 0 0 var(--rayon-bandeau) var(--rayon-bandeau); }
+.retour { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; background: none; color: var(--blanc); font-size: 13px; font-weight: 700; }
+.titre { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--menthe); }
+.titre h2 { margin-top: 4px; font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.titre p { margin-top: 4px; font-size: 13px; color: var(--sur-indigo); }
+.compteJ { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.compteJ b { font-size: 46px; font-weight: 800; letter-spacing: -.04em; color: var(--menthe); font-variant-numeric: tabular-nums; }
+.compteJ span { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sur-indigo); }
+.faits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.faits div { padding: 10px; border-radius: var(--rayon-bouton); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); min-width: 0; }
+.faits dt { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sur-indigo-discret); }
+.faits dd { margin-top: 4px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.faits dd.vide { font-size: 13px; color: var(--ambre); }
+
+.corps { display: grid; gap: 22px; padding: 20px 16px 28px; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tS { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 2px; padding: 0 4px; }
+.tS h3 { position: relative; padding-top: 14px; font-size: 19px; font-weight: 800; color: var(--indigo); letter-spacing: -.01em; }
+.tS h3::before { content: ''; position: absolute; top: 0; left: 0; width: 26px; height: 4px; border-radius: 2px; background: var(--menthe); }
+.mq { display: inline-flex; align-items: center; gap: 5px; min-height: 22px; padding: 2px 9px; border-radius: 999px; background: var(--sauge); color: var(--vert-fonce); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.mq.blanc { background: var(--blanc); border: 1px solid var(--bord); }
+.mq.ambre { background: var(--ambre-fond); color: var(--ambre-texte); border: 1px solid var(--ambre-bord); }
+.mq.gris { background: #ECEBF2; color: var(--gris); }
+.sousTitre { padding: 0 4px; font-size: 13px; color: var(--gris); }
+
+/* Un module : une carte blanche, sa tête cliquable, son détail qui se déplie sur place. */
+.mod { border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); min-width: 0; }
+.tete { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 76px; padding: 14px 16px; border: 0; border-radius: var(--rayon); background: none; text-align: left; }
+.picto { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sauge); color: var(--vert-fonce); }
+.picto svg { width: 20px; height: 20px; }
+.nomMod { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+.nomMod .mq { letter-spacing: 0; text-transform: none; }
+.fort { display: block; margin-top: 3px; font-size: 16px; font-weight: 800; color: var(--indigo); line-height: 1.25; }
+.sous { display: block; margin-top: 2px; font-size: 13px; color: var(--gris); line-height: 1.4; }
+.chev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--gris); transition: transform .3s var(--doux); }
+.chev svg { width: 14px; height: 14px; }
+.mod.ouvert > .tete .chev { transform: rotate(180deg); }
+.detail { display: none; flex-direction: column; gap: 14px; padding: 16px; border-top: 1px solid var(--sauge); }
+.mod.ouvert > .detail { display: flex; }
+
+/* Module vide : il dit ce qu'il attend, tout le bloc se clique. */
+.mod.vide { border: 1.5px dashed #B9CDB8; background: var(--sauge-clair); box-shadow: none; }
+.mod.vide .picto { background: var(--blanc); border: 1px solid var(--bord); }
+.mod.vide .fort { color: var(--vert); }
+.mod.vide .chev { background: var(--vert); color: var(--blanc); transform: none; }
+.mod.vide.ouvert { border-style: solid; border-color: var(--bord); background: var(--blanc); box-shadow: var(--relief); }
+.mod.vide.ouvert .chev { background: var(--sauge); color: var(--vert-fonce); transform: rotate(45deg); }
+/* Module en attente : grisé, pas cliquable, il dit pourquoi. */
+.mod.grise { border: 1.5px dashed #D3D2DE; background: #F4F4F7; box-shadow: none; }
+.mod.grise .tete { cursor: default; }
+.mod.grise .picto { background: #E9E8F0; color: #8D8BA3; }
+.mod.grise .nomMod, .mod.grise .fort { color: #8D8BA3; }
+.mod.grise .sous { color: var(--gris); font-weight: 600; }
+.mod.grise .chev { color: #8D8BA3; }
+
+/* Ce qui manque à un module déjà commencé : une ligne à tirets, visible sans déplier. */
+.manque { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: calc(100% - 32px); min-height: 52px; margin: 0 16px 16px; padding: 8px 12px; border: 1.5px dashed #B9CDB8; border-radius: var(--rayon-bouton); background: var(--sauge-clair); text-align: left; }
+.manque i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--vert); color: var(--blanc); }
+.manque i svg { width: 12px; height: 12px; }
+.manque b { display: block; font-size: 14px; font-weight: 700; color: var(--vert); }
+.manque span { display: block; font-size: 12px; color: var(--gris); }
+.mod.ouvert > .manque { display: none; }
+
+/* Le contenu des détails */
+.blocT { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--rayon-bloc); background: var(--sauge-clair); }
+.blocT h4, .cT { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+.phrase { font-weight: 700; color: var(--indigo); }
+.echelle { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.echelle li { padding: 9px 6px; border-radius: 12px; background: var(--creme); color: var(--gris); text-align: center; }
+.echelle li.ici { background: var(--vert); color: var(--blanc); }
+.echelle b { display: block; font-size: 13px; font-weight: 800; }
+.echelle span { display: block; font-size: 11px; line-height: 1.35; }
+.profil { width: 100%; height: auto; border-radius: 12px; background: var(--sauge-clair); }
+.pentes { display: flex; flex-direction: column; gap: 6px; }
+.pentes li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 38px; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; color: var(--indigo); }
+.pentes i { display: block; height: 10px; border-radius: 5px; background: var(--menthe); }
+.pentes li.raide i { background: var(--vert); }
+.pentes em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.table { font-size: 13px; color: var(--indigo); }
+.table li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-height: 40px; align-items: center; border-top: 1px solid var(--bord); }
+.table li:first-child { min-height: 0; padding-bottom: 6px; border-top: 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.table b { font-weight: 700; }
+.terrain dt { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--gris); }
+.terrain dt:first-child { margin-top: 0; }
+.terrain dd { font-weight: 700; color: var(--indigo); }
+.terrain dd.fin { font-weight: 400; color: var(--encre); font-size: 13px; }
+.doses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.doses div { padding: 12px 10px; border-radius: var(--rayon-bouton); background: var(--sauge-clair); min-width: 0; }
+.doses dt { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vert); }
+.doses dd { margin-top: 4px; font-size: 17px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; }
+.doses small { display: block; font-size: 11px; color: var(--gris); }
+.aide { font-size: 12px; color: var(--gris); line-height: 1.5; }
+.aideD { font-size: 13px; color: var(--gris); line-height: 1.6; }
+.lienT { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 700; color: var(--vert); text-align: left; }
+.liens { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.lienDiscret { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 0; background: none; color: var(--vert); font-size: 14px; font-weight: 700; }
+.lienDiscret.danger { color: var(--danger); }
+
+/* Champs et boutons */
+.champ { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: var(--indigo); min-width: 0; }
+.champ input { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--bord-champ); border-radius: var(--rayon-champ); background: var(--blanc); font-size: 16px; font-weight: 600; color: var(--encre); }
+.champ input::placeholder { color: #9B99AE; font-weight: 500; }
+.champ input:focus { outline: none; border-color: var(--vert); box-shadow: var(--halo); }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 18px; border: 0; border-radius: var(--rayon-bouton); background: var(--vert); color: var(--blanc); font-size: 15px; font-weight: 700; text-align: center; }
+.btn.indigo { background: var(--indigo); }
+.btn.contour { background: transparent; color: var(--indigo); border: 1.5px solid var(--indigo); }
+.btn.depot { border-style: dashed; }
+.btn svg { width: 16px; height: 16px; }
+.note { padding: 10px 12px; border-radius: var(--rayon-champ); background: var(--ambre-fond); border: 1px solid var(--ambre-bord); color: var(--ambre-texte); font-size: 12px; font-weight: 600; }
+.ou { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--gris); }
+.ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--bord); }
+.replis { display: flex; flex-direction: column; gap: 8px; }
+details.repli { border: 1px solid var(--bord-champ); border-radius: var(--rayon-bloc); background: var(--blanc); }
+details.repli summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 16px; border-radius: var(--rayon-bloc); cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: var(--indigo); }
+details.repli summary::-webkit-details-marker { display: none; }
+details.repli summary svg { width: 12px; height: 12px; color: var(--gris); transition: transform .25s var(--doux); }
+details.repli[open] summary svg { transform: rotate(180deg); }
+details.repli > div { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--bord); }
+.quatre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.allure { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 10px 16px; border: 1px solid var(--bord-champ); border-radius: var(--rayon-bloc); background: var(--blanc); font-size: 14px; text-align: left; }
+.allure b { color: var(--indigo); font-weight: 800; }
+.allure[aria-pressed="true"] { border-color: var(--vert); background: var(--sauge-clair); box-shadow: 0 0 0 1px var(--vert); }
+
+/* La colonne de la course : inscription, place, modalités */
+.pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+.pastilles button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--bord); border-radius: 999px; background: var(--blanc); font-size: 13px; font-weight: 700; color: var(--indigo); }
+.pastilles button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.pastilles button[aria-pressed="true"] { border-color: var(--indigo); background: var(--indigo); color: var(--blanc); }
+.seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px; border-radius: var(--rayon-bouton); background: var(--sauge); }
+.seg button { min-height: 46px; border: 0; border-radius: 11px; background: none; font-size: 14px; font-weight: 700; color: var(--gris); }
+.seg button[aria-pressed="true"] { background: var(--blanc); color: var(--indigo); box-shadow: 0 1px 3px rgba(33, 31, 56, .12); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Ordinateur : deux colonnes, la fiche à gauche, la course à droite. La règle suit la largeur de l'app, pas celle de l'écran. */
+@container app (min-width: 860px) {
+  .barre { display: flex; }
+  .bandeau { padding: 18px 38px 34px; border-radius: 0; }
+  .titre h2 { font-size: 38px; }
+  .compteJ b { font-size: 60px; }
+  .faits { max-width: 720px; }
+  .corps { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 34px; padding: 34px 38px 44px; align-items: start; }
+  .col.fiche { grid-column: 1; grid-row: 1; }
+  .col.cote { grid-column: 2; grid-row: 1; }
+  .echelle { grid-template-columns: repeat(4, 1fr); }
+  .tS h3 { font-size: 24px; }
+}
+/* Téléphone : têtes plus serrées, pour que les six lignes tiennent sans trop défiler. */
+@container app (max-width: 500px) {
+  .tete { gap: 10px; min-height: 68px; padding: 12px 12px 12px 14px; }
+  .picto { width: 36px; height: 36px; }
+  .picto svg { width: 18px; height: 18px; }
+  .fort { font-size: 15px; }
+  .chev { width: 28px; height: 28px; }
+  .faits dt { letter-spacing: .06em; }
+  .manque { width: calc(100% - 28px); margin: 0 14px 14px; }
+}
+/* Sur un vrai téléphone, l'app prend tout l'écran : plus de cadre autour. */
+@media (max-width: 520px) {
+  .scene { padding: 0; margin-bottom: 0; }
+  .cadre, .cadre.mobile { width: 100%; border: 0; border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="maq">
+  <h1>Maquette · la page d’une course, sans détour par « Ouvrir sa fiche »</h1>
+  <p>Les trois modules de la fiche sont sur la page. Un clic déplie le détail sur place. Un module vide dit ce qu’il attend. Tout est fictif, rien ne s’enregistre.</p>
+  <div class="etats" role="tablist" aria-label="Les quatre états de la maquette">
+    <button role="tab" data-etat="1">1 · Rien encore</button>
+    <button role="tab" data-etat="2">2 · Distance et D+</button>
+    <button role="tab" data-etat="3">3 · Fiche complète</button>
+    <button role="tab" data-etat="4">4 · Mobile 375</button>
+  </div>
+  <p class="lecture" id="lecture"></p>
+</header>
+
+<main class="scene"><div class="cadre" id="cadre"><div class="app" id="app"></div></div></main>
+
+<script>
+// ——— Pictos (traits simples, dans l'esprit de ceux de l'app) ———
+const P = {
+  parcours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 9.5 8l4 6 2.5-3.5L21 19Z"/></svg>',
+  effort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>',
+  nutrition: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5v3.5l1.5 2V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8.500l1.500-2Z"/><path d="M8 13h8"/></svg>',
+  dossard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M9 14.500v-4l-1.200 1M13 10.500h2.500l-2.500 4h2.500"/></svg>',
+  saison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/></svg>',
+  course: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  chev: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.500 6 8.500l4-4"/></svg>',
+  plus: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><path d="M6 1.500v9M1.500 6h9"/></svg>',
+  cadenas: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="6" width="9" height="6.500" rx="1.500"/><path d="M4.500 6V4.300a2.500 2.500 0 0 1 5 0V6"/></svg>',
+  coche: '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 6.300 2.600 2.600L10 3.500"/></svg>',
+  retour: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 2 3.500 6l4 4"/></svg>',
+};
+
+// ——— Un module : tête cliquable, ligne « ce qui manque », détail ———
+// etat : 'vide' (cliquable, dit ce qu'il attend), 'grise' (en attente d'une autre info), 'partiel', 'complet', 'neutre' (colonne de la course).
+function module(m) {
+  const pastille = { partiel: `<span class="mq ambre">${m.pastille || 'à compléter'}</span>`, complet: `<span class="mq">${P.coche}fait</span>`, grise: `<span class="mq gris">en attente</span>` }[m.etat] || '';
+  const bout = m.etat === 'vide' ? P.plus : m.etat === 'grise' ? P.cadenas : P.chev;
+  const grise = m.etat === 'grise';
+  return `<section class="mod ${m.etat} ${m.ouvert && !grise ? 'ouvert' : ''}" id="mod-${m.id}">
+    <button type="button" class="tete" ${grise ? 'aria-disabled="true"' : `data-bascule="${m.id}" aria-expanded="${Boolean(m.ouvert)}"`}>
+      <span class="picto">${P[m.picto]}</span>
+      <span><span class="nomMod">${m.titre}${pastille}</span><span class="fort">${m.fort}</span>${m.sous ? `<span class="sous">${m.sous}</span>` : ''}</span>
+      <span class="chev">${bout}</span>
+    </button>
+    ${m.manque ? `<button type="button" class="manque" data-bascule="${m.id}"><i>${P.plus}</i><span><b>${m.manque[0]}</b><span>${m.manque[1]}</span></span></button>` : ''}
+    ${grise ? '' : `<div class="detail">${m.detail}</div>`}
+  </section>`;
+}
+
+const depotGpx = (libelle) => `<button type="button" class="btn contour depot">${P.parcours}${libelle}</button>`;
+const enregistrer = `<button type="button" class="btn indigo" data-enregistrer>Enregistrer</button>`;
+const repli = (titre, contenu) => `<details class="repli"><summary>${titre}${P.chev}</summary><div>${contenu}</div></details>`;
+const echelle = `<ol class="echelle" aria-label="Les quatre types de course">
+  <li><b>Roulant</b><span>moins de 10 m/km</span></li><li><b>Vallonné</b><span>10 à 30 m/km</span></li>
+  <li class="ici"><b>Raide</b><span>30 à 50 m/km</span></li><li><b>Très raide</b><span>50 m/km et plus</span></li></ol>`;
+
+// Les trois aides du temps visé : les mêmes replis que dans « Nouvelle course ».
+function aidesTemps(avecParcours) {
+  const allures = avecParcours
+    ? [['Devant, avec les cadors', '2 h 35'], ['Dans le bon wagon', '3 h 15'], ['À mon rythme', '3 h 55'], ['Je profite du paysage', '4 h 40']]
+        .map(([n, t]) => `<button type="button" class="allure" aria-pressed="false" data-allure="${t.replace(/ /g, '')}"><span>${n}</span><b>${t}</b></button>`).join('')
+    : `<p class="aideD">Indique d’abord les km et le D+ de ta course.</p>`;
+  return `<label class="champ"><span class="sr">Temps visé</span><input id="temps" placeholder="2h15" autocomplete="off"></label>
+    <p class="aide">Écris-le comme 5h30, 5:30 ou 90 min.</p>
+    <div class="replis">
+      <p class="aideD">Tu ne sais pas ? Trois façons de l’estimer.</p>
+      ${repli('Une course récente proche', `<p class="aideD">Au plus le double de ta course en km-effort (km + D+ / 100).</p>
+        <div class="quatre"><label class="champ">km<input inputmode="decimal"></label><label class="champ">m D+<input inputmode="numeric"></label>
+        <label class="champ">h<input inputmode="numeric"></label><label class="champ">min<input inputmode="numeric"></label></div>`)}
+      ${repli('Choisir ton allure', allures)}
+      ${repli('Regarder du côté de l’ITRA', `<p class="aideD">Compare ta cote ITRA à celles des coureurs des éditions précédentes, et regarde leurs temps. <b style="color:var(--vert)">itra.run</b></p>`)}
+    </div>
+    ${enregistrer}`;
+}
+
+// ——— Les trois états de la fiche ———
+const ETATS = {
+  1: {
+    lecture: '<b>État 1 · la course vient d’être ajoutée au calendrier.</b> Elle n’a qu’un nom et une date. Les trois modules sont vides : chacun dit ce qu’il attend. Clique « Parcours » ou « Effort » pour voir le formulaire s’ouvrir sur place. « Nutrition » reste grisée tant que le temps visé manque.',
+    faits: [['Distance', 'à donner', 1], ['Dénivelé +', 'à donner', 1], ['Temps visé', 'à choisir', 1]],
+    compte: '0 sur 3',
+    inscription: 0, distance: '', dplus: '',
+    modules: [
+      { id: 'parcours', picto: 'parcours', titre: 'Parcours', etat: 'vide', fort: 'Donner la distance et le D+', sous: 'Ou ajoute la trace GPX : elle donne les deux.',
+        detail: `<div class="deux"><label class="champ">Distance · km<input inputmode="decimal" placeholder="25"></label><label class="champ">D+ · m<input inputmode="numeric" placeholder="900"></label></div>
+          <p class="ou">ou</p>${depotGpx('Ajouter la trace GPX')}
+          <p class="aide">Avec une trace, laisse ces deux cases vides : elle donne la distance et le dénivelé.</p>${enregistrer}` },
+      { id: 'effort', picto: 'effort', titre: 'Effort', etat: 'vide', fort: 'Choisir ton temps visé', sous: 'Ton effort du jour J part de lui.', detail: aidesTemps(false) },
+      { id: 'nutrition', picto: 'nutrition', titre: 'Nutrition', etat: 'grise', fort: 'Préparer ta nutrition', sous: 'Elle part de ton temps visé : choisis-le d’abord.' },
+    ],
+  },
+  2: {
+    lecture: '<b>État 2 · la distance et le D+ sont connus, rien d’autre.</b> Le parcours a déjà un début : le type de course. La ligne à tirets dit ce qui manque, sans déplier : la trace GPX. Dans « Effort », l’aide « Choisir ton allure » s’est débloquée, puisque la distance et le D+ sont là.',
+    faits: [['Distance', '25 km'], ['Dénivelé +', '900 m'], ['Temps visé', 'à choisir', 1]],
+    compte: '1 sur 3',
+    inscription: 0, distance: '25', dplus: '900',
+    modules: [
+      { id: 'parcours', picto: 'parcours', titre: 'Parcours', etat: 'partiel', pastille: 'trace à ajouter', fort: 'Raide · 36 m D+/km', sous: 'Sans trace : la fiche part du dénivelé total.',
+        manque: ['Ajouter la trace GPX', 'Pour le profil et les pentes.'],
+        detail: `<div class="blocT"><h4>Le type de ta course</h4><p class="phrase">Ta course est raide : 36 m de D+ par km.</p>${echelle}</div>
+          <div class="blocT"><h4>Profil et pentes</h4><p class="aideD">Ils se dessinent avec la trace GPX de la course. Sans elle, la fiche part de la distance et du dénivelé que tu as donnés.</p>${depotGpx('Ajouter la trace GPX')}</div>
+          <div class="liens"><button type="button" class="lienT">Modifier la distance ou le D+</button></div>` },
+      { id: 'effort', picto: 'effort', titre: 'Effort', etat: 'vide', fort: 'Choisir ton temps visé', sous: 'Ton effort du jour J part de lui.', detail: aidesTemps(true) },
+      { id: 'nutrition', picto: 'nutrition', titre: 'Nutrition', etat: 'grise', fort: 'Préparer ta nutrition', sous: 'Elle part de ton temps visé : choisis-le d’abord.' },
+    ],
+  },
+  3: {
+    lecture: '<b>État 3 · la fiche est complète.</b> Chaque module montre son résumé. « Parcours » est déplié ici ; clique « Effort » ou « Nutrition » pour les déplier aussi. Chaque détail finit par de quoi modifier : remplacer la trace, changer le temps visé, revoir la stratégie.',
+    faits: [['Distance', '25 km'], ['Dénivelé +', '900 m'], ['Temps visé', '3 h 15']],
+    compte: 'complète',
+    inscription: 3, distance: '25', dplus: '900',
+    modules: [
+      { id: 'parcours', picto: 'parcours', titre: 'Parcours', etat: 'complet', ouvert: true, fort: 'Raide · 36 m D+/km', sous: 'Trois montées, la plus longue au km 14.',
+        detail: `<div class="blocT"><h4>Le type de ta course</h4><p class="phrase">Ta course est raide : 36 m de D+ par km.</p>${echelle}</div>
+          <div class="blocT"><h4>Profil de la course</h4>
+            <svg class="profil" viewBox="0 0 400 110" role="img" aria-label="Profil fictif de la course : trois montées">
+              <path d="M0 96 L24 90 L52 62 L78 44 L98 58 L124 80 L150 74 L184 40 L214 16 L238 30 L262 60 L288 72 L314 48 L334 36 L356 62 L380 86 L400 94 V110 H0Z" fill="#8FD1C3" fill-opacity=".45"/>
+              <path d="M0 96 L24 90 L52 62 L78 44 L98 58 L124 80 L150 74 L184 40 L214 16 L238 30 L262 60 L288 72 L314 48 L334 36 L356 62 L380 86 L400 94" fill="none" stroke="#0C6E5F" stroke-width="2.200" stroke-linejoin="round"/>
+            </svg>
+            <ul class="pentes" aria-label="Répartition des pentes">
+              <li class="raide"><span>Montée raide</span><i style="width:18%"></i><em>9 %</em></li>
+              <li><span>Montée</span><i style="width:64%"></i><em>32 %</em></li>
+              <li><span>Plat</span><i style="width:36%"></i><em>18 %</em></li>
+              <li><span>Descente</span><i style="width:62%"></i><em>31 %</em></li>
+              <li class="raide"><span>Descente raide</span><i style="width:20%"></i><em>10 %</em></li>
+            </ul>
+          </div>
+          <div><h4 class="cT">Les montées de la course</h4>
+            <ul class="table" style="margin-top:10px">
+              <li><span>Où</span><span>Longueur</span><span>Dénivelé</span></li>
+              <li><b>Km 2 à 5</b><span>3,1 km</span><span>250 m</span></li>
+              <li><b>Km 10 à 14</b><span>4,2 km</span><span>420 m</span></li>
+              <li><b>Km 19 à 21</b><span>2,0 km</span><span>230 m</span></li>
+            </ul>
+          </div>
+          <div class="liens"><button type="button" class="lienT">Remplacer la trace GPX</button></div>` },
+      { id: 'effort', picto: 'effort', titre: 'Effort', etat: 'complet', fort: 'Sur le plat : Tempo', sous: 'Dans les côtes : Seuil 2 touché. Pour 3 h 15 d’effort.',
+        detail: `<div class="blocT"><h4>Selon le terrain</h4>
+            <dl class="terrain"><dt>Sur le plat</dt><dd>Tempo</dd><dt>Dans les côtes</dt><dd>Seuil 2 touché</dd><dd class="fin">Tu marches dès que la pente se redresse.</dd><dt>En descente</dt><dd class="fin">Relâché, le regard loin devant.</dd></dl></div>
+          <div class="blocT"><h4>Tes zones</h4><p class="aideD">Avec un test, tes zones s’affichent ici, avec tes FC et tes allures.</p><button type="button" class="lienT">Faire un test ›</button></div>
+          <div class="liens"><button type="button" class="lienT">Modifier ton temps visé</button></div>` },
+      { id: 'nutrition', picto: 'nutrition', titre: 'Nutrition', etat: 'complet', fort: '60 g de glucides par heure', sous: '500 ml de boisson par heure. Stratégie gardée le 18 décembre.',
+        detail: `<dl class="doses"><div><dt>Glucides</dt><dd>60 g/h</dd><small>195 g en tout</small></div><div><dt>Boisson</dt><dd>500 ml/h</dd><small>1,6 l en tout</small></div><div><dt>Sodium</dt><dd>300 mg/h</dd><small>dans la boisson</small></div></dl>
+          <p class="aide">Avec le calculateur CTS. Gardée le 18 décembre.</p>
+          <button type="button" class="btn">Modifier ma stratégie</button>` },
+    ],
+  },
+};
+
+const INSCRIPTIONS = [['Inscriptions à venir', '#E0A12E'], ['Inscriptions ouvertes', '#3E9C8A'], ['Liste d’attente', '#D9824F'], ['Dossard obtenu', '#085044'], ['Pas pris', '#A6A3BF']];
+
+function coteCourse(e, mobile) {
+  const pastilles = INSCRIPTIONS.map(([n, c], i) => `<button type="button" aria-pressed="${i === e.inscription}" data-inscription="${i}"><i style="--c:${c}"></i>${n}</button>`).join('');
+  const aVenir = `<div id="ouverture" ${e.inscription === 0 ? '' : 'hidden'} style="display:${e.inscription === 0 ? 'flex' : 'none'};flex-direction:column;gap:12px">
+      <label class="champ">Ouverture des inscriptions<input value="Mardi 12 janvier 2027 · 12 h 00" readonly></label>
+      <label class="champ">Lien d’inscription<input value="traildesessais.example/inscription" readonly></label>
+      <p class="aide">On te prévient par e-mail la veille et deux heures avant l’ouverture.</p></div>`;
+  return [
+    module({ id: 'inscription', picto: 'dossard', titre: 'Ton inscription', etat: 'neutre', ouvert: !mobile, fort: INSCRIPTIONS[e.inscription][0], sous: e.inscription === 0 ? 'Ouverture le 12 janvier à 12 h.' : '',
+      detail: `<div class="pastilles" role="group" aria-label="Où en est ton inscription">${pastilles}</div>${aVenir}` }),
+    module({ id: 'place', picto: 'saison', titre: 'Sa place dans ta saison', etat: 'neutre', ouvert: !mobile, fort: 'Course principale', sous: 'Un objectif majeur de ta saison.',
+      detail: `<div class="seg"><button type="button" aria-pressed="true">Principale</button><button type="button" aria-pressed="false">Secondaire</button></div>` }),
+    module({ id: 'course', picto: 'course', titre: 'La course', etat: 'neutre', ouvert: !mobile, fort: 'Trail des Essais', sous: `Samedi 17 avril 2027${e.distance ? ' · 25 km · 900 m D+' : ''}`,
+      detail: `<label class="champ">Nom<input value="Trail des Essais"></label>
+        <label class="champ">Date<input value="Samedi 17 avril 2027" readonly></label>
+        <div class="deux"><label class="champ">Distance · km<input value="${e.distance}" placeholder="25"></label><label class="champ">D+ · m<input value="${e.dplus}" placeholder="900"></label></div>
+        <label class="champ">Site de la course<input value="traildesessais.example"></label>
+        <button type="button" class="lienDiscret danger">Retirer de mon calendrier</button>` }),
+  ].join('');
+}
+
+function rendre(n) {
+  const mobile = n === 4;
+  const e = ETATS[mobile ? 2 : n];
+  document.getElementById('cadre').className = mobile ? 'cadre mobile' : 'cadre';
+  document.getElementById('lecture').innerHTML = mobile
+    ? '<b>État 4 · le même écran sur un téléphone de 375 px</b> (ici l’état 2). Une seule colonne. L’inscription, la place et la course passent en haut, repliées en une ligne chacune, pour que les modules de la fiche restent à portée de pouce. Un clic les déplie.'
+    : e.lecture;
+  document.querySelectorAll('.etats button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.etat) === n)));
+  document.getElementById('app').innerHTML = `
+    <div class="barre" aria-hidden="true"><span class="logo">CTS</span><span>Accueil</span><span>Plan</span><span class="ici">Courses</span><span>Profil</span><span>Bibliothèque</span></div>
+    <div class="bandeau">
+      <button type="button" class="retour">${P.retour}Ma saison</button>
+      <div class="titre">
+        <div><span class="eyebrow">Course principale</span><h2>Trail des Essais</h2><p>samedi 17 avril 2027</p></div>
+        <span class="compteJ"><b>117</b><span>jours</span></span>
+      </div>
+      <dl class="faits">${e.faits.map(([t, v, vide]) => `<div><dt>${t}</dt><dd ${vide ? 'class="vide"' : ''}>${v}</dd></div>`).join('')}</dl>
+    </div>
+    <div class="corps">
+      <div class="col cote">${coteCourse(e, mobile)}</div>
+      <div class="col fiche">
+        <div class="tS"><h3>Sa fiche</h3><span class="mq blanc">${e.compte === 'complète' ? P.coche : ''}${e.compte}</span></div>
+        <p class="sousTitre">${e.compte === 'complète' ? 'Elle se recalcule dès que tu changes une info.' : 'Elle se construit au fil de ce que tu lui donnes. Chaque info la recalcule.'}</p>
+        ${e.modules.map(module).join('')}
+      </div>
+    </div>`;
+}
+
+// ——— Les gestes de la démonstration ———
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  if (t.dataset.etat) { rendre(Number(t.dataset.etat)); return; }
+  if (t.dataset.bascule) {
+    const m = document.getElementById('mod-' + t.dataset.bascule);
+    const ouvert = m.classList.toggle('ouvert');
+    m.querySelector('.tete').setAttribute('aria-expanded', String(ouvert));
+    return;
+  }
+  if (t.dataset.allure) {
+    t.parentElement.querySelectorAll('.allure').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+    document.getElementById('temps').value = t.dataset.allure.replace('h', 'h');
+    return;
+  }
+  if (t.dataset.inscription) {
+    t.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+    const o = document.getElementById('ouverture');
+    o.hidden = t.dataset.inscription !== '0';
+    o.style.display = o.hidden ? 'none' : 'flex';
+    const tete = document.querySelector('#mod-inscription .fort');
+    tete.textContent = INSCRIPTIONS[Number(t.dataset.inscription)][0];
+    const sous = document.querySelector('#mod-inscription .sous');
+    if (sous) sous.style.display = o.hidden ? 'none' : 'block';
+    return;
+  }
+  if (t.closest('.seg')) { t.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); return; }
+  if ('enregistrer' in t.dataset) {
+    t.textContent = 'Ta fiche se met à jour…';
+    t.disabled = true;
+    setTimeout(() => {
+      t.outerHTML = '<p class="note" role="status">Dans l’app, la fiche se recalcule ici et le module se remplit. Dans la maquette, passe à l’état suivant avec les onglets du haut.</p>';
+    }, 1100);
+  }
+});
+
+rendre(Number(new URLSearchParams(location.search).get('etat')) || 1);
+</script>
+</body>
+</html>
