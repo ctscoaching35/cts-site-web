@@ -21,17 +21,19 @@ test('les briques de la famille 1 existent, sans couleur, taille de texte, rayon
   assert.doesNotMatch(bloc, /#[0-9A-Fa-f]{3,8}\b|rgba?\(|font-size: [\d.]+(px|rem)|border-radius: (?!999px)[\d.]+(px|rem)|box-shadow: \d/);
 });
 
-test('la page d’une course : trois sections à tiret menthe, sa fiche en blocs sauge, deux colonnes sur ordinateur', () => {
+test('la page d’une course : sa fiche en trois modules sur place, les réglages en modules, deux colonnes sur ordinateur (maquette du 21/12/2026)', () => {
   const p = lire('components/app/saison/CalendrierSaison.tsx');
   const page = p.slice(p.indexOf('function PageCourse('), p.indexOf('function Champ('));
-  for (const titre of ['Sa fiche', 'Ton inscription', 'Sa place dans ta saison']) assert.ok(page.includes(`<TitreSection titre="${titre}"`), titre);
-  assert.match(page, /aGauche && aDroite \? s\.avecCote/);
-  assert.ok(page.indexOf('className={s.principal}') < page.indexOf('className={s.cote}'), 'la fiche avant la colonne de droite (ordre du téléphone)');
+  assert.ok(page.includes('<TitreSection titre="Sa fiche"'));
+  for (const titre of ['Ton inscription', 'Sa place dans ta saison', 'La course']) assert.ok(page.includes(`titre: '${titre}', etat: 'neutre'`), titre);
+  // Sur téléphone, les réglages passent devant, repliés ; sur ordinateur, ils sont dépliés, à droite.
+  assert.match(page, /aGauche && aDroite \? clsx\(s\.avecCote, s\.coteDevant\)/);
+  assert.ok(page.indexOf('className={s.cote}') < page.indexOf('className={s.principal}'), 'les réglages avant la fiche (ordre du téléphone)');
+  assert.match(page, /<Modules modules=\{reglages\} surOrdinateur \/>/);
+  // La fiche d'un plan garde sa page : ses trois blocs sauge et ses deux boutons, un seul vert.
   assert.equal(compter(page, /<li className=\{s\.blocSauge\}>/g), 3, 'parcours, effort, nutrition');
-  // Un seul bouton vert dans la carte de la fiche : « Sa nutrition » est en contour.
   assert.match(page, /clsx\(s\.btn, s\.press\)\} href=\{c\.fiche!\}/);
   assert.match(page, /clsx\(s\.btn, s\.contour, s\.press\)\} href=\{c\.nutrition\}/);
-  // Plus de carte « Sa fiche » qui redit le titre de sa section.
   assert.ok(!p.includes('<h2 className={s.cT}>Sa fiche'));
 });
 
@@ -54,15 +56,15 @@ test('« Nouvelle course » et la création de la fiche : une carte, des blocs s
   assert.ok(!p.includes('s.vide'));
 });
 
-test('la fiche de course : chaque volet en sections à tiret menthe, sans l’ancienne carte à surtitre', () => {
+test('la fiche de course : trois modules qui se déplient, leurs parties en blocs sauge, sans l’ancienne carte à surtitre', () => {
   const p = lire('components/app/courses/DossierCourse.tsx');
   assert.ok(!p.includes('<Partie') && !p.includes('titreDeSection') && !p.includes('<Surtitre'));
-  assert.equal(compter(p, /<TitreSection /g), 5, 'deux sections par volet, une seule pour l’effort du jour J (15/12/2026)');
-  assert.equal(compter(p, /className=\{s\.groupe\}/g), 5);
-  for (const titre of ['Le type de ta course', 'Profil de la course', 'Ton effort le jour J', 'Ta nutrition en course', 'À lire avant ta course']) {
-    assert.ok(p.includes(`<TitreSection titre="${titre}"`), titre);
-  }
-  for (const titre of ['Selon le terrain', 'Tes zones']) assert.ok(p.includes(`<BlocSauge titre="${titre}"`), titre);
+  // Depuis le 21/12/2026 : plus de volets ; « Sa fiche » et ses modules, puis « À lire avant ta course ».
+  assert.ok(!p.includes('Volets'));
+  for (const titre of ['Sa fiche', 'À lire avant ta course']) assert.ok(p.includes(`<TitreSection titre="${titre}"`), titre);
+  assert.equal(compter(p, /<TitreSection /g), 2);
+  for (const titre of ['Le type de ta course', 'Profil de la course', 'Selon le terrain', 'Tes zones']) assert.ok(p.includes(`<BlocSauge titre="${titre}"`), titre);
+  assert.match(p, /<Modules ouverts=\{\['parcours'\]\}/);
   assert.ok(!p.includes('<Photo'), 'pas de photo de détail sur une page outil');
 });
 

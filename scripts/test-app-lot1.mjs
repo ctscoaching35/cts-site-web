@@ -221,9 +221,12 @@ test('l’accueil du coaché garde ce qui demande une action ; celui de l’ache
 });
 
 test('le temps visé d’une course : les trois aides sont celles du questionnaire du plan (mêmes calculs, mêmes mots)', () => {
-  const f = lire('components/app/courses/FormulaireCourse.tsx');
+  // Depuis le 21/12/2026, le champ et ses aides sont un composant (ChampTemps) : « Nouvelle course » et le module « Effort » le partagent.
+  const f = lire('components/app/courses/ChampTemps.tsx');
   for (const m of [/Q\.quatreChronos/, /Q\.chronoDepuisReference/, /Q\.NIVEAUX_CHRONO/, /Une course récente proche/, /Choisir ton allure/, /Regarder du côté de l’ITRA/]) assert.match(f, m);
   assert.doesNotMatch(f, /Je ne sais pas quel temps viser/);
+  assert.match(lire('components/app/courses/FormulaireCourse.tsx'), /<ChampTemps temps=\{saisie\.temps\}/);
+  assert.match(lire('components/app/courses/CompleterFiche.tsx'), /<ChampTemps temps=\{temps\}/);
 });
 
 test('« à venir » passe seul à « ouvertes » à l’heure d’ouverture (Paris) ; les autres états ne bougent pas', () => {
