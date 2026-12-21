@@ -7,7 +7,7 @@ import { jourParis } from '@/lib/apercu';
 import { preparerLePlan } from '@/lib/app/actionsPlanCoaching';
 import { objectifCoache } from '@/lib/app/coaching';
 import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoachPorte';
-import { etatDeDemonstration, etatVoulu, SAISIE_DU_BROUILLON } from '@/lib/app/demonstrationCoachPlan';
+import { etatDeDemonstration, etatVoulu } from '@/lib/app/demonstrationCoachPlan';
 import { departPropose, etatDuBouton, lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
 import { exigerCoach } from '@/lib/app/nolio';
 import { dateLongue, jMoins } from '@/lib/app/plan';
@@ -17,10 +17,10 @@ import { clientService, espaceCoachOuvert } from '@/lib/app/supabase';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-// LE PLAN D'UN COACHING, L'ÉCRAN DU COACH (21/12, décisions 732 à 746) : préparer, générer, relire, envoyer dans le Nolio du coaché. La page ne fait que LIRE
+// LE PLAN D'UN COACHING, L'ÉCRAN DU COACH (21/12, décisions 732 à 746) : préparer, puis générer et envoyer d'un seul geste dans le Nolio du coaché (pas de relecture ici). La page ne fait que LIRE
 // (le formulaire prérempli, par `preparerLePlan`, qui n'écrit rien et n'envoie rien) ; générer et envoyer ne partent que d'un clic, dans
 // components/app/coach/GenererLePlan.tsx. Un objectif déjà lancé par l'ancienne écriture, semaine par semaine, n'a pas de génération : une phrase le dit.
-// En démonstration (coachés fictifs) : ?etat=brouillon, ?etat=reprise, ?etat=envoye montrent les états d'après ; rien ne s'enregistre, rien ne part.
+// En démonstration (coachés fictifs) : ?etat=reprise, ?etat=envoye montrent les états d'après ; rien ne s'enregistre, rien ne part.
 type Saisie = Parameters<typeof preparerLePlan>[1];
 
 export default async function PlanDeCoaching({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ etat?: string }> }) {
@@ -40,29 +40,21 @@ export default async function PlanDeCoaching({ params, searchParams }: { params:
   const prenom = o.athlete.nom.split(' ')[0];
   const debut = departPropose(jour, course.date);
 
-  // Le formulaire : d'abord avec le départ proposé ; un brouillon revient avec ce que le coach avait réglé.
-  let saisie: Saisie = { date_debut: debut };
+  // Le formulaire, avec le départ prérempli (le lundi qui vient ; le coach le change à sa guise).
+  const saisie: Saisie = { date_debut: debut };
   let formulaire: Formulaire | null = null;
   let alerte: string | null = null;
   if (!ancien) {
-    const premier = await preparerLePlan(id, saisie);
-    if (!premier.ok) alerte = premier.message;
-    else {
-      formulaire = premier;
-      const gardee = demonstration && voulu === 'brouillon' ? SAISIE_DU_BROUILLON(debut) : premier.etat.etat === 'brouillon' ? premier.etat.saisie : null;
-      if (gardee) {
-        saisie = { ...gardee, date_debut: gardee.date_debut && gardee.date_debut >= jour ? gardee.date_debut : debut };
-        const second = await preparerLePlan(id, saisie);
-        if (second.ok) formulaire = second; else alerte = second.message;
-      }
-      if (demonstration && voulu !== 'aucun') formulaire = { ...formulaire, etat: etatDeDemonstration(voulu, debut, jour) };
-    }
+    const lu = await preparerLePlan(id, saisie);
+    if (!lu.ok) alerte = lu.message;
+    else formulaire = demonstration && voulu !== 'aucun' ? { ...lu, etat: etatDeDemonstration(voulu) } : lu;
   }
   // Le jour où l'envoi a commencé : la plus ancienne pose de ce plan.
   const poses = o.envois.filter((e) => String(e.semaine).startsWith('vendu:')).map((e) => String(e.envoye_le)).sort();
   const envoyeLe = demonstration && formulaire?.etat.etat === 'envoye' ? jour : poses[0] ? jourParis(new Date(poses[0])) : null;
   const passee = course.date < jour;
-  const surtitre = ancien ? 'Objectif' : formulaire?.etat.etat === 'envoye' ? 'Plan de coaching · envoyé' : formulaire?.etat.etat === 'brouillon' ? 'Plan de coaching · brouillon' : 'Plan de coaching · à générer';
+  const e = formulaire?.etat;
+  const surtitre = ancien ? 'Objectif' : e?.etat === 'envoye' && e.envoi === 'fait' ? 'Plan de coaching · envoyé' : e && e.etat !== 'aucun' ? 'Plan de coaching · envoi à reprendre' : 'Plan de coaching · à générer';
 
   return (
     <CadreCoach actif="athletes" titre={course.nom} surtitre={surtitre} retour={{ href: `/app/coach/athlete/${o.athlete.id}`, libelle: o.athlete.nom }}
@@ -70,7 +62,7 @@ export default async function PlanDeCoaching({ params, searchParams }: { params:
       {demonstration && (
         <p className="text-t-note text-gris">
           Démonstration, coaché fictif. Voir l’écran :{' '}
-          {([['aucun', 'à générer'], ['brouillon', 'brouillon'], ['reprise', 'envoi interrompu'], ['envoye', 'envoyé']] as const).map(([cle, nom], i) => (
+          {([['aucun', 'à générer'], ['reprise', 'envoi à reprendre'], ['envoye', 'envoyé']] as const).map(([cle, nom], i) => (
             <span key={cle}>{i > 0 && ' · '}<Link href={cle === 'aucun' ? lienDuPlan(id) : `${lienDuPlan(id)}?etat=${cle}`} className="font-bold text-vert underline underline-offset-2">{nom}</Link></span>
           ))}
         </p>

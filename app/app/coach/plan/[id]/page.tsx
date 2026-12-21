@@ -65,7 +65,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
   const { id } = await params;
   const o = await objectifCoache(coach.compteId, id);
   if (!o) notFound();
-  // Le plan d'un coaching (schéma 101, écrit en entier par le moteur) n'a pas la forme lue ici : il a son écran (générer, relire, envoyer).
+  // Le plan d'un coaching (schéma 101, écrit en entier par le moteur) n'a pas la forme lue ici : il a son écran (générer et envoyer).
   if ((o.plan as { coaching?: unknown } | null)?.coaching === true) redirect(lienDuPlan(id));
   const service = clientService();
   // Sous le moteur v1 : la semaine part vers 21 h (décision 211), « Annuler » n'est plus affiché (décision 213) : le coach corrige la semaine dans Nolio, le moteur repart de sa correction ;

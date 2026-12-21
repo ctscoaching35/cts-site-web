@@ -31,26 +31,24 @@ export const dureeDite = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} 
 
 export const TEXTES_PLAN = {
   generer: 'Générer le plan de cette course',
-  genererCourt: 'Générer le plan',
-  regenerer: 'Régénérer',
-  regenererLong: 'Régénérer le plan',
-  relire: 'Relire le plan',
-  relireEtEnvoyer: 'Plan généré : le relire et l’envoyer',
+  genererEtEnvoyer: (prenom: string) => `Générer et envoyer dans le Nolio ${deQui(prenom)}`,
+  reprendreCourt: 'Plan généré : reprendre l’envoi',
   envoyeCourt: 'Plan envoyé dans Nolio',
-  envoyer: (prenom: string) => `Envoyer dans le Nolio ${deQui(prenom)}`,
+  voir: 'Voir l’envoi',
   reprendre: 'Reprendre l’envoi',
   // Une phrase, sous l'objectif : pourquoi la génération n'est pas proposée.
   ancien: 'Déjà lancé dans Nolio, semaine par semaine : pas de plan à générer pour cette course.',
-  rienNePart: 'Rien ne part dans Nolio à cette étape.',
-  brouillon: 'Le plan est généré. Rien n’est encore dans Nolio.',
-  remplace: 'Régénérer remplace ce brouillon.',
-  // La confirmation de l'envoi : ce qui part, d'où, et ce qui ne bouge pas.
+  unSeulGeste: 'Le moteur écrit le plan entier et il part aussitôt dans Nolio. Tu le relis là-bas.',
+  // La confirmation, avant de générer et d'envoyer : ce qui part, d'où, ce qui ne bouge pas, où il se relit.
   confirmation: (prenom: string, debut: string) =>
-    `Le plan entier part d’un coup dans le Nolio ${deQui(prenom)}, du ${jourEnLettres(debut)} à la course. Rien n’est supprimé dans Nolio : les séances déjà programmées restent.`,
-  confirmer: 'Oui, envoyer le plan',
+    `Le plan entier part d’un coup dans le Nolio ${deQui(prenom)}, du ${jourEnLettres(debut)} à la course. Rien n’est supprimé dans Nolio : les séances déjà programmées restent. Tu le relis et tu le retouches dans Nolio.`,
+  confirmer: 'Oui, générer et envoyer',
   annuler: 'Annuler',
   apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas, plus rien d’automatique ne le touche.',
-  envoiEnCours: 'L’envoi n’est pas fini : relance-le, il ne pose que ce qui manque.',
+  generePasParti: 'Le plan est généré, mais rien n’est encore parti dans Nolio.',
+  envoiEnCours: 'Relance l’envoi : il ne pose que ce qui manque. Le plan généré est gardé, il ne se regénère pas.',
+  sansTrace: 'Sans trace GPX, le plan part de la distance et du D+.',
+  avecTrace: 'La trace GPX de l’objectif part au moteur avec le reste.',
   curseurs: 'Tes curseurs. Tu les règles seul : ils ne sont jamais demandés à l’athlète.',
   slAide: (min: number | null) => (min === null ? 'De 30 min à 6 h.' : `Au moins ${dureeDite(min)} : c’est la minimale pour ce départ. Tu peux la monter.`),
   slAttente: 'La minimale s’affiche dès que le reste est rempli.',
@@ -105,7 +103,7 @@ export const SL_BORNES = { min: 30, max: 360 };
 
 const ajouter = (iso: string, jours: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + jours * 86_400_000).toISOString().slice(0, 10);
 
-/** Le départ proposé : le lundi qui vient s'il tombe avant la course, sinon aujourd'hui. Le coach choisit n'importe quel jour. */
+/** Le départ prérempli : le lundi qui vient s'il tombe avant la course, sinon aujourd'hui. Toujours modifiable : n'importe quel jour d'aujourd'hui à la course. */
 export function departPropose(aujourdhui: string, course: string): string {
   const lundi = ajouter(aujourdhui, 7 - ((new Date(`${aujourdhui}T12:00:00Z`).getUTCDay() + 6) % 7));
   return course && lundi > course ? aujourdhui : lundi;

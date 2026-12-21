@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import clsx from 'clsx';
 import { useRef, useState } from 'react';
-import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, LIEN, Surtitre } from '../Ui';
+import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, Surtitre } from '../Ui';
 import { envoyerLePlan, genererLePlan, preparerLePlan } from '@/lib/app/actionsPlanCoaching';
 import {
   champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
@@ -12,7 +11,7 @@ import { deQui } from '@/lib/app/elision';
 import { CRANS, JOURS, JOURS_COURTS, NOMS_CRANS, TERRAINS } from '@/lib/questionnairePlan';
 
 // L'ÉCRAN DU PLAN D'UN COACHING (21/12, décisions 732 à 746) : le coach prépare (ce que le site sait déjà, ce qu'il complète, ses curseurs), donne le
-// jour de départ et la sortie longue, génère, relit, puis envoie dans le Nolio du coaché. Trois gestes, ceux de lib/app/actionsPlanCoaching.ts, appelés
+// jour de départ et la sortie longue, puis génère et envoie d'un seul geste, après une confirmation (coach, 21/12 : pas de relecture ici, il relit dans Nolio). Trois gestes, ceux de lib/app/actionsPlanCoaching.ts, appelés
 // seulement sur un clic ou une saisie : rien ne s'écrit ni ne part à l'affichage. Les mots et les règles : lib/app/ecranPlanCoaching.ts.
 type Reponse = Awaited<ReturnType<typeof preparerLePlan>>;
 export type Formulaire = Extract<Reponse, { ok: true }>;
@@ -98,16 +97,16 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   const [aConfirmer, setAConfirmer] = useState(false);
   const [envoi, setEnvoi] = useState<Envoi | null>(null);
   const [envoyeCeJour, setEnvoyeCeJour] = useState(false);
-  const [reglages, setReglages] = useState(initial.etat.etat === 'aucun');
   const tour = useRef(0);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
   const haut = useRef<HTMLDivElement>(null);
 
   // Ce qui était à compléter à l'ouverture reste dans « À compléter » pendant la saisie : aucun champ ne change de place sous les doigts.
   const [aCompleter] = useState(() => new Set([...initial.manquants, ...initial.facultatifs].map((m) => m.champ)));
-  const facultatifs = new Set(CHAMPS_DE_L_ECRAN.filter((c) => c.cle === 'dmoins_m' || c.cle === 'renfo').map((c) => c.champ));
+  const facultatifs = new Set(CHAMPS_DE_L_ECRAN.filter((c) => c.cle === 'renfo').map((c) => c.champ));
   const connus = CHAMPS_DE_L_ECRAN.filter((c) => !aCompleter.has(c.champ));
-  const manquants = CHAMPS_DE_L_ECRAN.filter((c) => aCompleter.has(c.champ));
+  // Le dénivelé négatif ne se demande pas quand l'objectif ne l'a pas : le moteur s'en passe (coach, 21/12).
+  const manquants = CHAMPS_DE_L_ECRAN.filter((c) => aCompleter.has(c.champ) && c.cle !== 'dmoins_m');
   const minimale = f.sl_minimale ? f.sl_minimale.minutes : null;
   const valeur = (c: ChampDeLEcran) => (saisie as Record<string, unknown>)[c.cle] ?? valeurDuQuestionnaire(f.questionnaire, c.champ);
   const saisi = (c: ChampDeLEcran) => { const v = (saisie as Record<string, unknown>)[c.cle]; return !(v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)); };
@@ -159,27 +158,32 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
     if (cle === 'sl_actuelle_min') setRemontee(false); else relire(s);
   }
 
-  async function generer() {
+  // Avant la confirmation : la sortie longue se vérifie ici, pour ne rien confirmer qui serait refusé.
+  function demander() {
     const refusSl = minimale !== null || nombre(saisie.sl_actuelle_min) !== null ? refusDeLaSl(nombre(saisie.sl_actuelle_min), minimale) : null;
     if (refusSl) { setErreurs((e) => ({ ...e, sl_actuelle_min: refusSl })); setMessage('Corrige les points signalés plus haut, puis relance.'); return; }
+    setMessage(null);
+    setAConfirmer(true);
+  }
+
+  // « Oui, générer et envoyer » : le moteur écrit le plan ; l'envoi ne part que si la génération a réussi. Un refus : rien n'est envoyé.
+  async function genererEtEnvoyer() {
+    setAConfirmer(false);
     if (minuterie.current) clearTimeout(minuterie.current);
     tour.current += 1;
     setCalcul(false);
     setEnCours('generer');
-    setMessage(null);
     const r = await genererLePlan(planId, saisie);
-    setEnCours(null);
-    if (!r.ok) { ranger(r.refus, r.message); return; }
+    if (!r.ok) { setEnCours(null); ranger(r.refus, r.message); return; }
     setErreurs({});
-    setEnvoi(null);
+    setMessage(null);
     setEtat({ etat: 'brouillon', genere_le: aujourdhui, date_debut: r.date_debut, sl_actuelle_min: r.sl_actuelle_min, saisie, version: r.version, semaines: r.semaines });
-    setReglages(false);
     haut.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await envoyer();
   }
 
-  // Le clic « Envoyer » (après la confirmation) et « Reprendre » : le même geste, qui ne pose que ce qui manque.
+  // L'envoi, et « Reprendre l'envoi » : le même geste, qui ne pose que ce qui manque. Le plan généré est gardé, il ne se regénère pas.
   async function envoyer() {
-    setAConfirmer(false);
     setEnCours('envoyer');
     const r = await envoyerLePlan(planId);
     setEnvoi(r);
@@ -228,8 +232,10 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   );
 
   const sl = nombre(saisie.sl_actuelle_min);
-  const brouillon = etat.etat === 'brouillon' ? etat : null;
-  const relireHref = `/app/coach/plan/${planId}/generer/relire${demonstration ? `?etat=${etat.etat === 'envoye' ? 'envoye' : 'brouillon'}` : ''}`;
+  // Généré sans être parti (un envoi refusé ou coupé avant sa première pose), ou parti en partie : le même état, « envoi à reprendre ».
+  const aReprendre = etat.etat === 'brouillon' || (etat.etat === 'envoye' && etat.envoi === 'en_cours');
+  const fait = etat.etat === 'envoye' && etat.envoi === 'fait';
+  const trace = Boolean(f.questionnaire.gpx);
 
   const etapes = (
     <>
@@ -237,6 +243,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
         <Surtitre>Étape 1 · Ce que je sais déjà</Surtitre>
         <p className="pt-1 text-t-detail leading-relaxed text-gris">Repris de son profil et de l’objectif. Chaque ligne se modifie pour ce plan.</p>
         <ul className="pt-1">{connus.filter((c) => c.groupe !== 'curseurs').map(ligne)}</ul>
+        <p className="pt-2 text-t-note text-gris">{trace ? TEXTES_PLAN.avecTrace : TEXTES_PLAN.sansTrace}</p>
         {connus.some((c) => c.groupe === 'curseurs') && (
           <>
             <p className="pt-3 text-t-note leading-relaxed text-gris">{TEXTES_PLAN.curseurs}</p>
@@ -284,13 +291,23 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
       </Carte>
 
       <Carte className="!p-5 space-y-3">
-        <Surtitre>Étape 3 · Générer</Surtitre>
-        <p className="text-t-detail leading-relaxed text-gris">
-          {brouillon ? `${TEXTES_PLAN.remplace} ` : 'Le moteur écrit le plan entier, que tu relis ensuite. '}{TEXTES_PLAN.rienNePart}
-        </p>
-        <button type="button" onClick={generer} disabled={enCours !== null} className={clsx(brouillon ? BOUTON_SECONDAIRE : BOUTON, 'w-full sm:w-auto')}>
-          {enCours === 'generer' ? 'Écriture du plan…' : brouillon ? TEXTES_PLAN.regenererLong : TEXTES_PLAN.genererCourt}
-        </button>
+        <Surtitre>Étape 3 · Générer et envoyer</Surtitre>
+        <p className="text-t-detail leading-relaxed text-gris">{TEXTES_PLAN.unSeulGeste}</p>
+        {/* Un seul bouton vert à l'écran : pendant la confirmation, c'est « Oui, générer et envoyer ». */}
+        {!aConfirmer && (
+          <button type="button" onClick={demander} disabled={enCours !== null} className={clsx(BOUTON, 'w-full sm:w-auto')}>
+            {enCours === 'generer' ? 'Écriture du plan…' : enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.genererEtEnvoyer(prenom)}
+          </button>
+        )}
+        {aConfirmer && (
+          <div role="alertdialog" aria-label="Confirmer la génération et l’envoi" className="rounded-champ bg-sauge p-4 space-y-3">
+            <p className="text-sm leading-relaxed text-vert-fonce">{TEXTES_PLAN.confirmation(prenom, String(saisie.date_debut ?? ''))}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={genererEtEnvoyer} className={BOUTON}>{TEXTES_PLAN.confirmer}</button>
+              <button type="button" onClick={() => setAConfirmer(false)} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.annuler}</button>
+            </div>
+          </div>
+        )}
         {message && <p role="alert" className="text-t-detail font-semibold text-indigo">{message}</p>}
       </Carte>
     </>
@@ -298,62 +315,28 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
 
   return (
     <div ref={haut} className="flex flex-col gap-5 scroll-mt-6">
-      {brouillon && (
+      {aReprendre && (
         <Carte className="!p-5 space-y-3">
-          <Surtitre>Brouillon</Surtitre>
-          <p className="text-sm font-semibold text-indigo">{TEXTES_PLAN.brouillon}</p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-t-detail">
-            {brouillon.semaines !== null && <><dt className="text-gris">Semaines</dt><dd className="font-semibold text-indigo">{brouillon.semaines}</dd></>}
-            {brouillon.date_debut && <><dt className="text-gris">Départ</dt><dd className="font-semibold text-indigo">{capitale(jourDit(brouillon.date_debut))}</dd></>}
-            {brouillon.sl_actuelle_min !== null && <><dt className="text-gris">Sortie longue de départ</dt><dd className="font-semibold text-indigo">{dureeDite(brouillon.sl_actuelle_min)}</dd></>}
-            {brouillon.version && <><dt className="text-gris">Moteur</dt><dd className="font-semibold text-indigo">{brouillon.version}</dd></>}
-            {brouillon.genere_le && <><dt className="text-gris">Généré le</dt><dd className="font-semibold text-indigo">{jourDit(brouillon.genere_le)}</dd></>}
-          </dl>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Link href={relireHref} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.relire} ›</Link>
-            <button type="button" onClick={() => setReglages((r) => !r)} aria-expanded={reglages} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.regenerer}</button>
-            {/* Un seul bouton vert à l'écran : pendant la confirmation, c'est « Oui, envoyer ». */}
-            {!aConfirmer && (
-              <button type="button" onClick={() => setAConfirmer(true)} disabled={enCours !== null} className={BOUTON}>
-                {enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.envoyer(prenom)}
-              </button>
-            )}
-          </div>
-          {aConfirmer && (
-            <div role="alertdialog" aria-label="Confirmer l’envoi" className="rounded-champ bg-sauge p-4 space-y-3">
-              <p className="text-sm leading-relaxed text-vert-fonce">{TEXTES_PLAN.confirmation(prenom, brouillon.date_debut)}</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={envoyer} className={BOUTON}>{TEXTES_PLAN.confirmer}</button>
-                <button type="button" onClick={() => setAConfirmer(false)} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.annuler}</button>
-              </div>
-            </div>
-          )}
-          {envoi && <p role="status" className="text-t-detail font-semibold text-indigo">{envoi.message}</p>}
+          <Surtitre>Envoi à reprendre</Surtitre>
+          <p className="text-sm font-semibold text-indigo">
+            {etat.etat === 'brouillon' ? TEXTES_PLAN.generePasParti : `L’envoi a commencé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''}.`}
+          </p>
+          {envoi && <p role="status" className="text-t-detail text-indigo">{envoi.message}{envoi.poses > 0 ? ` ${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.` : ''}</p>}
+          <p className="text-t-detail leading-relaxed text-gris">{TEXTES_PLAN.envoiEnCours}</p>
+          <button type="button" onClick={envoyer} disabled={enCours !== null} className={BOUTON}>{enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.reprendre}</button>
         </Carte>
       )}
 
-      {etat.etat === 'envoye' && (
+      {fait && (
         <Carte className="!p-5 space-y-3">
-          <Surtitre>{etat.envoi === 'fait' ? 'Envoyé' : 'Envoi à finir'}</Surtitre>
-          <p className="text-sm font-semibold text-indigo">
-            {etat.envoi === 'fait' ? `Envoyé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''} dans le Nolio ${deQui(prenom)}.`
-              : `L’envoi a commencé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''}.`}
-          </p>
-          {envoi && <p role="status" className="text-t-detail text-indigo">{envoi.message}{envoi.poses > 0 ? ` ${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.` : ''}</p>}
-          {etat.envoi === 'fait'
-            ? <p className="rounded-champ bg-sauge p-3.5 text-t-detail leading-relaxed text-vert-fonce">{TEXTES_PLAN.apresEnvoi}</p>
-            : (
-              <>
-                <p className="text-t-detail leading-relaxed text-gris">{TEXTES_PLAN.envoiEnCours}</p>
-                <button type="button" onClick={envoyer} disabled={enCours !== null} className={BOUTON}>{enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.reprendre}</button>
-              </>
-            )}
-          <p><Link href={relireHref} className={LIEN}>{TEXTES_PLAN.relire} ›</Link></p>
+          <Surtitre>Envoyé</Surtitre>
+          <p className="text-sm font-semibold text-indigo">{`Envoyé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''} dans le Nolio ${deQui(prenom)}.`}</p>
+          {envoi && envoi.poses > 0 && <p role="status" className="text-t-detail text-indigo">{`${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.`}</p>}
+          <p className="rounded-champ bg-sauge p-3.5 text-t-detail leading-relaxed text-vert-fonce">{TEXTES_PLAN.apresEnvoi}</p>
         </Carte>
       )}
 
       {etat.etat === 'aucun' && etapes}
-      {brouillon && reglages && etapes}
     </div>
   );
 }

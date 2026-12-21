@@ -87,7 +87,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
         {o.plan && o.plan !== 'ancien' && (
           <div className="flex flex-wrap gap-2 px-3.5 pb-3.5">
             <Link href={lienDuPlan(o.planId)} className={GESTE}>
-              {o.plan === 'aucun' ? TEXTES_PLAN.generer : o.plan === 'brouillon' ? TEXTES_PLAN.relireEtEnvoyer : TEXTES_PLAN.relire} ›
+              {o.plan === 'aucun' ? TEXTES_PLAN.generer : o.plan === 'brouillon' ? TEXTES_PLAN.reprendreCourt : TEXTES_PLAN.voir} ›
             </Link>
           </div>
         )}
