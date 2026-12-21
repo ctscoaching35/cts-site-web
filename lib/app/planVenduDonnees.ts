@@ -86,3 +86,8 @@ export function semaineEnCours(debut: string, nombre: number, jour: string): num
   if (jour < debut) return null;
   return Math.min(nombre, semaineDe(debut, jour));
 }
+
+/** Le « tu es ici » de la page « Ton plan » : jamais après le jour de la course (il ne se pose plus sur la dernière semaine). */
+export function semaineAMontrer(debut: string, nombre: number, jour: string, dateCourse: string): number | null {
+  return jour > dateCourse.slice(0, 10) ? null : semaineEnCours(debut, nombre, jour);
+}

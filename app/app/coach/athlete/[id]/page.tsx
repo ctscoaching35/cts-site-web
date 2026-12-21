@@ -821,7 +821,7 @@ export default async function PageAthlete({ params, searchParams }: {
                   </Link>
                 )}
                 {objectifs.length === 0 && <p className="text-sm text-gris">Aucun pour l’instant.</p>}
-                {objectifs.map((o) => {
+                {departagerLesObjectifs(objectifs, jour).aVenir.map((o) => {
                   const p = parPlan.get(o.plan_id);
                   const principal = o.plan_id === prochain;
                   const preps = (((p?.parametres as Record<string, unknown> | null)?.courses_secondaires ?? []) as CourseSecondaire[])
@@ -861,6 +861,20 @@ export default async function PageAthlete({ params, searchParams }: {
                     </div>
                   );
                 })}
+                {departagerLesObjectifs(objectifs, jour).passes.length > 0 && (
+                  <details className="text-sm">
+                    <summary className="cursor-pointer min-h-11 flex items-center font-semibold text-gris">Ses objectifs passés</summary>
+                    <div className="space-y-2 pt-1">
+                      {departagerLesObjectifs(objectifs, jour).passes.map((o) => (
+                        <Link key={o.plan_id} href={`/app/coach/plan/${o.plan_id}`} className="flex items-center gap-3.5 p-3 rounded-champ border border-indigo/[0.12] text-indigo">
+                          <PastilleDate iso={o.course_date} />
+                          <span className="flex-1 min-w-0 text-t-fort font-bold">{o.course_nom}</span>
+                          <span aria-hidden>›</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </Carte>
 
               {carteRetirees}

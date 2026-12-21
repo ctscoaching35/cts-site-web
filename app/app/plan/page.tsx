@@ -90,6 +90,8 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
   const depuisMontagne = ctx.coache ? d.debut ?? null : plan.course.rejoint?.lundi ?? null;
   const jauge = jaugeDuPlan(d.trame, d.realises, jour, depuisMontagne);
   const courseAVenir = plan.course.date >= jour;
+  // Les objectifs à venir d'un côté, les passés rangés de l'autre (rien n'est supprimé).
+  const partagesParDate = { aVenir: objectifs?.liste.filter((o) => o.course_date >= jour) ?? [], passes: objectifs?.liste.filter((o) => o.course_date < jour) ?? [] };
   const fichesPrepa = ctx.demonstration ? await datesDesFiches(ctx) : await fichesDePreparation(ctx.cle);
   const { course } = plan;
   // Ses semaines (décision coach du 07/11/2026) : la semaine en cours et la suivante telles qu'elles sont dans Nolio ;
@@ -259,7 +261,7 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
           <TitreSection titre="Tes objectifs majeurs" />
           <Carte className="space-y-2 !py-1.5">
             <ul className="divide-y divide-bord">
-              {objectifs.liste.map((o) => {
+              {partagesParDate.aVenir.map((o) => {
                 // Un objectif lancé par son coach, encore à venir : l'athlète en demande le retrait, son coach confirme
                 // (décision coach du 20/10/2026) ; sa demande en attente, il peut l'annuler.
                 const retrait = objectifs.demandes.find((dm) => dm.plan_id === o.id);
@@ -271,7 +273,7 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
                         <span className="font-bold text-indigo">{o.course_nom}</span>
                         <span className={o.id === ctx.cle ? 'text-vert font-semibold' : 'text-gris'}>
                           {/* C26 : « Celui-ci », plus « Affiché ». Validé par le coach le 05/11/2026 (1A). */}
-                          {o.id === ctx.cle ? 'Celui-ci' : `${o.course_date < jour ? 'Passé' : o.id === objectifs.enCours ? 'En cours' : 'À venir'} · ${dateLongue(o.course_date, true)}`}
+                          {o.id === ctx.cle ? 'Celui-ci' : `${o.id === objectifs.enCours ? 'En cours' : 'À venir'} · ${dateLongue(o.course_date, true)}`}
                         </span>
                       </button>
                     </form>
@@ -309,6 +311,27 @@ export default async function Objectif({ searchParams }: { searchParams: Recherc
                 </li>
               ))}
             </ul>
+            {/* Ses objectifs passés, rangés (rien n'est supprimé) : repliés, chacun reste cliquable ; jamais dans la liste. */}
+            {partagesParDate.passes.length > 0 && (
+              <details className="text-sm">
+                <summary className="cursor-pointer min-h-11 flex items-center font-semibold text-gris">Passés ({partagesParDate.passes.length})</summary>
+                <ul className="divide-y divide-bord">
+                  {partagesParDate.passes.map((o) => (
+                    <li key={o.id} className="py-1">
+                      <form action={choisirPlan.bind(null, o.id)}>
+                        <button type="submit" disabled={o.id === ctx.cle}
+                          className="w-full min-h-11 flex justify-between items-center gap-3 text-sm text-left disabled:cursor-default">
+                          <span className="font-bold text-indigo">{o.course_nom}</span>
+                          <span className={o.id === ctx.cle ? 'text-vert font-semibold' : 'text-gris'}>
+                            {o.id === ctx.cle ? 'Celui-ci' : dateLongue(o.course_date, true)}
+                          </span>
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {/* Q3 : un seul nom par geste ; l'acheteur « Préparer une nouvelle course » (un achat), le coaché « Proposer un
                 objectif ». */}
             <Link href={lien('/app/objectif/nouveau', ctx)} className={LIEN}>{ctx.coache ? 'Proposer un objectif ›' : 'Préparer une nouvelle course ›'}</Link>

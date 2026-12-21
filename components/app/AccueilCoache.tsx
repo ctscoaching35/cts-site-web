@@ -107,7 +107,7 @@ export default async function AccueilCoache({ ctx, demarrage, demande, mode, aVe
           <Link href={calendrier} className={clsx(s.carteSaison, s.press)}>
             <span className={s.pied}>
               <span className={s.rond}><Ic p="agenda" taille="m" /></span>
-              <span className={s.txt}><b>Tes courses</b><span>{aVenir(courses, jour).length} à venir, {courues(courses, jour).length} {courues(courses, jour).length > 1 ? 'courues' : 'courue'} cette saison.</span></span>
+              <span className={s.txt}><b>Tes courses</b><span>{aVenir(courses, jour).length} à venir, {courues(courses, jour).length} {courues(courses, jour).length > 1 ? 'courues' : 'courue'}.</span></span>
               <Ic p="chevron" />
             </span>
           </Link>

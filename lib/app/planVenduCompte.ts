@@ -30,7 +30,8 @@ export async function aUnPlanAchete(): Promise<boolean> {
 /** Le plan acheté à montrer : celui qu'il a choisi sur cet appareil (le dernier acheté), sinon celui de la prochaine course. */
 export function choisirPlanAchete(plans: PlanAchete[], voulu: string | undefined, aUnAutrePlan: boolean, aujourdhui: string): PlanAchete | null {
   const choisi = plans.find((p) => p.id === voulu);
-  if (choisi) return choisi;
+  // Un plan dont la course est passée n'est pas gardé par le cookie quand un plan à venir existe (comme contexte.ts).
+  if (choisi && (choisi.course_date >= aujourdhui || !plans.some((p) => p.course_date >= aujourdhui))) return choisi;
   if (aUnAutrePlan || !plans.length) return null;
   const tries = [...plans].sort((a, b) => a.course_date.localeCompare(b.course_date));
   return tries.find((p) => p.course_date >= aujourdhui) ?? tries[tries.length - 1];

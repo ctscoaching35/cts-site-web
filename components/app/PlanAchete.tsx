@@ -7,7 +7,7 @@ import { lireAcces } from '@/lib/app/acces';
 import { ficheDuPlanOuverte } from '@/lib/app/ficheDuPlanPur';
 import { aujourdhuiIso } from '@/lib/app/plan';
 import type { PlanAchete as Ligne } from '@/lib/app/planVenduCompte';
-import { semaineEnCours, verificationOuverte } from '@/lib/app/planVenduDonnees';
+import { semaineAMontrer, verificationOuverte } from '@/lib/app/planVenduDonnees';
 import { resumeDuPlanVendu } from '@/lib/app/planVenduMoteur';
 import { lireTonPlan } from '@/lib/tonPlan';
 
@@ -26,7 +26,7 @@ export default async function PlanAchete({ plan }: { plan: Ligne }) {
       </Page>
     );
   }
-  const semaine = semaineEnCours(vue.debut, vue.semaines.length, aujourdhuiIso());
+  const semaine = semaineAMontrer(vue.debut, vue.semaines.length, aujourdhuiIso(), vue.course.date);
   // Jusqu'à l'écriture : ses réponses, et de quoi les modifier (444). Arrêtée et remboursée : le dire (texte de l'accueil, validé).
   const note = vendu.arretee_le ? (
     <Carte titre="Ta préparation est arrêtée">

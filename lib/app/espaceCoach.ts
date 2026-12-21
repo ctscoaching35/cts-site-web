@@ -24,6 +24,7 @@ import { pointsDeLaReponse } from './passeDuLundi';
 import { cleLaissee, compteDuCoach, debutApres, plansALaMain, trameDuPlan, type Realise, type Trame } from './ecriture';
 import { lireTemps } from '@/lib/plan';
 import { ajouterJours, dateAbregee, dateLongue, jourMois, joursEntre, type Semaine } from './plan';
+import { sousLePlanTroisSemaines } from './sousLePlan';
 import { moteurEstV9 } from './moteurEnLigne';
 import { estUneSaisonDeFond, reessayerPossible } from './reessayerDeSaison';
 import { lireLaSemaine, trameDuBonMoteur } from './semaineLue';
@@ -92,8 +93,6 @@ const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Pa
 const lundiDe = (jour: string) => ajouterJours(jour, -((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
 // Le week-end choc s'annonce un mois avant (FT1-3).
 const WEEK_END_CHOC_PREVENIR_JOURS = 30;
-// AC4 : la part de la charge prévue sous laquelle une semaine compte « sous le plan ».
-const SOUS_LE_PLAN = 0.8;
 const TEST: Record<string, string> = { illisible: 'est illisible dans Nolio', sans_reponse: 'est resté sans réponse au questionnaire du soir', non_fait: 'n’a pas été fait' };
 type Journal = { regle?: string; effet?: string; trop_dur?: boolean; jours?: number }[];
 // L'équipe Nolio du coach, que le tableau de bord et « À regarder » lisent à l'ouverture ; sans réponse de Nolio,
@@ -324,12 +323,8 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
     // suite (plus de 80 % des semaines faites : un objectif atteint bien plus souvent). La semaine manquée (R1) reste au
     // moteur ; ici, le coach qui en parle avec lui.
     const troisDernieres = [...semaines].sort((x, y) => Number(num(y.numero)) - Number(num(x.numero))).slice(0, 3);
-    const sousLePlan = (l: { realise?: unknown }) => {
-      const r = l.realise as Realise | null;
-      return Boolean(r && r.charge_prevue > 0 && r.charge_tenue < SOUS_LE_PLAN * r.charge_prevue);
-    };
-    if (troisDernieres.length === 3 && troisDernieres.every((l, i) => i === 0 || Number(num(troisDernieres[i - 1].numero)) === Number(num(l.numero)) + 1)
-        && troisDernieres.every(sousLePlan) && String(troisDernieres[0].ecrite_le).slice(0, 10) >= ajouterJours(jour, -8)) {
+    // Une course terminée n'a plus de plan à tenir : pas d'alerte après le jour de la course (lib/app/sousLePlan.ts).
+    if (sousLePlanTroisSemaines(semaines, jour, o?.course_date)) {
       aRegarder.push({ niveau: 'sante', genre: 'sous_plan', cle: `sous_plan:${troisDernieres[0].plan_id}:${troisDernieres[0].numero}`, athlete: a.nom, action: 'Lui écrire ›', href: lienNolioAthlete(a.nolio_athlete_id), externe: true,
         texte: 'Sous le plan depuis trois semaines : moins de 80 % de la charge prévue tenue, trois semaines de suite.' });
     }
