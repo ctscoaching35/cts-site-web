@@ -75,6 +75,10 @@ export function calculer(s: Saisie, jour: string): Calcul {
     if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
     // Comme dans l'app des acheteurs (testOuvert) : la FC au seuil 2 attend la vitesse critique.
     if (!tests.vc) return { ok: false, message: 'Ta FC au seuil 2 se mesure une fois ta vitesse critique connue : entre d’abord ton test de vitesse critique.' };
+    // La règle du moteur (SEUIL1_COHERENT, 17/11/2026, reprise le 21/12/2026) : la FC au seuil 1 est entre 85 et 93 % de celle du seuil 2,
+    // sinon l'un des deux tests est à revoir (sans elle, la fenêtre du Tempo en FC se vide).
+    if (tests.parole && (tests.parole.fc_seuil1 < fc * 0.85 || tests.parole.fc_seuil1 > fc * 0.93))
+      return { ok: false, message: 'Ta FC au seuil 1 doit représenter entre 85 et 93 % de ta FC au seuil 2 : l’un de tes deux tests est à revoir.' };
     tests.fc2 = { fc_seuil2: fc, le: jour };
     profil = { ...profil, fc_seuil2: fc, fc_seuil2_le: jour };
   }
