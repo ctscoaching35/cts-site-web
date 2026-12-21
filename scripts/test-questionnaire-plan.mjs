@@ -122,3 +122,9 @@ test('les positions : une position vide est grisée, quatre vides ne sont pas un
   assert.equal(V.classerPositions(422, { refus: [{ code: 'x', champ: 'duree_mois', message: 'm' }] }).type, 'refus');
   assert.equal(V.classerPositions(500, null).type, 'indisponible');
 });
+
+test('une course trop proche pour toute formule : l’écran de la formule dit que la course est trop proche, pas qu’une réponse manque', () => {
+  const proche = { ...coureur(), date: '2027-01-09', mois: null };
+  assert.equal(Q.blocage(4, proche, JOUR), Q.PLAN_TROP_PROCHE);
+  assert.match(Q.blocage(4, { ...coureur(), mois: null }, JOUR), /Il manque ta réponse à « ta formule »/);
+});
