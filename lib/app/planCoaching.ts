@@ -7,6 +7,7 @@
  * après l'envoi (ou pendant), le plan ne se touche plus. Voir planCoachingDonnees.ts pour la protection (740).
  */
 import { jourParis } from '@/lib/apercu';
+import { lireGpx } from './gpxV9';
 import { SCHEMA_COACHING, STATUT_COACHING, type DonneesCoaching } from './planCoachingDonnees';
 import {
   estUnRefus, genererPlanDeCoaching, questionnaireDeCoaching, slMinimaleDuCoaching,
@@ -46,14 +47,20 @@ export async function objectifDuCoach(planId: string, coachId: string | null): P
 }
 
 /** La course de l'objectif : ses réponses (`intake`), sinon son plan v1 ; jamais le plan du moteur d'un coaching (il en a une autre forme). */
-export function courseDeLObjectif(p: Pick<Ligne, 'course_nom' | 'course_date' | 'intake' | 'donnees' | 'schema'>): CourseDeLObjectif {
+export function courseDeLObjectif(p: Pick<Ligne, 'course_nom' | 'course_date' | 'intake' | 'donnees' | 'schema'> & { parametres?: Ligne['parametres'] }): CourseDeLObjectif {
   const i = p.intake ?? {};
   const v1 = p.schema === SCHEMA_COACHING ? null : ((p.donnees?.course ?? null) as Record<string, unknown> | null);
   const texte = (...v: unknown[]) => { const x = v.find((y) => y !== undefined && y !== null && String(y).trim() !== ''); return x === undefined ? null : (x as string | number); };
+  // La trace de l'objectif, si le coach ou l'athlète l'a donnée (`parametres.champs.gpx`, lib/app/gpxV9.ts ; après la génération, les paramètres d'avant) :
+  // elle part au moteur sans rien demander. Facultative : sans elle, ou sans dénivelé lisible, le plan part de la distance et du D+.
+  const champs = ((p.parametres ?? (p.donnees as { parametres_avant?: unknown } | null)?.parametres_avant ?? null) as { champs?: { gpx?: unknown } } | null)?.champs;
+  const lue = lireGpx(champs?.gpx ?? i.gpx);
+  const gpx = lue && lue.montees.reduce((t, m) => t + m.dplus_m, 0) + Object.values(lue.dplus_par_pente).reduce((t, v) => t + v, 0) > 0 ? lue : null;
   return {
     nom: String(texte(i.course_nom, v1?.nom, p.course_nom) ?? ''), date: String(texte(i.date_course, v1?.date, p.course_date) ?? ''),
     distance_km: texte(i.distance_km, v1?.distance_km), dplus_m: texte(i.dplus_m, v1?.dplus_m), dmoins_m: texte(i.dmoins_m, v1?.dmoins_m),
     temps_cible: texte(i.temps_cible, v1?.temps_cible) as string | null,
+    ...(gpx ? { gpx } : {}),
   };
 }
 
