@@ -86,7 +86,19 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
   const keCourse = Q.kmEffort(saisie.distance, saisie.dplus);
   const chronos = keCourse ? Q.quatreChronos(keCourse) : null;
   const chronoRef = Q.chronoDepuisReference({ km: saisie.distance, dplus: saisie.dplus, refKm: ref.km, refDplus: ref.dplus, refHeures: ref.h, refMinutes: ref.min } as never);
-  const prendre = (t: number) => { const c = Q.champsDuChrono(t); setSaisie((x) => ({ ...x, temps: `${c.heures}h${c.minutes.padStart(2, '0')}` })); };
+  const ecrire = (t: number) => { const c = Q.champsDuChrono(t); return `${c.heures}h${c.minutes.padStart(2, '0')}`; };
+  const prendre = (t: number) => setSaisie((x) => ({ ...x, temps: ecrire(t) }));
+  // Le repli du questionnaire du plan (components/plan/QuestionnairePlan.tsx, « Repli ») : même encadré, même chevron.
+  const repli = (titre: string, contenu: React.ReactNode) => (
+    <details className="group rounded-bloc border border-bord-champ bg-blanc">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-bloc px-4 py-2 text-t-detail font-semibold text-indigo [&::-webkit-details-marker]:hidden">
+        {titre}
+        <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0 text-gris transition-transform group-open:rotate-180"><path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </summary>
+      <div className="flex flex-col gap-3 border-t border-bord px-4 py-3">{contenu}</div>
+    </details>
+  );
+  const aideCls = 'text-t-detail text-gris leading-relaxed';
   const champTemps = (
     <>
       <label className={s.champ}>
@@ -95,38 +107,47 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
         <input required value={saisie.temps} onChange={champ('temps')} placeholder="2h15" autoComplete="off" inputMode="text" />
       </label>
       <p className={s.aide}>Écris-le comme 5h30, 5:30 ou 90 min.</p>
-      <p className={s.aide}>Tu ne sais pas ? Trois façons de l’estimer.</p>
-      <details>
-        <summary className={clsx(s.lienT, 'cursor-pointer')}>Une course récente proche</summary>
-        <p className={s.aide}>Au plus le double de ta course en km-effort (km + D+ / 100).</p>
-        <div className={s.deux}>
-          <label className={s.champ}>km<input inputMode="decimal" value={ref.km} onChange={champRef('km')} /></label>
-          <label className={s.champ}>m D+<input inputMode="numeric" value={ref.dplus} onChange={champRef('dplus')} /></label>
-          <label className={s.champ}>h<input inputMode="numeric" value={ref.h} onChange={champRef('h')} /></label>
-          <label className={s.champ}>min<input inputMode="numeric" value={ref.min} onChange={champRef('min')} /></label>
-        </div>
-        {chronoRef !== null && (
-          <p className={s.aide} role="status">
-            Sur ta course : <b>{Q.hm(chronoRef)}</b>{' '}
-            <button type="button" className={clsx(s.lienT, 'cursor-pointer')} onClick={() => prendre(chronoRef)}>Reprendre ce temps</button>
+      <div className="flex flex-col gap-2">
+        <p className={aideCls}>Tu ne sais pas ? Trois façons de l’estimer.</p>
+        {repli('Une course récente proche', (
+          <>
+            <p className={aideCls}>Au plus le double de ta course en km-effort (km + D+ / 100).</p>
+            <div className={s.deux}>
+              <label className={s.champ}>km<input inputMode="decimal" value={ref.km} onChange={champRef('km')} /></label>
+              <label className={s.champ}>m D+<input inputMode="numeric" value={ref.dplus} onChange={champRef('dplus')} /></label>
+              <label className={s.champ}>h<input inputMode="numeric" value={ref.h} onChange={champRef('h')} /></label>
+              <label className={s.champ}>min<input inputMode="numeric" value={ref.min} onChange={champRef('min')} /></label>
+            </div>
+            {chronoRef !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p role="status" className="text-t-texte text-encre">Sur ta course : <b className="text-indigo">{Q.hm(chronoRef)}</b></p>
+                <button type="button" className="min-h-11 cursor-pointer rounded-bouton border border-bord-champ bg-blanc px-4 py-2 text-t-detail font-semibold text-indigo transition-colors" onClick={() => prendre(chronoRef)}>Reprendre ce temps</button>
+              </div>
+            )}
+          </>
+        ))}
+        {repli('Choisir ton allure', chronos ? (
+          <div className="flex flex-col gap-2">
+            {chronos.map((t, i) => {
+              const choisi = saisie.temps === ecrire(t);
+              return (
+                <button key={Q.NIVEAUX_CHRONO[i]} type="button" aria-pressed={choisi} onClick={() => prendre(t)}
+                  className={clsx('flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-bloc border px-4 py-3 text-left text-t-texte text-encre transition-colors',
+                    choisi ? 'border-vert bg-sauge-clair ring-1 ring-vert' : 'border-bord-champ bg-blanc')}>
+                  <span>{Q.NIVEAUX_CHRONO[i]}</span>
+                  <b className="shrink-0 text-indigo">{Q.hm(t)}</b>
+                </button>
+              );
+            })}
+          </div>
+        ) : <p className={aideCls}>Indique d’abord les km et le D+ de ta course.</p>)}
+        {repli('Regarder du côté de l’ITRA', (
+          <p className={aideCls}>
+            Compare ta cote ITRA à celles des coureurs des éditions précédentes, et regarde leurs temps.{' '}
+            <a href="https://itra.run" target="_blank" rel="noopener" className="font-bold text-vert underline underline-offset-2">itra.run</a>
           </p>
-        )}
-      </details>
-      <details>
-        <summary className={clsx(s.lienT, 'cursor-pointer')}>Choisir ton allure</summary>
-        {chronos ? chronos.map((t, i) => (
-          <p key={Q.NIVEAUX_CHRONO[i]} className={s.aide}>
-            <button type="button" className={clsx(s.lienT, 'cursor-pointer')} onClick={() => prendre(t)}>{Q.NIVEAUX_CHRONO[i]} · {Q.hm(t)}</button>
-          </p>
-        )) : <p className={s.aide}>Indique d’abord les km et le D+ de ta course.</p>}
-      </details>
-      <details>
-        <summary className={clsx(s.lienT, 'cursor-pointer')}>Regarder du côté de l’ITRA</summary>
-        <p className={s.aide}>
-          Compare ta cote ITRA à celles des coureurs des éditions précédentes, et regarde leurs temps.{' '}
-          <a href="https://itra.run" target="_blank" rel="noopener" className={s.lienT}>itra.run</a>
-        </p>
-      </details>
+        ))}
+      </div>
     </>
   );
   // À la souris : le fichier peut aussi être déposé sur le bouton (sans cela, le navigateur l'ouvre et la saisie est perdue).
