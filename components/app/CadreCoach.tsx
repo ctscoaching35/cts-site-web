@@ -32,8 +32,8 @@ export default async function CadreCoach({ actif: demande, urgents = 0, titre, s
 }) {
   const v9 = await moteurEstV9().catch(() => false);
   const liens = liensDuMenu(v9);
-  // Coaching en pause (07/12/2026) : « Mes athlètes » et « Demandes » seulement.
-  const montres = coachesEnPause() ? liens.filter(([cle]) => cle === 'athletes') : liens;
+  // Coaching en pause (07/12/2026) : « Mes athlètes » et « Demandes », plus « Chiffres » (21/12/2026) : les acheteurs de plans et « Arrêter cette préparation » y sont.
+  const montres = coachesEnPause() ? liens.filter(([cle]) => cle === 'athletes' || cle === 'chiffres') : liens;
   const actif = rubriqueActive(demande, v9);
   const pastille = rubriqueDeLaPastille(v9);
   return (
