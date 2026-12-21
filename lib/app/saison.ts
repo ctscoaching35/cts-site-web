@@ -17,6 +17,18 @@ export const ETATS = [
 export const ETATS_CHOISIS = ETATS.filter(([cle]) => cle !== 'tirage');
 export type Etat = (typeof ETATS)[number][0];
 export const estEtat = (v: unknown): v is Etat => ETATS.some(([cle]) => cle === v);
+
+// « À venir » devient « ouvertes » tout seul au jour et à l'heure d'ouverture saisis (coach, 21/12/2026) ; les autres états
+// (liste d'attente, dossard, pas pris) restent à l'athlète. Sans date d'ouverture, « à venir » reste. Calculé à la lecture,
+// l'état gardé en base ne bouge pas (les alertes d'ouverture lisent la base). `maintenant` : l'instant, en millisecondes.
+export function etatAffiche(etat: Etat | null, ouverture: string | null, maintenant = Date.now()): Etat | null {
+  if (etat !== 'avenir' || !ouverture) return etat;
+  const ouvre = ouverture.length >= 16 ? ouverture.slice(0, 16) : `${ouverture.slice(0, 10)}T00:00`;
+  // L'heure de Paris « AAAA-MM-JJTHH:mm » (la même que la base garde : `timestamp without time zone`).
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(maintenant)).map((x) => [x.type, x.value]));
+  return ouvre <= `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}` ? 'ouvertes' : etat;
+}
 export const libelleEtat = (e: Etat) => ETATS.find(([cle]) => cle === e)![1];
 export const couleurEtat = (e: Etat) => ETATS.find(([cle]) => cle === e)![2];
 
@@ -289,7 +301,8 @@ export function fusionner<D extends DossierLu>(lignes: LigneSaison[], dossiers: 
     return {
       cle: `s:${l.id}`, source: 'saisie' as const, nom: l.nom, date: l.course_date,
       km: l.distance_km == null ? null : Number(l.distance_km), dplus: l.dplus_m, principale: Boolean(l.principale),
-      etat: estEtat(l.inscription) ? l.inscription : null, ouverture: l.ouverture_le ? l.ouverture_le.slice(0, 16) : null,
+      etat: etatAffiche(estEtat(l.inscription) ? l.inscription : null, l.ouverture_le ? l.ouverture_le.slice(0, 16) : null),
+      ouverture: l.ouverture_le ? l.ouverture_le.slice(0, 16) : null,
       lien: lien || null, tempsS: l.temps_s, rang: l.rang, partants: l.partants,
       ...(dossier ? pages(dossier) : { fiche: null, nutrition: null }), profil: null,
       ...(resumeDe(dossier) ? { resume: resumeDe(dossier) } : {}),
