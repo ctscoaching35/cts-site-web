@@ -56,7 +56,9 @@ test('estPlanDeCoaching : le schéma OU le drapeau du moteur ; jamais un plan ac
 });
 
 test('ecrireLesPlansVendus n’écrit ni ne revérifie un plan de coaching (aucun appel au moteur)', async () => {
-  const m = M.nouveauMonde({ plans: [coaching(), coachingMalRange()] });
+  const pasEcrit = coachingMalRange();
+  pasEcrit.donnees.vendu.plan = null;
+  const m = M.nouveauMonde({ plans: [coaching(), pasEcrit] });
   const appels = [];
   const fetchAvant = globalThis.fetch;
   globalThis.fetch = async (...a) => { appels.push(a[0]); throw new Error('réseau interdit'); };
@@ -65,7 +67,7 @@ test('ecrireLesPlansVendus n’écrit ni ne revérifie un plan de coaching (aucu
   } finally { globalThis.fetch = fetchAvant; }
   assert.deepEqual(appels, []);
   assert.equal(m.alertes.length, 0);
-  assert.deepEqual(m.tables.plans.map((p) => p.donnees.vendu?.plan ?? null), [null, PLAN]);
+  assert.deepEqual(m.tables.plans.map((p) => p.donnees.vendu?.plan ?? null), [null, null]);
 });
 
 test('envoyerLesPlansVendus ne touche à aucune ligne de coaching, même au statut « actif » ; le plan acheté, lui, est vu', async () => {
