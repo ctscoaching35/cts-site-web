@@ -174,8 +174,22 @@ test('la semaine en cours, et le plan acheté montré', () => {
   assert.equal(D.semaineEnCours('2027-03-08', 12, '2027-07-01'), 12);
   const plans = [{ id: 'b', course_date: '2027-05-30' }, { id: 'a', course_date: '2026-05-01' }];
   assert.equal(C.choisirPlanAchete(plans, undefined, false, '2027-01-01').id, 'b');
-  assert.equal(C.choisirPlanAchete(plans, 'a', true, '2027-01-01').id, 'a');
   assert.equal(C.choisirPlanAchete(plans, undefined, true, '2027-01-01'), null);
+});
+
+test('le cookie ne garde pas un plan passé quand un plan à venir existe', () => {
+  const plans = [{ id: 'b', course_date: '2027-05-30' }, { id: 'a', course_date: '2026-05-01' }];
+  assert.equal(C.choisirPlanAchete(plans, 'a', false, '2027-01-01').id, 'b');
+  assert.equal(C.choisirPlanAchete(plans, 'b', false, '2027-01-01').id, 'b');
+  // Plus aucun plan à venir : le passé reste montré.
+  assert.equal(C.choisirPlanAchete(plans, 'a', false, '2027-09-01').id, 'a');
+});
+
+test('« tu es ici » ne se pose plus sur la dernière semaine après la course', () => {
+  assert.equal(D.semaineAMontrer('2027-03-08', 12, '2027-05-30', '2027-05-30'), 12);
+  assert.equal(D.semaineAMontrer('2027-03-08', 12, '2027-05-31', '2027-05-30'), null);
+  assert.equal(D.semaineAMontrer('2027-03-08', 12, '2027-03-07', '2027-05-30'), null);
+  assert.equal(D.semaineAMontrer('2027-03-08', 12, '2027-03-15', '2027-05-30'), 2);
 });
 
 test('la confirmation de commande : la commande, la date d’écriture, les CGV ; rien d’un plan qui s’adapte', () => {
