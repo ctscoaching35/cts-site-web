@@ -136,7 +136,6 @@ export async function genererLePlanDeCoaching({ coachId, planId, saisie, aujourd
   const p = l.plan;
   const etat = await etatDuPlanDeCoaching(l);
   if (etat.etat === 'envoye') return { ok: false, message: 'Ce plan est déjà parti dans Nolio : il ne se regénère plus. Retouche-le à la main, dans Nolio.' };
-  if (etat.etat === 'aucun' && p.demarre_le) return { ok: false, message: 'Cet objectif est déjà lancé dans Nolio avec l’ancienne écriture, semaine par semaine : il n’est pas converti en plan de coaching.' };
   const course = courseDeLObjectif(p);
   const { questionnaire, manquants } = questionnaireDeCoaching({ profil: l.profil, course, saisie });
   if (manquants.length) {

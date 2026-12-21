@@ -13,7 +13,8 @@ export type EtatDuBouton = 'aucun' | 'brouillon' | 'envoye' | 'ancien';
 /** `coaching` : le plan de coaching existe dans plans_coaching (planCoachingStockage.ts) ; `envoi`, son état d'envoi. La ligne `plans` n'en porte rien. */
 export function etatDuBouton(l: { coaching?: unknown; envoi?: unknown; demarre_le?: unknown }): EtatDuBouton {
   if (l.coaching === true) return l.envoi ? 'envoye' : 'brouillon';
-  return l.demarre_le ? 'ancien' : 'aucun';
+  // Un objectif déjà lancé semaine par semaine garde sa génération (22/12/2026, coach) : le plan part du jour de départ choisi.
+  return 'aucun';
 }
 
 export const lienDuPlan = (planId: string) => `/app/coach/plan/${planId}/generer`;
