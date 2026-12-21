@@ -42,32 +42,34 @@ export function EffortDuJourJ({ effort: e, nom = nomDeZone, profilHref = null, t
   // Les chiffres de la course pour la côte et la descente (lib/app/effortTerrain.ts).
   terrain?: TerrainDuJourJ | null;
 }) {
-  const chiffre = (liste: NonNullable<typeof e.chiffres>['plat'] | undefined, avecAllure: boolean) => (liste ?? []).map((x) => {
-    const morceaux = [texteFc(x.fc), avecAllure ? texteAllure(x.allure) : null].filter(Boolean);
-    return morceaux.length ? `${nom(x.zone)} : ${morceaux.join(' · ')}` : null;
-  }).filter((x): x is string => Boolean(x));
+  // Une seule zone sur la ligne : son nom est déjà au-dessus (« Tempo »), la ligne ne dit que la FC et l'allure. Plusieurs zones : chacune se nomme.
+  const chiffre = (liste: NonNullable<typeof e.chiffres>['plat'] | undefined, avecAllure: boolean) => {
+    const lignes = (liste ?? []).map((x) => {
+      const morceaux = [texteFc(x.fc), avecAllure ? texteAllure(x.allure) : null].filter(Boolean);
+      return morceaux.length ? { zone: nom(x.zone), texte: morceaux.join(' · ') } : null;
+    }).filter((x): x is { zone: string; texte: string } => Boolean(x));
+    return lignes.map((l) => (lignes.length > 1 ? `${l.zone} : ${l.texte}` : l.texte));
+  };
   const chiffresPlat = chiffre(e.chiffres?.plat, true);
   const chiffresCote = chiffre(e.chiffres?.cote, false);
   return (
     <>
       <p className="font-semibold text-indigo">Pour {e.duree} d’effort :</p>
-      <dl className="space-y-3">
+      <dl className="space-y-4">
         <div>
           <dt className="text-t-note font-bold text-gris">Sur le plat</dt>
           <dd className="font-bold text-indigo">{e.plat.libelle}</dd>
           {chiffresPlat.map((x) => <dd key={x} className="text-t-detail">{x}</dd>)}
         </div>
         <div>
-          <dt className="text-t-note font-bold text-gris">Dans les côtes</dt>
+          <dt className="text-t-note font-bold text-gris">Dans les côtes{terrain?.cote ? ` · ${terrain.cote}` : ''}</dt>
           <dd className="font-bold text-indigo">{e.cote.libelle}</dd>
           {chiffresCote.map((x) => <dd key={x} className="text-t-detail">{x}</dd>)}
-          {terrain?.cote && <dd className="text-t-detail">{terrain.cote}</dd>}
-          {terrain?.marche && <dd className="text-t-detail">{terrain.marche}</dd>}
+          {terrain?.marche && <dd className="text-t-note text-gris">{terrain.marche}</dd>}
         </div>
         <div>
-          <dt className="text-t-note font-bold text-gris">En descente</dt>
-          {terrain?.descente && <dd className="font-bold text-indigo">{terrain.descente}</dd>}
-          <dd>{TEXTE_DESCENTE}</dd>
+          <dt className="text-t-note font-bold text-gris">En descente{terrain?.descente ? ` · ${terrain.descente}` : ''}</dt>
+          <dd className="text-t-detail">{TEXTE_DESCENTE}</dd>
         </div>
       </dl>
       {e.note && <p className="text-t-detail font-semibold text-indigo">{e.note}</p>}
