@@ -247,6 +247,8 @@ export function blocage(etape: number, e: Etat, aujourdhui: string): string | nu
   if (etape === 4) {
     const t = dureeH(e.heures, e.minutes);
     const d = e.mois ? debutFormule(e.date, e.mois, aujourdhui) : null;
+    // Aucune formule ne tient avant la course : pas de réponse manquante, la course est trop proche.
+    if (t && e.date && formulesDe(t).length && formulesDe(t).every((m) => debutFormule(e.date, m, aujourdhui)?.entamee)) return PLAN_TROP_PROCHE;
     if (!e.mois || !t || !formulesDe(t).includes(e.mois) || !d || d.entamee) return manquante('ta formule');
   }
   if (etape === 5) {
