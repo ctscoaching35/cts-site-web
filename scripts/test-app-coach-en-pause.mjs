@@ -22,7 +22,7 @@ test('la liste : le nom et l’objectif seulement ; ni mot d’attente, ni « à
 });
 
 test('le menu, en pause : « Mes athlètes » (et « Demandes », posé à part)', () => {
-  assert.match(lire('components/app/CadreCoach.tsx'), /coachesEnPause\(\) \? liens\.filter\(\(\[cle\]\) => cle === 'athletes'\) : liens/);
+  assert.match(lire('components/app/CadreCoach.tsx'), /coachesEnPause\(\) \? liens\.filter\(\(\[cle\]\) => cle === 'athletes' \|\| cle === 'chiffres'\) : liens/);
 });
 
 test('« À voir » : la santé, les signaux, sa demande et ce qui empêche de le lire ; rien de ce que le moteur attend', async () => {
