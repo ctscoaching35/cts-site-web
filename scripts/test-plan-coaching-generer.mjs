@@ -182,3 +182,32 @@ test('un refus du moteur (SL sous la minimale) : rendu en clair, la ligne ne bou
   } finally { mt.rendre(); }
   assert.equal(JSON.stringify(m.tables.plans), avant);
 });
+
+test('la trace de l’objectif part au moteur sans rien demander au coach ; sans trace, ou sans dénivelé lisible, le questionnaire n’en porte pas', async () => {
+  const TRACE = { montees: [{ dplus_m: 420 }, { dplus_m: 310 }], dplus_par_pente: { vallonne: 200, cote_moderee: 330, cote_raide: 200 } };
+  const base = objectif();
+  assert.equal('gpx' in C.courseDeLObjectif(base), false);
+  assert.deepEqual(C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: TRACE } } }).gpx, TRACE);
+  // Après une génération, `parametres` est retiré : la trace se relit dans les paramètres d'avant, gardés avec le plan.
+  assert.deepEqual(C.courseDeLObjectif({ ...base, schema: D.SCHEMA_COACHING, parametres: null, donnees: { coaching: true, parametres_avant: { champs: { gpx: TRACE } } } }).gpx, TRACE);
+  // Une trace illisible ou sans dénivelé ne part pas : le moteur la refuserait, alors qu'elle est facultative.
+  assert.equal('gpx' in C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: { montees: 'x' } } } }), false);
+  assert.equal('gpx' in C.courseDeLObjectif({ ...base, parametres: { champs: { gpx: { montees: [], dplus_par_pente: { vallonne: 0, cote_moderee: 0, cote_raide: 0 } } } } }), false);
+  // De bout en bout : le questionnaire envoyé au moteur porte la trace, pour la SL minimale comme pour le plan.
+  monde([objectif({ parametres: { fond: false, champs: { gpx: TRACE } } })]);
+  const m = moteur(OK);
+  try {
+    const f = await C.preparerLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
+    assert.deepEqual(f.questionnaire.gpx, TRACE);
+    const r = await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
+    assert.equal(r.ok, true);
+    assert.ok(m.appels.length >= 2);
+    for (const a of m.appels) assert.deepEqual(a.corps.questionnaire.gpx, TRACE, a.route);
+  } finally { m.rendre(); }
+  monde();
+  const sans = moteur(OK);
+  try {
+    await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: SAISIE, aujourdhui: AUJOURDHUI });
+    assert.equal('gpx' in sans.appels[0].corps.questionnaire, false);
+  } finally { sans.rendre(); }
+});
