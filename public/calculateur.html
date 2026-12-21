@@ -317,15 +317,16 @@ tr.clair td.nomzone { color: var(--navy); }
     // allures restent calées sur la VC.
     var p1 = r && v1 ? v1 / 3.6 / r.vc : null;
     var parole = p1 !== null && p1 >= 0.7 && p1 < 0.95;
-    var s1 = parole ? p1 : 0.82;
+    // Décision 735 (21/12/2026) : les allures viennent de la seule VC, en % fixes ; le test de la parole ne donne que la FC.
+    var s1 = 0.82;
     var pct = function (x) { return Math.round(x * 100) + N + '%'; };
     var recoupe = '';
     if (r) {
       var fourchette = ' la fourchette habituelle, de 75 à 90' + N + '%';
       if (p1 === null) recoupe = 'Ton seuil' + N + '1 est estimé à partir de ta vitesse critique' + N + ': vers 82' + N + '%, le plus souvent entre ' + kmh(r.vc * 0.75) + ' et ' + kmh(r.vc * 0.9) + N + 'km/h. Note l\u2019allure du palier de ton test de la parole pour recouper les deux.';
-      else if (p1 >= 0.75 && p1 <= 0.9) recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, dans' + fourchette + N + ': tes deux tests concordent. Tes allures d\u2019endurance et de seuil' + N + '1 sont calées sur ton test de la parole.';
-      else if (parole) recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, un peu en dehors de' + fourchette + '. C\u2019est possible, le seuil' + N + '1 varie d\u2019une personne à l\u2019autre' + N + ': tes allures sont calées sur ton test de la parole, et ton RPE tranche.';
-      else recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, loin de' + fourchette + N + ': l\u2019écart est inhabituel. Vérifie tes deux tests' + N + ': le test de la parole au calme, avec une ceinture cardio et des paliers de 3' + N + 'minutes, les efforts de vitesse critique vraiment à fond, sur le plat. En attendant, tes allures sont calées sur ta vitesse critique.';
+      else if (p1 >= 0.75 && p1 <= 0.9) recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, dans' + fourchette + N + ': tes deux tests concordent. Tes allures viennent de ta vitesse critique, ta FC d\u2019endurance de ton test de la parole.';
+      else if (parole) recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, un peu en dehors de' + fourchette + '. C\u2019est possible, le seuil' + N + '1 varie d\u2019une personne à l\u2019autre' + N + ': tes allures restent celles de ta vitesse critique, ta FC celle de ton test de la parole, et ton RPE tranche.';
+      else recoupe = 'Ton test de la parole tombe à ' + pct(p1) + ' de ta vitesse critique, loin de' + fourchette + N + ': l\u2019écart est inhabituel. Vérifie tes deux tests' + N + ': le test de la parole au calme, avec une ceinture cardio et des paliers de 3' + N + 'minutes, les efforts de vitesse critique vraiment à fond, sur le plat. Tes allures, elles, viennent toujours de ta vitesse critique.';
       recoupe += ' Ni le test de la parole ni la vitesse critique ne donnent ton seuil' + N + '1 au km/h près' + N + ': on les recoupe, et ton RPE a le dernier mot.';
     }
     $('recoupe').textContent = recoupe;
@@ -369,28 +370,24 @@ tr.clair td.nomzone { color: var(--navy); }
     // Le tableau des zones
     var vc = r ? r.vc : null;
     var fc = [
-      null,
-      fc1 ? ['Sous ' + (fc1 - 5), 'ton plafond d’endurance'] : null,
+      fc1 ? ['Sous ' + (fc1 - 15)] : null,
+      fc1 ? ['De' + N + (fc1 - 15) + ' à' + N + (fc1 - 5), 'ton plafond d’endurance'] : null,
       fc1 ? ['De' + N + (fc1 - 5) + ' à' + N + (fc1 + 5)] : null,
       fc1 && fc2 ? ['De' + N + (fc1 + 5) + ' à' + N + (fc2 - 5)] : null,
       fc2 ? ['De' + N + (fc2 - 5) + ' à' + N + fc2] : null,
       fc2 ? ['Au-dessus de ' + fc2, 'en fin de fraction'] : null,
       null
     ];
-    // Récupération, endurance et seuil 1 gardent leur forme (70, 80, 85 % pour un seuil 1 à 82 %) mais
-    // se centrent sur le seuil 1 retenu ; le tempo commence où finit le seuil 1 ; seuil 2 et VO2max ne
-    // bougent pas. Le décalage est borné à +7 points pour que le seuil 1 ne dépasse pas 92 %.
-    var dec = Math.max(-12, Math.min(7, s1 * 100 - 82));
-    var bo = [70 + dec, 80 + dec, 85 + dec];
-    var ent = function (x) { return Math.round(x); };
+    // Les allures se suivent, en % fixes de la VC (décision 735 du coach, 21/12/2026) : récupération sous 70, endurance 70-80,
+    // seuil 1 80-86, tempo 86-92, seuil 2 92-100, VO2max 100-112, sprint au-dessus de 112. Plus aucun décalage.
     var al = vc ? [
-      ['Plus lent que ' + allure(vc * bo[0] / 100) + '/km', 'moins de ' + ent(bo[0]) + N + '% de ta VC'],
-      [plage(vc, bo[0], bo[1]), plageKmh(vc, bo[0], bo[1]) + ', ' + ent(bo[0]) + ' à ' + ent(bo[1]) + N + '%'],
-      [plage(vc, bo[1], bo[2]), plageKmh(vc, bo[1], bo[2]) + ', ' + ent(bo[1]) + ' à ' + ent(bo[2]) + N + '%'],
-      bo[2] < 91.5 ? [plage(vc, bo[2], 92), plageKmh(vc, bo[2], 92) + ', ' + ent(bo[2]) + ' à 92' + N + '%'] : null,
+      ['Plus lent que ' + allure(vc * 0.70) + '/km', 'moins de 70' + N + '% de ta VC'],
+      [plage(vc, 70, 80), plageKmh(vc, 70, 80) + ', 70 à 80' + N + '%'],
+      [plage(vc, 80, 86), plageKmh(vc, 80, 86) + ', 80 à 86' + N + '%'],
+      [plage(vc, 86, 92), plageKmh(vc, 86, 92) + ', 86 à 92' + N + '%'],
       [plage(vc, 92, 100), plageKmh(vc, 92, 100) + ', 92 à 100' + N + '%'],
-      [plage(vc, 105, 112), plageKmh(vc, 105, 112) + ', 105 à 112' + N + '%'],
-      null
+      [plage(vc, 100, 112), plageKmh(vc, 100, 112) + ', 100 à 112' + N + '%'],
+      ['Plus vite que ' + allure(vc * 1.12) + '/km', 'plus de 112' + N + '% de ta VC']
     ] : [null, null, null, null, null, null, null];
     var corps = $('zones');
     corps.textContent = '';
@@ -402,7 +399,7 @@ tr.clair td.nomzone { color: var(--navy); }
       var b = document.createElement('strong'); b.textContent = z.nom;
       var s = document.createElement('span'); s.textContent = z.rpe;
       td.appendChild(b); td.appendChild(s); tr.appendChild(td);
-      [[fc[i], i === 0 || i === 6 ? 'RPE seul' : null], [al[i], i === 6 ? 'RPE seul' : null]].forEach(function (c) {
+      [[fc[i], i === 6 ? 'RPE seul' : null], [al[i], null]].forEach(function (c) {
         var cell = document.createElement('td');
         cell.className = 'chiffre';
         if (c[0]) {
