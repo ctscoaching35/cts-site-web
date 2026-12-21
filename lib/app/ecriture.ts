@@ -39,6 +39,7 @@ import { fcSeuil2DuTest, lireParole, vcDuTest, type Flux, type Tour } from './te
 import { allure, coefficientRiegel, kmh, PROFIL_VIDE } from './zones';
 import { reperesDeBase } from './reperes';
 import { aDesReperes } from './reperesLus';
+import { estPlanDeCoaching, SCHEMA_COACHING, sansPlansDeCoaching } from './planCoachingDonnees';
 import { SCHEMA_VENDU } from './planVenduDonnees';
 import { ecrireZonesNolio } from './zonesNolio';
 import { allureViseeKmh, ecrireAllureVisee } from './metriquesNolio';
@@ -961,12 +962,18 @@ export async function nomsDesPlans(ids: string[]): Promise<Map<string, string>> 
 export async function retirerLaTrameAuDela(): Promise<Compte[]> {
   const service = clientService();
   const { data: trames } = await service.from('nolio_envois').select('plan_id, seances').eq('semaine', TRAME);
+  const { data: lignes } = (trames ?? []).length
+    ? await service.from('plans').select('id, schema, donnees').in('id', (trames ?? []).map((t) => String(t.plan_id)))
+    : { data: [] as { id: string; schema: number; donnees: unknown }[] };
+  const figes = new Set((lignes ?? []).filter((l) => estPlanDeCoaching(l)).map((l) => String(l.id)));
   const aujourdhui = aujourdhuiParis();
   const limite = ajouterJours(aujourdhui, 13 - ((new Date(`${aujourdhui}T12:00:00Z`).getUTCDay() + 6) % 7));
   const comptes: Compte[] = [];
   for (const t of trames ?? []) {
     const poses = (t.seances ?? []) as SeanceEnvoyee[];
     if (!poses.some((x) => dateDe(x).slice(0, 10) > limite)) continue;
+    // Un plan de coaching n'a jamais de trame à retirer, et rien d'automatique ne le touche (740).
+    if (figes.has(String(t.plan_id))) continue;
     const o = await objectifEcrit(String(t.plan_id));
     if (!o?.nolioAthlete || o.plan.course.date < aujourdhui) continue;
     try {
@@ -1613,12 +1620,13 @@ export async function plansActifs(): Promise<string[]> {
   const service = clientService();
   // Seulement les objectifs démarrés dans Nolio : un objectif que le coach n'a pas encore lancé, ou programmé après un
   // autre (OM4), ne s'écrit pas.
-  const { data } = await service.from('plans').select('id, nolio_statut, course_date').not('parametres', 'is', null)
-    .not('demarre_le', 'is', null).gte('course_date', aujourdhuiParis());
+  // Jamais un plan de coaching (740) : écrit une fois, plus rien d'automatique (planCoachingDonnees.ts).
+  const { data } = await service.from('plans').select('id, schema, donnees, nolio_statut, course_date').not('parametres', 'is', null)
+    .neq('schema', SCHEMA_COACHING).not('demarre_le', 'is', null).gte('course_date', aujourdhuiParis());
   const { data: coaches } = await service.from('coaching').select('plan_id');
   const coachesIds = new Set((coaches ?? []).map((c) => c.plan_id as string));
   const aLaMain = await plansALaMain();
-  return (data ?? []).filter((p) => (p.nolio_statut === 'actif' || coachesIds.has(p.id as string)) && !aLaMain.has(p.id as string))
+  return sansPlansDeCoaching(data).filter((p) => (p.nolio_statut === 'actif' || coachesIds.has(p.id as string)) && !aLaMain.has(p.id as string))
     .map((p) => p.id as string);
 }
 
@@ -1628,10 +1636,11 @@ export async function plansActifs(): Promise<string[]> {
 export async function plansEnRecuperation(): Promise<string[]> {
   const service = clientService();
   const aujourdhui = aujourdhuiParis();
-  const { data: tous } = await service.from('plans').select('id, parametres, nolio_statut').not('parametres', 'is', null).not('demarre_le', 'is', null)
+  const { data: tous } = await service.from('plans').select('id, schema, donnees, parametres, nolio_statut').not('parametres', 'is', null)
+    .neq('schema', SCHEMA_COACHING).not('demarre_le', 'is', null)
     .lt('course_date', aujourdhui).gte('course_date', ajouterJours(aujourdhui, -42));
   // Une saison de fond n'a pas de course : rien à récupérer (décisions coach du 24/10/2026).
-  const data = (tous ?? []).filter((p) => !(p.parametres as { fond?: unknown } | null)?.fond);
+  const data = sansPlansDeCoaching(tous).filter((p) => !(p.parametres as { fond?: unknown } | null)?.fond);
   if (!data.length) return [];
   const { data: coaches } = await service.from('coaching').select('plan_id');
   const coachesIds = new Set((coaches ?? []).map((c) => c.plan_id as string));

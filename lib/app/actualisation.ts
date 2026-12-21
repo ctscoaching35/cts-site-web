@@ -2,6 +2,7 @@ import { API_URL } from '@/lib/plan';
 import { realignerTrame } from './coaching';
 import { objectifEcrit, plansALaMain, TRAME } from './ecriture';
 import { aujourdhuiIso, SCHEMA_PLAN, type Plan } from './plan';
+import { SCHEMA_COACHING, sansPlansDeCoaching } from './planCoachingDonnees';
 import { clientService } from './supabase';
 import { enTetesMoteur } from './cleMoteur';
 
@@ -23,8 +24,8 @@ export async function actualiserPlans(): Promise<Actualisation[]> {
   const version = typeof conf?.version_moteur === 'string' ? conf.version_moteur : null;
   if (!version) throw new Error('la version du moteur est introuvable');
   const service = clientService();
-  const { data: plans, error } = await service.from('plans').select('id, donnees, parametres')
-    .not('parametres', 'is', null).gte('course_date', aujourdhuiIso())
+  const { data: plans, error } = await service.from('plans').select('id, schema, donnees, parametres')
+    .not('parametres', 'is', null).neq('schema', SCHEMA_COACHING).gte('course_date', aujourdhuiIso())
     // La version entre guillemets : « 8.331 » porte un point.
     .or(`version_moteur.is.null,version_moteur.neq."${version}"`);
   if (error) throw new Error(`plans : ${error.message}`);
@@ -32,7 +33,8 @@ export async function actualiserPlans(): Promise<Actualisation[]> {
   const comptes: Actualisation[] = [];
   // Un athlète programmé à la main (décision coach du 20/10/2026) : son contenu se refait, son Nolio ne bouge pas.
   const aLaMain = await plansALaMain();
-  for (const p of plans ?? []) {
+  // Un plan de coaching n'est jamais refait (740) : sans paramètres il n'arrive pas ici, et s'il y arrivait il est écarté.
+  for (const p of sansPlansDeCoaching(plans)) {
     if (Date.now() - debut > BUDGET_MS) {
       comptes.push({ plan: p.id as string, quoi: 'remis à la nuit suivante' });
       continue;

@@ -8,15 +8,16 @@ import { site } from '@/lib/content';
 import { envoyerRappelPlanVendu } from './emailPlanVendu';
 import { majVendu } from './planVenduBase';
 import { rappelDuJour, SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
+import { sansPlansDeCoaching } from './planCoachingDonnees';
 import { clientService } from './supabase';
 
 export async function envoyerLesRappelsVendus(aujourdhui = jourParis()): Promise<{ plan: string; quoi: string; erreur?: string }[]> {
   const service = clientService();
-  const { data, error } = await service.from('plans').select('id, compte_id, donnees, nolio_statut, arretee_le')
+  const { data, error } = await service.from('plans').select('id, compte_id, schema, donnees, nolio_statut, arretee_le')
     .eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
   const comptes: { plan: string; quoi: string; erreur?: string }[] = [];
-  for (const p of data ?? []) {
+  for (const p of sansPlansDeCoaching(data)) {
     const donnees = p.donnees as DonneesVendu;
     const rappel = p.arretee_le ? null : rappelDuJour(donnees, aujourdhui);
     if (!rappel) continue;

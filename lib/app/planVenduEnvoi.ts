@@ -16,6 +16,7 @@ import { compteDuCoach, rangerAcheteurVendu } from './ecriture';
 import { appelNolio, listeNolio, moiNolio, refusNolio, type ReponseNolio } from './nolio';
 import { majVendu } from './planVenduBase';
 import { SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
+import { estPlanDeCoaching, sansPlansDeCoaching } from './planCoachingDonnees';
 import { signalerIncidentAchat } from './rangement';
 import { monterRenfo } from './renfoNolio';
 import { clientService } from './supabase';
@@ -203,7 +204,8 @@ export async function lirePlanVendu(planId: string): Promise<LignePlanVendu | nu
   const { data, error } = await clientService().from('plans').select('id, compte_id, course_date, nolio_statut, nolio_athlete_id, donnees, schema')
     .eq('id', planId).maybeSingle();
   if (error) throw new Error(`plans : ${error.message}`);
-  return data && data.schema === SCHEMA_VENDU ? (data as unknown as LignePlanVendu) : null;
+  // Jamais un plan de coaching (740) : sa lecture et son envoi ont leur propre chemin (planCoachingEnvoi.ts), au clic du coach.
+  return data && data.schema === SCHEMA_VENDU && !estPlanDeCoaching(data) ? (data as unknown as LignePlanVendu) : null;
 }
 export async function noterLEnvoi(p: LignePlanVendu, envoi: NonNullable<DonneesVendu['vendu']['envoi']>) {
   p.donnees = await majVendu(p.id, { envoi });
@@ -338,13 +340,13 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
 /** Le passage de la nuit : les envois pas finis, puis les repères entrés depuis (lib/app/planVenduCibles.ts). */
 export async function envoyerLesPlansVendus(budgetMs = BUDGET_ENVOI_MS, aujourdhui = jourParis()): Promise<BilanEnvoi[]> {
   const debut = Date.now();
-  const { data, error } = await clientService().from('plans').select('id, donnees, nolio_statut').eq('schema', SCHEMA_VENDU)
+  const { data, error } = await clientService().from('plans').select('id, schema, donnees, nolio_statut').eq('schema', SCHEMA_VENDU)
     .eq('nolio_statut', 'actif').gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
   const { mettreAJourLesCibles } = await import('./planVenduCibles');
   const { mettreAJourLaNutrition } = await import('./planVenduNutrition');
   const comptes: BilanEnvoi[] = [];
-  for (const p of data ?? []) {
+  for (const p of sansPlansDeCoaching(data)) {
     const reste = budgetMs - (Date.now() - debut);
     const v = (p.donnees as DonneesVendu).vendu;
     if (!v.plan) continue;

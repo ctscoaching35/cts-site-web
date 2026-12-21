@@ -11,6 +11,7 @@ import { majVendu } from './planVenduBase';
 import { ecrireAuMoteur, resumeDuPlanVendu } from './planVenduMoteur';
 import { strategieDuVendu } from './planVenduStrategie';
 import { signalerIncidentAchat } from './rangement';
+import { sansPlansDeCoaching } from './planCoachingDonnees';
 import { clientService } from './supabase';
 
 export type ComptePassage = { plan: string; quoi: string; erreur?: string };
@@ -23,10 +24,11 @@ async function prevenir(cle: string, planId: string, quoi: string) {
 
 export async function ecrireLesPlansVendus(aujourdhui = jourParis(), { soir = true } = {}): Promise<ComptePassage[]> {
   const service = clientService();
-  const { data, error } = await service.from('plans').select('id, compte_id, donnees, intake').eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
+  const { data, error } = await service.from('plans').select('id, compte_id, schema, donnees, intake').eq('schema', SCHEMA_VENDU).gte('course_date', aujourdhui);
   if (error) throw new Error(`plans achetés : ${error.message}`);
   const comptes: ComptePassage[] = [];
-  for (const p of data ?? []) {
+  // Un plan de coaching n'est jamais réécrit (740) : écarté ici même si sa ligne portait par erreur le schéma des plans achetés.
+  for (const p of sansPlansDeCoaching(data)) {
     const id = String(p.id);
     const donnees = p.donnees as DonneesVendu;
     const v = donnees.vendu;

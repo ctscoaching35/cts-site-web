@@ -14,6 +14,7 @@ import { demonstrationOuverte } from './demonstrationPorte';
 import { planSansObjectif, reperesDeBase } from './reperes';
 import { COOKIE_PLAN } from './planChoisi';
 import { aUnPlanAchete } from './planVenduCompte';
+import { SCHEMA_COACHING } from './planCoachingDonnees';
 import { SCHEMA_VENDU } from './planVenduDonnees';
 import { SCHEMA_PLAN, ajouterJours, aujourdhuiIso, type Plan } from './plan';
 import { joursRecuperation, lireTemps } from '@/lib/plan';
@@ -46,7 +47,7 @@ export async function plansDuCompte(compteId: string): Promise<PlanDuCompte[]> {
   const supabase = await clientServeur();
   const { data: lignesPlans } = await supabase.from('plans').select('id, course_nom, course_date, schema');
   // Les plans achetés (figés) ne sont pas lus par les écrans d'avant : lib/app/planVenduCompte.ts.
-  const tous = (lignesPlans ?? []).filter((p) => p.schema !== SCHEMA_VENDU).map((p) => ({ id: p.id, course_nom: p.course_nom, course_date: p.course_date }));
+  const tous = (lignesPlans ?? []).filter((p) => p.schema !== SCHEMA_VENDU && p.schema !== SCHEMA_COACHING).map((p) => ({ id: p.id, course_nom: p.course_nom, course_date: p.course_date }));
   const { data: coaches } = await supabase.from('coaching').select('plan_id');
   const exclus = new Set((coaches ?? []).map((c) => c.plan_id));
   const propres = tous.filter((p) => !exclus.has(p.id)).map((p) => ({ ...p, coache: false }));
