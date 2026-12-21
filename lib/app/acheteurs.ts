@@ -13,13 +13,13 @@ export type Acheteur = {
   usr: string | null;
 };
 
-// Sans les achats simulés par le coach (décision coach du 24/10/2026) : hors des Chiffres.
+// Sans les achats simulés par le coach (décision coach du 24/10/2026) ni ceux du paiement de test (« test_… », 21/12/2026) : hors des Chiffres.
 export async function acheteursDesPlans(): Promise<Acheteur[]> {
   const service = clientService();
   const { data } = await service.from('plans')
     .select('id, achat_id, course_nom, course_date, nolio_statut, demarre_le, accord_lecture_le, nolio_athlete_id, nom:donnees->athlete->>nom')
     .not('nolio_statut', 'is', null).order('course_date');
-  const { data: simules } = await service.from('achats').select('id').like('stripe_session', 'coach\\_%');
+  const { data: simules } = await service.from('achats').select('id').or('stripe_session.like.coach\\_%,stripe_session.like.test\\_%');
   const horsChiffres = new Set((simules ?? []).map((a) => String(a.id)));
   return (data ?? []).filter((p) => !horsChiffres.has(String(p.achat_id))).map((p) => ({
     id: String(p.id), nom: String(p.nom ?? '').trim() || 'Acheteur', course: String(p.course_nom ?? ''),
@@ -35,7 +35,7 @@ export async function acheteursDesPlans(): Promise<Acheteur[]> {
 export async function ventesDesPlans(): Promise<Vente[]> {
   const service = clientService();
   const { data: achats } = await service.from('achats').select('id, paye_le, montant_centimes, stripe_session')
-    .not('stripe_session', 'like', 'coach\\_%').order('paye_le');
+    .not('stripe_session', 'like', 'coach\\_%').not('stripe_session', 'like', 'test\\_%').order('paye_le');
   if (!achats?.length) return [];
   const champs = 'id, achat_id, course_nom, intake, nolio_statut, nom:donnees->athlete->>nom';
   const ids = achats.map((a) => String(a.id));

@@ -32,7 +32,7 @@ export async function chiffresParSemaine(): Promise<Semaine[]> {
   const [{ data: mesures }, { data: achats }, { data: rappels }] = await Promise.all([
     service.from('mesures').select('jour, etape, n').gte('jour', depuis),
     // Sans les achats simulés par le coach (décision coach du 24/10/2026).
-    service.from('achats').select('paye_le, montant_centimes').gte('paye_le', depuis).not('stripe_session', 'like', 'coach\\_%'),
+    service.from('achats').select('paye_le, montant_centimes').gte('paye_le', depuis).not('stripe_session', 'like', 'coach\\_%').not('stripe_session', 'like', 'test\\_%'),
     service.from('relances').select('accord_le').gte('accord_le', depuis),
   ]);
   const semaines = new Map<string, Semaine>();
