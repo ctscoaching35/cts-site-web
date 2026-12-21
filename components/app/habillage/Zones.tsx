@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import s from './habillage.module.css';
 import { NOMS_DES_ZONES, ZONES_DU_PROFIL } from '@/lib/app/zonesDuProfil';
 import { decalageSeuil1, kmh, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
-import SeancesTypes, { LegendeSeances } from '../SeancesTypes';
+import SeancesTypes from '../SeancesTypes';
 
 export type ValeurDeZone = { texte: string; connue: boolean };
 
@@ -60,7 +60,6 @@ export default function Zones({ profil, exemple = false }: { profil: Profil; exe
           );
         })}
       </ul>
-      <LegendeSeances />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Carte, CarteSombre, Surtitre } from './Ui';
-import SeancesTypes, { LegendeSeances } from './SeancesTypes';
+import SeancesTypes from './SeancesTypes';
 import type { Zones } from '@/lib/app/plan';
 import { conseilsV1, decalageSeuil1, profilCoureur, STYLE_SANS_TEST_V1, texteAllureLigne, texteFc, type PreparationV1, type Profil } from '@/lib/app/zones';
 
@@ -78,7 +78,6 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
         })}
       </ul>
       {/* Plus de phrase sous le Seuil 2 ni sous le Sprint (coach, 14/12/2026) : chaque séance dit quel repère suivre. */}
-      {avecSeances && <LegendeSeances />}
       {aucunRepere && (
         // Q6-e : Validé par le coach le 05/11/2026 (1A ; le texte vient de la synthèse).
         <p className="pt-2.5 pb-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">

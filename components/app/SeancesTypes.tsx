@@ -8,7 +8,7 @@
  */
 import clsx from 'clsx';
 import s from './SeancesTypes.module.css';
-import { LEGENDE_RECUP, seancesDeLaZone, type Barre } from '@/lib/app/seancesParZone';
+import { seancesDeLaZone, type Barre } from '@/lib/app/seancesParZone';
 
 // Le dessin d'une séance. Purement visuel : la notation à côté dit la même chose en clair.
 function Dessin({ barres, hauteur, couleur }: { barres: Barre[]; hauteur: number; couleur: string }) {
@@ -37,9 +37,4 @@ export default function SeancesTypes({ zone, couleur }: { zone: number; couleur:
       <p className={s.astuce}>{z.astuce}</p>
     </div>
   );
-}
-
-// Sous la liste des zones : ce que veut dire le gris.
-export function LegendeSeances() {
-  return <p className={s.legende}><i aria-hidden="true" />{LEGENDE_RECUP}</p>;
 }

@@ -13,7 +13,6 @@ export type SeanceType = { terrain: string; barres: Barre[]; dose: string; recup
 // hauteur : celle des barres d'effort, en % du dessin (dix fois le RPE de la zone).
 export type SeancesDeLaZone = { hauteur: number; seances: SeanceType[]; astuce: string };
 
-export const LEGENDE_RECUP = 'récup : en trottinant sur le plat, la redescente en côte.';
 
 const effort = (duree: number): Barre => ({ genre: 'effort', duree });
 
