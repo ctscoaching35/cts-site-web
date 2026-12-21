@@ -9,13 +9,21 @@ import { coachConnecte } from './nolio';
 import { envoyerLePlanDeCoaching, type EnvoiDuPlanCoaching } from './planCoachingEnvoi';
 import { genererLePlanDeCoaching, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
 import type { SaisieDuCoach } from './planCoachingMoteur';
+import { demonstrationCoachOuverte } from './demonstrationCoachPorte';
+import { preparerEnDemonstration } from './demonstrationCoachPlan';
 import { estPlanDeDemonstration, REFUS_DEMONSTRATION } from './demonstrationPorte';
 
 const coachId = async () => (await coachConnecte())?.compteId ?? null;
+// La démonstration de l'espace coach (coachés fictifs, base en mémoire) : ni moteur ni Nolio, rien ne s'enregistre.
+const enDemonstration = (planId: string) => estPlanDeDemonstration(planId) || demonstrationCoachOuverte();
 const rafraichir = (planId: string) => { revalidatePath(`/app/coach/plan/${planId}`); revalidatePath('/app/coach'); };
 
 export async function preparerLePlan(planId: string, saisie: SaisieDuCoach = {}): Promise<FormulairePlanCoaching | Echec> {
   try {
+    if (demonstrationCoachOuverte()) {
+      const coach = await coachId();
+      return await preparerEnDemonstration<FormulairePlanCoaching, Echec>((s) => preparerLePlanDeCoaching({ coachId: coach, planId, saisie: s as SaisieDuCoach }), saisie);
+    }
     return await preparerLePlanDeCoaching({ coachId: await coachId(), planId, saisie });
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Le formulaire n’a pas pu être préparé.' };
@@ -23,7 +31,7 @@ export async function preparerLePlan(planId: string, saisie: SaisieDuCoach = {})
 }
 
 export async function genererLePlan(planId: string, saisie: SaisieDuCoach): Promise<PlanGenere | Echec> {
-  if (estPlanDeDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
+  if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
   try {
     const r = await genererLePlanDeCoaching({ coachId: await coachId(), planId, saisie });
     if (r.ok) rafraichir(planId);
@@ -35,7 +43,7 @@ export async function genererLePlan(planId: string, saisie: SaisieDuCoach): Prom
 
 /** Le clic « Envoyer dans Nolio » ; relancé tant que `aReprendre` est vrai (le même appel, il ne pose que ce qui manque). */
 export async function envoyerLePlan(planId: string): Promise<EnvoiDuPlanCoaching> {
-  if (estPlanDeDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION, poses: 0, fini: false, aReprendre: false };
+  if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION, poses: 0, fini: false, aReprendre: false };
   try {
     const r = await envoyerLePlanDeCoaching({ coachId: await coachId(), planId });
     rafraichir(planId);

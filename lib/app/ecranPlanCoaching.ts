@@ -1,0 +1,126 @@
+/**
+ * L'ÉCRAN DU PLAN D'UN COACHING, côté coach (21/12, décisions 732 à 746) : ses mots, ses champs et ses petites règles, sans réseau ni base
+ * (lus par le navigateur, le serveur et scripts/test-plan-coaching-ecran.mjs). Le socle reste dans planCoaching.ts et planCoachingMoteur.ts ;
+ * l'écran : components/app/coach/GenererLePlan.tsx, la page app/app/coach/plan/[id]/generer.
+ */
+import { deQui } from './elision';
+
+// ─── Où en est le plan d'un objectif, sur la page du coaché ─────────────────────
+
+/** `ancien` : l'objectif est déjà lancé dans Nolio par l'écriture semaine par semaine ; le socle ne le convertit pas. */
+export type EtatDuBouton = 'aucun' | 'brouillon' | 'envoye' | 'ancien';
+
+export function etatDuBouton(l: { schema?: unknown; coaching?: unknown; envoi?: unknown; demarre_le?: unknown }): EtatDuBouton {
+  if (Number(l.schema) === 101 || l.coaching === true) return l.envoi ? 'envoye' : 'brouillon';
+  return l.demarre_le ? 'ancien' : 'aucun';
+}
+
+export const lienDuPlan = (planId: string) => `/app/coach/plan/${planId}/generer`;
+
+// ─── Les mots ───────────────────────────────────────────────────────────
+
+const jourEnLettres = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/ 1 /, ' 1er ');
+};
+export const jourDit = jourEnLettres;
+
+/** « 1 h 45 », « 45 min » : une durée en minutes, dite au coach. */
+export const dureeDite = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}` : `${min} min`);
+
+export const TEXTES_PLAN = {
+  generer: 'Générer le plan de cette course',
+  genererCourt: 'Générer le plan',
+  regenerer: 'Régénérer',
+  regenererLong: 'Régénérer le plan',
+  relire: 'Relire le plan',
+  relireEtEnvoyer: 'Plan généré : le relire et l’envoyer',
+  envoyeCourt: 'Plan envoyé dans Nolio',
+  envoyer: (prenom: string) => `Envoyer dans le Nolio ${deQui(prenom)}`,
+  reprendre: 'Reprendre l’envoi',
+  // Une phrase, sous l'objectif : pourquoi la génération n'est pas proposée.
+  ancien: 'Déjà lancé dans Nolio, semaine par semaine : pas de plan à générer pour cette course.',
+  rienNePart: 'Rien ne part dans Nolio à cette étape.',
+  brouillon: 'Le plan est généré. Rien n’est encore dans Nolio.',
+  remplace: 'Régénérer remplace ce brouillon.',
+  // La confirmation de l'envoi : ce qui part, d'où, et ce qui ne bouge pas.
+  confirmation: (prenom: string, debut: string) =>
+    `Le plan entier part d’un coup dans le Nolio ${deQui(prenom)}, du ${jourEnLettres(debut)} à la course. Rien n’est supprimé dans Nolio : les séances déjà programmées restent.`,
+  confirmer: 'Oui, envoyer le plan',
+  annuler: 'Annuler',
+  apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas, plus rien d’automatique ne le touche.',
+  envoiEnCours: 'L’envoi n’est pas fini : relance-le, il ne pose que ce qui manque.',
+  curseurs: 'Tes curseurs. Tu les règles seul : ils ne sont jamais demandés à l’athlète.',
+  slAide: (min: number | null) => (min === null ? 'De 30 min à 6 h.' : `Au moins ${dureeDite(min)} : c’est la minimale pour ce départ. Tu peux la monter.`),
+  slAttente: 'La minimale s’affiche dès que le reste est rempli.',
+  slAffutage: 'Il ne reste que l’affûtage : toute sortie longue de 30 min à 6 h convient.',
+} as const;
+
+// ─── Les champs de l'écran ──────────────────────────────────────────────────
+
+export type GenreDeChamp = 'lecture' | 'nombre' | 'texte' | 'cran' | 'terrain' | 'ouinon' | 'jours' | 'jour';
+export type ChampDeLEcran = {
+  // `cle` : la clé de la saisie du coach (SaisieDuCoach) ; `champ` : celle du questionnaire du moteur (CHAMPS_DU_QUESTIONNAIRE).
+  cle: string; champ: string; titre: string; genre: GenreDeChamp; groupe: 'course' | 'semaine' | 'curseurs'; source: 'objectif' | 'profil' | 'coach'; unite?: string; aide?: string;
+};
+
+export const CHAMPS_DE_L_ECRAN: ChampDeLEcran[] = [
+  { cle: 'course_nom', champ: 'course_nom', titre: 'Course', genre: 'lecture', groupe: 'course', source: 'objectif' },
+  { cle: 'date_course', champ: 'date_course', titre: 'Date de la course', genre: 'lecture', groupe: 'course', source: 'objectif' },
+  { cle: 'distance_km', champ: 'distance_km', titre: 'Distance', genre: 'nombre', groupe: 'course', source: 'objectif', unite: 'km' },
+  { cle: 'dplus_m', champ: 'dplus_m', titre: 'Dénivelé positif', genre: 'nombre', groupe: 'course', source: 'objectif', unite: 'm' },
+  { cle: 'dmoins_m', champ: 'dmoins_m', titre: 'Dénivelé négatif', genre: 'nombre', groupe: 'course', source: 'objectif', unite: 'm' },
+  { cle: 'temps_cible', champ: 'temps_cible', titre: 'Chrono visé', genre: 'texte', groupe: 'course', source: 'objectif', aide: 'Par exemple 5h30.' },
+  { cle: 'jours_disponibles', champ: 'jours_disponibles', titre: 'Jours pour courir', genre: 'jours', groupe: 'semaine', source: 'profil' },
+  { cle: 'freq_hebdo', champ: 'freq_hebdo', titre: 'Séances par semaine', genre: 'nombre', groupe: 'semaine', source: 'profil' },
+  { cle: 'jour_sl', champ: 'jour_sl', titre: 'Jour de la sortie longue', genre: 'jour', groupe: 'semaine', source: 'profil' },
+  { cle: 'terrain_sl', champ: 'terrain_sl', titre: 'Terrain des sorties longues', genre: 'terrain', groupe: 'semaine', source: 'coach', aide: 'Là où se courent ses sorties longues.' },
+  { cle: 'cote_min', champ: 'cote_min', titre: 'Plus longue côte près de chez soi', genre: 'nombre', groupe: 'semaine', source: 'profil', unite: 'min' },
+  { cle: 'tapis', champ: 'tapis', titre: 'Accès à un tapis qui monte', genre: 'ouinon', groupe: 'semaine', source: 'profil' },
+  { cle: 'intensite', champ: 'criteres.intensite', titre: 'Fractionné et seuil', genre: 'cran', groupe: 'curseurs', source: 'profil' },
+  { cle: 'mecanique', champ: 'criteres.mecanique', titre: 'Dénivelé', genre: 'cran', groupe: 'curseurs', source: 'profil' },
+  { cle: 'renfo', champ: 'criteres.renfo', titre: 'Renforcement', genre: 'cran', groupe: 'curseurs', source: 'coach' },
+];
+
+export const SOURCE_DITE: Record<string, string> = { objectif: 'de l’objectif', profil: 'de son profil', coach: 'réglé par toi' };
+
+/** La valeur d'un champ dans le questionnaire du moteur (« criteres.intensite » est rangé sous `criteres`). */
+export function valeurDuQuestionnaire(q: Record<string, unknown>, champ: string): unknown {
+  const [tete, sous] = champ.split('.');
+  const v = sous ? (q[tete] as Record<string, unknown> | undefined)?.[sous] : q[tete];
+  return v === undefined ? null : v;
+}
+
+/** Le champ de l'écran qui porte un refus du moteur (« criteres.intensite » comme « intensite ») ; null : à dire en bas, près du bouton. */
+export function champDuRefus(champ: string): string | null {
+  const court = champ.replace(/^criteres\./, '');
+  if (court === 'sl_actuelle_min' || court === 'date_debut') return court;
+  return CHAMPS_DE_L_ECRAN.find((c) => c.cle === court)?.cle ?? null;
+}
+
+// ─── Le départ et la sortie longue ────────────────────────────────────────────
+
+export const SL_BORNES = { min: 30, max: 360 };
+
+const ajouter = (iso: string, jours: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + jours * 86_400_000).toISOString().slice(0, 10);
+
+/** Le départ proposé : le lundi qui vient s'il tombe avant la course, sinon aujourd'hui. Le coach choisit n'importe quel jour. */
+export function departPropose(aujourdhui: string, course: string): string {
+  const lundi = ajouter(aujourdhui, 7 - ((new Date(`${aujourdhui}T12:00:00Z`).getUTCDay() + 6) % 7));
+  return course && lundi > course ? aujourdhui : lundi;
+}
+
+/** La SL du champ quand la minimale arrive : jamais sous elle ; la saisie du coach reste si elle est plus haute. */
+export function slProposee(saisie: number | null, minimale: number | null): number | null {
+  if (minimale === null) return saisie;
+  return saisie === null || saisie < minimale ? minimale : saisie;
+}
+
+/** Ce qui cloche dans la SL saisie, en clair ; null si elle convient. */
+export function refusDeLaSl(saisie: number | null, minimale: number | null): string | null {
+  if (saisie === null) return 'Il manque la sortie longue d’aujourd’hui.';
+  if (saisie < SL_BORNES.min || saisie > SL_BORNES.max) return 'La sortie longue va de 30 min à 6 h (360 min).';
+  if (minimale !== null && saisie < minimale) return `Au moins ${dureeDite(minimale)} (${minimale} min) : la sortie longue ne descend pas sous la minimale.`;
+  return null;
+}

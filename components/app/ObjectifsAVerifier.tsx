@@ -5,6 +5,7 @@ import CoursesDePreparation, { type CourseDePreparation } from './CoursesDePrepa
 import { TEXTE_DANS_LA_RECUPERATION } from '@/lib/app/mineursDesMajeurs';
 import { TEXTES_COURSES } from '@/lib/app/sesCourses';
 import { dateAbregee } from '@/lib/app/plan';
+import { lienDuPlan, TEXTES_PLAN, type EtatDuBouton } from '@/lib/app/ecranPlanCoaching';
 import { gestesDeLObjectif, repereDeLObjectif, TEXTES_PAGE_ATHLETE, type VerifObjectif } from '@/lib/app/pageAthleteSimple';
 
 // « SES OBJECTIFS », SUR LA PAGE D'UN ATHLÈTE, SOUS LA 9.x SEULEMENT (décision 220 du coach, 24/11/2026 : seulement ce qui sert à vérifier que tout est rempli). Pour chaque objectif à
@@ -17,7 +18,9 @@ import { gestesDeLObjectif, repereDeLObjectif, TEXTES_PAGE_ATHLETE, type VerifOb
 // Sans la saison de fond (troisième simplification, lib/app/cacherSousLaV1.ts) : le moteur v1 n'en écrit pas, son lien « en cours » n'est plus ici.
 // courses : ses courses de préparation (`parametres.courses_secondaires`), quand l'objectif s'écrit semaine par semaine (sinon `null` : rien à ajouter) ; jour : aujourd'hui, pour ce qui se modifie encore.
 // details : la course en une ligne (lib/app/sesCourses.ts) ; mineures : les courses qui tombent dans sa récupération, dites sous lui avec leur ligne (C3).
-export type LigneObjectif = { planId: string; nom: string; date: string; principal: boolean; verif: VerifObjectif | null; courses?: CourseDePreparation[] | null; details?: string; mineures?: { planId: string; nom: string; date: string }[] };
+export type LigneObjectif = { planId: string; nom: string; date: string; principal: boolean; verif: VerifObjectif | null; courses?: CourseDePreparation[] | null; details?: string; mineures?: { planId: string; nom: string; date: string }[];
+  // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou « ancien » (déjà lancé semaine par semaine : pas de génération). Absent : rien n'est proposé.
+  plan?: EtatDuBouton };
 
 const GESTE = 'inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert bg-blanc text-vert text-t-detail font-bold';
 
@@ -53,6 +56,10 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
                   o.verif.complet ? 'bg-sauge text-vert-fonce' : plat ? 'bg-creme text-indigo' : 'bg-ambre-fond text-ambre-texte')}>
                   <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
                 </span>
+              ) : o.plan === 'brouillon' || o.plan === 'envoye' ? (
+                <span className="mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ bg-sauge text-vert-fonce">
+                  {o.plan === 'envoye' ? TEXTES_PLAN.envoyeCourt : 'Plan généré, pas encore dans Nolio'}
+                </span>
               ) : <span className="block text-t-note text-gris">{t.envoyeEnEntier}</span>}
             </span>
             <span aria-hidden>›</span>
@@ -76,6 +83,15 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
               : <Link key={g} href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${o.planId}`} className={GESTE}>{g === 'trace' ? t.gesteTrace : t.gesteObjectif}</Link>)}
           </div>
         )}
+        {/* Le plan de coaching de cette course : un seul geste selon son état, en contour (un seul bouton vert par page) ; déjà lancé à l'ancienne, une phrase dit pourquoi il n'y en a pas. */}
+        {o.plan && o.plan !== 'ancien' && (
+          <div className="flex flex-wrap gap-2 px-3.5 pb-3.5">
+            <Link href={lienDuPlan(o.planId)} className={GESTE}>
+              {o.plan === 'aucun' ? TEXTES_PLAN.generer : o.plan === 'brouillon' ? TEXTES_PLAN.relireEtEnvoyer : TEXTES_PLAN.relire} ›
+            </Link>
+          </div>
+        )}
+        {o.plan === 'ancien' && <p className="px-3.5 pb-3.5 text-t-note leading-relaxed text-gris">{TEXTES_PLAN.ancien}</p>}
         {o.mineures?.map((m) => (
           <div key={m.planId} className="mx-3.5 mb-3.5 rounded-champ bg-sauge-clair border border-bord p-3">
             <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>

@@ -67,6 +67,7 @@ import { PROFIL_VIDE, profilCoureur, type Profil } from '@/lib/app/zones';
 import { reperesDeBase } from '@/lib/app/reperes';
 import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoach';
 import { recuperationAEcrire } from '@/lib/app/ecriture';
+import { etatDuBouton } from '@/lib/app/ecranPlanCoaching';
 import { deQui } from '@/lib/app/elision';
 import { attendLeCoach, TEXTES_UN_MOT } from '@/lib/app/unMot';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
@@ -163,7 +164,7 @@ export default async function PageAthlete({ params, searchParams }: {
   const gardesManquent = !espace.signaux;
   const septJours = etat?.signaux ?? null;
   const { data: plans } = a.objectifs.length
-    ? await service.from('plans').select('id, parametres, intake, demarre_le, depart_prevu, debut_plan, donnees->course->>distance_km, donnees->course->>dplus_m, zones:donnees->zones, lignes_zones:donnees->mode_emploi->effort->zones')
+    ? await service.from('plans').select('id, schema, parametres, intake, demarre_le, depart_prevu, debut_plan, coaching:donnees->coaching, envoi:donnees->envoi, donnees->course->>distance_km, donnees->course->>dplus_m, zones:donnees->zones, lignes_zones:donnees->mode_emploi->effort->zones')
       .in('id', a.objectifs.map((o) => o.plan_id))
     : { data: [] };
   const parPlan = new Map((plans ?? []).map((p) => [p.id as string, p as Record<string, unknown>]));
@@ -349,13 +350,17 @@ export default async function PageAthlete({ params, searchParams }: {
     const texte = (v: unknown) => (typeof v === 'string' ? v : '');
     return { planId: o.plan_id, nom: o.course_nom, date: o.course_date, temps_cible: texte(reponses.temps_cible), format: texte(reponses.format),
       distance_km: texte(reponses.distance_km) || String(p?.distance_km ?? ''), dplus_m: texte(reponses.dplus_m) || String(p?.dplus_m ?? ''),
-      route: estUneCourseSurRoute(reponses), trace: Boolean(lireGpx(parametres?.champs?.gpx)), preparations: parametres?.courses_secondaires ?? [], parametres };
+      route: estUneCourseSurRoute(reponses), trace: Boolean(lireGpx(parametres?.champs?.gpx)), preparations: parametres?.courses_secondaires ?? [], parametres,
+      // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou déjà lancé à l'ancienne (pas de génération).
+      plan: etatDuBouton({ schema: p?.schema, coaching: p?.coaching, envoi: p?.envoi, demarre_le: p?.demarre_le }) };
   });
   const lignesObjectifs: LigneObjectif[] = rangerSesCourses(objectifsLus).map(({ majeur: o, mineures }) => (
     { planId: o.planId, nom: o.nom, date: o.date, principal: o.planId === prochain,
       verif: o.parametres ? verifierObjectif(o.parametres.champs ?? {}, a.profil) : null, details: detailsDeLaCourse(o),
       // Ses courses de préparation (C5) : celles que l'objectif garde, quand il s'écrit semaine par semaine (il a des paramètres).
       courses: o.parametres ? (o.parametres.courses_secondaires ?? []) : null,
+      // Le moteur n'écrit que des plans de trail : rien n'est proposé pour une course sur route.
+      plan: o.route && o.plan !== 'brouillon' && o.plan !== 'envoye' ? undefined : o.plan,
       mineures: mineures.map((m) => ({ planId: m.planId, nom: m.nom, date: m.date })) }));
   // Ses zones et son style, repliés dans sa carte : seulement ce qu'il y a à lire.
   const zonesEtStyle = v9 && ((zones && lignesZones.length > 0) || profilCoureur(profilZones)) ? (
