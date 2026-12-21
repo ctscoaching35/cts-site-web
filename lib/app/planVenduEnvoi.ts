@@ -211,12 +211,36 @@ export async function noterLEnvoi(p: LignePlanVendu, envoi: NonNullable<DonneesV
   p.donnees = await majVendu(p.id, { envoi });
 }
 
-async function prevenir(planId: string, quoi: string, texte: string) {
-  await signalerIncidentAchat(`vendu:${planId}:${quoi}`, 'Plan CTS : un plan acheté n’arrive pas dans Nolio', `Le plan acheté ${planId} : ${texte}`)
+async function prevenir(planId: string, quoi: string, texte: string, cadre: Cadre = CADRE_VENDU) {
+  await signalerIncidentAchat(`vendu:${planId}:${quoi}`, `Plan CTS : ${cadre.sujet} n’arrive pas dans Nolio`, `${cadre.libelle} ${planId} : ${texte}`)
     .catch((e) => console.error(`Incident du plan ${planId} :`, e instanceof Error ? e.message : e));
 }
 
 // ─── L'envoi ───────────────────────────────────────────────────────────────
+
+/**
+ * Ce qui change entre l'envoi d'un plan acheté et celui du plan d'un coaching (planCoachingEnvoi.ts) : où se lit la ligne, où se note l'envoi, quel
+ * athlète est prêt, quelles valeurs de l'app portent les cibles, d'où part l'envoi, et si l'acheteur rejoint le groupe « Plans CTS ». Le reste
+ * (verrou, poses reprenables, recherche d'une pose sans réponse, jamais un DELETE) est le même.
+ */
+export type Cadre = {
+  sujet: string; libelle: string; inconnu: string; pasPret: string;
+  lire: (planId: string) => Promise<LignePlanVendu | null>;
+  noter: (p: LignePlanVendu, envoi: NonNullable<DonneesVendu['vendu']['envoi']>) => Promise<void>;
+  pret: (p: LignePlanVendu) => boolean;
+  dispo: (p: LignePlanVendu) => Promise<Set<string>>;
+  plancher: (p: LignePlanVendu, aujourdhui: string) => string;
+  ranger: boolean;
+};
+export const CADRE_VENDU: Cadre = {
+  sujet: 'un plan acheté', libelle: 'Le plan acheté', inconnu: 'pas un plan acheté', pasPret: 'pas encore dans l’équipe Nolio',
+  lire: lirePlanVendu,
+  noter: async (p, envoi) => { await noterLEnvoi(p, envoi); },
+  pret: (p) => p.nolio_statut === 'actif' && Boolean(p.nolio_athlete_id),
+  dispo: async (p) => metriquesDisponibles(await profilDeLApp(p.compte_id)),
+  plancher: (_p, aujourdhui) => aujourdhui,
+  ranger: true,
+};
 
 export type BilanEnvoi = { plan: string; quoi: string; erreur?: string; poses?: number };
 
@@ -237,15 +261,16 @@ export async function envoyerPlanVendu(planId: string, { budgetMs = BUDGET_ENVOI
   return r;
 }
 
-async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: string): Promise<BilanEnvoi> {
+/** L'envoi entier, reprenable, d'un plan lu et noté selon le `cadre` (par défaut un plan acheté). */
+export async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: string, cadre: Cadre = CADRE_VENDU): Promise<BilanEnvoi> {
   const debut = Date.now();
-  const p = await lirePlanVendu(planId);
+  const p = await cadre.lire(planId);
   const bilan = (quoi: string, plus: Partial<BilanEnvoi> = {}) => ({ plan: planId, quoi, ...plus });
-  if (!p) return bilan('pas un plan acheté');
+  if (!p) return bilan(cadre.inconnu);
   if (p.donnees.vendu.arretee_le) return bilan('préparation arrêtée');
   const plan = p.donnees.vendu.plan as unknown as PlanVendu | null;
   if (!plan) return bilan('plan pas encore écrit');
-  if (p.nolio_statut !== 'actif' || !p.nolio_athlete_id) return bilan('pas encore dans l’équipe Nolio');
+  if (!cadre.pret(p) || !p.nolio_athlete_id) return bilan(cadre.pasPret);
   if (p.course_date < aujourdhui) return bilan('course passée');
   if (p.donnees.vendu.envoi?.etat === 'fait') return bilan('déjà envoyé');
   const coachId = await compteDuCoach();
@@ -255,10 +280,10 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
   let erreurs = 0;
   try {
     const d = await destinataire(p.nolio_athlete_id);
-    const profil = await profilDeLApp(p.compte_id);
-    const dispo = metriquesDisponibles(profil);
+    const dispo = await cadre.dispo(p);
+    const depuis = cadre.plancher(p, aujourdhui);
     const faites = await lireLesPoses(planId);
-    if (!p.donnees.vendu.envoi) await noterLEnvoi(p, { etat: 'en_cours' });
+    if (!p.donnees.vendu.envoi) await cadre.noter(p, { etat: 'en_cours' });
 
     // La course, une compétition dans Nolio, sauf s'il en a déjà une ce jour-là.
     const course = faites.get(`${PREFIXE}course`)?.[0];
@@ -273,13 +298,13 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
           name: c.nom, event: c.nom, date_start: c.date, sport: SPORT_TRAIL, goal_type: 'a',
           distance: { value: c.distance_km, unit: 'km' }, elevation_gain: { value: c.dplus_m, unit: 'm' },
         } });
-        if ('nolio_id' in r) { pose = r; poses += 1; } else { pose = { jour_id: `course:${c.date}`, nolio_id: null, genre: 'course', erreur: true }; erreurs += 1; await prevenir(planId, 'course', r.erreur as string); }
+        if ('nolio_id' in r) { pose = r; poses += 1; } else { pose = { jour_id: `course:${c.date}`, nolio_id: null, genre: 'course', erreur: true }; erreurs += 1; await prevenir(planId, 'course', r.erreur as string, cadre); }
       }
       await garderLesPoses(planId, coachId, `${PREFIXE}course`, [pose]);
     }
 
     // Les exercices du renfo, nommés par le moteur : la bibliothèque lue une fois pour tout le plan.
-    const semaines = plan.semaines.map((s) => ({ cle: `${PREFIXE}S${s.numero}`, elements: elementsDeLaSemaine(s, dispo, aujourdhui) }));
+    const semaines = plan.semaines.map((s) => ({ cle: `${PREFIXE}S${s.numero}`, elements: elementsDeLaSemaine(s, dispo, depuis) }));
     const aFaire = (cle: string, id: string) => { const x = faites.get(cle)?.find((y) => y.jour_id === id); return !x || x.tentative || x.erreur; };
     const renfos = semaines.flatMap((s) => s.elements.filter((e) => e.genre === 'seance' && String(e.id).endsWith(':renfo') && aFaire(s.cle, e.id)));
     if (renfos.length) {
@@ -295,7 +320,7 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
         if (avant && !avant.tentative && !avant.erreur) continue;
         if (Date.now() - debut > budgetMs) return bilan('à reprendre (temps écoulé)', { poses });
         // Arrêtée pendant l'envoi : plus rien ne part.
-        if ((await lirePlanVendu(planId))?.donnees.vendu.arretee_le) return bilan('préparation arrêtée', { poses });
+        if ((await cadre.lire(planId))?.donnees.vendu.arretee_le) return bilan('préparation arrêtée', { poses });
         const ecrire = async (x: Pose) => {
           const j = ligne.findIndex((y) => y.jour_id === e.id);
           if (j < 0) ligne.push(x); else ligne[j] = x;
@@ -319,18 +344,18 @@ async function envoyerCeQuiManque(planId: string, budgetMs: number, aujourdhui: 
         } else {
           await ecrire({ jour_id: e.id, nolio_id: null, erreur: true });
           erreurs += 1;
-          await prevenir(planId, 'refus', `${r.erreur} Les autres éléments partent ; le site réessaie celui-là chaque nuit.`);
+          await prevenir(planId, 'refus', `${r.erreur} Les autres éléments partent ; ${cadre.ranger ? 'le site réessaie celui-là chaque nuit' : 'relance l’envoi pour réessayer celui-là'}.`, cadre);
         }
       }
     }
     // P2, P3 : le groupe « Plans CTS » et sa sortie de l'équipe après la course, sans rien retirer.
-    await rangerAcheteurVendu(planId).catch((e) => console.error(`Groupe du plan ${planId} :`, e instanceof Error ? e.message : e));
-    await noterLEnvoi(p, { ...p.donnees.vendu.envoi, etat: erreurs ? 'en_cours' : 'fait', erreurs: erreurs || undefined });
+    if (cadre.ranger) await rangerAcheteurVendu(planId).catch((e) => console.error(`Groupe du plan ${planId} :`, e instanceof Error ? e.message : e));
+    await cadre.noter(p, { ...p.donnees.vendu.envoi, etat: erreurs ? 'en_cours' : 'fait', erreurs: erreurs || undefined });
     return bilan(erreurs ? 'envoyé, avec des refus' : 'envoyé', { poses });
   } catch (x) {
     const raison = x instanceof Error ? x.message : String(x);
     if (x instanceof Arret && x.quota) return bilan('à reprendre (quota Nolio)', { poses, erreur: raison });
-    await prevenir(planId, 'arret', `l’envoi s’est arrêté (${raison}). Le site reprend chaque nuit ; rien n’est posé en double.`);
+    await prevenir(planId, 'arret', cadre.ranger ? `l’envoi s’est arrêté (${raison}). Le site reprend chaque nuit ; rien n’est posé en double.` : `l’envoi s’est arrêté (${raison}). Rien n’est posé en double : relance l’envoi depuis l’app coach.`, cadre);
     return bilan('arrêté', { poses, erreur: raison });
   } finally {
     await rendreLeVerrou(planId);
