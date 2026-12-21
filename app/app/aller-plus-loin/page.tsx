@@ -107,15 +107,6 @@ export default async function AllerPlusLoin() {
           </div>
         </div>
 
-        {ouvert && (
-          <Carte className="space-y-2">
-            <Surtitre>Lequel choisir ?</Surtitre>
-            <p className="text-t-detail leading-relaxed text-gris">
-              Tu cours régulièrement, sans douleur, et tu veux une préparation qui suit ta vraie vie : le plan. Tu veux un suivi humain, ou tu as une douleur, une maladie, une situation particulière : vois d’abord un professionnel de santé si besoin, puis le coaching.
-            </p>
-          </Carte>
-        )}
-
         {/* Rien n'est posé sur le vide (trame, principe 3) : la phrase de fin vit dans une rangée, qui mène au compte pour un visiteur. */}
         {acces.cas === 'visiteur' ? (
           <nav className={clsx(s.liste, s.seule)} aria-label="Ton compte">
