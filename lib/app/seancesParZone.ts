@@ -1,89 +1,103 @@
 /**
- * Des exemples de séances pour chaque zone du profil (validés par le coach le 05/12/2026, « tels quels », puis mis dans un
- * encart à part, plus détaillé). Ils sont tirés de ses gabarits du 23/11 (CTS_GABARITS_SEANCES.md, §2.3 à 2.8) : les
- * formes et les doses des consignes du moteur ; le ressenti et le conseil reprennent les « Repères » des gabarits. Sans
- * placement dans une semaine. Les allures et les FC sont celles de la ligne de la zone (lib/app/zones.ts) : un repère
- * inconnu est simplement omis.
+ * Les séances types de chaque zone, en épuré (maquette validée par le coach le 21/12/2026, piste A) : une ligne par séance, son
+ * dessin en barres (la hauteur dit l'intensité, la largeur la durée, la récupération en gris), sa notation compacte et sa
+ * récupération. Les formes et les doses sont celles de ses gabarits du 23/11 (CTS_GABARITS_SEANCES.md, §2.3 à 2.8), validées
+ * « telles quelles » le 05/12/2026 : aucun chiffre nouveau, seulement l'écriture raccourcie. Le RPE, la FC et l'allure ne sont
+ * plus redits ici : la ligne de la zone les donne déjà, juste au-dessus. Une astuce courte par zone. Sans placement dans une
+ * semaine. Les mêmes séances pour toutes les versions de l'app (gratuite, plan, coaching) : components/app/SeancesTypes.tsx.
  */
-import { allure } from './zones';
 
-export type ExempleDeSeance = { terrain: string; texte: string };
-export type SeancesDeLaZone = { ressenti: string; seances: ExempleDeSeance[]; conseil: string };
-type Valeur = { texte: string; connue: boolean };
+// Une barre du dessin : un effort, une récupération (en gris, à sa durée) ou un simple espace (une récupération sans durée écrite).
+export type Barre = { genre: 'effort' | 'recup' | 'espace'; duree: number };
+export type SeanceType = { terrain: string; barres: Barre[]; dose: string; recup: string };
+// hauteur : celle des barres d'effort, en % du dessin (dix fois le RPE de la zone).
+export type SeancesDeLaZone = { hauteur: number; seances: SeanceType[]; astuce: string };
 
-export const NOTE_EXEMPLES = 'Des exemples, avec tes allures et ta FC. Les durées et le nombre de blocs s’ajustent à ton niveau et à ta course.';
+export const LEGENDE_RECUP = 'récup : en trottinant sur le plat, la redescente en côte.';
 
-// vc_ms : la vitesse critique, pour la cible des blocs longs de VO2max (105 à 108 % de la VC, gabarits §2.8).
-export function exemplesDeSeances(i: number, v: { fc: Valeur; allure: Valeur }, vc_ms: number | null = null, fc_seuil2: number | null = null): SeancesDeLaZone | null {
-  const al = v.allure.connue ? `${v.allure.texte} au km, ` : '';
-  const fc = v.fc.connue ? `${v.fc.texte} bpm, ` : '';
-  // La FC met 2 à 3 min à rejoindre l'effort (coach, 07/12/2026) : sur les blocs longs, à lire dès la 3e minute ; sur les blocs courts, elle arrive
-  // en retard au début, mais on la retrouve en 2e partie de séance, en fin de bloc ou sur les dernières répétitions. Jamais une zone « RPE seul » pour cette raison.
-  const lue = v.fc.connue ? `${v.fc.texte} bpm (à lire à partir de la 3e minute), ` : '';
-  // VO2max : pas de FC dans sa ligne, mais « au-dessus du seuil 2 » (coach, 07/12/2026), atteinte seulement en fin de séance (cinétique du VO2max).
-  const auDessus = fc_seuil2 ? `, FC au-dessus de ${fc_seuil2} bpm : la cinétique du VO2max ne la fait atteindre qu’en fin de séance` : '';
-  const enRetard = (ou: string) => (v.fc.connue ? `, FC ${v.fc.texte} bpm : elle arrive en retard, tu l’atteins plutôt en 2e partie de séance, ${ou}` : '');
-  switch (i) {
-    case 0: return {
-      ressenti: 'Tu parles sans aucun effort.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `30 min de footing très facile, ${v.allure.connue ? `à ${v.allure.texte} au km, ` : ''}RPE 2.` },
-        { terrain: 'En côte', texte: 'Pas de séance en côte : marche dans les côtes.' },
-      ],
-      conseil: 'C’est une récupération, pas un entraînement : en cas de doute, raccourcis.',
-    };
-    case 1: return {
-      ressenti: 'Une conversation aisée.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `45 min d’un seul tenant, ${al}${fc}RPE 3.` },
-        { terrain: 'En vallonné', texte: `45 min sur un parcours vallonné, ${fc}RPE 3 : c’est l’effort qui règle l’allure, pas le relief.` },
-      ],
-      conseil: 'Trop lent ne coûte rien, trop vite coûte la séance suivante.',
-    };
-    case 2: return {
-      ressenti: 'Des phrases courtes.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `20 / 15 / 10 min, 3 min d’endurance entre les blocs, de plus en plus vite : le premier en bas de ta fourchette, le dernier en haut${v.allure.connue ? ` (${v.allure.texte} au km)` : ''}, ${lue}RPE 4-5.` },
-        { terrain: 'En côte', texte: `3 montées de 10 min, ${fc}RPE 5 ; la redescente en trottinant est ta récupération.` },
-        { terrain: 'Traileur citadin (côte d’1 min)', texte: `Pas de longue côte : des navettes de 12 / 10 / 8 min dans ta côte, montée et descente au même effort, sans pause, un peu plus vite à chaque bloc, ${lue}RPE 4-5.` },
-      ],
-      conseil: 'Le même effort d’un bloc à l’autre, sans accélérer à la fin.',
-    };
-    case 3: return {
-      ressenti: 'Quelques mots seulement.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `Pyramide 5 / 8 / 10 / 8 / 5 min, 2 min en trottinant entre les blocs, ${al}RPE 6${enRetard('en fin de bloc')}.` },
-        { terrain: 'En côte', texte: `3 montées de 8 min, ${fc}RPE 6 ; la redescente en trottinant est ta récupération.` },
-        { terrain: 'Traileur citadin (côte d’1 min)', texte: `Pas de longue côte : des navettes en pyramide de 3 / 5 / 7 / 5 / 3 min dans ta côte, montée et descente au même effort, sans pause, RPE 6${enRetard('en fin de bloc')}.` },
-      ],
-      conseil: 'Trop dur : allonge la récupération plutôt que de ralentir dans le bloc.',
-    };
-    case 4: return {
-      ressenti: 'Quelques mots, difficilement.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `Pyramide 4 / 6 / 8 / 6 / 4 min, 2 min en trottinant entre les blocs, ${al}RPE 7${enRetard('en fin de bloc')}.` },
-        { terrain: 'En côte', texte: `5 montées de 4 min, au RPE 7${enRetard('en fin de montée')}.` },
-        { terrain: 'Traileur citadin (côte d’1 min)', texte: `2 × (10 montées d’1 min dans ta côte au RPE 7, redescente au RPE 3) : 20 min à l’allure du seuil 2${enRetard('sur les dernières montées')}.` },
-      ],
-      conseil: 'La même intensité de la première à la dernière : si la dernière est plus lente, tu es parti trop vite.',
-    };
-    case 5: return {
-      ressenti: 'Un ou deux mots.',
-      seances: [
-        { terrain: 'Sur le plat', texte: `Blocs décroissants 4 / 3 / 2 / 1 min, 3 min en trottinant, puis 2 min 30, puis 2 min entre les blocs, ${vc_ms ? `${allure(vc_ms * 1.05)} à ${allure(vc_ms * 1.08)} au km, ` : ''}RPE 8${auDessus}.` },
-        { terrain: 'En côte', texte: `2 séries de 6 montées d’1 min, au RPE 8${auDessus} ; la redescente en trottinant est ta récupération, 3 min en trottinant entre les séries.` },
-        { terrain: 'Traileur citadin (côte d’1 min)', texte: `Les mêmes 2 × (6 × 1 min) dans ta côte, au RPE 8${auDessus}, redescente en trottinant, 3 min en trottinant entre les séries : 12 min de VO2max.` },
-      ],
-      conseil: 'Vite mais relâché : entre les efforts, tu ne fais que trottiner.',
-    };
-    case 6: return {
-      ressenti: 'Très vite, mais relâché.',
-      seances: [
-        { terrain: 'Sur le plat', texte: 'En fin d’endurance, 6 à 8 strides de 20 s : accélère peu à peu jusqu’à une allure rapide mais relâchée, RPE 7 ; 1 min de marche entre chaque.' },
-        { terrain: 'En côte', texte: 'En fin d’endurance, 6 à 8 strides de 10 à 20 s dans une côte, foulée puissante, RPE 8 ; la redescente en marchant.' },
-      ],
-      conseil: 'Jamais à bloc : récupère complètement, et arrête dès que ta vitesse baisse.',
-    };
-    default: return null;
-  }
+const effort = (duree: number): Barre => ({ genre: 'effort', duree });
+
+// Des blocs à la suite. entre : la récupération entre deux blocs, en minutes (une seule, ou une par intervalle) ; 'espace' : une
+// récupération sans durée écrite (la redescente) ; null : aucune pause (les navettes).
+function blocs(durees: number[], entre: number | number[] | 'espace' | null): Barre[] {
+  return durees.flatMap((d, i): Barre[] => {
+    if (i === 0 || entre === null) return [effort(d)];
+    if (entre === 'espace') return [{ genre: 'espace', duree: 0 }, effort(d)];
+    return [{ genre: 'recup', duree: Array.isArray(entre) ? entre[i - 1]! : entre }, effort(d)];
+  });
+}
+
+// Des séries de répétitions courtes, collées dans leur série. entreSeries : la récupération entre deux séries, en minutes, ou un espace.
+function series(nombre: number, repetitions: number, duree: number, entreSeries: number | 'espace'): Barre[] {
+  return Array.from({ length: nombre }).flatMap((_, i): Barre[] => [
+    ...(i === 0 ? [] : [entreSeries === 'espace' ? { genre: 'espace' as const, duree: 0 } : { genre: 'recup' as const, duree: entreSeries }]),
+    ...Array.from({ length: repetitions }, () => effort(duree)),
+  ]);
+}
+
+const ZONES: SeancesDeLaZone[] = [
+  { // Récupération
+    hauteur: 20,
+    seances: [
+      { terrain: 'Plat', barres: [effort(30)], dose: '30 min', recup: 'footing très facile' },
+      { terrain: 'Côte', barres: [], dose: 'Marche', recup: 'pas de séance en côte' },
+    ],
+    astuce: 'C’est une récupération, pas un entraînement : en cas de doute, raccourcis.',
+  },
+  { // Endurance fondamentale
+    hauteur: 30,
+    seances: [
+      { terrain: 'Plat', barres: [effort(45)], dose: '45 min', recup: 'd’un seul tenant' },
+      { terrain: 'Vallonné', barres: [effort(45)], dose: '45 min', recup: 'au même effort' },
+    ],
+    astuce: 'C’est l’effort qui règle l’allure, pas le relief.',
+  },
+  { // Seuil 1
+    hauteur: 45,
+    seances: [
+      { terrain: 'Plat', barres: blocs([20, 15, 10], 3), dose: '20 · 15 · 10 min', recup: 'récup 3 min · de plus en plus vite' },
+      { terrain: 'Côte', barres: blocs([10, 10, 10], 'espace'), dose: '3 × 10 min', recup: 'en montée' },
+      { terrain: 'Côte d’1 min', barres: blocs([12, 10, 8], null), dose: '12 · 10 · 8 min', recup: 'en navettes, sans pause' },
+    ],
+    astuce: 'Le même effort d’un bloc à l’autre, sans accélérer à la fin.',
+  },
+  { // Tempo
+    hauteur: 60,
+    seances: [
+      { terrain: 'Plat', barres: blocs([5, 8, 10, 8, 5], 2), dose: '5 · 8 · 10 · 8 · 5 min', recup: 'récup 2 min' },
+      { terrain: 'Côte', barres: blocs([8, 8, 8], 'espace'), dose: '3 × 8 min', recup: 'en montée' },
+      { terrain: 'Côte d’1 min', barres: blocs([3, 5, 7, 5, 3], null), dose: '3 · 5 · 7 · 5 · 3 min', recup: 'en navettes, sans pause' },
+    ],
+    astuce: 'Trop dur : allonge la récupération plutôt que de ralentir dans le bloc.',
+  },
+  { // Seuil 2
+    hauteur: 70,
+    seances: [
+      { terrain: 'Plat', barres: blocs([4, 6, 8, 6, 4], 2), dose: '4 · 6 · 8 · 6 · 4 min', recup: 'récup 2 min' },
+      { terrain: 'Côte', barres: blocs([4, 4, 4, 4, 4], 'espace'), dose: '5 × 4 min', recup: 'en montée' },
+      { terrain: 'Côte d’1 min', barres: series(2, 10, 1, 'espace'), dose: '2 × (10 × 1 min)', recup: 'redescente RPE 3' },
+    ],
+    astuce: 'La même intensité de la première à la dernière.',
+  },
+  { // VO2max : la côte d'1 min fait la même séance que la côte, une seule ligne.
+    hauteur: 80,
+    seances: [
+      { terrain: 'Plat', barres: blocs([4, 3, 2, 1], [3, 2.5, 2]), dose: '4 · 3 · 2 · 1 min', recup: 'récup 3 min · 2 min 30 · 2 min' },
+      { terrain: 'Côte', barres: series(2, 6, 1, 3), dose: '2 × (6 × 1 min)', recup: 'récup 3 min entre les séries' },
+    ],
+    astuce: 'Ta FC n’atteint cette zone qu’en fin de séance.',
+  },
+  { // Sprint : des strides en fin d'endurance ; le dessin montre 6 strides, le bas de la fourchette.
+    hauteur: 90,
+    seances: [
+      { terrain: 'Plat', barres: blocs([1, 1, 1, 1, 1, 1], 3), dose: '6 à 8 × 20 s', recup: 'récup 1 min en marchant' },
+      { terrain: 'Côte', barres: blocs([1, 1, 1, 1, 1, 1], 'espace'), dose: '6 à 8 × 10 à 20 s', recup: 'redescente en marchant' },
+    ],
+    astuce: 'En fin d’endurance, jamais à bloc : arrête dès que ta vitesse baisse.',
+  },
+];
+
+// i : le rang de la zone dans le tableau (0, la récupération ; 6, le sprint). Hors du tableau : rien.
+export function seancesDeLaZone(i: number): SeancesDeLaZone | null {
+  return ZONES[i] ?? null;
 }

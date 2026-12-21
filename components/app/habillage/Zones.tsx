@@ -1,12 +1,13 @@
 /**
  * « Tes zones » de la carte d'identité (maquette v5, écran 8) : une carte par zone, avec sa FC et son allure. Les valeurs
  * sortent de lib/app/zones.ts (texteFc, texteAllureLigne, le seuil 1 recoupé), sur le tableau de lib/app/zonesDuProfil.ts.
+ * Chaque ligne s'ouvre sur les séances types de sa zone, dessinées (maquette validée par le coach le 21/12/2026, piste A).
  */
 import clsx from 'clsx';
 import s from './habillage.module.css';
 import { NOMS_DES_ZONES, ZONES_DU_PROFIL } from '@/lib/app/zonesDuProfil';
 import { decalageSeuil1, kmh, texteAllureLigne, texteFc, type Profil } from '@/lib/app/zones';
-import { exemplesDeSeances, NOTE_EXEMPLES } from '@/lib/app/seancesParZone';
+import SeancesTypes, { LegendeSeances } from '../SeancesTypes';
 
 export type ValeurDeZone = { texte: string; connue: boolean };
 
@@ -24,7 +25,7 @@ export function valeursDeZone(i: number, profil: Profil): { fc: ValeurDeZone; al
 
 // exemple : avant le premier test (retouche 3 du coach, 05/12/2026), les zones du coureur inventé de lib/app/coureurExemple.ts, affichées
 // comme les vraies et marquées « Exemple » ; une phrase dit de quels repères elles sortent, et qu'elles laissent la place aux siennes.
-export default function Zones({ profil, exemple = false, sansSeances = false }: { profil: Profil; exemple?: boolean; sansSeances?: boolean }) {
+export default function Zones({ profil, exemple = false }: { profil: Profil; exemple?: boolean }) {
   return (
     <>
       <div className={s.titreS}><h2>Tes zones</h2>{exemple ? <span className={s.jm}>Exemple</span> : <span className={s.mq}>tirées de tes tests</span>}</div>
@@ -35,49 +36,31 @@ export default function Zones({ profil, exemple = false, sansSeances = false }: 
         </p>
       )}
       {/* Une zone par ligne, de la plus facile à la plus dure (coach, 05/12/2026) : sur ordinateur, une seule carte et des
-          colonnes alignées (zone, FC, allure) pour lire la progression de haut en bas ; les exemples de séances suivent, dans leur encart. */}
+          colonnes alignées (zone, RPE, FC, allure) pour lire la progression de haut en bas. La ligne ne change pas ; elle s'ouvre
+          sur les séances types de la zone (coach, 21/12/2026 : plus d'encart à part, plus de texte dense). Un accordéon sans
+          script : fermé par défaut, un seul volet ouvert à la fois (même `name`). Pour tout le monde, coaché compris : la trame est commune. */}
       <ul className={s.zones}>
-        <li className={s.zonesTete} aria-hidden="true"><span /><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span></li>
+        <li className={s.zonesTete} aria-hidden="true"><span /><span>Zone</span><span>RPE</span><span>FC</span><span>Allure /km</span><span /></li>
         {NOMS_DES_ZONES.map((z, i) => {
           const v = valeursDeZone(i, profil);
           return (
-            <li key={z.nom} className={s.zone}>
-              <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
-              <div className={s.v}><span>FC</span><b className={clsx(!v.fc.connue && s.am)}>{v.fc.texte}</b></div>
-              <div className={s.v}><span>Allure /km</span><b className={clsx(!v.allure.connue && s.am)}>{v.allure.texte}</b></div>
-            </li>
-          );
-        })}
-      </ul>
-      {!sansSeances && (
-        <>
-      {/* Les exemples de séances, dans un encart à part sous les zones (coach, 05/12/2026) : une carte par zone, le ressenti,
-          la séance sur le plat et en côte avec ses allures ou sa FC, et le conseil de ses gabarits. Remplace les trois notes
-          sous la liste (seuil 2, terrain, exemples) : chaque séance dit elle-même quel repère suivre. */}
-      <div className={s.titreS}><h2>Une séance pour chaque zone</h2></div>
-      <p className={s.note}>{NOTE_EXEMPLES}</p>
-      <ul className={s.seancesZones}>
-        {NOMS_DES_ZONES.map((z, i) => {
-          const ex = exemplesDeSeances(i, valeursDeZone(i, profil), profil.vc_ms, profil.fc_seuil2);
-          if (!ex) return null;
-          return (
-            <li key={z.nom} className={s.seanceZone}>
-              {/* Un accordéon sans script (coach, 06/12/2026 : « plus fluide, moins lourd ») : une zone fermée par défaut, une seule ouverte à la fois (même `name`). */}
+            <li key={z.nom} className={clsx(s.zone, s.zoneSeances)}>
               <details name="seances-par-zone">
                 <summary>
-                  <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.ressenti}>{ex.ressenti}</span><span className={s.rpe}>RPE {z.rpe}</span><span className={s.chev} aria-hidden="true" /></div>
+                  <div className={s.ligne}>
+                    <div className={s.n}><i style={{ background: z.couleur }} /><b>{z.nom}</b><span className={s.rpe}>RPE {z.rpe}</span></div>
+                    <div className={s.v}><span>FC</span><b className={clsx(!v.fc.connue && s.am)}>{v.fc.texte}</b></div>
+                    <div className={s.v}><span>Allure /km</span><b className={clsx(!v.allure.connue && s.am)}>{v.allure.texte}</b></div>
+                    <span className={s.chev} aria-hidden="true" />
+                  </div>
                 </summary>
-                <dl>
-                  {ex.seances.map((e) => (<div key={e.terrain}><dt>{e.terrain}</dt><dd>{e.texte}</dd></div>))}
-                </dl>
-                <p className={s.conseil}>{ex.conseil}</p>
+                <SeancesTypes zone={i} couleur={z.couleur} />
               </details>
             </li>
           );
         })}
       </ul>
-        </>
-      )}
+      <LegendeSeances />
     </>
   );
 }

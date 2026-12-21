@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Carte, CarteSombre, Surtitre } from './Ui';
+import SeancesTypes, { LegendeSeances } from './SeancesTypes';
 import type { Zones } from '@/lib/app/plan';
 import { conseilsV1, decalageSeuil1, profilCoureur, STYLE_SANS_TEST_V1, texteAllureLigne, texteFc, type PreparationV1, type Profil } from '@/lib/app/zones';
 
@@ -31,23 +32,26 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
   const decalage = decalageSeuil1(profil, zones);
   // Q6-e (décision coach du 05/11/2026 au soir, « A ») : sans aucun repère, le tableau se réduit aux zones et à leur RPE.
   const aucunRepere = profil.fc_seuil1 === null && profil.vc_ms === null && profil.fc_seuil2 === null && profil.v_seuil1_ms === null;
+  // Les séances types de chaque zone (coach, 21/12/2026) : le même volet que dans l'app gratuite (components/app/SeancesTypes.tsx),
+  // sous la ligne de la zone ; seulement quand le plan donne bien les sept zones du tableau, dans leur ordre.
+  const avecSeances = lignes.length === 7;
+  const colonnes = aucunRepere ? 'grid-cols-[minmax(0,1fr)_12px]' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)_12px]';
   const Cadre = plat ? Plat : Carte;
   return (
     <Cadre className={plat ? '' : '!pb-2.5'}>
       <Surtitre>{titre}</Surtitre>
       {/* C39 : des colonnes en proportions (en 768, elles collaient à droite) ; Q6-e : sans repère, la zone et son RPE. */}
       {!aucunRepere && (
-        <div className="mt-2.5 grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)] gap-x-2 pb-2 text-[0.625rem] font-bold tracking-[0.08em] uppercase text-[#5E5C78]">
-          <span>Zone</span><span>FC</span><span>Allure</span>
+        <div className={clsx('mt-2.5 grid gap-x-2 pb-2 text-[0.625rem] font-bold tracking-[0.08em] uppercase text-[#5E5C78]', colonnes)}>
+          <span>Zone</span><span>FC</span><span>Allure</span><span />
         </div>
       )}
       <ul className={aucunRepere ? 'mt-2' : ''}>
         {lignes.map(([rpe, nom], i) => {
           const fc = texteFc(zones.tableau.lignes[i]?.fc, profil)?.replace(/^FC /, '') ?? null;
           const al = texteAllureLigne(zones.tableau.lignes[i], profil, decalage);
-          return (
-            <li key={nom} className={clsx('grid gap-x-2 items-center min-h-[46px] border-t border-indigo/[0.06] text-[0.78rem] text-indigo',
-              aucunRepere ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)]')}>
+          const ligne = (
+            <div className={clsx('grid gap-x-2 items-center min-h-[46px] text-[0.78rem] text-indigo', colonnes)}>
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-[26px] rounded shrink-0" style={{ backgroundColor: TEINTES[i] ?? '#2F2D4E' }} aria-hidden />
                 <span className="min-w-0">
@@ -57,11 +61,24 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
               </span>
               {!aucunRepere && <span className={fc ? '' : 'text-[#5E5C78]'}>{fc ?? 'RPE seul'}</span>}
               {!aucunRepere && <span className={al ? '' : 'text-[#5E5C78]'}>{al?.replace('Plus lent que ', '> ').replace('Plus vite que ', '< ').replace('/km', '') ?? 'RPE seul'}</span>}
+              {avecSeances && <span className="w-2 h-2 border-r-2 border-b-2 border-[#5E5C78] rotate-45 -mt-1 transition-transform group-open:rotate-[-135deg] group-open:mt-1" aria-hidden />}
+            </div>
+          );
+          return (
+            <li key={nom} className="border-t border-indigo/[0.06]">
+              {/* Un accordéon sans script : fermé par défaut, un seul volet ouvert à la fois (même `name`). */}
+              {avecSeances ? (
+                <details name="seances-par-zone" className="group">
+                  <summary className="list-none cursor-pointer [&::-webkit-details-marker]:hidden">{ligne}</summary>
+                  <div className="mb-2.5 rounded-[14px] overflow-hidden"><SeancesTypes zone={i} couleur={TEINTES[i] ?? '#2F2D4E'} /></div>
+                </details>
+              ) : ligne}
             </li>
           );
         })}
       </ul>
       {/* Plus de phrase sous le Seuil 2 ni sous le Sprint (coach, 14/12/2026) : chaque séance dit quel repère suivre. */}
+      {avecSeances && <LegendeSeances />}
       {aucunRepere && (
         // Q6-e : Validé par le coach le 05/11/2026 (1A ; le texte vient de la synthèse).
         <p className="pt-2.5 pb-1 text-[0.8125rem] text-[#4A4866] leading-relaxed">

@@ -275,7 +275,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
             <div className={s.titreS}><h2>Les tests</h2></div>
             <section className={s.carte}>{listeDesTests}</section>
             {/* Retouche 3 du coach (05/12/2026) : avant le premier test, les zones d'un coureur exemple ; dès qu'un test a une valeur, les siennes. */}
-            <Zones profil={profilExemple()} exemple sansSeances={Boolean(apres)} />
+            <Zones profil={profilExemple()} exemple />
             {apres}
           </>
         ) : (
@@ -290,7 +290,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
                 <p className={s.aide}>{CONSEILS_GRATUITS.note}</p>
               </section>
             )}
-            <Zones profil={profil!} sansSeances={Boolean(apres)} />
+            <Zones profil={profil!} />
             {apres}
             <Link href="/app/courses" className={clsx(s.rang, s.press)}>
               <span className={clsx(s.rond, s.n)}><Ic p="fiche" taille="m" /></span>
