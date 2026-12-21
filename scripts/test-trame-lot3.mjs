@@ -17,13 +17,17 @@ test('l’accueil de l’athlète, du coaché et les pages du plan n’ont plus 
 });
 
 test('l’accueil de l’athlète et les pages du plan s’ouvrent sur le bandeau, sans l’ancien en-tête blanc', () => {
-  for (const f of ['components/app/AccueilAthlete.tsx', 'app/app/plan/page.tsx', 'app/app/plan/course/page.tsx', 'app/app/plan/zones/page.tsx',
-    'components/app/courses/DossierObjectif.tsx']) {
+  for (const f of ['components/app/AccueilAthlete.tsx', 'app/app/plan/page.tsx', 'app/app/plan/zones/page.tsx']) {
     const src = lire(f);
     assert.match(src, /<Bandeau/, f);
     assert.match(src, /<Titre/, f);
     assert.doesNotMatch(src, /<EnTeteApp|mx-auto max-w-2xl/, f);
   }
+  // La page de la course d'un plan (21/12/2026) : la tête de la fiche dans le bandeau, la même que celle de l'app gratuite.
+  const dossier = lire('components/app/courses/DossierObjectif.tsx');
+  assert.match(dossier, /<Bandeau[^>]*>\s*<TeteDeFiche/);
+  assert.match(lire('components/app/courses/DossierCourse.tsx'), /<Bandeau retour=\{retour\}>\s*<TeteDeFiche/);
+  for (const f of ['components/app/courses/DossierObjectif.tsx', 'app/app/plan/course/page.tsx']) assert.doesNotMatch(lire(f), /<EnTeteApp|mx-auto max-w-2xl/, f);
   // Les quatre états de l'accueil (sans objectif, préparation arrêtée, entre deux objectifs, accueil complet) passent par le même cadre.
   assert.equal((lire('components/app/AccueilAthlete.tsx').match(/<Cadre ctx=/g) ?? []).length, 4);
 });
@@ -31,5 +35,7 @@ test('l’accueil de l’athlète et les pages du plan s’ouvrent sur le bandea
 test('la fiche privée d’une course (hors de l’app) garde son titre ; dans l’app, le titre est dans le bandeau', () => {
   const src = lire('components/app/EnTeteCourse.tsx');
   assert.match(src, /sansTitre = false/);
-  assert.match(lire('app/app/plan/course/page.tsx'), /<CorpsFichePreparation[^>]*sansTitre/);
+  // Dans l'app, la fiche d'une course de préparation a la trame de la page d'une course (21/12/2026) : son titre est dans le bandeau.
+  assert.match(lire('app/app/plan/course/page.tsx'), /<PageDuPlan ctx=\{ctx\} fiche=\{ficheDePreparation\(fiche, course\)\}/);
+  assert.match(lire('components/app/courses/DossierObjectif.tsx'), /<EnTeteCourse surtitre="" nom=\{fiche\.nom\} lignes=\{fiche\.lignes\} sansTitre \/>/);
 });

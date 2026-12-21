@@ -30,10 +30,11 @@ test('la page d’une course : sa fiche en trois modules sur place, les réglage
   assert.match(page, /aGauche && aDroite \? clsx\(s\.avecCote, s\.coteDevant\)/);
   assert.ok(page.indexOf('className={s.cote}') < page.indexOf('className={s.principal}'), 'les réglages avant la fiche (ordre du téléphone)');
   assert.match(page, /<Modules modules=\{reglages\} surOrdinateur \/>/);
-  // La fiche d'un plan garde sa page : ses trois blocs sauge et ses deux boutons, un seul vert.
-  assert.equal(compter(page, /<li className=\{s\.blocSauge\}>/g), 3, 'parcours, effort, nutrition');
-  assert.match(page, /clsx\(s\.btn, s\.press\)\} href=\{c\.fiche!\}/);
-  assert.match(page, /clsx\(s\.btn, s\.contour, s\.press\)\} href=\{c\.nutrition\}/);
+  // La fiche d'un plan (21/12/2026) : la même trame, sur cette page, bâtie par le serveur ; plus de résumé à part ni de « Sa nutrition ».
+  assert.equal(compter(page, /<li className=\{s\.blocSauge\}>/g), 0);
+  assert.match(page, /c\.fiche && !idFiche && \(duPlan \? duPlan\.fiche/);
+  assert.match(page, /\{duPlan\?\.cote\}/);
+  assert.ok(!page.includes('href={c.nutrition}') && !p.includes('function SaFiche('));
   assert.ok(!p.includes('<h2 className={s.cT}>Sa fiche'));
 });
 

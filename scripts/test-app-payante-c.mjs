@@ -113,15 +113,26 @@ test('la page Courses d’un compte payant marche en mode « coupe » ; seuls le
   assert.match(acces, /if \(a\.mode === 'coupe'\) return null/);
 });
 
-test('le dossier de l’objectif : l’ordre du dossier du gratuit, les blocs du plan gardés, le moteur sans retenir le reste, aucune invitation au coach', () => {
+test('le dossier de l’objectif : la trame de la page d’une course (21/12), les blocs du plan gardés, le moteur sans retenir le reste, aucune invitation au coach', () => {
   const src = lire('components/app/courses/DossierObjectif.tsx');
   const i = (s) => src.indexOf(s);
-  assert.ok(i('Dans ta préparation') < i('<BlocType') && i('<BlocType') < i('<Partie titre={profil.titre}>') && i('<Partie titre={profil.titre}>') < i('<TitreSection titre={d.titre} />')
-    && i('<TitreSection titre={d.titre} />') < i('{!semaineDeCourse && jourJ}') && i('{!semaineDeCourse && jourJ}') < i('<BlocPartager'));
-  assert.match(src, /id="jour-j"/);
-  assert.match(src, /semaineDeCourse && jourJ/, 'en semaine de course, le jour J passe en tête');
-  assert.match(src, /StrategieCourse/);
-  assert.equal((src.match(/<Suspense fallback=\{null\}>/g) ?? []).length, 3);
+  // Les blocs du plan, dans les modules de la trame : le type (moteur), le profil, le terrain, les tronçons ; l'effort (moteur) ; la nutrition du plan.
+  assert.ok(i('<BlocSauge titre="Le type de ta course"') < i('<BlocSauge titre={profil.titre}>') && i('<BlocSauge titre={profil.titre}>') < i('<BlocSauge titre={terrain.titre}>')
+    && i('<BlocSauge titre={terrain.titre}>') < i('<BlocSauge titre={t.titre}>') && i('<BlocSauge titre={t.titre}>') < i('<EffortDuJourJ')
+    && i('<EffortDuJourJ') < i('<StrategieCourse') && i('<StrategieCourse') < i("cle: 'exigences'") && i("cle: 'exigences'") < i('<BoutonPartager'));
+  assert.match(src, /import Modules, \{ type ModuleVu \} from '\.\/Modules'/, 'les modules de la page d’une course, pas une copie');
+  assert.match(src, /modulesDuPlan\(\{/);
+  assert.match(src, /ancre: ANCRES\[m\.cle\]/, 'les ancres #jour-j et #nutrition déplient leur module');
+  assert.match(src, /m\.cle === 'nutrition' && !r \? \{ aussi: \[ANCRES\.effort\] \}/, 'sans module Effort, #jour-j mène à la nutrition');
+  assert.match(src, /ouverts=\{semaineDeCourse \? \['effort', 'nutrition'\] : \['parcours'\]\}/, 'en semaine de course, le jour J s’ouvre d’abord');
+  assert.match(src, /Semaine de course/);
+  // Le moteur ne retient rien : les modules du plan d'abord, puis les mêmes avec ce qu'il ajoute.
+  assert.match(src, /<Suspense fallback=\{<Fiche r=\{null\} \{\.\.\.p\} \/>\}><FicheAvecLeMoteur moteur=\{moteur\} \{\.\.\.p\} \/><\/Suspense>/);
+  // Les modules propres au plan, à droite : la course (ses chiffres) et sa place dans la préparation.
+  for (const titre of ['La course', 'Dans ta préparation']) assert.ok(src.includes(`titre: '${titre}', etat: 'neutre'`), titre);
+  assert.match(src, /<Modules modules=\{modules\} surOrdinateur \/>/);
+  // Un coaché lit sa fiche : rien à compléter.
+  assert.match(src, /completer=\{!ctx\.coache\}/);
   for (const f of ['components/app/courses/DossierObjectif.tsx', 'components/app/courses/CoursesPayant.tsx']) {
     assert.doesNotMatch(lire(f), /écris[- ]\w+ à ton coach|contacte ton coach|échange avec ton coach|ton coach/i, f);
   }

@@ -59,11 +59,15 @@ test('« Ta préparation », le dossier de course et « Tes tests » : deux colo
   }
   assert.doesNotMatch(plan, /<Surtitre/);
   assert.ok(lire('components/app/SemainesDuPlan.tsx').includes('<TitreSection titre="Tes semaines, une à une" />'));
-  for (const f of ['components/app/courses/DossierObjectif.tsx', 'app/app/plan/zones/page.tsx']) {
+  for (const f of ['app/app/plan/zones/page.tsx']) {
     const src = lire(f);
     assert.match(src, /<Corps className=\{clsx\(s\.avecCote, s\.coteDevant, s\.suit\)\}>/, f);
     assert.ok(src.indexOf('<aside className={s.cote}>') < src.indexOf('<div className={s.principal}>'), f);
   }
+  // Le dossier de course (21/12/2026) : les deux colonnes de la page d'une course, la colonne de droite d'abord sur téléphone.
+  const dossier = lire('components/app/courses/DossierObjectif.tsx');
+  assert.match(dossier, /<Corps className=\{cote \? clsx\(s\.avecCote, s\.coteDevant\) : undefined\}>/);
+  assert.ok(dossier.indexOf('<div className={s.cote}>') < dossier.indexOf('<div className={s.principal}>'));
 });
 
 test('les pages et les pièces de la famille 4 n’ont plus de valeur en dur', () => {

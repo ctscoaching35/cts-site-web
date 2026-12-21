@@ -131,3 +131,65 @@ test('lire une fiche pour la déplier : celle du compte seulement, jamais en mod
   assert.match(f, /dossierDuCompte\(acces\.compteId, id\)/);
   assert.match(f, /!supabaseConfigure\(\) && demonstrationOuverte\(\)/);
 });
+
+// ─── La course d'un plan (l'objectif d'un acheteur ou d'un coaché, une course de préparation), dans la même trame ───
+const REPONSE = JSON.parse(lire('scripts/fixtures/course-libre-sans-trace.json'));
+const duPlan = (f = {}) => M.modulesDuPlan({ mesure: '18 km · 540 m D+', temps: '2h15', trace: false, reponse: null, nutrition: null, completer: true, ...f });
+
+test('la course d’un plan : sans le moteur, Parcours dit la distance et le D+ du plan, pas d’Effort, la Nutrition n’attend jamais', () => {
+  const modules = duPlan();
+  assert.deepEqual(modules.map((m) => m.cle), ['parcours', 'nutrition']);
+  const [parcours, nutrition] = modules;
+  assert.equal(parcours.fort, '18 km · 540 m D+', 'les mots du plan, aucun type calculé par l’app');
+  assert.deepEqual([parcours.etat, parcours.pastille, parcours.manque?.[0]], ['partiel', 'trace à ajouter', 'Ajouter la trace GPX']);
+  assert.equal(nutrition.etat, 'vide');
+  assert.equal(duPlan({ temps: '' })[1].etat, 'vide', 'un plan a son temps visé : jamais de module grisé');
+  assert.ok(!JSON.stringify(duPlan({ temps: '' })).includes('"-"'), 'le tiret de secours ne s’affiche nulle part');
+});
+
+test('la course d’un plan : avec le moteur, le type et l’effort qu’il a rendus ; la trace du plan et la stratégie gardée font « fait »', () => {
+  const [parcours, effort, nutrition] = duPlan({ reponse: REPONSE, trace: true,
+    nutrition: [{ nom: 'Glucides', valeur: '60 g', sous: 'par heure' }, { nom: 'Boisson', valeur: '500 mL', sous: 'par heure' }] });
+  assert.equal(parcours.etat, 'complet');
+  assert.ok(parcours.fort.endsWith(`${Math.round(REPONSE.course.densite_mkm)} m D+/km`));
+  assert.equal(parcours.sous, 'Profil et pentes établis à partir de sa trace GPX.');
+  assert.equal(effort.fort, `Sur le plat : ${REPONSE.effort_jour_j.plat.libelle}`);
+  assert.deepEqual([nutrition.etat, nutrition.fort, nutrition.sous], ['complet', '60 g de glucides par heure', 'Boisson : 500 mL par heure']);
+});
+
+test('la course écrite par le coach se lit : sans trace, le Parcours d’un coaché n’a ni « à compléter » ni ligne « il manque »', () => {
+  const [parcours] = duPlan({ completer: false });
+  assert.deepEqual([parcours.etat, parcours.pastille, parcours.manque], ['neutre', undefined, undefined]);
+  assert.equal(duPlan({ completer: false, trace: true })[0].etat, 'complet');
+});
+
+test('la page de la course d’un plan : les mêmes composants que l’app gratuite, pour l’acheteur, le coaché et le calendrier du coaché', () => {
+  const dossier = lire('components/app/courses/DossierObjectif.tsx');
+  // Les pièces de la trame sont importées, pas recopiées.
+  for (const piece of ["import Modules, { type ModuleVu } from './Modules'", "import { TeteDeFiche } from './DossierCourse'", "import { EffortDuJourJ, TypeDeLaCourse } from './BlocsCourse'",
+    "import { ANCRES, compteDesModules, modulesDuPlan } from '@/lib/app/modulesFiche'"]) assert.ok(dossier.includes(piece), piece);
+  assert.ok(!dossier.includes('<Partie '), 'plus de l’ancienne mise en page en parties');
+  // Rien du plan n'est remplacé par un calcul de l'app gratuite.
+  assert.doesNotMatch(dossier, /classeDeLaDensite|densiteDe\(|modulesDeLaCourse|NutritionDeLaFiche|EffortDeLaFiche|ParcoursDeLaFiche/);
+  // L'objectif et la course de préparation passent par la même page.
+  const page = lire('app/app/plan/course/page.tsx');
+  assert.match(page, /<PageDuPlan ctx=\{ctx\} fiche=\{ficheDePreparation\(fiche, course\)\}[^>]*completer=\{false\} demande=\{null\}/);
+  assert.match(page, /<DossierObjectif ctx=\{ctx\}/);
+  // Le calendrier d'un coaché : la fiche du plan sur la page de la course, bâtie par le serveur avec les mêmes pièces.
+  const courses = lire('app/app/courses/page.tsx');
+  assert.match(courses, /fichesDuPlan=\{await fichesDuCoaching\(ctx, d, saison\.courses\)\}/);
+  assert.equal((courses.match(/<SaFicheDuPlan ctx=\{ctx\} fiche=\{fiche\} sansTrace=\{.{1,60}\} completer=\{false\}/g) ?? []).length, 2, 'l’objectif et les courses de préparation, en lecture');
+  assert.match(courses, /<CoteDuPlan ctx=\{ctx\} fiche=\{fiche\} place=\{placeDeLObjectif\(ctx, d\)\} preparation \/>/);
+  const calendrier = lire('components/app/saison/CalendrierSaison.tsx');
+  assert.match(calendrier, /duPlan=\{ouverte\.fiche \? p\.fichesDuPlan\?\.\[ouverte\.fiche\] \?\? null : null\}/);
+  // Une ancre de secours : sans module « Effort », #jour-j déplie la nutrition du jour J.
+  assert.match(lire('components/app/courses/Modules.tsx'), /\?\? modules\.find\(\(x\) => x\.aussi\?\.includes\(h\)\)/);
+  // Le calculateur ramène au module « Nutrition » de la fiche.
+  assert.match(lire('app/app/calculateurs/[slug]/page.tsx'), /lien\('\/app\/plan\/course', ctx, garder === COURSE_OBJECTIF \? undefined : \{ course: garder \}\)\}#nutrition`/);
+});
+
+test('aucun texte de la page de la course d’un plan n’invite à écrire au coach', () => {
+  for (const f of ['components/app/courses/DossierObjectif.tsx', 'lib/app/modulesFiche.ts', 'lib/app/fichesDuPlan.ts', 'components/app/courses/Modules.tsx']) {
+    assert.doesNotMatch(lire(f), /écris[- ]\w+ à ton coach|contacte ton coach|échange avec ton coach|parles?-en à ton coach|demande à ton coach/i, f);
+  }
+});
