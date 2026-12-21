@@ -13,7 +13,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import s from '../habillage/habillage.module.css';
 import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
-import { modeleCarte, NOM_CLASSE, type Dossier } from '@/lib/app/courseLibre';
+import { modeleCarte, type Dossier } from '@/lib/app/courseLibre';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
 import { BlocSauge, TitreSection } from '../habillage/Briques';
@@ -32,8 +32,6 @@ import {
   passees, prochainePrincipale, resumeAVenir, silhouette, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
 import { COURSE_EXEMPLE, moisExemple, PREPARATION_EXEMPLE, profilDeCourseExemple } from '@/lib/app/coureurExemple';
-
-const TYPES: Record<string, string> = NOM_CLASSE;
 
 // De quoi créer la fiche sur la page de la course (compte gratuit seulement). demonstration : l'adresse de la fiche d'exemple.
 export type CreationDeFiche = { profil: ProfilDeLaCourse | null; demonstration: string | null };
@@ -57,7 +55,12 @@ type Props = {
   // Sous la fiche dépliée : les fiches de la bibliothèque à lire avant la course, et ce que la page propose ensuite.
   fiches?: FicheDeCourse[];
   apresFiche?: React.ReactNode;
+  // Un coaché : la fiche de chaque course de son coaching (son objectif, ses courses de préparation), bâtie par le serveur
+  // avec les données du plan, dans la même trame (components/app/courses/DossierObjectif.tsx). La clé : l'adresse de la fiche.
+  fichesDuPlan?: Record<string, FicheDuPlanBatie>;
 };
+// fiche : « Sa fiche », ses modules ; cote : ce qui accompagne la course (ses chiffres, sa place dans la préparation).
+export type FicheDuPlanBatie = { fiche: React.ReactNode; cote: React.ReactNode };
 
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
 const AIDE_SECONDAIRE = 'Une course de préparation, sur le chemin de ton objectif.';
@@ -192,6 +195,7 @@ export default function CalendrierSaison(p: Props) {
       <>
         <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} disponible={disponible} modifiable={disponible}
           creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null} fiches={p.fiches ?? []} apresFiche={p.apresFiche ?? null} demonstration={demonstration}
+          duPlan={ouverte.fiche ? p.fichesDuPlan?.[ouverte.fiche] ?? null : null}
           changer={(champs, m) => changer(ouverte, champs, m)} retirer={() => retirer(ouverte)} />
         {/* Le message vit hors de la page : il lui faut les couleurs de l'habillage. */}
         <div className={s.racine}>{message}</div>
@@ -427,9 +431,11 @@ function Segment({ principale, choisir }: { principale: boolean; choisir: (v: bo
 // dit ce qu'il attend et ouvre son formulaire, chaque information ajoutée recalcule la fiche. À droite (en haut, repliés en
 // une ligne, sur téléphone) : son inscription, sa place dans la saison, la course. La distance et le D+ se donnent à un seul
 // endroit, le module « Parcours » : sans fiche ils se rangent dans le calendrier, ensuite la fiche et le calendrier se suivent.
-function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDossier, creation, fiches, apresFiche, demonstration, changer, retirer }: {
+function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDossier, creation, fiches, apresFiche, demonstration, duPlan, changer, retirer }: {
   c: Course; jour: string; fermer: () => void; accueil: string; disponible: boolean; modifiable: boolean; creerDossier: string | null;
   creation: CreationDeFiche | null; fiches: FicheDeCourse[]; apresFiche: React.ReactNode; demonstration: boolean;
+  // La fiche d'un plan (l'objectif d'un coaching, une course de préparation), déjà bâtie ; null pour les autres courses.
+  duPlan: FicheDuPlanBatie | null;
   changer: (champs: Record<string, unknown>, message?: string) => Promise<string | null>; retirer: () => void;
 }) {
   const router = useRouter();
@@ -437,7 +443,8 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
   const jm = joursAvant(c.date, jour);
   const [confirmer, setConfirmer] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, []);
-  // Sa fiche : celle de l'app se déplie ici ; celle d'un plan garde sa page. Sans fiche, un compte qui peut en créer la remplit ici.
+  // Sa fiche : celle de l'app se déplie ici, celle d'un plan aussi (duPlan : ses modules, avec les données du plan). Sans fiche,
+  // un compte qui peut en créer la remplit ici.
   const idFiche = idDeLaFiche(c.fiche);
   const aCreer = !c.fiche && !passee && Boolean(creerDossier);
   const remplir = Boolean(creation) && !passee;
@@ -570,12 +577,14 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
   const dansLaSaison = (
     <>
       {reglages.length > 0 && <Modules modules={reglages} surOrdinateur />}
+      {/* La course d'un plan : ses chiffres et sa place dans la préparation, à la suite des réglages. */}
+      {duPlan?.cote}
       {!aElle && retrait}
     </>
   );
   // Ce qui se lit ou se remplit (sa fiche, son résultat) ; ce qui se règle (son inscription, sa place, son retrait).
   const aGauche = c.source === 'coach' || Boolean(c.fiche) || aCreer || passee;
-  const aDroite = modifiable || retirable;
+  const aDroite = modifiable || retirable || Boolean(duPlan?.cote);
   const aDonner = (texte: string) => (aCreer && creation ? <dd className={s.vide}>{texte}</dd> : <dd>—</dd>);
   return (
     <Page>
@@ -625,7 +634,9 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
                 {dossier && apresFiche}
               </>
             )}
-            {c.fiche && !idFiche && <SaFiche c={c} />}
+            {/* La fiche d'un plan : la même trame, sur cette page ; son ancienne adresse ne sert plus qu'en secours. */}
+            {c.fiche && !idFiche && (duPlan ? duPlan.fiche
+              : <Link className={clsx(s.btn, s.press)} href={c.fiche}><Ic p="fiche" />Ouvrir sa fiche</Link>)}
             {aCreer && !creation && <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier!}><Ic p="fiche" />Créer sa fiche (trace GPX)</Link>}
 
             {passee && c.rang ? (
@@ -646,45 +657,6 @@ function Repli({ libelle, ouvertAuDepart = false, children }: { libelle: string;
     <>
       <div className={s.modLiens}><button type="button" className={s.lienT} aria-expanded={ouvert} onClick={() => setOuvert((v) => !v)}>{libelle}</button></div>
       {ouvert && children}
-    </>
-  );
-}
-
-// La fiche d'un plan (elle garde sa page) : ses trois lignes (parcours, effort, nutrition), puis les chemins vers elle.
-function SaFiche({ c }: { c: Course }) {
-  const r = c.resume;
-  const glucides = r?.nutrition?.find((x) => x.nom === 'Glucides');
-  const boisson = r?.nutrition?.find((x) => x.nom === 'Boisson');
-  return (
-    <>
-      <TitreSection titre="Sa fiche" droite={<span className={s.mq}><Ic p="coche" taille="xs" />prête</span>} />
-      <section className={s.carte}>
-        {r && (
-          <ul className={s.resumeBlocs}>
-            <li className={s.blocSauge}>
-              <span className={s.blocTitre}><Ic p="fiche" />Parcours</span>
-              <b>{[r.classe ? TYPES[r.classe] : null, r.densite != null ? `${Math.round(r.densite)} m D+/km` : null].filter(Boolean).join(' · ') || 'Sa fiche'}</b>
-              <small>{r.trace ? 'Profil et pentes établis à partir de sa trace GPX.' : 'Sans trace : la fiche part du dénivelé total.'}</small>
-            </li>
-            {r.plat && (
-              <li className={s.blocSauge}>
-                <span className={s.blocTitre}><Ic p="pouls" />Effort{r.duree ? ` · pour ${r.duree}` : ''}</span>
-                <b>Sur le plat : {r.plat}</b>
-                {r.cote && <small>Dans les côtes : {r.cote}.</small>}
-              </li>
-            )}
-            <li className={s.blocSauge}>
-              <span className={s.blocTitre}><Ic p="nutrition" />Nutrition</span>
-              {glucides ? <b>{glucides.valeur} de glucides {glucides.sous}</b> : <b>Ta stratégie reste à calculer</b>}
-              <small>{boisson ? `Boisson : ${boisson.valeur} ${boisson.sous}` : 'Le calculateur part de la durée de ta fiche.'}</small>
-            </li>
-          </ul>
-        )}
-        <div className={s.actions}>
-          <Link className={clsx(s.btn, s.press)} href={c.fiche!}><Ic p="fiche" />Ouvrir sa fiche</Link>
-          {c.nutrition && <Link className={clsx(s.btn, s.contour, s.press)} href={c.nutrition}><Ic p="nutrition" />Sa nutrition</Link>}
-        </div>
-      </section>
     </>
   );
 }

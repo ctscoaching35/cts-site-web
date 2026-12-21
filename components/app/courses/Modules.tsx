@@ -14,6 +14,8 @@ export type ModuleVu = {
   // neutre : un module qui se règle (inscription, place, course), sans état de remplissage.
   etat: 'vide' | 'grise' | 'partiel' | 'complet' | 'neutre';
   fort: string; sous?: string; pastille?: string; manque?: [string, string];
+  // D'autres ancres qui déplient ce module (la course d'un plan sans module « Effort » : #jour-j mène à sa nutrition).
+  aussi?: string[];
   contenu: React.ReactNode;
 };
 
@@ -32,7 +34,7 @@ export default function Modules({ modules, ouverts = [], surOrdinateur = false }
   useEffect(() => {
     const viser = () => {
       const h = window.location.hash.replace(/^#/, '');
-      const m = modules.find((x) => x.ancre === h || (h === 'effort' && x.ancre === 'jour-j'));
+      const m = modules.find((x) => x.ancre === h || (h === 'effort' && x.ancre === 'jour-j')) ?? modules.find((x) => x.aussi?.includes(h));
       if (!m || m.etat === 'grise') return;
       setVus((v) => (v.includes(m.cle) ? v : [...v, m.cle]));
       requestAnimationFrame(() => document.getElementById(m.ancre)?.scrollIntoView({ block: 'start' }));

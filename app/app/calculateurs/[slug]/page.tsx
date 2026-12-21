@@ -32,9 +32,9 @@ export default async function CalculateurApp({
   const r = await searchParams;
   const garder = ctx && slug === 'calculateur-nutrition' ? cleCourse(r.garder) : null;
   const prerempli = new URLSearchParams([...CLES_ENTREES, 'garder'].flatMap((k) => (typeof r[k] === 'string' ? [[k, r[k] as string]] : []))).toString();
-  // C31 et Q10 (05/11/2026 au soir) : il revient d'où il a été ouvert, la fiche de course à sa partie « Ton jour J » (la page
-  // « Ton jour J » est retirée).
-  const fiche = !ctx ? null : garder === COURSE_OBJECTIF ? `${lien('/app/plan/course', ctx)}#jour-j` : garder ? lien('/app/plan/course', ctx, { course: garder }) : null;
+  // C31 et Q10 (05/11/2026 au soir) : il revient d'où il a été ouvert, la fiche de course (la page « Ton jour J » est retirée) ;
+  // depuis le 21/12/2026, à son module « Nutrition », qui s'y déplie avec la stratégie qu'il vient de garder.
+  const fiche = !ctx ? null : garder ? `${lien('/app/plan/course', ctx, garder === COURSE_OBJECTIF ? undefined : { course: garder })}#nutrition` : null;
   return <CadreSite src={`/${calculateur.slug}${prerempli ? `?${prerempli}` : ''}`} titre={calculateur.titre}
     retour={{ href: fiche ?? (ctx ? lien('/app/bibliotheque', ctx) : '/app/bibliotheque'), libelle: 'Retour' }}
     garder={ctx && garder ? garderStrategie.bind(null, ctx.cle, garder) : undefined} masquer=".titre .surtitre" peau />;

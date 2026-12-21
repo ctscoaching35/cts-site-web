@@ -5,7 +5,7 @@
  * Sans temps visé, le moteur n'écrit pas de fiche (refus « temps_vise_manquant ») : le Parcours se lit alors d'après la
  * distance et le D+ seuls, avec la règle des quatre types de course (les mêmes seuils que le moteur).
  */
-import { NOM_CLASSE, lireClasse, type Classe, type Dossier } from './courseLibre';
+import { NOM_CLASSE, lireClasse, type Classe, type Dossier, type ReponseCourseLibre } from './courseLibre';
 import { aUneTrace } from './ficheRecalcul';
 import type { Course, ResumeFiche } from './saison';
 
@@ -59,6 +59,8 @@ export function resumeDeLaFiche(d: Dossier): ResumeFiche {
 }
 
 const SANS_TRACE = 'Sans trace : la fiche part du dénivelé total.';
+const AVEC_TRACE = 'Profil et pentes établis à partir de sa trace GPX.';
+const MANQUE_TRACE: [string, string] = ['Ajouter la trace GPX', 'Pour le profil et les pentes.'];
 const typeEtDensite = (classe: Classe | null, densite: number | null) =>
   [classe ? NOM_CLASSE[classe] : null, densite != null ? `${Math.round(densite)} m D+/km` : null].filter(Boolean).join(' · ');
 
@@ -66,13 +68,12 @@ export function modulesDeLaCourse(c: Pick<Course, 'km' | 'dplus' | 'resume'>): R
   const r = c.resume ?? null;
   const densite = r?.densite ?? densiteDe(c.km, c.dplus);
   const classe = (r ? lireClasse(r.classe) : null) ?? (densite != null ? classeDeLaDensite(densite) : null);
-  const manqueTrace: [string, string] = ['Ajouter la trace GPX', 'Pour le profil et les pentes.'];
 
   const parcours: ResumeModule = densite == null
     ? { cle: 'parcours', etat: 'vide', fort: 'Donner la distance et le D+', sous: 'Ou ajoute la trace GPX : elle donne les deux.' }
     : r?.trace
-      ? { cle: 'parcours', etat: 'complet', fort: typeEtDensite(classe, densite), sous: 'Profil et pentes établis à partir de sa trace GPX.' }
-      : { cle: 'parcours', etat: 'partiel', pastille: 'trace à ajouter', fort: typeEtDensite(classe, densite), sous: SANS_TRACE, manque: manqueTrace };
+      ? { cle: 'parcours', etat: 'complet', fort: typeEtDensite(classe, densite), sous: AVEC_TRACE }
+      : { cle: 'parcours', etat: 'partiel', pastille: 'trace à ajouter', fort: typeEtDensite(classe, densite), sous: SANS_TRACE, manque: MANQUE_TRACE };
 
   const effort: ResumeModule = r?.plat
     ? { cle: 'effort', etat: 'complet', fort: `Sur le plat : ${r.plat}`,
@@ -92,8 +93,37 @@ export function modulesDeLaCourse(c: Pick<Course, 'km' | 'dplus' | 'resume'>): R
   return [parcours, effort, nutrition];
 }
 
+/**
+ * Les mêmes modules pour la course d'un PLAN (l'objectif d'un acheteur ou d'un coaché, une course de préparation), sur la
+ * même page (21/12/2026). Le plan garde ses données : la ligne du Parcours dit le type que le moteur a rendu pour cette
+ * course, sinon la distance et le D+ tels que le plan les écrit ; l'Effort n'existe que si le moteur a répondu (le plan n'a
+ * pas de grille d'effort à lui) ; la Nutrition lit la stratégie gardée. Rien n'est calculé ici.
+ * completer : la personne peut donner elle-même ce qui manque (la trace de l'objectif d'un acheteur). Sinon le module se lit,
+ * sans étiquette « à compléter » (une course écrite par le coach n'attend rien du coaché).
+ */
+export type ResumeModuleDuPlan = Omit<ResumeModule, 'etat'> & { etat: EtatModule | 'neutre' };
+export function modulesDuPlan(f: {
+  mesure: string; temps: string | null; trace: boolean; reponse: ReponseCourseLibre | null;
+  nutrition: ResumeFiche['nutrition']; completer: boolean;
+}): ResumeModuleDuPlan[] {
+  const r = f.reponse;
+  const e = r?.effort_jour_j ?? null;
+  // Un plan a toujours son temps visé : sa nutrition n'attend jamais (le tiret ne s'affiche nulle part).
+  const [, effort, nutrition] = modulesDeLaCourse({ km: null, dplus: null, resume: {
+    classe: r?.course.classe ?? null, densite: r?.course.densite_mkm ?? null, temps: f.temps || '-', trace: f.trace,
+    duree: e?.duree ?? null, plat: e?.plat.libelle ?? null, cote: e?.cote.libelle ?? null, descente: null, nutrition: f.nutrition,
+  } });
+  const parcours: ResumeModuleDuPlan = {
+    cle: 'parcours', etat: f.trace ? 'complet' : f.completer ? 'partiel' : 'neutre',
+    fort: (r ? typeEtDensite(lireClasse(r.course.classe), r.course.densite_mkm) : '') || f.mesure,
+    sous: f.trace ? AVEC_TRACE : SANS_TRACE,
+    ...(!f.trace && f.completer ? { pastille: 'trace à ajouter', manque: MANQUE_TRACE } : {}),
+  };
+  return r ? [parcours, effort!, nutrition!] : [parcours, nutrition!];
+}
+
 // L'étiquette de « Sa fiche » : combien de modules ont commencé, ou « complète ».
-export function compteDesModules(modules: ResumeModule[]): { complete: boolean; texte: string } {
+export function compteDesModules(modules: { etat: string }[]): { complete: boolean; texte: string } {
   const complete = modules.every((m) => m.etat === 'complet');
   const commences = modules.filter((m) => m.etat === 'complet' || m.etat === 'partiel').length;
   return { complete, texte: complete ? 'complète' : `${commences} sur ${modules.length}` };

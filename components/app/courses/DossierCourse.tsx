@@ -158,6 +158,33 @@ export function ALireAvant({ fiches, fiche }: { fiches: FicheDeCourse[]; fiche: 
   );
 }
 
+// La tête d'une page de course, dans son bandeau : le nom, la date, le compte à rebours, trois chiffres et la silhouette du
+// profil. La même pour la fiche de l'app gratuite et pour la course d'un plan (components/app/courses/DossierObjectif.tsx).
+export function TeteDeFiche({ surtitre, nom, sous, jm, faits, dessin }: {
+  surtitre: string; nom: string; sous: string;
+  // Les jours avant le départ (négatif : la course est passée, pas de compte à rebours).
+  jm: number; faits: [string, string][]; dessin: number[] | null;
+}) {
+  return (
+    <>
+      <div className={s.ficheTitre}>
+        <div>
+          <span className={s.eyebrow}>{surtitre}</span>
+          <h1>{nom}</h1>
+          <p>{sous}</p>
+        </div>
+        {jm >= 0 && <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>}
+      </div>
+      {faits.length > 0 && (
+        <dl className={s.faitsN}>
+          {faits.map(([cle, valeur]) => <div key={cle}><dt>{cle}</dt><dd>{valeur}</dd></div>)}
+        </dl>
+      )}
+      {dessin && <div className={s.sil}><Silhouette hauteurs={dessin} w={390} h={60} /></div>}
+    </>
+  );
+}
+
 // La page d'une fiche seule (le visiteur, l'acheteur, un dossier sans date) : la fiche en trois modules, sous son bandeau.
 export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, profilHref, partager, effacerStrategie = null, avant = null, pied = null, retour = { href: '/app/courses', libelle: 'Tes courses' } }: {
   dossier: Dossier; fiches: FicheDeCourse[]; fiche: (slug: string) => string; nutritionHref: string | null;
@@ -184,20 +211,8 @@ export default function DossierCourse({ dossier, fiches, fiche, nutritionHref, p
   return (
     <Page>
       <Bandeau retour={retour}>
-        <div className={s.ficheTitre}>
-          <div>
-            <span className={s.eyebrow}>Ta fiche de course</span>
-            <h1>{nomDeLaCourse(r)}</h1>
-            <p>{dateLongue(c.date, true)}</p>
-          </div>
-          {jm >= 0 && <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>}
-        </div>
-        <dl className={s.faitsN}>
-          <div><dt>Distance</dt><dd>{String(c.distance_km).replace('.', ',')} km</dd></div>
-          <div><dt>Dénivelé +</dt><dd>{Math.round(c.dplus_m)} m</dd></div>
-          <div><dt>Temps visé</dt><dd>{c.temps_cible}</dd></div>
-        </dl>
-        {dessin && <div className={s.sil}><Silhouette hauteurs={dessin} w={390} h={60} /></div>}
+        <TeteDeFiche surtitre="Ta fiche de course" nom={nomDeLaCourse(r)} sous={dateLongue(c.date, true)} jm={jm} dessin={dessin}
+          faits={[['Distance', `${String(c.distance_km).replace('.', ',')} km`], ['Dénivelé +', `${Math.round(c.dplus_m)} m`], ['Temps visé', c.temps_cible]]} />
       </Bandeau>
       <Corps className={s.ficheCourse}>
         {avant}

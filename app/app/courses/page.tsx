@@ -1,7 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import CoursesPayant from '@/components/app/courses/CoursesPayant';
-import CalendrierSaison from '@/components/app/saison/CalendrierSaison';
+import CalendrierSaison, { type FicheDuPlanBatie } from '@/components/app/saison/CalendrierSaison';
+import {
+  CoteDuPlan, ficheDeLObjectif, ficheDePreparation, SaFicheDuPlan, SANS_TRACE_DE_PREPARATION, SansTraceDeLObjectif,
+} from '@/components/app/courses/DossierObjectif';
+import { effacerStrategie } from '@/lib/app/actionsStrategie';
+import { demandeDuPlan } from '@/lib/app/coursePlan';
+import { calculateurDeLaCourse, fichesDePreparationDuPlan, niveauEtStrategies, placeDeLObjectif } from '@/lib/app/fichesDuPlan';
+import { COURSE_OBJECTIF } from '@/lib/app/strategie';
+import type { Course } from '@/lib/app/saison';
+import type { DonneesTableau } from '@/lib/app/tableauDuPlan';
 import EnTeteApp, { Demonstration } from '@/components/app/EnTeteApp';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import s from '@/components/app/habillage/habillage.module.css';
@@ -9,7 +18,7 @@ import { ListeVisiteur } from '@/components/app/courses/Visiteur';
 import { BlocCalendrier } from '@/components/app/courses/PresentationCourses';
 import { comptePayant, genreCourses, titreCourses } from '@/lib/app/accesCourses';
 import { lireAcces } from '@/lib/app/acces';
-import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
+import { contexte, initiales, lien, type Contexte, type Recherche } from '@/lib/app/contexte';
 import { coursesDeDemonstration } from '@/lib/app/demonstrationSaison';
 import { ID_DEMONSTRATION } from '@/lib/app/demonstrationFiche';
 import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
@@ -31,6 +40,48 @@ export async function generateMetadata(): Promise<Metadata> {
   return titreCourses('Courses');
 }
 export const dynamic = 'force-dynamic';
+
+// Les fiches des courses de son coaching (son objectif, ses courses de préparation), bâties avec les données du plan dans la
+// trame de la page d'une course (21/12/2026) : la page de la course, dans son calendrier, les montre sur place. La clé :
+// l'adresse de la fiche (celle de /app/plan/course, qui montre la même chose). Une lecture qui échoue : la course garde son
+// lien vers cette adresse.
+async function fichesDuCoaching(ctx: Contexte, d: DonneesTableau, courses: Course[]): Promise<Record<string, FicheDuPlanBatie>> {
+  const adresses = courses.filter((c) => c.source === 'coach' && c.fiche?.startsWith('/app/plan/course')).map((c) => c.fiche!);
+  if (adresses.length === 0 || ctx.sansObjectif || ctx.plan.fond) return {};
+  try {
+    const baties: Record<string, FicheDuPlanBatie> = {};
+    const { niveau, strategies } = await niveauEtStrategies(ctx);
+    const objectif = lien('/app/plan/course', ctx);
+    if (adresses.includes(objectif)) {
+      const fiche = ficheDeLObjectif(ctx.plan, ctx.jour);
+      const strategie = strategies[COURSE_OBJECTIF] ?? null;
+      baties[objectif] = {
+        fiche: <SaFicheDuPlan ctx={ctx} fiche={fiche} sansTrace={<SansTraceDeLObjectif planId={ctx.cle} />} completer={false}
+          demande={demandeDuPlan(ctx.plan, niveau, ctx.jour)} plan={ctx.plan} strategie={strategie}
+          calculateur={calculateurDeLaCourse(ctx, ctx.plan.course.temps_cible, niveau, strategie, COURSE_OBJECTIF)}
+          effacer={effacerStrategie.bind(null, ctx.cle, COURSE_OBJECTIF)} />,
+        cote: <CoteDuPlan ctx={ctx} fiche={fiche} place={placeDeLObjectif(ctx, d)} preparation />,
+      };
+    }
+    if (adresses.some((a) => a !== objectif)) {
+      for (const [date, prep] of Object.entries(await fichesDePreparationDuPlan(ctx))) {
+        const adresse = lien('/app/plan/course', ctx, { course: date });
+        if (!adresses.includes(adresse)) continue;
+        const fiche = ficheDePreparation(prep, date);
+        const strategie = strategies[date] ?? null;
+        baties[adresse] = {
+          fiche: <SaFicheDuPlan ctx={ctx} fiche={fiche} sansTrace={SANS_TRACE_DE_PREPARATION} completer={false} demande={null} strategie={strategie}
+            calculateur={calculateurDeLaCourse(ctx, prep.course.temps_cible, niveau, strategie, date)} effacer={effacerStrategie.bind(null, ctx.cle, date)} />,
+          cote: <CoteDuPlan ctx={ctx} fiche={fiche} />,
+        };
+      }
+    }
+    return baties;
+  } catch (e) {
+    console.error('Fiches du coaching illisibles :', e instanceof Error ? e.message : e);
+    return {};
+  }
+}
 
 // Les courses. Lot 1 de l'app : « Ta saison », la ligne de saison, pour le compte gratuit et le coaché (components/app/saison/) ;
 // le visiteur est invité à créer son compte, et garde le dossier de course de sa visite. L'onglet de l'acheteur d'un plan ne
@@ -62,7 +113,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
             demonstration={ctx.demonstration} accueil={lien('/app', ctx)} compte={{ href: lien('/app/compte', ctx), initiales: initiales(ctx.plan.athlete.nom) }}
             creerDossier={peutCreer ? '/app/courses/nouvelle' : null} proposerObjectif={null} ajoutOuvert={(await searchParams).ajout === '1'}
             creationDeFiche={gardee ? { profil: { tests: gardee.tests, avecFc: gardee.consentementFc }, demonstration: null } : null}
-            fiches={fichesDeCourse()} />
+            fiches={fichesDeCourse()} fichesDuPlan={await fichesDuCoaching(ctx, d, saison.courses)} />
         </>
       );
     }
