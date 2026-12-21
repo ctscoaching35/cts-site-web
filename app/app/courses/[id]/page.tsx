@@ -4,6 +4,10 @@ import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from '@/components/app/courses/ActionsDossier';
 import DossierCourse from '@/components/app/courses/DossierCourse';
 import ModifierFiche from '@/components/app/courses/ModifierFiche';
+import VersLaCourse from '@/components/app/courses/VersLaCourse';
+import { coursesDeDemonstration } from '@/lib/app/demonstrationSaison';
+import { pageDeLaFiche } from '@/lib/app/modulesFiche';
+import { saisonDuCompteOuvert } from '@/lib/app/saisonDonnees';
 import { profilDuCompteGratuit } from '@/lib/app/donneesGratuit';
 import { ficheAvecSesReperes } from '@/lib/app/ficheAJour';
 import { DossierVisiteur } from '@/components/app/courses/Visiteur';
@@ -25,13 +29,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = 'force-dynamic';
 
+// Depuis le 21/12/2026, la fiche d'une course du calendrier se lit sur la page de sa course : cette adresse y mène (les liens
+// gardés ou partagés tiennent, ancre comprise). Elle reste la page de la fiche pour le visiteur, pour qui est passé à l'app
+// payante, et pour un dossier sans date, qui n'a pas de course au calendrier.
 // Le dossier d'une course. « ici » : celui du visiteur, qui tient dans son onglet. Un identifiant : celui d'un dossier gardé par le
 // compte, lisible (et supprimable) aussi pour qui est passé à l'app payante ; modifiable (sa stratégie) pour le compte gratuit seulement.
-export default async function DossierDeCourse({ params }: { params: Promise<{ id: string }> }) {
+export default async function DossierDeCourse({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
   const fiches = fichesDeCourse();
   // La démonstration (développement seulement) : une fiche inventée, sans moteur ni base.
   if (id === ID_DEMONSTRATION && !supabaseConfigure() && demonstrationOuverte()) {
+    const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    const versDemo = pageDeLaFiche(await coursesDeDemonstration(jour), id, '/app/courses?compte=1');
+    if (versDemo) return <VersLaCourse adresse={versDemo} />;
     const demo = await ficheDeDemonstration();
     if (demo) {
       return (
@@ -53,6 +63,10 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
   const garde = await dossierDuCompte(acces.compteId ?? '', id);
   if (!garde) notFound();
   const modifiable = genre === 'gratuit';
+  if (modifiable) {
+    const vers = pageDeLaFiche((await saisonDuCompteOuvert(acces, searchParams)).courses, id);
+    if (vers) return <VersLaCourse adresse={vers} />;
+  }
   // Ses repères du moment s'y reportent d'abord ; puis de quoi la modifier.
   const dossier = modifiable ? await ficheAvecSesReperes(acces.compteId!, id, garde) : garde;
   const profil = modifiable ? await profilDuCompteGratuit(acces.compteId!) : null;

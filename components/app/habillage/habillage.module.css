@@ -7,6 +7,8 @@
   --creme: #F3F7F0; --sauge: #E8EFE3; --sauge-clair: #F7FAF4; --blanc: #FFFFFF; --encre: #1A1A1A; --gris: #5E5C78;
   --violet: #8C86D9; --ambre: #E0A12E; --ambre-fond: #FBF4E3; --ambre-bord: #EBDDB8; --ambre-texte: #6B4A0C; --danger: #9A3B2C;
   --bord: #DCE6D7; --bord-champ: #D5DED0; --bord-survol: #A9D3C6;
+  /* Ce qui attend une autre information (un module grisé) : fond, bord, rond, texte. */
+  --attente-fond: #F4F4F7; --attente-bord: #D3D2DE; --attente-rond: #E9E8F0; --attente-texte: #76748E;
   --sur-indigo: #E8EFE3; --sur-indigo-discret: #C9C7DC; --verre: rgba(255, 255, 255, .08); --verre-bord: rgba(255, 255, 255, .14);
   /* Rayons : champ, bouton et icône, bloc dans une carte, carte, bandeau. */
   --rayon-champ: 12px; --rayon-bouton: 14px; --rayon-bloc: 16px; --rayon: 20px; --rayon-bandeau: 28px;
@@ -1008,3 +1010,57 @@ div.verres { display: flex; flex-direction: column; gap: 14px; }
   .carte.coachFiche { grid-template-columns: 168px minmax(0, 1fr); gap: 22px; padding: 20px; }
 }
 .enLigneClair { display: inline-block; margin-top: 6px; font-size: var(--t-detail); font-weight: 700; color: var(--blanc); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Les modules de la page d'une course (maquette validée par le coach le 21/12/2026) ---------- */
+/* Un module : une carte blanche, sa tête cliquable, son détail qui se déplie sur place. Plusieurs peuvent être ouverts. */
+.mod { border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--relief); min-width: 0; scroll-margin-top: 80px; }
+.modTete { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 76px; padding: 14px 16px; border: 0; border-radius: var(--rayon); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.modPicto { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sauge); color: var(--vert-fonce); }
+.modNom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t-sur); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--vert); }
+.modNom .mq { gap: 5px; letter-spacing: 0; text-transform: none; }
+.mq.ambre { background: var(--ambre-fond); color: var(--ambre-texte); border: 1px solid var(--ambre-bord); }
+.mq.enAttente { background: var(--attente-rond); color: var(--gris); }
+.modFort { display: block; margin-top: 3px; font-size: var(--t-champ); font-weight: 800; line-height: 1.25; color: var(--indigo); }
+.modSous { display: block; margin-top: 2px; font-size: var(--t-detail); line-height: 1.4; color: var(--gris); }
+.modSous::first-letter { text-transform: uppercase; }
+.modChev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--gris); transition: transform .3s var(--doux); }
+.mod.ouvert > .modTete .modChev { transform: rotate(180deg); }
+.modDetail { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-top: 1px solid var(--sauge); }
+.modDetail[hidden] { display: none; }
+.modDetail form { display: flex; flex-direction: column; gap: 14px; }
+/* Module vide : il dit ce qu'il attend, tout le bloc se clique. */
+.mod.vide { border: 1.5px dashed var(--bord-survol); background: var(--sauge-clair); box-shadow: none; }
+.mod.vide .modPicto { background: var(--blanc); border: 1px solid var(--bord); }
+.mod.vide .modFort { color: var(--vert); }
+.mod.vide .modChev { background: var(--vert); color: var(--blanc); }
+.mod.vide.ouvert { border: 1px solid var(--bord); background: var(--blanc); box-shadow: var(--relief); }
+.mod.vide.ouvert > .modTete .modChev { background: var(--sauge); color: var(--vert-fonce); transform: rotate(45deg); }
+/* Module en attente : grisé, pas cliquable, il dit pourquoi. */
+.mod.grise { border: 1.5px dashed var(--attente-bord); background: var(--attente-fond); box-shadow: none; }
+.mod.grise .modTete { cursor: default; }
+.mod.grise .modPicto { background: var(--attente-rond); color: var(--attente-texte); }
+.mod.grise .modNom, .mod.grise .modFort { color: var(--attente-texte); }
+.mod.grise .modSous { font-weight: 600; }
+.mod.grise .modChev { color: var(--attente-texte); }
+/* Ce qui manque à un module déjà commencé : une ligne à tirets, visible sans déplier. */
+.modManque { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: calc(100% - 32px); min-height: 52px; margin: 0 16px 16px; padding: 8px 12px; border: 1.5px dashed var(--bord-survol); border-radius: var(--rayon-bouton); background: var(--sauge-clair); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.modManque > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--vert); color: var(--blanc); }
+.modManque b { display: block; font-size: var(--t-texte); font-weight: 700; color: var(--vert); }
+.modManque span span { display: block; font-size: var(--t-note); color: var(--gris); }
+.mod.ouvert > .modManque { display: none; }
+/* Dans un détail : « ou » entre deux façons de répondre, une note ambre, des liens discrets côte à côte. */
+.modOu { display: flex; align-items: center; gap: 10px; font-size: var(--t-note); font-weight: 700; color: var(--gris); }
+.modOu::before, .modOu::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
+.modNote { padding: 10px 12px; border-radius: var(--rayon-champ); background: var(--ambre-fond); border: 1px solid var(--ambre-bord); color: var(--ambre-texte); font-size: var(--t-note); font-weight: 600; }
+.modLiens { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.modDetail .doses { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+/* Le sous-titre de « Sa fiche », sous son titre de section. */
+.sousTitreS { margin-top: -6px; padding: 0 4px; font-size: var(--t-detail); color: var(--gris); }
+@media (max-width: 500px) {
+  .modTete { gap: 10px; min-height: 68px; padding: 12px 12px 12px 14px; }
+  .modPicto { width: 36px; height: 36px; }
+  .modFort { font-size: var(--t-fort); }
+  .modChev { width: 28px; height: 28px; }
+  .modManque { width: calc(100% - 28px); margin: 0 14px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .modChev { transition: none; } }

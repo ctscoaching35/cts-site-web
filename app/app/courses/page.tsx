@@ -20,6 +20,10 @@ import { planOuvert } from '@/lib/planAcces';
 import { datesDesFiches } from '@/lib/app/demonstration';
 import { dossiersDuCompte } from '@/lib/app/dossiersGratuit';
 import { donneesTableau, fichesDePreparation } from '@/lib/app/tableauDuPlan';
+import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
+import { fichesDeCourse } from '@/lib/app/fichesDeCourse';
+import { aUnPlanAchete } from '@/lib/app/planVenduCompte';
+import { SANS_PLAN_APRES_FICHE } from '@/lib/app/propositions';
 
 // Le titre seulement quand la page est ouverte pour cette visite : en mode « coupe », elle est introuvable et son titre ne
 // transparaît pas.
@@ -57,7 +61,8 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
             courseOuverte={typeof coche === 'string' ? coche : null}
             demonstration={ctx.demonstration} accueil={lien('/app', ctx)} compte={{ href: lien('/app/compte', ctx), initiales: initiales(ctx.plan.athlete.nom) }}
             creerDossier={peutCreer ? '/app/courses/nouvelle' : null} proposerObjectif={null} ajoutOuvert={(await searchParams).ajout === '1'}
-            creationDeFiche={gardee ? { profil: { tests: gardee.tests, avecFc: gardee.consentementFc }, demonstration: null } : null} />
+            creationDeFiche={gardee ? { profil: { tests: gardee.tests, avecFc: gardee.consentementFc }, demonstration: null } : null}
+            fiches={fichesDeCourse()} />
         </>
       );
     }
@@ -102,7 +107,10 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
     demonstration: demonstration ? `/app/courses/${ID_DEMONSTRATION}` : null };
   return (
     <CalendrierSaison courses={saison.courses} sansDate={saison.sansDate} disponible={saison.disponible} jour={jour} coache={false}
-      courseOuverte={courseOuverte} creationDeFiche={creationDeFiche}
+      courseOuverte={courseOuverte} creationDeFiche={creationDeFiche} fiches={fichesDeCourse()}
+      // Sous une fiche dépliée, comme sur l'ancienne page de la fiche : la suite proposée à qui n'a ni coaching ni plan.
+      apresFiche={!acces.coache && !(demonstration ? false : await aUnPlanAchete())
+        ? <AllerPlusLoin planOuvert={await planOuvert()} sansPlan={SANS_PLAN_APRES_FICHE} /> : null}
       demonstration={demonstration} accueil={demonstration ? `/app?compte=${compte}` : '/app'} ajoutOuvert={ajout === '1'}
       compte={{ href: '/app/compte', initiales: (acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS' }}
       creerDossier="/app/courses/nouvelle" proposerObjectif={null} />

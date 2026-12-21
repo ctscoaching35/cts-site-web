@@ -29,7 +29,7 @@ export default async function NutritionDuDossier({ params }: { params: Promise<{
     if (demo) {
       return (
         <CadreSite src={`/${calculateur.slug}?${new URLSearchParams(parametresNutrition(demo.reponse, demo.strategie, false)).toString()}`}
-          titre={calculateur.titre} retour={{ href: `/app/courses/${ID_DEMONSTRATION}`, libelle: 'Retour' }} masquer=".titre .surtitre" peau />
+          titre={calculateur.titre} retour={{ href: `/app/courses/${ID_DEMONSTRATION}#nutrition`, libelle: 'Retour' }} masquer=".titre .surtitre" peau />
       );
     }
   }
@@ -44,7 +44,7 @@ export default async function NutritionDuDossier({ params }: { params: Promise<{
   const params2 = new URLSearchParams(parametresNutrition(dossier.reponse, dossier.strategie)).toString();
   return (
     <CadreSite src={`/${calculateur.slug}${params2 ? `?${params2}` : ''}`} titre={calculateur.titre}
-      retour={{ href: `/app/courses/${id}`, libelle: 'Retour' }}
+      retour={{ href: `/app/courses/${id}#nutrition`, libelle: 'Retour' }}
       garder={garderStrategieDossier.bind(null, id)} masquer=".titre .surtitre" peau />
   );
 }

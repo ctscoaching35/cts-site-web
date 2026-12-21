@@ -4,8 +4,8 @@
  * un fil, du passé vers les objectifs ; ajout et aperçu d'une course. Principale ou secondaire, l'athlète choisit. Les
  * courses connues du coaching se lisent seulement. Ce qu'il ajoute reste dans l'app : rien vers Nolio ni vers l'espace
  * coach. Ni e-mail ni agenda dans ce lot (le mail avant l'ouverture est venu le 10/12/2026, lignes ci-dessous).
- * Toucher une course ouvre SA page (maquette v5, écrans 4 et 5) : sa fiche en trois lignes puis « Ouvrir sa fiche », ou ce
- * qu'il faut remplir pour l'obtenir ; puis sa place, son inscription, son résultat, son retrait. L'adresse porte ?c=.
+ * Toucher une course ouvre SA page (maquette du 21/12/2026) : les trois modules de sa fiche, dépliés sur place et remplis au
+ * fur et à mesure ; puis son inscription, sa place, son résultat, son retrait. L'adresse porte ?c=.
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,11 +13,19 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import s from '../habillage/habillage.module.css';
 import { Ic, LogoPuce, Pastille, PastilleEtat, RepereFiche, Silhouette } from '../habillage/Pieces';
-import { NOM_CLASSE } from '@/lib/app/courseLibre';
+import { modeleCarte, NOM_CLASSE, type Dossier } from '@/lib/app/courseLibre';
 import SelecteurDate from '../habillage/SelecteurDate';
 import { Bandeau, Corps, Page } from '../habillage/Bandeau';
-import { TitreSection } from '../habillage/Briques';
-import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
+import { BlocSauge, TitreSection } from '../habillage/Briques';
+import type { ProfilDeLaCourse } from '../courses/FormulaireCourse';
+import { BoutonPartager, EffacerStrategie } from '../courses/ActionsDossier';
+import { TypeDeLaCourse } from '../courses/BlocsCourse';
+import { FormParcours, FormTemps, type FicheMaj } from '../courses/CompleterFiche';
+import { ALireAvant, EffortDeLaFiche, NutritionDeLaFiche, ParcoursDeLaFiche, type FicheDeCourse } from '../courses/DossierCourse';
+import Modules, { type ModuleVu } from '../courses/Modules';
+import { effacerStrategieDossier, lireDossier } from '@/lib/app/actionsCourses';
+import { aUneTrace } from '@/lib/app/ficheRecalcul';
+import { ANCRES, classeDeLaDensite, compteDesModules, densiteDe, idDeLaFiche, modulesDeLaCourse, resumeDeLaFiche, type CleModule } from '@/lib/app/modulesFiche';
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
 import {
   aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS_CHOISIS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
@@ -46,6 +54,9 @@ type Props = {
   // La course dont la page est ouverte (?c=), et de quoi créer sa fiche sur place.
   courseOuverte?: string | null;
   creationDeFiche?: CreationDeFiche | null;
+  // Sous la fiche dépliée : les fiches de la bibliothèque à lire avant la course, et ce que la page propose ensuite.
+  fiches?: FicheDeCourse[];
+  apresFiche?: React.ReactNode;
 };
 
 const AIDE_PRINCIPALE = 'Un objectif majeur de ta saison.';
@@ -180,7 +191,7 @@ export default function CalendrierSaison(p: Props) {
     return (
       <>
         <PageCourse key={ouverte.cle} c={ouverte} jour={jour} fermer={refermer} accueil={p.accueil} disponible={disponible} modifiable={disponible}
-          creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null}
+          creerDossier={p.creerDossier} creation={p.creationDeFiche ?? null} fiches={p.fiches ?? []} apresFiche={p.apresFiche ?? null} demonstration={demonstration}
           changer={(champs, m) => changer(ouverte, champs, m)} retirer={() => retirer(ouverte)} />
         {/* Le message vit hors de la page : il lui faut les couleurs de l'habillage. */}
         <div className={s.racine}>{message}</div>
@@ -411,67 +422,161 @@ function Segment({ principale, choisir }: { principale: boolean; choisir: (v: bo
   );
 }
 
-// ─── La page d'une course (maquette v5, écrans 4 et 5) ───────────────────
-function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDossier, creation, changer, retirer }: {
+// ─── La page d'une course (maquette validée par le coach le 21/12/2026) ───
+// Les trois modules de sa fiche (Parcours, Effort, Nutrition) sont sur la page : un clic les déplie sur place, un module vide
+// dit ce qu'il attend et ouvre son formulaire, chaque information ajoutée recalcule la fiche. À droite (en haut, repliés en
+// une ligne, sur téléphone) : son inscription, sa place dans la saison, la course. La distance et le D+ se donnent à un seul
+// endroit, le module « Parcours » : sans fiche ils se rangent dans le calendrier, ensuite la fiche et le calendrier se suivent.
+function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDossier, creation, fiches, apresFiche, demonstration, changer, retirer }: {
   c: Course; jour: string; fermer: () => void; accueil: string; disponible: boolean; modifiable: boolean; creerDossier: string | null;
-  creation: CreationDeFiche | null;
+  creation: CreationDeFiche | null; fiches: FicheDeCourse[]; apresFiche: React.ReactNode; demonstration: boolean;
   changer: (champs: Record<string, unknown>, message?: string) => Promise<string | null>; retirer: () => void;
 }) {
+  const router = useRouter();
   const passee = estPassee(c, jour);
   const jm = joursAvant(c.date, jour);
   const [confirmer, setConfirmer] = useState(false);
-  const aCreer = !c.fiche && !passee && Boolean(creerDossier);
   useEffect(() => { window.scrollTo(0, 0); }, []);
-  const resumeDate = `${c.nom} · ${formate(c.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
+  // Sa fiche : celle de l'app se déplie ici ; celle d'un plan garde sa page. Sans fiche, un compte qui peut en créer la remplit ici.
+  const idFiche = idDeLaFiche(c.fiche);
+  const aCreer = !c.fiche && !passee && Boolean(creerDossier);
+  const remplir = Boolean(creation) && !passee;
+  // undefined : en cours de lecture ; null : illisible.
+  const [dossier, setDossier] = useState<Dossier | null | undefined>(undefined);
+  useEffect(() => {
+    if (!idFiche) { setDossier(undefined); return; }
+    let vivant = true;
+    lireDossier(idFiche).then((d) => { if (vivant) setDossier(d); }).catch(() => { if (vivant) setDossier(null); });
+    return () => { vivant = false; };
+  }, [idFiche, c.resume]);
+  // La trace choisie avant le temps visé, et la mesure d'une course du coaching (elle ne vit pas dans le calendrier).
+  const [fichier, setFichier] = useState<File | null>(null);
+  const [tenue, setTenue] = useState<{ km: number; dplus: number } | null>(null);
   // Toute course se retire, coaching compris (13/12/2026).
   const retirable = disponible;
+  // Le nom, la date et le parcours d'une course que la personne a ajoutée ; ceux d'un coaching restent ceux du coaching.
+  const aElle = modifiable && c.source !== 'coach';
+  const km = c.km ?? tenue?.km ?? null;
+  const dplus = c.dplus ?? tenue?.dplus ?? null;
+  const garderMesure = async (distance: string, d: string): Promise<string | null> => {
+    if (aElle) return changer({ km: distance, dplus: d });
+    const lu = lireModification({ km: distance, dplus: d });
+    if (!lu.ok) return lu.message;
+    setTenue({ km: lu.colonnes.distance_km ?? 0, dplus: lu.colonnes.dplus_m ?? 0 });
+    return null;
+  };
+  const apres = (maj: FicheMaj | null) => {
+    if (maj && dossier) setDossier({ ...dossier, ...maj });
+    router.refresh();
+  };
+
+  const avecModules = Boolean(idFiche) || (aCreer && Boolean(creation));
+  const resume = dossier ? resumeDeLaFiche(dossier) : c.resume ?? null;
+  const resumes = modulesDeLaCourse({ km, dplus, resume }).map((m) => (remplir ? m : { ...m, manque: undefined }));
+  const compte = compteDesModules(resumes);
+  const commun = {
+    course: { nom: c.nom, date: c.date, distance: km ? String(km) : '', dplus: dplus != null ? String(dplus) : '' },
+    dossier: dossier ?? null, profil: creation?.profil ?? null, demonstration, fichier, setFichier, apres,
+  };
+  const attente = <p className={s.cP}>{dossier === null ? 'Sa fiche n’a pas pu être lue. Recharge la page dans un moment.' : 'Sa fiche se charge…'}</p>;
+  const densite = densiteDe(km, dplus);
+  const formParcours = <FormParcours key={`${km}-${dplus}-${dossier?.reponse.course.distance_km ?? ''}`} {...commun} garderMesure={garderMesure} />;
+  const contenus: Record<CleModule, React.ReactNode> = {
+    parcours: idFiche ? (dossier ? (
+      <>
+        <ParcoursDeLaFiche dossier={dossier} />
+        {remplir && <Repli ouvertAuDepart={!aUneTrace(dossier)} libelle={aUneTrace(dossier) ? 'Remplacer la trace GPX, modifier la distance ou le D+' : 'Ajouter la trace GPX, modifier la distance ou le D+'}>{formParcours}</Repli>}
+      </>
+    ) : attente) : (
+      <>
+        {densite != null && (
+          <>
+            <BlocSauge titre="Le type de ta course" droite={<span className={s.mq}>{Math.round(densite)} m D+/km</span>}>
+              <TypeDeLaCourse classe={classeDeLaDensite(densite)} />
+            </BlocSauge>
+            <BlocSauge titre="Profil et pentes">
+              <p>Ils se dessinent avec la trace GPX de la course. Sans elle, la fiche part de la distance et du dénivelé que tu as donnés.</p>
+            </BlocSauge>
+          </>
+        )}
+        {formParcours}
+      </>
+    ),
+    effort: idFiche ? (dossier ? (
+      <>
+        <EffortDeLaFiche dossier={dossier} profilHref={remplir ? (demonstration ? '/app/profil?compte=1' : '/app/profil?test=1') : null} />
+        {remplir && <Repli libelle="Modifier ton temps visé"><FormTemps key={dossier.entrees.temps_cible} {...commun} /></Repli>}
+      </>
+    ) : attente) : <FormTemps {...commun} />,
+    nutrition: dossier ? (
+      <NutritionDeLaFiche dossier={dossier} nutritionHref={c.nutrition}
+        effacerStrategie={remplir && idFiche && !demonstration ? <EffacerStrategie action={() => effacerStrategieDossier(idFiche)} /> : null} />
+    ) : attente,
+  };
+  const PICTO = { parcours: 'fiche', effort: 'pouls', nutrition: 'nutrition' } as const;
+  const TITRE = { parcours: 'Parcours', effort: 'Effort', nutrition: 'Nutrition' };
+  const ultra = (dossier?.reponse.effort_jour_j.duree_h ?? 0) > 8;
+
+  // Ce qui se règle : son inscription, sa place, la course elle-même.
+  const reglages: ModuleVu[] = [];
+  if (!passee && modifiable) {
+    reglages.push({
+      cle: 'inscription', ancre: 'inscription', picto: 'agenda', titre: 'Ton inscription', etat: 'neutre',
+      fort: c.etat ? libelleEtat(c.etat) : 'À préciser', sous: texteOuverture(c),
+      contenu: (
+        <>
+          <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
+            {ETATS_CHOISIS.map(([cle, libelle, couleur]) => (
+              <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
+                <i className={s.dot} style={{ background: couleur }} />{libelle}
+              </button>
+            ))}
+          </div>
+          {c.etat && <CorpsEtat c={c} etat={c.etat} changer={changer} />}
+        </>
+      ),
+    }, {
+      cle: 'place', ancre: 'place', picto: 'drapeau', titre: 'Sa place dans ta saison', etat: 'neutre',
+      fort: c.principale ? 'Course principale' : 'Course secondaire', sous: c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE,
+      contenu: <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />,
+    });
+  }
+  const retrait = retirable && (
+    <button type="button" className={clsx(s.lienDiscret, s.danger)} onClick={() => (confirmer ? retirer() : setConfirmer(true))}>
+      {confirmer ? 'Confirmer le retrait' : 'Retirer de mon calendrier'}
+    </button>
+  );
+  if (aElle) {
+    reglages.push({
+      cle: 'course', ancre: 'la-course', picto: 'objectif', titre: 'La course', etat: 'neutre',
+      fort: c.nom, sous: [formate(c.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), km ? mesure({ km, dplus }) : null].filter(Boolean).join(' · '),
+      contenu: (
+        <>
+          <Champ libelle="Nom" type="text" valeur={c.nom} enregistrer={(v) => changer({ nom: v })} />
+          <Champ libelle="Date" type="date" valeur={c.date} enregistrer={(v) => changer({ date: v })} />
+          {avecModules
+            ? <p className={s.aide}>Sa distance et son D+ se donnent dans « Parcours ».</p>
+            : (
+              <div className={s.deux}>
+                <Champ libelle="Distance · km" type="text" inputMode="decimal" valeur={c.km ? String(c.km).replace('.', ',') : ''} enregistrer={(v) => changer({ km: v })} />
+                <Champ libelle="D+ · m" type="text" inputMode="numeric" valeur={c.dplus != null ? String(c.dplus) : ''} enregistrer={(v) => changer({ dplus: v })} />
+              </div>
+            )}
+          {retrait}
+        </>
+      ),
+    });
+  }
+  const dansLaSaison = (
+    <>
+      {reglages.length > 0 && <Modules modules={reglages} surOrdinateur />}
+      {!aElle && retrait}
+    </>
+  );
   // Ce qui se lit ou se remplit (sa fiche, son résultat) ; ce qui se règle (son inscription, sa place, son retrait).
   const aGauche = c.source === 'coach' || Boolean(c.fiche) || aCreer || passee;
   const aDroite = modifiable || retirable;
-  // Le nom, la date et le parcours d'une course que la personne a ajoutée ; ceux d'un coaching restent ceux du coaching.
-  const aElle = modifiable && c.source !== 'coach';
-  const dansLaSaison = (
-    <>
-      {!passee && modifiable && (
-        <>
-          <TitreSection titre="Ton inscription" droite={c.etat && <PastilleEtat etat={c.etat} />} />
-          <section className={s.carte}>
-            <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
-              {ETATS_CHOISIS.map(([cle, libelle, couleur]) => (
-                <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
-                  <i className={s.dot} style={{ background: couleur }} />{libelle}
-                </button>
-              ))}
-            </div>
-            {c.etat && <CorpsEtat c={c} etat={c.etat} changer={changer} />}
-          </section>
-          <TitreSection titre="Sa place dans ta saison" />
-          <section className={s.carte}>
-            <Segment principale={c.principale} choisir={(v) => { if (v !== c.principale) changer({ principale: v }, v ? 'Course passée en principale.' : 'Course passée en secondaire.'); }} />
-            <p className={s.aide}>{c.principale ? AIDE_PRINCIPALE : AIDE_SECONDAIRE}</p>
-          </section>
-        </>
-      )}
-      {aElle && (
-        <>
-          <TitreSection titre="La course" />
-          <section className={s.carte}>
-            <Champ libelle="Nom" type="text" valeur={c.nom} enregistrer={(v) => changer({ nom: v })} />
-            <Champ libelle="Date" type="date" valeur={c.date} enregistrer={(v) => changer({ date: v })} />
-            <div className={s.deux}>
-              <Champ libelle="Distance · km" type="text" inputMode="decimal" valeur={c.km ? String(c.km).replace('.', ',') : ''} enregistrer={(v) => changer({ km: v })} />
-              <Champ libelle="D+ · m" type="text" inputMode="numeric" valeur={c.dplus != null ? String(c.dplus) : ''} enregistrer={(v) => changer({ dplus: v })} />
-            </div>
-          </section>
-        </>
-      )}
-      {retirable && (
-        <button type="button" className={clsx(s.lienDiscret, s.danger)} onClick={() => (confirmer ? retirer() : setConfirmer(true))}>
-          {confirmer ? 'Confirmer le retrait' : 'Retirer de mon calendrier'}
-        </button>
-      )}
-    </>
-  );
+  const aDonner = (texte: string) => (aCreer && creation ? <dd className={s.vide}>{texte}</dd> : <dd>—</dd>);
   return (
     <Page>
       <header className={clsx(s.bandeau, s.court, s.contours)}>
@@ -488,29 +593,40 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
           {!passee && <span className={s.compteJ}><b>{jm || 'J'}</b><span>{jm ? `jour${jm > 1 ? 's' : ''}` : 'jour J'}</span></span>}
         </div>
         <dl className={s.faitsN}>
-          <div><dt>Distance</dt><dd>{c.km ? `${c.km.toLocaleString('fr-FR')} km` : '—'}</dd></div>
-          <div><dt>Dénivelé +</dt><dd>{c.dplus != null ? `${c.dplus.toLocaleString('fr-FR')} m` : '—'}</dd></div>
+          <div><dt>Distance</dt>{km ? <dd>{km.toLocaleString('fr-FR')} km</dd> : aDonner('à donner')}</div>
+          <div><dt>Dénivelé +</dt>{dplus != null ? <dd>{dplus.toLocaleString('fr-FR')} m</dd> : aDonner('à donner')}</div>
           {passee ? <div><dt>Temps</dt><dd>{c.tempsS ? texteTemps(c.tempsS) : '—'}</dd></div>
-            : c.resume?.temps ? <div><dt>Temps visé</dt><dd>{c.resume.temps}</dd></div>
-              : aCreer ? <div><dt>Temps visé</dt><dd className={s.vide}>—</dd></div>
+            : resume?.temps ? <div><dt>Temps visé</dt><dd>{resume.temps}</dd></div>
+              : aCreer ? <div><dt>Temps visé</dt>{aDonner('à choisir')}</div>
                 : <div><dt>Départ dans</dt><dd>{jm} {jm > 1 ? 'jours' : 'jour'}</dd></div>}
         </dl>
         {c.profil && <div className={s.sil}><Silhouette hauteurs={c.profil} w={390} h={60} /></div>}
       </header>
 
-      {/* Le corps des pages (§5) : sa fiche à gauche, large ; son inscription et sa place à droite, dans une colonne qui reste à l'écran. */}
-      <Corps className={aGauche && aDroite ? s.avecCote : aGauche ? undefined : s.colonnes}>
+      {/* Le corps des pages (§5) : sa fiche à gauche, large ; à droite, ce qui se règle. Sur téléphone, les réglages d'abord, repliés. */}
+      <Corps className={aGauche && aDroite ? clsx(s.avecCote, s.coteDevant) : aGauche ? undefined : s.colonnes}>
+        {aGauche ? aDroite && <div className={s.cote}>{dansLaSaison}</div> : dansLaSaison}
         {aGauche && (
           <div className={s.principal}>
             {c.source === 'coach' && <p className={s.note}>{c.cle.startsWith('c:nolio:')
               ? 'Cette course vient de ton calendrier Nolio. Si tu la retires ici, elle reste dans Nolio.'
               : 'Cette course vient de ton coaching. Si tu la retires, ton coach est prévenu.'}</p>}
 
-            {c.fiche && <SaFiche c={c} />}
-            {aCreer && (creation
-              ? <FormulaireCourse compte profil={creation.profil} demonstration={creation.demonstration}
-                  depart={{ nom: c.nom, date: c.date, resume: resumeDate, distance: c.km ? String(c.km) : '', dplus: c.dplus != null ? String(c.dplus) : '' }} />
-              : <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier!}><Ic p="fiche" />Créer sa fiche (trace GPX)</Link>)}
+            {avecModules && (
+              <>
+                <TitreSection titre="Sa fiche" droite={<span className={s.mq}>{compte.complete && <Ic p="coche" taille="xs" />}{compte.texte}</span>} />
+                {remplir && (
+                  <p className={s.sousTitreS}>{compte.complete ? 'Elle se recalcule dès que tu changes une info.'
+                    : 'Elle se construit au fil de ce que tu lui donnes. Chaque info la recalcule.'}</p>
+                )}
+                <Modules modules={resumes.map((m) => ({ ...m, ancre: ANCRES[m.cle], picto: PICTO[m.cle], titre: TITRE[m.cle], contenu: contenus[m.cle] }))} />
+                {dossier && <BoutonPartager modele={modeleCarte(dossier.reponse)} />}
+                {dossier && <ALireAvant fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`} />}
+                {dossier && apresFiche}
+              </>
+            )}
+            {c.fiche && !idFiche && <SaFiche c={c} />}
+            {aCreer && !creation && <Link className={clsx(s.btn, s.indigo, s.press)} href={creerDossier!}><Ic p="fiche" />Créer sa fiche (trace GPX)</Link>}
 
             {passee && c.rang ? (
               <div className={s.etatCorps}><p><b>{texteRang(c.rang, c.partants)}</b> à l’arrivée{c.tempsS ? `, en ${texteTemps(c.tempsS)}` : ''}.</p></div>
@@ -518,13 +634,23 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
             {passee && modifiable && <div className={s.carte}><Resultat c={c} changer={changer} /></div>}
           </div>
         )}
-        {aGauche ? aDroite && <div className={s.cote}>{dansLaSaison}</div> : dansLaSaison}
       </Corps>
     </Page>
   );
 }
 
-// La fiche en trois lignes (parcours, effort, nutrition) quand on la connaît, puis les chemins vers elle.
+// Un lien discret qui déplie de quoi modifier, sous ce qui se lit.
+function Repli({ libelle, ouvertAuDepart = false, children }: { libelle: string; ouvertAuDepart?: boolean; children: React.ReactNode }) {
+  const [ouvert, setOuvert] = useState(ouvertAuDepart);
+  return (
+    <>
+      <div className={s.modLiens}><button type="button" className={s.lienT} aria-expanded={ouvert} onClick={() => setOuvert((v) => !v)}>{libelle}</button></div>
+      {ouvert && children}
+    </>
+  );
+}
+
+// La fiche d'un plan (elle garde sa page) : ses trois lignes (parcours, effort, nutrition), puis les chemins vers elle.
 function SaFiche({ c }: { c: Course }) {
   const r = c.resume;
   const glucides = r?.nutrition?.find((x) => x.nom === 'Glucides');

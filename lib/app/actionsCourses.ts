@@ -7,18 +7,32 @@
  */
 import { revalidatePath } from 'next/cache';
 import { lireAcces } from './acces';
-import { allegerReponse, dossierSur } from './courseLibre';
-import { ecrireFiche } from './ficheAJour';
+import { allegerReponse, dossierSur, type Dossier } from './courseLibre';
+import { ID_DEMONSTRATION, ficheDeDemonstration } from './demonstrationFiche';
+import { demonstrationOuverte } from './demonstrationPorte';
+import { dossierDuCompte } from './dossiersGratuit';
+import { ecrireFiche, ficheAvecSesReperes } from './ficheAJour';
 import { suivreLaFiche } from './ficheAuCalendrier';
 import { majListeSiInscrit } from './listeGratuit';
 import { rangerDossier } from './rangerDossier';
 import { lireStrategie } from './strategiePure';
-import { clientServeur } from './supabase';
+import { clientServeur, supabaseConfigure } from './supabase';
 
 export type EtatDossier = { ok: boolean; message: string };
 const SESSION_EXPIREE = 'Ta session a expiré : reconnecte-toi.';
 const aujourdhui = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// La fiche d'une course, pour la déplier sur la page de la course (21/12/2026) : celle du compte seulement (les règles de
+// la base), avec ses repères du moment pour un compte gratuit, comme à l'ouverture de l'ancienne page de la fiche.
+export async function lireDossier(id: string): Promise<Dossier | null> {
+  if (id === ID_DEMONSTRATION) return !supabaseConfigure() && demonstrationOuverte() ? ficheDeDemonstration() : null;
+  const acces = await lireAcces();
+  if (acces.mode === 'coupe' || !acces.compteId || !UUID.test(String(id))) return null;
+  const garde = await dossierDuCompte(acces.compteId, id);
+  if (!garde) return null;
+  return acces.cas === 'gratuit' ? ficheAvecSesReperes(acces.compteId, id, garde) : garde;
+}
 
 export async function enregistrerDossier(entree: unknown): Promise<EtatDossier & { id?: string }> {
   const acces = await lireAcces();
