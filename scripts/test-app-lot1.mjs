@@ -219,3 +219,9 @@ test('l’accueil du coaché garde ce qui demande une action ; celui de l’ache
   for (const masque of ['<CarteObjectif', '<CetteSemaine', '<CarteNouveauBadge', '<Piliers']) assert.ok(!coache.includes(masque), masque);
   assert.match(lire('app/app/page.tsx'), /if \(ctx\.coache\) return <AccueilCoache/);
 });
+
+test('le temps visé d’une course : les trois aides sont celles du questionnaire du plan (mêmes calculs, mêmes mots)', () => {
+  const f = lire('components/app/courses/FormulaireCourse.tsx');
+  for (const m of [/Q\.quatreChronos/, /Q\.chronoDepuisReference/, /Q\.NIVEAUX_CHRONO/, /Une course récente proche/, /Choisir ton allure/, /Regarder du côté de l’ITRA/]) assert.match(f, m);
+  assert.doesNotMatch(f, /Je ne sais pas quel temps viser/);
+});
