@@ -15,7 +15,10 @@ test('l’ancien écran de préparation n’est plus atteignable, la demande de 
   for (const p of ['app/app/plan/page.tsx', 'app/app/donnees/page.tsx']) assert.match(lire(p), /if \(acces\.coache && acces\.cas === 'gratuit'\) redirect\('\/app'\);/, p);
   assert.match(lire('app/app/coaching/page.tsx'), /if \(acces\.coache\) redirect\('\/app'\);/);
   assert.equal((lire('lib/app/actionsDemandesCoaching.ts').match(/acces\.cas !== 'gratuit' \|\| acces\.coache/g) || []).length, 2);
-  assert.match(lire('app/app/courses/[id]/page.tsx'), /modifiable && !acces\.coache && <AllerPlusLoin/);
+  assert.match(lire('app/app/courses/[id]/page.tsx'), /modifiable && !acces\.coache && !\(await aUnPlanAchete\(\)\) && <AllerPlusLoin/);
+  // Un acheteur de plan n'a plus l'encart « Aller plus loin » à l'accueil (20/12/2026), comme le coaché.
+  assert.match(lire('components/app/AccueilCompte.tsx'), /\{!coache && !acheteur && <PlaceFixe/);
+  assert.match(lire('app/app/page.tsx'), /acheteur=\{Boolean\(affiche \|\| aVerifier\)\}/);
 });
 
 test('l’accueil dit « Bonjour » avec le prénom quand il est connu, rien sinon', () => {
