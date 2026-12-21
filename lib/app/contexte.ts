@@ -57,12 +57,14 @@ export async function plansDuCompte(compteId: string): Promise<PlanDuCompte[]> {
   const { data: toutes } = await service.from('athletes_coaches').select('*').eq('compte_id', compteId);
   const fiches = (toutes ?? []).filter((f) => f.mode !== 'plan');
   const { data: lignes } = fiches?.length
-    ? await service.from('coaching').select('plan_id, plans(course_nom, course_date)').in('athlete_id', fiches.map((f) => f.id))
+    ? await service.from('coaching').select('plan_id, plans(course_nom, course_date, schema)').in('athlete_id', fiches.map((f) => f.id))
     : { data: [] };
+  // Le plan d'un coaching écrit par le moteur (schéma 101) ne se lit pas par ces écrans (« Plan au schéma undefined ») :
+  // il vit dans le Nolio du coaché, retouché à la main par son coach.
   const suivis = (lignes ?? []).map((l) => {
-    const p = (Array.isArray(l.plans) ? l.plans[0] : l.plans) as { course_nom: string; course_date: string } | null;
-    return { id: l.plan_id as string, course_nom: p?.course_nom ?? '', course_date: p?.course_date ?? '', coache: true };
-  });
+    const p = (Array.isArray(l.plans) ? l.plans[0] : l.plans) as { course_nom: string; course_date: string; schema?: number | null } | null;
+    return { id: l.plan_id as string, course_nom: p?.course_nom ?? '', course_date: p?.course_date ?? '', coache: true, schema: p?.schema ?? null };
+  }).filter((p) => p.schema !== SCHEMA_COACHING && p.schema !== SCHEMA_VENDU).map(({ schema: _schema, ...p }) => p);
   return [...propres, ...suivis].sort((a, b) => a.course_date.localeCompare(b.course_date));
 }
 // Un objectif à venir sur le compte connecté (l'accueil d'entre-deux d'un coaché : aucun, son prochain se prépare).
