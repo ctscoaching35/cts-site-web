@@ -63,6 +63,8 @@ export type LigneZone = {
   allure_vc: SpecAllure | null;
   // « Plus lent que » ce % de la VC (la récupération) ; « tout » ou « bas » : ce qui suit le seuil 1 recoupé.
   allure_sous_vc?: number;
+  // « Plus vite que » ce % de la VC (le sprint).
+  allure_sur_vc?: number;
   allure_decalee?: 'tout' | 'bas';
 };
 export type Zones = {

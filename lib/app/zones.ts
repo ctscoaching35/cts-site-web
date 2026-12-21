@@ -92,6 +92,7 @@ export function texteAllureLigne(l: LigneZone | undefined, p: Profil, decalage =
     const sous = l.allure_sous_vc + (l.allure_decalee ? decalage : 0);
     return `Plus lent que ${allure((p.vc_ms * sous) / 100)}/km`;
   }
+  if (l.allure_sur_vc !== undefined) return `Plus vite que ${allure((p.vc_ms * l.allure_sur_vc) / 100)}/km`;
   if (!l.allure_vc) return null;
   if (l.allure_decalee === 'bas') {
     const bas = l.allure_vc[0] + decalage;

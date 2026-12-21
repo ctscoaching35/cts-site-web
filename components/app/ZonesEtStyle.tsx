@@ -56,7 +56,7 @@ export function TableauZones({ zones, lignes, profil, titre, saisie = null, plat
                 </span>
               </span>
               {!aucunRepere && <span className={fc ? '' : 'text-[#5E5C78]'}>{fc ?? 'RPE seul'}</span>}
-              {!aucunRepere && <span className={al ? '' : 'text-[#5E5C78]'}>{al?.replace('Plus lent que ', '> ').replace('/km', '') ?? 'RPE seul'}</span>}
+              {!aucunRepere && <span className={al ? '' : 'text-[#5E5C78]'}>{al?.replace('Plus lent que ', '> ').replace('Plus vite que ', '< ').replace('/km', '') ?? 'RPE seul'}</span>}
             </li>
           );
         })}
