@@ -28,7 +28,7 @@ const LECTURE = `
 <div class="attention"><p><strong>Un point d’attention</strong> : l’encadré ambré signale ce qu’il ne faut pas rater. Un seul par section, sinon plus rien ne ressort.</p></div>
 `;
 
-const COURSES = [['15', 'mars', 'Trail du Mont-Dol', '28 km · 1 200 m D+', 'ouvertes'], ['24', 'mai', 'Les Crêtes de l’Arrée', '42 km · 2 100 m D+', 'tirage'], ['12', 'sept.', 'Ultra des Contreforts', '65 km · 3 800 m D+', 'dossard']] as const;
+const COURSES = [['15', 'mars', 'Trail du Mont-Dol', '28 km · 1 200 m D+', 'ouvertes'], ['24', 'mai', 'Les Crêtes de l’Arrée', '42 km · 2 100 m D+', 'attente'], ['12', 'sept.', 'Ultra des Contreforts', '65 km · 3 800 m D+', 'dossard']] as const;
 const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
 const ZONES = [['Endurance fondamentale', '#8FD1C3', '3', 'sous 143', '6:39 à 5:48'], ['Seuil 1', '#17A089', '4-5', '143 à 153', '5:48 à 5:27'], ['Tempo', '#0C6E5F', '6', '153 à 164', '5:27 à 4:54'], ['Seuil 2', '#2F2D4E', '7', '164 à 172', '4:54 à 4:36']];
 

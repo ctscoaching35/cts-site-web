@@ -20,7 +20,7 @@ import { TitreSection } from '../habillage/Briques';
 import FormulaireCourse, { type ProfilDeLaCourse } from '../courses/FormulaireCourse';
 import { ajouterCourse, modifierCourse, retirerCourse, type EtatSaison } from '@/lib/app/actionsSaison';
 import {
-  aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
+  aVenir, couleurEtat, courues, COURSE_VIDE, estPassee, ETATS_CHOISIS, formate, joursAvant, libelleEtat, lireModification, lireNouvelle, mesure,
   passees, prochainePrincipale, resumeAVenir, silhouette, texteOuverture, texteRang, texteTemps, trier, type Colonnes, type Course, type Etat,
 } from '@/lib/app/saison';
 import { COURSE_EXEMPLE, moisExemple, PREPARATION_EXEMPLE, profilDeCourseExemple } from '@/lib/app/coureurExemple';
@@ -299,7 +299,7 @@ export function SaisonExemple({ jour, titre = 'Ce que ça donne' }: { jour: stri
 }
 
 // Un calendrier d'exemple sur trois mois (page Courses du visiteur, coach, 05/12/2026) : une préparation aux inscriptions ouvertes, une
-// course secondaire au tirage au sort, puis l'objectif, dossard obtenu, avec son profil et son compte à rebours. Quatre semaines entre
+// course secondaire en liste d'attente, puis l'objectif, dossard obtenu, avec son profil et son compte à rebours. Quatre semaines entre
 // chaque, toutes un dimanche à venir ; un titre à chaque nouveau mois, comme le vrai fil.
 export function SaisonApercu({ jour }: { jour: string }) {
   const m = moisExemple(jour);
@@ -307,7 +307,7 @@ export function SaisonApercu({ jour }: { jour: string }) {
   const date = (semaines: number) => new Date(dep.getTime() + semaines * 7 * 86400000).toISOString().slice(0, 10);
   const courses: Course[] = [
     { ...COURSE_VIDE, cle: 'exemple-1', source: 'saisie', nom: PREPARATION_EXEMPLE.nom, date: date(0), km: PREPARATION_EXEMPLE.km, dplus: PREPARATION_EXEMPLE.dplus, etat: 'ouvertes' },
-    { ...COURSE_VIDE, cle: 'exemple-2', source: 'saisie', nom: 'Ronde des Crêtes', date: date(4), km: 15, dplus: 400, etat: 'tirage' },
+    { ...COURSE_VIDE, cle: 'exemple-2', source: 'saisie', nom: 'Ronde des Crêtes', date: date(4), km: 15, dplus: 400, etat: 'attente' },
     { ...COURSE_VIDE, cle: 'exemple-3', source: 'saisie', nom: COURSE_EXEMPLE.nom, date: date(8), km: COURSE_EXEMPLE.km, dplus: COURSE_EXEMPLE.dplus,
       principale: true, etat: 'dossard', profil: silhouette(profilDeCourseExemple()) },
   ];
@@ -437,7 +437,7 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
           <TitreSection titre="Ton inscription" droite={c.etat && <PastilleEtat etat={c.etat} />} />
           <section className={s.carte}>
             <div className={s.chips} role="radiogroup" aria-label="État de ton inscription">
-              {ETATS.map(([cle, libelle, couleur]) => (
+              {ETATS_CHOISIS.map(([cle, libelle, couleur]) => (
                 <button key={cle} type="button" className={s.chip} role="radio" aria-checked={c.etat === cle} onClick={() => changer({ etat: cle })}>
                   <i className={s.dot} style={{ background: couleur }} />{libelle}
                 </button>
@@ -673,7 +673,7 @@ function Ajout({ coache, jour, ajouter }: {
         <div className={s.blocT}>
           <h4 id="ajout-inscription">Son inscription</h4>
           <div className={s.chips} role="radiogroup" aria-labelledby="ajout-inscription">
-            {ETATS.map(([cle, libelle, couleur]) => (
+            {ETATS_CHOISIS.map(([cle, libelle, couleur]) => (
               <button key={cle} type="button" className={s.chip} role="radio" aria-checked={v.etat === cle} onClick={() => setV((x) => ({ ...x, etat: cle }))}>
                 <i className={s.dot} style={{ background: couleur }} />{libelle}
               </button>

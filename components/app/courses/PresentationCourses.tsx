@@ -25,7 +25,7 @@ export function BlocCalendrier({ jour }: { jour: string }) {
       <section className={s.carte}>
         <ul className={s.points}>
           <Apport picto="agenda" titre="Tes objectifs et tes préparations" texte="Tes objectifs et tes courses de préparation, mois par mois." />
-          <Apport picto="coche" titre="Où en est chaque inscription" texte="À venir, ouvertes, tirage au sort, liste d’attente, dossard obtenu." />
+          <Apport picto="coche" titre="Où en est chaque inscription" texte="À venir, ouvertes, liste d’attente, dossard obtenu." />
           <Apport picto="drapeau" titre="Le compte à rebours" texte="Les jours qui restent jusqu’à ta course, calculés pour toi." />
         </ul>
         <BlocSauge titre="Ce que ça donne" droite={<MarqueExemple />}><SaisonApercu jour={jour} /></BlocSauge>

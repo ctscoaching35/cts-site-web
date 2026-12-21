@@ -11,6 +11,10 @@ export const ETATS = [
   ['dossard', 'Dossard obtenu', '#0C6E5F'],
   ['paspris', 'Pas pris', '#A3A1B5'],
 ] as const;
+// Ce que la personne peut choisir (coach, 21/12/2026) : plus de « Tirage au sort », qui se lisait comme une façon d'ouvrir les
+// inscriptions. Tirage ou premier arrivé, l'heure d'ouverture se dit dans « Ouverture des inscriptions ». Une course déjà
+// rangée en « tirage » garde son état (la base l'accepte) et se lit toujours.
+export const ETATS_CHOISIS = ETATS.filter(([cle]) => cle !== 'tirage');
 export type Etat = (typeof ETATS)[number][0];
 export const estEtat = (v: unknown): v is Etat => ETATS.some(([cle]) => cle === v);
 export const libelleEtat = (e: Etat) => ETATS.find(([cle]) => cle === e)![1];

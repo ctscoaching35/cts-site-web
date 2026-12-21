@@ -22,7 +22,7 @@ export function coursesInventees(jour: string): Course[] {
     c('hetre', 'Trail du Grand Hêtre', 139, 30, 1200, false, { etat: 'paspris' }),
     c('cretes', 'Trail des Crêtes du Lac', 160, 42, 1800, true, { etat: 'avenir', ouverture: `${apres(jour, 15)}T12:00`, lien: 'https://cretes-du-lac.example/inscription' }),
     c('marais', 'La Boucle des Marais', 202, 12, 110, false, { etat: 'attente' }),
-    c('combes', 'Grande Traversée des Sept Combes', 271, 80, 4600, true, { etat: 'tirage', ouverture: `${apres(jour, 51)}T10:00`, lien: 'https://sept-combes.example/tirage' }),
+    c('combes', 'Grande Traversée des Sept Combes', 271, 80, 4600, true, { etat: 'avenir', ouverture: `${apres(jour, 51)}T10:00`, lien: 'https://sept-combes.example/inscription' }),
   ];
 }
 
