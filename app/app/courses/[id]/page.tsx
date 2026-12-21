@@ -14,6 +14,7 @@ import { ID_VISITEUR, modeleCarte, parametresNutrition } from '@/lib/app/courseL
 import { dossierDuCompte } from '@/lib/app/dossiersGratuit';
 import { SANS_PLAN_APRES_FICHE } from '@/lib/app/propositions';
 import { planOuvert } from '@/lib/planAcces';
+import { aUnPlanAchete } from '@/lib/app/planVenduCompte';
 import { fichesDeCourse } from '@/lib/app/fichesDeCourse';
 import { ID_DEMONSTRATION, ficheDeDemonstration } from '@/lib/app/demonstrationFiche';
 import { demonstrationOuverte } from '@/lib/app/demonstrationPorte';
@@ -67,7 +68,7 @@ export default async function DossierDeCourse({ params }: { params: Promise<{ id
           effacerStrategie={modifiable ? <EffacerStrategie action={effacerStrategieDossier.bind(null, id)} /> : null}
           pied={(
             <>
-              {modifiable && !acces.coache && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
+              {modifiable && !acces.coache && !(await aUnPlanAchete()) && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
               {genre === 'ancien' && (
                 <Carte>
                   <p className="text-t-detail text-gris leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>

@@ -53,7 +53,7 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
       const vue = affiche ? lireTonPlan(affiche.donnees.vendu.ton_plan) : null;
       const tonPlan = carteTonPlan(affiche, jour, aVerifier?.id ?? null, vue && { debut: vue.debut, semaines: vue.semaines.length });
       return <AccueilCompte avis={<>{tonPlan && <CarteTonPlan carte={tonPlan} />}{aVerifier && <RappelVerification plan={aVerifier} />}</>} initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
-        disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} />;
+        disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} acheteur={Boolean(affiche || aVerifier)} />;
     }
     return <AccueilGratuit familles={familles} planOuvert={plans} />;
   }

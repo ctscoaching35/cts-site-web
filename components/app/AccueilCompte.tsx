@@ -11,7 +11,7 @@ import { aVenir, formate, joursAvant, mesure, prochaine, resumeAVenir, type Cour
 // L'accueil du compte gratuit connecté (lot 2, maquette v5 validée par le coach, écran 2) : la prochaine course et la
 // saison d'abord, les quatre outils avec où la personne en est, des fiches à lire, la place fixe. Ni rappels, ni agenda,
 // ni fiche « prête » ou « à compléter » : rien de cela n'est codé.
-export default function AccueilCompte({ initiales, prenom = null, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '', coache = false, avis = null }: {
+export default function AccueilCompte({ initiales, prenom = null, courses, disponible, dossiers, tests, jour, familles, planOuvert, suite = '', coache = false, acheteur = false, avis = null }: {
   initiales: string; courses: Course[];
   // Son prénom, quand on le connaît (un coaché : celui de sa fiche) : « Bonjour Camille » ; rien sinon (décision du coach du 06/12/2026).
   prenom?: string | null;
@@ -22,6 +22,8 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
   suite?: string;
   // Un coaché (07/12/2026) : il est déjà suivi par CTS, l'encart « Aller plus loin » (coaching, plans) disparaît.
   coache?: boolean;
+  // Un plan acheté en cours : plus d'offre de coaching ni de plan sur son accueil (20/12/2026).
+  acheteur?: boolean;
   // « Vérifie tes réponses » d'un plan acheté (444), en tête de page.
   avis?: React.ReactNode;
 }) {
@@ -98,7 +100,7 @@ export default function AccueilCompte({ initiales, prenom = null, courses, dispo
         <Outil href="/app/bibliotheque" picto="livre" titre="La bibliothèque" etat="Les fiches" />
         </div>
 
-        {!coache && <PlaceFixe planOuvert={planOuvert} />}
+        {!coache && !acheteur && <PlaceFixe planOuvert={planOuvert} />}
 
         {/* Installer l'app, depuis l'accueil (coach, 07/12/2026) : mène à la carte « Installer l'app » de son compte. */}
         <Link href={`/app/compte${suite ? `?${suite}` : ''}#installer`} className={clsx(s.rang, s.press, s.installer)}>
