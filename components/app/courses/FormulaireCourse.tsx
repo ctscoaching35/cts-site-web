@@ -11,6 +11,7 @@ import {
 } from '@/lib/app/courseLibre';
 import { calculer, type TestsGratuits } from '@/lib/app/profilGratuit';
 import clsx from 'clsx';
+import * as Q from '@/lib/questionnairePlan';
 import s from '../habillage/habillage.module.css';
 import { Ic } from '../habillage/Pieces';
 import SelecteurDate from '../habillage/SelecteurDate';
@@ -79,6 +80,13 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
     router.push('/app/courses/ici');
   }
 
+  // Les trois aides du temps visé sont celles du questionnaire du plan (lib/questionnairePlan.ts) : mêmes calculs, mêmes mots.
+  const [ref, setRef] = useState({ km: '', dplus: '', h: '', min: '' });
+  const champRef = (cle: keyof typeof ref) => (e: React.ChangeEvent<HTMLInputElement>) => setRef((r) => ({ ...r, [cle]: e.target.value }));
+  const keCourse = Q.kmEffort(saisie.distance, saisie.dplus);
+  const chronos = keCourse ? Q.quatreChronos(keCourse) : null;
+  const chronoRef = Q.chronoDepuisReference({ km: saisie.distance, dplus: saisie.dplus, refKm: ref.km, refDplus: ref.dplus, refHeures: ref.h, refMinutes: ref.min } as never);
+  const prendre = (t: number) => { const c = Q.champsDuChrono(t); setSaisie((x) => ({ ...x, temps: `${c.heures}h${c.minutes.padStart(2, '0')}` })); };
   const champTemps = (
     <>
       <label className={s.champ}>
@@ -87,11 +95,36 @@ export default function FormulaireCourse({ compte, profil, depart = null, demons
         <input required value={saisie.temps} onChange={champ('temps')} placeholder="2h15" autoComplete="off" inputMode="text" />
       </label>
       <p className={s.aide}>Écris-le comme 5h30, 5:30 ou 90 min.</p>
+      <p className={s.aide}>Tu ne sais pas ? Trois façons de l’estimer.</p>
       <details>
-        <summary className={clsx(s.lienT, 'cursor-pointer')}>Je ne sais pas quel temps viser</summary>
+        <summary className={clsx(s.lienT, 'cursor-pointer')}>Une course récente proche</summary>
+        <p className={s.aide}>Au plus le double de ta course en km-effort (km + D+ / 100).</p>
+        <div className={s.deux}>
+          <label className={s.champ}>km<input inputMode="decimal" value={ref.km} onChange={champRef('km')} /></label>
+          <label className={s.champ}>m D+<input inputMode="numeric" value={ref.dplus} onChange={champRef('dplus')} /></label>
+          <label className={s.champ}>h<input inputMode="numeric" value={ref.h} onChange={champRef('h')} /></label>
+          <label className={s.champ}>min<input inputMode="numeric" value={ref.min} onChange={champRef('min')} /></label>
+        </div>
+        {chronoRef !== null && (
+          <p className={s.aide} role="status">
+            Sur ta course : <b>{Q.hm(chronoRef)}</b>{' '}
+            <button type="button" className={clsx(s.lienT, 'cursor-pointer')} onClick={() => prendre(chronoRef)}>Reprendre ce temps</button>
+          </p>
+        )}
+      </details>
+      <details>
+        <summary className={clsx(s.lienT, 'cursor-pointer')}>Choisir ton allure</summary>
+        {chronos ? chronos.map((t, i) => (
+          <p key={Q.NIVEAUX_CHRONO[i]} className={s.aide}>
+            <button type="button" className={clsx(s.lienT, 'cursor-pointer')} onClick={() => prendre(t)}>{Q.NIVEAUX_CHRONO[i]} · {Q.hm(t)}</button>
+          </p>
+        )) : <p className={s.aide}>Indique d’abord les km et le D+ de ta course.</p>}
+      </details>
+      <details>
+        <summary className={clsx(s.lienT, 'cursor-pointer')}>Regarder du côté de l’ITRA</summary>
         <p className={s.aide}>
-          Pars du temps d’une course récente de distance et de dénivelé proches, ou du temps des arrivants de l’an dernier, donné sur le
-          site de la course : ce n’est qu’un point de départ, tu pourras refaire la fiche avec un autre temps.
+          Compare ta cote ITRA à celles des coureurs des éditions précédentes, et regarde leurs temps.{' '}
+          <a href="https://itra.run" target="_blank" rel="noopener" className={s.lienT}>itra.run</a>
         </p>
       </details>
     </>
