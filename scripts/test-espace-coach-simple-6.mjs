@@ -662,8 +662,8 @@ const ANCRES_DE_LA_PAGE_ATHLETE = {
   'son-nolio': 'reglages', // « Associer › » (entree.ts), la revue sans Nolio associé
   retirer: 'reglages', // « Retirer › » (espaceCoach.ts)
 };
-// Les ancres que le code lie, mais qui sont celles d'une autre page : l'objectif du coach (`#ajouter-course`, `#retrait`), l'app de l'athlète (son compte, son profil, son plan).
-const ANCRES_DES_AUTRES_PAGES = ['ajouter-course', 'retrait', 'installer', 'profil-entrainement', 'badges', 'accord', 'jour-j'];
+// Les ancres que le code lie, mais qui sont celles d'une autre page : l'objectif du coach (`#ajouter-course`, `#retrait`), l'app de l'athlète (son compte, son profil, son plan, la saisie d'une page de test).
+const ANCRES_DES_AUTRES_PAGES = ['ajouter-course', 'retrait', 'installer', 'profil-entrainement', 'badges', 'accord', 'jour-j', 'resultat'];
 
 function liensEnAncre() {
   const trouvees = new Map();

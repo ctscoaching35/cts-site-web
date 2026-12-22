@@ -60,7 +60,7 @@ test('retouche 2 : chaque test a sa page, ses rubriques, la saisie en bas et le 
     assert.ok(lire(`public/bibliotheque/${fiche}.html`).length > 0, `la fiche ${fiche} existe`);
   }
   for (const rubrique of ['Le matériel et le terrain', 'Ce que tu relèves', 'Les erreurs à éviter'])
-    assert.equal(contenu.split(`titre: '${rubrique}'`).length - 1, 3, `« ${rubrique} » sur les trois pages`);
+    assert.equal(contenu.split('export const pageDuTest')[0].split(`titre: '${rubrique}'`).length - 1, 3, `« ${rubrique} » sur les trois pages`);
   assert.match(profil, /<Link href=\{`\/app\/bibliotheque\/\$\{page\.fiche\}`\}>La fiche complète ›<\/Link>/);
   assert.match(profil, /page\.slug === 'vitesse-critique' \? saisieVc : page\.slug === 'parole' \? saisieParole : saisieFc2/);
   assert.match(profil, /href=\{lienDuTest\(slug\)\}/, 'les cases de la carte ouvrent leur test');
