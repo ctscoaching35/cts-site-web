@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { dureeDesLignes, fichesSelonLaDuree } from '@/lib/app/fichesSelonDuree';
 import { Lignes } from './Texte';
 import { ficheParSlug, lireBibliotheque } from '@/lib/app/bibliotheque';
 import { dateLongue } from '@/lib/app/plan';
@@ -26,9 +27,11 @@ export default function StrategieCourse({ lignes, href, fiche, ultra, externe = 
   const duree = externe ? lignes.find(([cle]) => cle.startsWith('Durée')) : undefined;
   const bouton = BOUTON;
   const familles = lireBibliotheque();
-  const fiches = FICHES_DE_COURSE.filter((s) => ultra || s !== 'ultra')
+  const fiches = fichesSelonLaDuree(FICHES_DE_COURSE
     .map((slug) => ({ slug, f: ficheParSlug(familles, slug) }))
-    .filter((x): x is { slug: string; f: NonNullable<typeof x.f> } => Boolean(x.f));
+    .filter((x): x is { slug: string; f: NonNullable<typeof x.f> } => Boolean(x.f))
+    .map((x) => ({ ...x, texte: x.f.texte })), dureeDesLignes(lignes), ultra)
+    .map((x) => ({ slug: x.slug, f: { ...x.f, texte: x.texte } }));
   const ligne = 'flex items-center justify-between gap-3 min-h-[52px] py-2';
   return (
     <>

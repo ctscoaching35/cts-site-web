@@ -1,5 +1,6 @@
 'use client';
 
+import { fichesSelonLaDuree } from '@/lib/app/fichesSelonDuree';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { effacerDossierBrouillon, garderDossierBrouillon, lireDossierBrouillon } from '@/lib/app/brouillonGratuit';
@@ -96,7 +97,7 @@ export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[
   }
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;
   return (
-    <DossierCourse dossier={dossier} fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
+    <DossierCourse dossier={dossier} fiches={fichesSelonLaDuree(fiches, dossier.reponse.effort_jour_j.duree_h, ultra)} fiche={(slug) => `/app/bibliotheque/${slug}`}
       nutritionHref={`/app/courses/${ID_VISITEUR}/nutrition`} profilHref="/app/profil?test=1"
       partager={<BoutonPartager modele={modeleCarte(dossier.reponse)} />}
       effacerStrategie={<EffacerStrategie action={async () => {

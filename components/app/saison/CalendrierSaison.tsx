@@ -7,6 +7,7 @@
  * Toucher une course ouvre SA page (maquette du 21/12/2026) : les trois modules de sa fiche, dépliés sur place et remplis au
  * fur et à mesure ; puis son inscription, sa place, son résultat, son retrait. L'adresse porte ?c=.
  */
+import { fichesSelonLaDuree } from '@/lib/app/fichesSelonDuree';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
@@ -630,7 +631,7 @@ function PageCourse({ c, jour, fermer, accueil, disponible, modifiable, creerDos
                 )}
                 <Modules modules={resumes.map((m) => ({ ...m, ancre: ANCRES[m.cle], picto: PICTO[m.cle], titre: TITRE[m.cle], contenu: contenus[m.cle] }))} />
                 {dossier && <BoutonPartager modele={modeleCarte(dossier.reponse)} />}
-                {dossier && <ALireAvant fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`} />}
+                {dossier && <ALireAvant fiches={fichesSelonLaDuree(fiches, dossier.reponse.effort_jour_j.duree_h, ultra)} fiche={(slug) => `/app/bibliotheque/${slug}`} />}
                 {dossier && apresFiche}
               </>
             )}

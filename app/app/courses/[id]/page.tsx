@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fichesSelonLaDuree } from '@/lib/app/fichesSelonDuree';
 import { notFound, redirect } from 'next/navigation';
 import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
 import { BoutonPartager, EffacerStrategie, SupprimerDossier } from '@/components/app/courses/ActionsDossier';
@@ -73,7 +74,7 @@ export default async function DossierDeCourse({ params, searchParams }: { params
   const plans = await planOuvert();
   const ultra = dossier.reponse.effort_jour_j.duree_h > 8;
   return (
-        <DossierCourse dossier={dossier} fiches={fiches.filter((f) => ultra || f.slug !== 'ultra')} fiche={(slug) => `/app/bibliotheque/${slug}`}
+        <DossierCourse dossier={dossier} fiches={fichesSelonLaDuree(fiches, dossier.reponse.effort_jour_j.duree_h, ultra)} fiche={(slug) => `/app/bibliotheque/${slug}`}
           nutritionHref={modifiable ? `/app/courses/${id}/nutrition`
             : `/app/calculateurs/calculateur-nutrition?${new URLSearchParams(parametresNutrition(dossier.reponse, dossier.strategie, false)).toString()}`} profilHref={modifiable ? '/app/profil?test=1' : null}
           partager={<BoutonPartager modele={modeleCarte(dossier.reponse)} />}
