@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { prixLePlusBas } from '@/lib/app/prix';
 import { notFound, redirect } from 'next/navigation';
 import CoursesPayant from '@/components/app/courses/CoursesPayant';
 import CalendrierSaison, { type FicheDuPlanBatie } from '@/components/app/saison/CalendrierSaison';
@@ -145,7 +146,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
         <Corps>
           {/* Revu avec le coach le 05/12/2026 : deux blocs, trois lignes, une image, un bouton ; le compte au moment d'enregistrer. */}
           <BlocCalendrier jour={jour} />
-          <ListeVisiteur planOuvert={await planOuvert()} />
+          <ListeVisiteur planOuvert={await planOuvert()} prixDes={await prixLePlusBas()} />
         </Corps>
       </Page>
     );
@@ -161,7 +162,7 @@ export default async function Courses({ searchParams }: { searchParams: Recherch
       courseOuverte={courseOuverte} creationDeFiche={creationDeFiche} fiches={fichesDeCourse()}
       // Sous une fiche dépliée, comme sur l'ancienne page de la fiche : la suite proposée à qui n'a ni coaching ni plan.
       apresFiche={!acces.coache && !(demonstration ? false : await aUnPlanAchete())
-        ? <AllerPlusLoin planOuvert={await planOuvert()} sansPlan={SANS_PLAN_APRES_FICHE} /> : null}
+        ? <AllerPlusLoin planOuvert={await planOuvert()} prixDes={await prixLePlusBas()} sansPlan={SANS_PLAN_APRES_FICHE} /> : null}
       demonstration={demonstration} accueil={demonstration ? `/app?compte=${compte}` : '/app'} ajoutOuvert={ajout === '1'}
       compte={{ href: '/app/compte', initiales: (acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS' }}
       creerDossier="/app/courses/nouvelle" proposerObjectif={null} />

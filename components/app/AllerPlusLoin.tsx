@@ -7,9 +7,9 @@ import { Ic } from './habillage/Pieces';
 // lib/planAcces.ts) : il mène à « Aller plus loin », qui présente le plan puis le coaching. Sinon, le coaching seul, sans
 // aucune mention d'un plan (retour du coach du 01/12/2026 ; maquette v5 : « avant la vente des plans, le coaching seul »).
 export function AllerPlusLoin({ planOuvert, titre = 'Pour t’entraîner : un plan écrit pour toi, ou le coaching humain.',
-  texte = 'Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type. Ou un coach qui te suit, à 89 € par mois.',
+  prixDes = null, texte = `Un plan de 3, 4 ou 6 mois${prixDes !== null ? `, dès ${prixDes} €` : ''}, écrit d’après ta course, ton profil et ta semaine type. Ou un coach qui te suit, à 89 € par mois.`,
   lienTexte = 'Voir les deux offres', sansPlan }: {
-  planOuvert: boolean; titre?: string; texte?: string; lienTexte?: string; sansPlan?: { titre: string; texte?: string; lienTexte: string };
+  planOuvert: boolean; prixDes?: number | null; titre?: string; texte?: string; lienTexte?: string; sansPlan?: { titre: string; texte?: string; lienTexte: string };
 }) {
   const vue = planOuvert ? { titre, texte, lienTexte } : {
     titre: sansPlan?.titre ?? 'Pour t’entraîner : le coaching individualisé.',

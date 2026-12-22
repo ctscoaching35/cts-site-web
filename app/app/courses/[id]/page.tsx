@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { prixLePlusBas } from '@/lib/app/prix';
 import { fichesSelonLaDuree } from '@/lib/app/fichesSelonDuree';
 import { notFound, redirect } from 'next/navigation';
 import { AllerPlusLoin } from '@/components/app/AllerPlusLoin';
@@ -51,14 +52,14 @@ export default async function DossierDeCourse({ params, searchParams }: { params
           partager={<BoutonPartager modele={modeleCarte(demo.reponse)} />}
           avant={<ModifierFiche dossier={demo} profil={null} profilHref="/app/profil?compte=1" nutritionHref={`/app/courses/${ID_DEMONSTRATION}/nutrition`} demonstration />}
           retour={{ href: '/app/courses?compte=1', libelle: 'Tes courses' }}
-          pied={<AllerPlusLoin planOuvert={await planOuvert()} sansPlan={SANS_PLAN_APRES_FICHE} />} />
+          pied={<AllerPlusLoin planOuvert={await planOuvert()} prixDes={await prixLePlusBas()} sansPlan={SANS_PLAN_APRES_FICHE} />} />
       );
     }
   }
   const { acces, genre } = await pageCourses();
   if (id === ID_VISITEUR) {
     if (genre !== 'visiteur') redirect('/app/courses');
-    return <DossierVisiteur fiches={fiches} planOuvert={await planOuvert()} />;
+    return <DossierVisiteur fiches={fiches} planOuvert={await planOuvert()} prixDes={await prixLePlusBas()} />;
   }
   if (genre === 'visiteur') redirect('/app/courses');
   const garde = await dossierDuCompte(acces.compteId ?? '', id);
@@ -83,7 +84,7 @@ export default async function DossierDeCourse({ params, searchParams }: { params
           effacerStrategie={modifiable ? <EffacerStrategie action={effacerStrategieDossier.bind(null, id)} /> : null}
           pied={(
             <>
-              {modifiable && !acces.coache && !(await aUnPlanAchete()) && <AllerPlusLoin planOuvert={plans} sansPlan={SANS_PLAN_APRES_FICHE} />}
+              {modifiable && !acces.coache && !(await aUnPlanAchete()) && <AllerPlusLoin planOuvert={plans} prixDes={await prixLePlusBas()} sansPlan={SANS_PLAN_APRES_FICHE} />}
               {genre === 'ancien' && (
                 <Carte>
                   <p className="text-t-detail text-gris leading-relaxed">Ce dossier vient de l’app gratuite : il reste lisible ici.</p>

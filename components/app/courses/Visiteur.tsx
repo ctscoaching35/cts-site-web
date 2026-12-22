@@ -50,7 +50,7 @@ function useDossier() {
 // Sous l'invitation à créer son compte (lot 1) : la fiche de course de la visite, et le chemin pour en créer une.
 // La page Courses du visiteur, revue avec le coach le 05/12/2026 : d'abord l'exemple de saison (page), puis la fiche montrée par son
 // trois lignes et son aperçu (components/app/courses/PresentationCourses.tsx), la phrase du compte, le coaching en dernier.
-export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
+export function ListeVisiteur({ planOuvert, prixDes = null }: { planOuvert: boolean; prixDes?: number | null }) {
   const [dossier] = useDossier();
   return (
     <>
@@ -71,12 +71,12 @@ export function ListeVisiteur({ planOuvert }: { planOuvert: boolean }) {
         </>
       ) : dossier === null ? <BlocFiche /> : null}
       <EncartCompte />
-      <AllerPlusLoin planOuvert={planOuvert} />
+      <AllerPlusLoin planOuvert={planOuvert} prixDes={prixDes} />
     </>
   );
 }
 
-export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[]; planOuvert: boolean }) {
+export function DossierVisiteur({ fiches, planOuvert, prixDes = null }: { fiches: FicheDeCourse[]; planOuvert: boolean; prixDes?: number | null }) {
   const [dossier, setDossier] = useDossier();
   if (!dossier) {
     return (
@@ -116,7 +116,7 @@ export function DossierVisiteur({ fiches, planOuvert }: { fiches: FicheDeCourse[
       )}
       pied={(
         <>
-          <AllerPlusLoin planOuvert={planOuvert} sansPlan={SANS_PLAN_APRES_FICHE} />
+          <AllerPlusLoin planOuvert={planOuvert} prixDes={prixDes} sansPlan={SANS_PLAN_APRES_FICHE} />
           <SupprimerDossier apres="/app/courses" action={async () => { effacerDossierBrouillon(); return { ok: true, message: '' }; }} />
         </>
       )} />
