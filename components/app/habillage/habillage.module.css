@@ -131,6 +131,7 @@
 .porte.pourPlan { border: 1px solid rgba(255, 255, 255, .28); }
 .porte h3 { font-size: var(--t-carte); font-weight: 800; line-height: 1.2; color: var(--indigo); }
 .porte.pourPlan h3 { color: var(--blanc); }
+.porte.pourPlan .prix b { color: var(--blanc); }
 .porte.pourCoaching p { color: var(--gris); }
 .porte.pourPlan p { color: var(--sur-indigo); }
 .porte p { font-size: var(--t-detail); line-height: 1.5; }

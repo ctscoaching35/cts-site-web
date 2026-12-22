@@ -8,7 +8,8 @@ import { BandeIndigo } from './Briques';
 // adaptatif n'y paraît que si les plans sont en vente (planOuvert, lib/planAcces.ts) ; sinon le coaching seul. « Choisir un
 // plan » mène à /app/aller-plus-loin. (« Le fil de l'app » est retiré, retour du coach du 01/12/2026.)
 // coachs : la photo et la présentation des deux coachs (l'accueil du visiteur seulement).
-export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean; coachs?: boolean }) {
+// prixDes : le plus bas des prix des plans, lu à l'API du moteur (lib/app/prix.ts) ; sans réponse, la carte reste sans prix.
+export function PlaceFixe({ planOuvert, coachs = false, prixDes = null }: { planOuvert: boolean; coachs?: boolean; prixDes?: number | null }) {
   return (
     <BandeIndigo className={s.offres} surtitre="Aller plus loin" titre="Envie qu’on te suive jusqu’au départ ?" idTitre="t-aller-plus-loin">
       {coachs && (
@@ -40,6 +41,7 @@ export function PlaceFixe({ planOuvert, coachs = false }: { planOuvert: boolean;
       {planOuvert && (
         <div className={clsx(s.porte, s.pourPlan)}>
           <h3>Le plan d’entraînement</h3>
+          {prixDes !== null && <div className={s.prix}><b><small>dès</small> {prixDes}&nbsp;€</b><span>Paiement unique</span></div>}
           <p>Un plan de 3, 4 ou 6 mois, écrit d’après ta course, ton profil et ta semaine type.</p>
           <div className={s.etapes}>Le questionnaire <Ic p="fleche" taille="xs" /> le paiement <Ic p="fleche" taille="xs" /> ton plan démarre</div>
           <Link href="/app/aller-plus-loin" className={clsx(s.btn, s.clair, s.press)}>Choisir un plan</Link>

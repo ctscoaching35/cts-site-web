@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { prixLePlusBas } from '@/lib/app/prix';
 import { redirect } from 'next/navigation';
 import AccueilAthlete from '@/components/app/AccueilAthlete';
 import AccueilCoache from '@/components/app/AccueilCoache';
@@ -34,6 +35,7 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
   if (estGratuit(acces)) {
     const [familles, plans] = [lireBibliotheque(), await planOuvert()];
     const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    const prixDes = plans ? await prixLePlusBas() : null;
     // La démonstration (développement seulement) : ?compte=1 montre l'accueil d'un compte gratuit rempli, ?compte=vide un
     // compte neuf.
     const recherche0 = await searchParams;
@@ -42,7 +44,7 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
     if (demo === '1' || demo === 'vide') {
       const rempli = demo === '1';
       return <AccueilCompte initiales="C" prenom={recherche0.coache === '1' ? 'Camille' : null} courses={rempli ? await coursesDeDemonstration(jour) : []} disponible
-        dossiers={rempli ? 1 : 0} tests={rempli ? await testsDeDemonstration() : {}} jour={jour} familles={familles} planOuvert={plans} suite={`compte=${demo}`} coache={recherche0.coache === '1'} />;
+        dossiers={rempli ? 1 : 0} tests={rempli ? await testsDeDemonstration() : {}} jour={jour} familles={familles} planOuvert={plans} prixDes={prixDes} suite={`compte=${demo}`} coache={recherche0.coache === '1'} />;
     }
     if (acces.cas === 'gratuit' && acces.compteId) {
       const [saison, profil, dossiers] = await Promise.all([
@@ -53,9 +55,9 @@ export default async function Accueil({ searchParams }: { searchParams: Recherch
       const vue = affiche ? lireTonPlan(affiche.donnees.vendu.ton_plan) : null;
       const tonPlan = carteTonPlan(affiche, jour, aVerifier?.id ?? null, vue && { debut: vue.debut, semaines: vue.semaines.length });
       return <AccueilCompte avis={<>{tonPlan && <CarteTonPlan carte={tonPlan} />}{aVerifier && <RappelVerification plan={aVerifier} />}</>} initiales={(acces.prenom ?? acces.email ?? '').trim().charAt(0).toUpperCase() || 'CTS'} prenom={acces.prenom ?? null} courses={saison.courses}
-        disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} coache={Boolean(acces.coache)} acheteur={Boolean(affiche || aVerifier)} />;
+        disponible={saison.disponible} dossiers={dossiers} tests={profil.tests} jour={jour} familles={familles} planOuvert={plans} prixDes={prixDes} coache={Boolean(acces.coache)} acheteur={Boolean(affiche || aVerifier)} />;
     }
-    return <AccueilGratuit familles={familles} planOuvert={plans} />;
+    return <AccueilGratuit familles={familles} planOuvert={plans} prixDes={prixDes} />;
   }
   const ctx = await contexte(searchParams, { sansObjectif: true });
   // La première fois sur cet appareil : l'écran de bienvenue d'un acheteur (cadrage, 2.6), son avertissement santé lu

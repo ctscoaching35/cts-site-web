@@ -14,7 +14,7 @@ import { fichesEnAvant, VITRINE_VISITEUR } from '@/lib/app/vitrine';
 // Accueil concis (coach, 05/12/2026, « la première page doit être concise ») : les quatre portes disent chacune en une phrase ce
 // qu'on y gagne ; les exemples rendus (zones, calendrier, fiche) ne vivent plus ici, mais sur chaque page tant qu'elle est vide.
 // La bibliothèque garde sa vitrine de vraies fiches, le coaching individualisé sa bande de fin.
-export default function AccueilGratuit({ familles, planOuvert }: { familles: Famille[]; planOuvert: boolean }) {
+export default function AccueilGratuit({ familles, planOuvert, prixDes = null }: { familles: Famille[]; planOuvert: boolean; prixDes?: number | null }) {
   return (
     <main className={s.racine}>
       <div className={clsx(s.bandeau, s.heroVisiteur, s.contours)}>
@@ -62,7 +62,7 @@ export default function AccueilGratuit({ familles, planOuvert }: { familles: Fam
         </p>
         </div>
 
-        <PlaceFixe planOuvert={planOuvert} coachs />
+        <PlaceFixe planOuvert={planOuvert} coachs prixDes={prixDes} />
       </div>
     </main>
   );
