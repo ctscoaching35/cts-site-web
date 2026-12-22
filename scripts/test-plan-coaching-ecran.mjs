@@ -60,7 +60,7 @@ test('l’écran a ses trois états : les étapes (à générer), l’envoi à r
   const apres = ECRAN.slice(ECRAN.indexOf('{aReprendre && ('), ECRAN.indexOf("{etat.etat === 'aucun' && etapes}"));
   assert.doesNotMatch(apres, /genererEtEnvoyer|demander|genererLePlan/);
   assert.match(apres, /onClick=\{envoyer\}[^>]*>\{enCours === 'envoyer' \? 'Envoi dans Nolio…' : TEXTES_PLAN\.reprendre\}/);
-  assert.match(E.TEXTES_PLAN.apresEnvoi, /tu le retouches là-bas\. Si le moteur change, ses corrections partent le dimanche matin, sans toucher à tes retouches/);
+  assert.match(E.TEXTES_PLAN.apresEnvoi, /tu le retouches là-bas\. Il ne change plus tout seul/);
   assert.match(E.TEXTES_PLAN.envoiEnCours, /ne pose que ce qui manque.*ne se regénère pas/);
 });
 

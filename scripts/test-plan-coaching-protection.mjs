@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * LA PROTECTION DU PLAN D'UN COACHING (740, revue le 22/12) : écrit une fois, plus rien d'automatique ne le touche, SAUF un seul passage (772, 773) :
- * le report des corrections du moteur (app/api/plans/corrections, lib/app/planCoachingCorrections.ts ; sa règle : test-plan-coaching-corrections.mjs). Le plan vit dans la table `plans_coaching`,
+ * LA PROTECTION DU PLAN D'UN COACHING (740, revue le 22/12 ; 779) : écrit une fois, plus rien d'automatique ne le touche ; seul un clic du coach l'écrit
+ * (l'envoi, ou le report des corrections du moteur, dont la règle est dans test-plan-coaching-corrections.mjs). Le plan vit dans la table `plans_coaching`,
  * la ligne `plans` de l'objectif garde son schéma d'origine (l'app du coaché la lit). Trois niveaux :
  *  - la table n'est ouverte que par planCoaching, planCoachingEnvoi, planCoachingStockage (et son drapeau par plansALaMain) ;
  *  - l'objectif qui a un plan de coaching est « à la main » : chaque passage qui écrit dans Nolio passe par plansALaMain, et le test le vérifie ;
@@ -137,22 +137,10 @@ test('passageQuotidienLong ne parcourt que plansActifs ; la relance du soir et l
   for (const s of [nuit, soir]) assert.doesNotMatch(s, /PlanDeCoaching|planCoaching/);
 });
 
-// Le seul cron qui touche au plan de coaching : les corrections du moteur.
-const CRON_PERMIS = '/api/plans/corrections';
-
-test('aucun autre cron de vercel.json ne référence le plan de coaching (seul le report des corrections du moteur)', () => {
+test('aucun cron de vercel.json ne touche un plan de coaching', () => {
   const chemins = [...new Set(JSON.parse(lire('vercel.json')).crons.map((c) => c.path))];
-  assert.ok(chemins.includes(CRON_PERMIS));
-  for (const c of chemins) {
-    const route = lire(`app${c}/route.ts`);
-    if (c === CRON_PERMIS) {
-      assert.match(route, /CRON_SECRET/);
-      assert.match(route, /corrigerLesPlans/);
-      assert.doesNotMatch(route, /planCoachingEnvoi|envoyerLePlanDeCoaching|genererLePlanDeCoaching/, 'il n’envoie ni ne génère un plan');
-    } else assert.doesNotMatch(route, /planCoaching|PlanDeCoaching/, c);
-  }
-  // Ses horaires : le dimanche matin seulement.
-  for (const x of JSON.parse(lire('vercel.json')).crons.filter((y) => y.path === CRON_PERMIS)) assert.match(x.schedule, /^\d+ [5-9] \* \* 0$/);
+  assert.ok(chemins.length > 0);
+  for (const c of chemins) assert.doesNotMatch(lire(`app${c}/route.ts`), /planCoaching|PlanDeCoaching/, c);
 });
 
 test('le geste du coach et le report des corrections importent seuls l’écriture et l’envoi du plan de coaching', async () => {
@@ -162,8 +150,8 @@ test('le geste du coach et le report des corrections importent seuls l’écritu
   const importeurs = fichiers.filter((f) => /from '[^']*(planCoachingEnvoi|\/planCoaching)'|import\('[^']*planCoaching(Envoi)?'\)/.test(lire(f)));
   // planCoachingEnvoi importe planCoaching (l'accès du coach) ; l'écran, plus tard, passera par actionsPlanCoaching.
   assert.deepEqual(importeurs.sort(), ['lib/app/actionsPlanCoaching.ts', 'lib/app/planCoachingCorrections.ts', 'lib/app/planCoachingEnvoi.ts']);
-  // Le report des corrections n'est appelé que par sa route et par le clic du coach.
-  assert.deepEqual(fichiers.filter((f) => /from '[^']*planCoachingCorrections'/.test(lire(f))).sort(), ['app/api/plans/corrections/route.ts', 'lib/app/actionsPlanCoaching.ts']);
+  // Le report des corrections n'est appelé que par le clic du coach.
+  assert.deepEqual(fichiers.filter((f) => /from '[^']*planCoachingCorrections'/.test(lire(f))).sort(), ['lib/app/actionsPlanCoaching.ts']);
 });
 
 // ─── 22/12 : le plan vit à part, la ligne de l'objectif garde son schéma d'origine ───────────────────────────────────────

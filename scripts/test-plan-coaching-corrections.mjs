@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LES CORRECTIONS DU MOTEUR DANS UN PLAN DE COACHING DÉJÀ ENVOYÉ (772, 773) : à partir du lundi qui suit, seulement sur une séance prouvée
+ * LES CORRECTIONS DU MOTEUR DANS UN PLAN DE COACHING DÉJÀ ENVOYÉ (772, 773, 779) : au clic du coach, à partir du lundi qui suit, seulement sur une séance prouvée
  * intacte, rien de supprimé ni de déplacé, rien sans changement de version. Un coaché inventé, un faux Nolio, un faux moteur, sans réseau.
  *
  *   node --test scripts/test-plan-coaching-corrections.mjs
@@ -27,7 +27,7 @@ const E = await import(`${RACINE}lib/app/planCoachingEnvoi.ts`);
 const C = await import(`${RACINE}lib/app/planCoachingCorrections.ts`);
 const P = await import(`${RACINE}lib/app/planCoachingCorrectionsPur.ts`);
 
-// Le plan : S1 la semaine du 15/02 (en cours au passage du 21/02), S2 du 22/02, S3 du 01/03. La séance porte son jour.
+// Le plan : S1 la semaine du 15/02 (en cours au clic du 21/02), S2 du 22/02, S3 du 01/03. La séance porte son jour.
 const JOURS = { 'S1-mardi': '2027-02-16', 'S1-jeudi': '2027-02-18', 'S2-mardi': '2027-02-23', 'S2-jeudi': '2027-02-25', 'S3-mardi': '2027-03-02', 'S3-jeudi': '2027-03-04' };
 const seance = (id, texte = 'v1', date = JOURS[id]) => ({ id, famille: 'seuil1', metriques: [], nolio: { name: `Séance ${id}`, sport: 'spt_a', date_start: date,
   duration: { value: 600, unit: 's' }, rpe: 3, show_rpe: true, color: '#000000', description_html: `<p>${texte}</p>`,
@@ -64,7 +64,7 @@ async function envoye(plan = planDe('v2'), suite = {}) {
   return m;
 }
 const DIMANCHE = '2027-02-21';
-const passer = (o = {}) => C.corrigerUnPlan({ planId: 'p1', aujourdhui: DIMANCHE, ...o });
+const passer = (o = {}) => C.corrigerUnPlan({ planId: 'p1', coachId: 'coach1', aujourdhui: DIMANCHE, ...o });
 const dans = (m, id) => m.nolio['planned/trainings/'].find((x) => x.name === `Séance ${id}`);
 const ecritures = (m) => m.appels.filter((a) => a.methode !== 'GET' && a.chemin.startsWith('planned/'));
 const corrigees = (m) => ['S1-mardi', 'S1-jeudi', 'S2-mardi', 'S2-jeudi', 'S3-mardi', 'S3-jeudi'].filter((i) => dans(m, i)?.description_html === '<p>v2</p>');
@@ -104,7 +104,6 @@ test('version identique : aucun appel à Nolio, aucun rejeu, aucun e-mail', asyn
   const m = await envoye();
   moteur.version = '10.3';
   assert.equal((await passer()).quoi, 'à jour');
-  assert.deepEqual(await C.corrigerLesPlans({ aujourdhui: DIMANCHE }), []);
   assert.equal(m.appels.length, 0);
   assert.equal(demandes.length, 0);
   assert.equal(mail(m), '');
@@ -174,13 +173,14 @@ test('sans questionnaire, moteur inchangé, rejeu identique (clés en désordre)
   const rejoue = planDe('v1');
   rejoue.semaines = rejoue.semaines.map((x) => Object.fromEntries(Object.entries(x).reverse()));
   const m = await ancien(rejoue);
-  const bilans = await C.corrigerLesPlans({ aujourdhui: DIMANCHE });
-  assert.equal(bilans[0].quoi, 'à jour', bilans[0].message);
+  const bilan = await passer();
+  assert.equal(bilan.quoi, 'à jour', bilan.message);
   assert.deepEqual(gardee(m).questionnaire, demandes[0].questionnaire);
   assert.equal(gardee(m).version_moteur, '10.3');
   assert.equal(m.appels.length, 0);
   assert.match(mail(m), /Coaché Inventé[\s\S]*questionnaire est gardé/);
-  assert.deepEqual(await C.corrigerLesPlans({ aujourdhui: DIMANCHE }), []);
+  assert.equal((await passer()).quoi, 'à jour');
+  assert.equal(demandes.length, 1);
   assert.equal(m.mails.length, 1);
 });
 
@@ -207,7 +207,7 @@ test('profil changé ET moteur changé : aucune écriture dans Nolio', async () 
   m.tables.athletes_coaches[0].profil = { cote_min: 30, critere_intensite: 'regulier' };
   const nolio = structuredClone(m.nolio);
   await passer();
-  await C.corrigerLesPlans({ aujourdhui: DIMANCHE });
+  await passer();
   assert.equal(m.appels.length, 0);
   assert.deepEqual(m.nolio, nolio);
   assert.equal(gardee(m).version_moteur, '10.3');

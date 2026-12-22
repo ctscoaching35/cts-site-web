@@ -112,6 +112,6 @@ test('le lundi, le questionnaire du matin et le passage quotidien ne bougent pas
   assert.deepEqual(planifications('/api/ecriture/questionnaire'), ['0 8 * * 0'], 'posé à 9 h ou 10 h de Paris, visible à midi (HEURE_D_ENVOI) : avant midi toute l’année');
   assert.deepEqual(planifications('/api/relance/envoyer'), ['30 18 * * *']);
   // 19 tâches d'avant, plus le passage de 20 h UTC du dimanche et les deux lancements du rappel : 22 ; plus les 24 passages des alertes d'ouverture (10/12/2026) : 46.
-  assert.equal(crons.length, 48);
+  assert.equal(crons.length, 46);
   assert.equal(new Set(crons.map((c) => `${c.path} ${c.schedule}`)).size, crons.length, 'aucune tâche en double');
 });
