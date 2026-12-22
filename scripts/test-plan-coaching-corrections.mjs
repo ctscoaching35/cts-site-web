@@ -272,3 +272,11 @@ test('un autre coach, ou une lecture de Nolio en échec : rien n’est écrit', 
   assert.equal((await passer()).quoi, 'à reprendre');
   assert.equal(ecritures(m).length, 0);
 });
+
+test('retouchée sans que Nolio change sa révision : le texte posé ne correspond plus, elle reste', async () => {
+  const m = await envoye();
+  dans(m, 'S2-mardi').description_html = '<p>ma retouche</p>';
+  await passer();
+  assert.equal(dans(m, 'S2-mardi').description_html, '<p>ma retouche</p>');
+  assert.match(mail(m), /modifiée ou déplacée par toi/);
+});
