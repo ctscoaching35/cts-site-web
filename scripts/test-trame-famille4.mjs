@@ -90,7 +90,7 @@ test('le veto et « Sans plan » : une colonne lisible, rien posé sur le fond ;
   assert.match(g, /<Bouton ton="contour" href="\/app">‹ Retour à l’app<\/Bouton>/);
   assert.match(g, /const valide = plan && seance && \(demonstration \? estPlanDeDemonstration\(plan\) : \/\^\[0-9a-f-\]\{36\}\$\/\.test\(plan\)\) && \/\^S\\d\+-\[a-z\]\+\$\/\.test\(seance\);/);
   const sp = lire('app/app/sans-plan/page.tsx');
-  assert.match(sp, /\{ouvert && <Link href="\/plan"/, 'le bouton du plan reste derrière planOuvert');
+  assert.match(sp, /\{ouvert && <Link href="\/plan\?depuis=app"/, 'le bouton du plan reste derrière planOuvert');
   assert.match(sp, /<Carte className="space-y-2">\s*<p className="text-t-note text-gris">Connecté avec/);
   // Les portes des plans : rien de la famille 4 n'y touche.
   assert.match(lire('lib/app/demonstrationPorte.ts'), /export const demonstrationOuverte = \(\) => demonstrationCoachOuverte\(\);/);
