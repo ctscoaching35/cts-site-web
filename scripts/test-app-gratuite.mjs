@@ -9,6 +9,7 @@
  *   node --test scripts/test-app-gratuite.mjs
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
@@ -286,4 +287,19 @@ test('enregistrer ses tests : la FC exige l’accord, une fois ; sans session, r
   assert.equal(m.ecrits.find((e) => e.table === 'profils_gratuits').ligne.consentement_fc_le, '2026-11-16T10:00:00Z');
   poser({ mode: 'ouvert' });
   assert.equal((await (await frais('actionsGratuit')).enregistrerProfilGratuit({ saisie: SAISIE, consentementFc: true })).ok, false);
+});
+
+test('« Comment t’en servir » vit dans la carte d’identité, sous la phrase du profil ; près de la course, c’est elle qui décide (coach, 22/12/2026)', () => {
+  const { CONSEILS_GRATUITS: c } = profilG;
+  assert.equal(c.loin + c.endurant, 'Loin de ta course : plus de vitesse, avec des intervalles courts, des côtes courtes et des accélérations, sans lâcher ton volume d’endurance.');
+  assert.equal(c.loin + c.rapide, 'Loin de ta course : plus d’endurance, avec des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1 et du volume, sans oublier quelques rappels de vitesse.');
+  assert.equal(c.pres + c.elle, 'Près de ta course, c’est elle qui décide.');
+  const page = readFileSync(new URL('../components/app/ProfilGratuit.tsx', import.meta.url), 'utf8');
+  const bloc = page.indexOf('<div className={s.servir}>');
+  assert.ok(bloc > page.indexOf('coureur ? coureur.texte') && bloc < page.indexOf('{cartes}'), 'entre la phrase du profil et les trois repères');
+  assert.ok(!page.includes('conseils.loin'), 'la carte blanche a disparu');
+  for (const f of ['../lib/app/zones.ts', '../components/app/ZonesEtStyle.tsx', '../components/app/IdentiteCoureur.tsx', '../public/calculateur.html', '../public/bibliotheque/vitesse-critique.html']) {
+    const texte = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.doesNotMatch(texte, /(Loin|Près) de ton objectif|Appuie-toi sur ta vitesse|Appuie-toi sur ton endurance|on s'appuie sur ton point fort/i, f);
+  }
 });
