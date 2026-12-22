@@ -96,6 +96,7 @@ export const moiNolio = async () => ({ id: 'usr_coach', name: 'Coach' });
 export const refusNolio = (r, quoi) => `Nolio a refusé ${quoi} (${r.statut}).`;
 
 export const compteDuCoach = async () => 'coach';
+export const prevenirCoach = async (sujet, texte, coachId) => { (monde().mails ??= []).push({ sujet, texte, coachId }); };
 export const rangerAcheteurVendu = async () => { monde().rangements += 1; };
 export const signalerIncidentAchat = async (cle, sujet, texte) => {
   if (!monde().alertes.some((a) => a.cle === cle)) monde().alertes.push({ cle, sujet, texte });
