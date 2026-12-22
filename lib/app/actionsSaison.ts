@@ -84,7 +84,7 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
   const supabase = await clientServeur();
   if (genre === 's') {
     const { data: ligne } = await supabase.from('courses_saison').select('nom, course_date, dossier_id, distance_km, dplus_m').eq('id', id).eq('compte_id', compte.id).maybeSingle();
-    const lu = lireModification(changement, { km: ligne?.distance_km, dplus: ligne?.dplus_m });
+    const lu = lireModification(changement, { km: ligne?.distance_km, dplus: ligne?.dplus_m, date: ligne?.course_date });
     if (!lu.ok) return { ok: false, message: lu.message };
     // Sa fiche, rattachée par son nom ou sa date, se note avant qu'ils changent : sans cela les deux se séparent.
     const fiche = ligne && compte.dossiers ? await ficheSuitLaCourse(compte.id, ligne, lu.colonnes) : null;
@@ -98,7 +98,7 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
   const { data: d } = await supabase.from('courses_gratuites').select('nom, course_date, distance_km, dplus_m')
     .eq('compte_id', compte.id).eq('id', id).maybeSingle();
   if (!d?.course_date) return { ok: false, message: ECHEC };
-  const lu = lireModification(changement, { km: d.distance_km, dplus: d.dplus_m });
+  const lu = lireModification(changement, { km: d.distance_km, dplus: d.dplus_m, date: d.course_date });
   if (!lu.ok) return { ok: false, message: lu.message };
   await ficheSuitLaCourse(compte.id, { nom: d.nom, course_date: d.course_date, dossier_id: id }, lu.colonnes);
   return inserer(compte.id, { nom: String(d.nom).slice(0, 80), course_date: d.course_date, distance_km: d.distance_km, dplus_m: d.dplus_m,
@@ -107,7 +107,7 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
 
 async function suivreUneCourseDuCoaching(compteId: string, changement: unknown, course: unknown): Promise<EtatSaison> {
   const k = (course ?? {}) as Record<string, unknown>;
-  const lu = lireModification(changement, { km: k.km as number | null, dplus: k.dplus as number | null });
+  const lu = lireModification(changement, { km: k.km as number | null, dplus: k.dplus as number | null, date: k.date as string | null });
   if (!lu.ok) return { ok: false, message: lu.message };
   const base = lireModification({ nom: k.nom, date: k.date, km: k.km, dplus: k.dplus, principale: k.principale === true });
   if (!base.ok || !base.colonnes.nom || !base.colonnes.course_date) return { ok: false, message: ECHEC };

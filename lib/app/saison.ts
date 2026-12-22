@@ -176,6 +176,7 @@ export const MESSAGES = {
   dplus: 'Vérifie le dénivelé.',
   lien: 'Le lien doit commencer par http:// ou https://.',
   ouverture: 'Vérifie la date d’ouverture.',
+  ouvertureTardive: 'Les inscriptions ne peuvent pas ouvrir après la course : vérifie la date.',
   temps: MESSAGES_TEMPS.illisible,
   rang: 'Vérifie ton classement.',
 };
@@ -190,7 +191,7 @@ export function lireNouvelle(brut: unknown, jour: string): Lu {
   if (!dateValide(date) || date < jour) return refus('date', MESSAGES.date);
   if (joursAvant(date, jour) > 1100) return refus('date', MESSAGES.tropLoin);
   const suite = lireModification({ km: e.km, dplus: e.dplus, principale: e.principale === true, etat: estEtat(e.etat) ? e.etat : 'avenir',
-    ouverture: e.etat === 'avenir' || e.etat === 'tirage' ? e.ouverture : '', lien: e.lien });
+    ouverture: e.etat === 'avenir' || e.etat === 'tirage' ? e.ouverture : '', lien: e.lien }, { date });
   return suite.ok ? { ok: true, colonnes: { nom, course_date: date, ...suite.colonnes } } : suite;
 }
 
@@ -227,6 +228,8 @@ export function lireModification(brut: unknown, course: CourseSaisie = {}): Lu {
   if ('ouverture' in e) {
     const v = ouvertureSure(e.ouverture);
     if (v === false) return refus('ouverture', MESSAGES.ouverture);
+    const jourCourse = 'date' in e ? c.course_date : course.date;
+    if (v && jourCourse && v.slice(0, 10) > jourCourse.slice(0, 10)) return refus('ouverture', MESSAGES.ouvertureTardive);
     c.ouverture_le = v;
   }
   if ('lien' in e) {

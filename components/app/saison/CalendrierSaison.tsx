@@ -145,7 +145,7 @@ export default function CalendrierSaison(p: Props) {
 
   // Un changement : relu ici avec la même règle que le serveur, montré tout de suite, puis enregistré.
   async function changer(c: Course, champs: Record<string, unknown>, message?: string): Promise<string | null> {
-    const lu = lireModification(champs, { km: c.km, dplus: c.dplus });
+    const lu = lireModification(champs, { km: c.km, dplus: c.dplus, date: c.date });
     if (!lu.ok) return lu.message;
     setCourses((liste) => liste.map((x) => (x.cle === c.cle ? appliquer(x, lu.colonnes) : x)));
     // Un dossier qui entre au calendrier change de clé : sa page se referme.

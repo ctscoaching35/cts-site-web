@@ -5,7 +5,7 @@
  */
 
 // Une course, pour lire un temps : sa distance et son D+, tels que saisis. Sans distance, rien ne se devine.
-export type CourseSaisie = { km?: number | string | null; dplus?: number | string | null };
+export type CourseSaisie = { km?: number | string | null; dplus?: number | string | null; date?: string | null };
 
 // « 1 800 », « 540m », « 12,5 km » : un nombre, ses milliers séparés par une espace, son unité facultative. null : illisible.
 export function lireNombre(brut: unknown): number | null {
