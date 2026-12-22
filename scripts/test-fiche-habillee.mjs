@@ -24,9 +24,16 @@ test('la page d’une fiche ouvre la version habillée, les autres restent dans 
   assert.match(page, /<CadreSite /);
 });
 
-test('les liens d’une fiche vers les autres restent dans l’app', () => {
-  const src = lire('lib/app/ficheNative.ts');
-  assert.ok(src.includes('href="/app/bibliotheque/$1"') && src.includes('href="/app/calculateurs/$1"'));
+test('les liens d’une fiche vers les autres restent dans l’app : le corps, « À retenir » et la bande du coaching', async () => {
+  const { FICHES_HABILLEES, lireFiche } = await import('../lib/app/ficheNative.ts');
+  let liens = 0;
+  for (const slug of FICHES_HABILLEES) {
+    const f = lireFiche(slug);
+    const html = `${f.corps}${f.retenir}${f.coaching}`;
+    assert.ok(!/href="\/(bibliotheque|calculateur)/.test(html), slug);
+    liens += (html.match(/href="\/app\/(bibliotheque|calculateurs)/g) ?? []).length;
+  }
+  assert.ok(liens > 5);
 });
 
 test('chaque photo de fiche existe, et ne sert qu’à une fiche habillée', () => {

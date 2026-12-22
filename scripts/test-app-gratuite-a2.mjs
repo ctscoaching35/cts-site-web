@@ -73,7 +73,7 @@ test('QUESTIONS_COACHING : tous les textes du formulaire sont dans une seule con
   const q = regles.QUESTIONS_COACHING;
   for (const bloc of ['semaine', 'terrain', 'objectif', 'entrainement', 'avantAppel', 'sante', 'appel']) assert.ok(q[bloc]?.titre, bloc);
   assert.equal(q.sante.consentement, 'J’accepte que City to Summit garde ces informations de santé pour préparer notre appel et mon coaching. Sans suite, elles sont effacées 3 mois après ma demande.');
-  assert.equal(q.apres, 'C’est envoyé. Je t’appelle dans la semaine, à l’un des moments que tu as choisis.');
+  assert.equal(q.apres, 'C’est envoyé. On t’appelle dans la semaine, à l’un des moments que tu as choisis.');
   assert.deepEqual(q.avantAppel.depuisChoix.map((c) => c.titre), ['Moins d’un an', '1 à 3 ans', '3 à 5 ans', 'Plus de 5 ans']);
   assert.equal(regles.CLES_MOMENTS.length, 21);
 });

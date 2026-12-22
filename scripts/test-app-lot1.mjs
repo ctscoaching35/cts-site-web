@@ -68,7 +68,7 @@ test('les temps et les rangs se lisent et s’écrivent', () => {
 
 test('une course ajoutée : un nom, une date à venir ; l’ouverture seulement pour « à venir » et le tirage', () => {
   assert.equal(saison.lireNouvelle({ nom: ' ', date: '2027-01-01' }, JOUR).champ, 'nom');
-  assert.equal(saison.lireNouvelle({ nom: 'A', date: JOUR }, JOUR).champ, 'date');
+  assert.equal(saison.lireNouvelle({ nom: 'A', date: '2026-11-29' }, JOUR).champ, 'date');
   assert.equal(saison.lireNouvelle({ nom: 'A', date: '2027-02-30' }, JOUR).champ, 'date');
   assert.equal(saison.lireNouvelle({ nom: 'A', date: '2027-01-01', lien: 'javascript:1' }, JOUR).champ, 'lien');
   const ok = saison.lireNouvelle({ nom: 'Trail fictif', date: '2027-01-01', km: '25', dplus: '800', principale: true, etat: 'dossard', ouverture: '2026-12-15T12:00' }, JOUR);

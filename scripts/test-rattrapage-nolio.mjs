@@ -25,6 +25,7 @@ registerHooks({
       if (s.startsWith('./')) return suite(`${s}.ts`, c);
     }
     if (c.parentURL?.endsWith('/courseNolioPur.ts') && s.startsWith('./')) return suite(`${s}.ts`, c);
+    if (s === '../temps') return suite('../temps.ts', c);
     return suite(s, c);
   },
 });
