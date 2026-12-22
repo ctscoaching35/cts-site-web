@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { tableauClair } from '@/lib/app/tronconsClairs';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import ProfilCourse from '@/components/app/ProfilCourse';
@@ -45,7 +46,7 @@ export default async function FicheCourse({ params, searchParams }: {
   const strategie = strategies[COURSE_OBJECTIF] ?? null;
   const calculateur = `/calculateur-nutrition?${new URLSearchParams(parametresCalculateur(plan.course.temps_cible,
     String(((data?.intake ?? {}) as Record<string, unknown>).niveau ?? ''), strategie))}`;
-  const t = profil.troncons;
+  const t = profil.troncons && { ...profil.troncons, tableau: tableauClair(profil.troncons.tableau) };
   return (
     <div className="min-h-screen bg-sand">
       <header className="bg-indigo text-white">

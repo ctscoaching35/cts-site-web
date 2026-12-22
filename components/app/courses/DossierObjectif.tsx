@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tableauClair } from '@/lib/app/tronconsClairs';
 import { Suspense, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { BoutonPartager } from './ActionsDossier';
@@ -107,7 +108,7 @@ const estSemaineDeCourse = (jour: string, date: string) => {
 // « Sa fiche » : les modules de la trame, avec les blocs du plan ; r : ce que le moteur ajoute (null : rien).
 function Fiche({ r, ctx, fiche, sansTrace, completer, plan, strategie, calculateur, effacer }: FicheDuPlanLue & { r: ReponseCourseLibre | null }) {
   const { profil, terrain, exigences, jourJ: j } = fiche;
-  const t = profil.troncons;
+  const t = profil.troncons && { ...profil.troncons, tableau: tableauClair(profil.troncons.tableau) };
   // Une course sur route n'a pas de dénivelé : son Parcours ne réclame pas de trace et ne parle pas de dénivelé.
   const route = sansDenivele(ligne(fiche, 'D+'));
   const resumes = modulesDuPlan({

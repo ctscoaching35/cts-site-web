@@ -1,4 +1,5 @@
 import ProfilCourse from './ProfilCourse';
+import { tableauClair } from '@/lib/app/tronconsClairs';
 import RepartitionPentes from './RepartitionPentes';
 import StrategieCourse from './StrategieCourse';
 import type { Strategie } from '@/lib/app/strategie';
@@ -23,7 +24,7 @@ export default function CorpsFichePreparation({ fiche, calculateur, cheminFiche,
   strategie?: Strategie | null; effacer?: () => Promise<void>;
 }) {
   const { profil, determinants: d, jour_j: j } = fiche;
-  const t = profil.troncons;
+  const t = profil.troncons && { ...profil.troncons, tableau: tableauClair(profil.troncons.tableau) };
   return (
     <>
       <EnTeteCourse surtitre="Course de préparation" nom={fiche.course.nom} lignes={fiche.ta_course.lignes} sansTitre={sansTitre} />

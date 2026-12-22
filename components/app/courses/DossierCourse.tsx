@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tableauClair } from '@/lib/app/tronconsClairs';
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import s from '../habillage/habillage.module.css';
@@ -37,7 +38,7 @@ export function ParcoursDeLaFiche({ dossier, apres = null }: { dossier: Dossier;
   const r = dossier.reponse;
   const c = r.course;
   const barres = pentesPourBarres(r);
-  const t = r.profil.troncons;
+  const t = r.profil.troncons && { ...r.profil.troncons, tableau: tableauClair(r.profil.troncons.tableau) };
   return (
     <>
       <BlocSauge titre="Le type de ta course" droite={<span className={s.mq}>{Math.round(c.densite_mkm)} m D+/km</span>}>
