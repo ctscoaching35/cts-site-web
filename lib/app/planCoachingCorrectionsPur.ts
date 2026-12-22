@@ -40,7 +40,7 @@ export const lundiSuivant = (jour: string): string => {
 };
 
 // Comparaison sans l'ordre des clés : la base (jsonb) ne le garde pas.
-const canonique = (v: unknown): string => JSON.stringify(v ?? null, (_, x) =>
+export const canonique = (v: unknown): string => JSON.stringify(v ?? null, (_, x) =>
   (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 
 export const corpsDe = (b: Base, dispo: Set<string>) => avecLignesSansTest({ ...b.nolio, workout: filtrerCibles(b.nolio.workout, dispo) }, b.sans_test, dispo);
@@ -63,9 +63,9 @@ const jour = (v: unknown) => String(v ?? '').slice(0, 10);
 const tableau = (revision: unknown): unknown[] => { try { return JSON.parse(String(revision)) as unknown[]; } catch { return []; } };
 const texteDe = (n: Record<string, unknown>) => texteSimple(String(n.description_html || n.description || '')).replace(/\s+/g, ' ').trim();
 
-export function decider({ anciennes, nouvelles, poses, dansNolio, dispo, lundi, course, ajoutsPermis }: {
+export function decider({ anciennes, nouvelles, poses, dansNolio, dispo, lundi, course }: {
   anciennes: SemaineVendue[]; nouvelles: SemaineVendue[]; poses: Map<string, Pose[]>; dansNolio: DansNolio; dispo: Set<string>;
-  lundi: string; course: Element; ajoutsPermis: boolean;
+  lundi: string; course: Element;
 }): Decisions {
   const d: Decisions = { corrections: [], ajouts: [], reposes: [], ecartees: [], laissees: [], notesNonReportees: 0 };
   const cleDe = (n: number) => `vendu:S${n}`;
@@ -150,7 +150,7 @@ export function decider({ anciennes, nouvelles, poses, dansNolio, dispo, lundi, 
     if (refusee) {
       if (touchees.has(semaine)) d.laissees.push({ ...nom, raison: 'refusee' });
       else d.reposes.push({ cle: posees.get(id)!.cle, element: e, base });
-    } else if (ajoutsPermis && envoyees.has(semaine) && !touchees.has(semaine) && !disparues.has(semaine)) {
+    } else if (envoyees.has(semaine) && !touchees.has(semaine) && !disparues.has(semaine)) {
       // Une séance partie de la même semaine : la nouvelle la remplacerait, elle ferait double.
       d.ajouts.push({ cle, element: e, base });
     } else {

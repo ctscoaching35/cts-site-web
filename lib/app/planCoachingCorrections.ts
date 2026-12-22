@@ -4,12 +4,16 @@
  * même questionnaire et le même jour d'écriture ; ce qui part dans Nolio se décide dans planCoachingCorrectionsPur.ts (la règle y est écrite) :
  * à partir du lundi qui suit, jamais sur une retouche, JAMAIS un DELETE, jamais un déplacement. Chaque écriture est notée aussitôt : un quota
  * arrête proprement, le passage suivant reprend. Le coach reçoit un e-mail.
+ *
+ * LE QUESTIONNAIRE D'UN PLAN D'AVANT (qui ne l'a pas gardé) ne se prend que PROUVÉ : tant que le moteur est à la version du plan, on le rebâtit du
+ * dossier du jour, on rejoue, et il n'est gardé que si les semaines rejouées sont celles gardées (rien n'est écrit dans Nolio). Moteur changé sans
+ * questionnaire prouvé : rien n'est écrit, le dossier d'aujourd'hui ne sert jamais à corriger.
  */
 import { jourParis } from '@/lib/apercu';
 import { compteDuCoach, prevenirCoach } from './ecriture';
 import { appelNolio, listeNolio, moiNolio, refusNolio } from './nolio';
 import { courseDeLObjectif, objectifDuCoach } from './planCoaching';
-import { basesDesSeances, decider, lundiSuivant, type DansNolio, type Decisions, type Vue } from './planCoachingCorrectionsPur';
+import { basesDesSeances, canonique, decider, lundiSuivant, type DansNolio, type Decisions, type Vue } from './planCoachingCorrectionsPur';
 import type { DonneesCoaching } from './planCoachingDonnees';
 import { CADRE_COACHING } from './planCoachingEnvoi';
 import { estUnRefus, genererPlanDeCoaching, questionnaireDeCoaching, versionDuMoteur } from './planCoachingMoteur';
@@ -25,7 +29,7 @@ import { envoyerAvecRepli } from './trameNolio';
 export const BUDGET_CORRECTIONS_MS = 220_000;
 
 export type Bilan = {
-  plan: string; quoi: 'à jour' | 'corrigé' | 'à reprendre' | 'refus du moteur' | 'rien à faire' | 'en échec'; message: string;
+  plan: string; quoi: 'à jour' | 'corrigé' | 'à reprendre' | 'refus du moteur' | 'sans questionnaire' | 'rien à faire' | 'en échec'; message: string;
   corrigees: number; posees: number; laissees: number;
 };
 
@@ -59,26 +63,51 @@ export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jour
   if ('erreur' in acces) return bilan('rien à faire', acces.erreur);
   const garde = await lirePlanDeCoaching(planId);
   if (!garde?.envoi?.etat) return bilan('rien à faire', 'Ce plan n’est pas parti dans Nolio.');
+  const enLigne = version ?? await versionDuMoteur();
+  if (!garde.version_moteur) return bilan('rien à faire', 'La version du moteur de ce plan n’est pas connue : rien n’est touché.');
+  const prevenir = async (sujet: (nom: string) => string, lignes: (nom: string) => string[]) => {
+    const nom = await nomDuCoache(acces.athleteId);
+    await prevenirCoach(sujet(nom), lignes(nom).join('\n'), coach);
+  };
+
+  // Un plan sans questionnaire : il se prend ici, prouvé, tant que la version est la sienne ; sinon plus jamais.
+  if (!garde.questionnaire) {
+    const nonProuve = async (quoi: Bilan['quoi'], raison: string) => {
+      await prevenir((nom) => `Plan de ${nom} : questionnaire non enregistré`, (nom) => [`Coaché : ${nom}.`, raison, 'Rien n’a été écrit dans Nolio.']);
+      return bilan(quoi, `${raison} Rien n’a été écrit dans Nolio.`);
+    };
+    if (garde.version_moteur !== enLigne) {
+      return nonProuve('sans questionnaire', `Le moteur est passé de ${garde.version_moteur} à ${enLigne} et le questionnaire de ce plan n’a pas été gardé : `
+        + 'les corrections ne peuvent pas être reportées sans risque. Retouche ce plan à la main, dans Nolio.');
+    }
+    const { questionnaire } = questionnaireDeCoaching({ profil: acces.profil, course: courseDeLObjectif(acces.plan), saisie: (garde.saisie ?? {}) as Record<string, never> });
+    const rejoue = await genererPlanDeCoaching(questionnaire, String(garde.genere_le ?? ''));
+    if (estUnRefus(rejoue)) return nonProuve('refus du moteur', `Le moteur refuse de rejouer le plan : ${rejoue.texte}`);
+    if (rejoue.version !== garde.version_moteur || canonique((rejoue.plan as { semaines?: unknown }).semaines) !== canonique(garde.semaines)) {
+      return nonProuve('sans questionnaire', 'Le profil ou l’objectif d’aujourd’hui ne redonne pas le plan envoyé (l’un d’eux a changé depuis) : rien n’est gardé. '
+        + 'Au prochain changement du moteur, ce plan ne recevra pas ses corrections.');
+    }
+    const actuel = (await lirePlanDeCoaching(planId))!;
+    const g = await garderLePlanDeCoaching(planId, { ...actuel, questionnaire });
+    if (!g.ok) throw new Error(g.message);
+    await prevenir((nom) => `Plan de ${nom} : questionnaire enregistré`, (nom) => [`Coaché : ${nom}.`,
+      'Le plan rejoué est identique à celui envoyé : son questionnaire est gardé. Les prochaines corrections du moteur pourront être reportées.', 'Rien n’a été écrit dans Nolio.']);
+    return bilan('à jour', 'Le moteur n’a pas changé depuis ce plan. Son questionnaire est maintenant enregistré : les prochaines corrections pourront être reportées.');
+  }
+  if (garde.version_moteur === enLigne) return bilan('à jour', 'Le moteur n’a pas changé depuis ce plan : rien à reporter.');
+
   const ligne = await CADRE_COACHING.lire(planId);
   if (!ligne || !ligne.nolio_athlete_id) return bilan('rien à faire', 'Ce coaché n’est pas dans ton équipe Nolio.');
   const lundi = lundiSuivant(aujourdhui);
   if (ligne.course_date < lundi) return bilan('rien à faire', 'La course arrive cette semaine ou est passée : plus rien à reporter.');
-  const enLigne = version ?? await versionDuMoteur();
-  if (!garde.version_moteur) return bilan('rien à faire', 'La version du moteur de ce plan n’est pas connue : rien n’est touché.');
-  if (garde.version_moteur === enLigne) return bilan('à jour', 'Le moteur n’a pas changé depuis ce plan : rien à reporter.');
-
   const nom = await nomDuCoache(acces.athleteId);
-  const prevenir = (sujet: string, lignes: string[]) => prevenirCoach(sujet, lignes.join('\n'), coach);
   const refuser = async (raison: string) => {
-    await prevenir(`Plan de ${nom} : corrections du moteur non reportées`, [`Coaché : ${nom}.`, raison, 'Rien n’a été écrit dans Nolio.']);
+    await prevenir(() => `Plan de ${nom} : corrections du moteur non reportées`, () => [`Coaché : ${nom}.`, raison, 'Rien n’a été écrit dans Nolio.']);
     return bilan('refus du moteur', `${raison} Rien n’a été écrit dans Nolio.`);
   };
 
   // Le même questionnaire et le même jour d'écriture : avec la date du jour, le moteur répondrait « départ passé ».
-  const fige = Boolean(garde.questionnaire);
-  const questionnaire = garde.questionnaire
-    ?? questionnaireDeCoaching({ profil: acces.profil, course: courseDeLObjectif(acces.plan), saisie: (garde.saisie ?? {}) as Record<string, never> }).questionnaire;
-  const r = await genererPlanDeCoaching(questionnaire, String(garde.genere_le ?? ''));
+  const r = await genererPlanDeCoaching(garde.questionnaire, String(garde.genere_le ?? ''));
   if (estUnRefus(r)) return refuser(`Le moteur refuse de réécrire le plan : ${r.texte}`);
   const neuf = r.plan as unknown as { date_debut: string; semaines: SemaineVendue[]; course?: Record<string, unknown> };
   const anciennes = garde.semaines as SemaineVendue[];
@@ -109,7 +138,7 @@ export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jour
     };
     const dispo = await CADRE_COACHING.dispo(ligne);
     const poses = await lireLesPoses(planId);
-    decisions = decider({ anciennes, nouvelles: neuf.semaines, poses, dansNolio, dispo, lundi, course: elementCourse((garde as unknown as PlanVendu).course), ajoutsPermis: fige });
+    decisions = decider({ anciennes, nouvelles: neuf.semaines, poses, dansNolio, dispo, lundi, course: elementCourse((garde as unknown as PlanVendu).course) });
 
     const renfos = [...decisions.corrections.filter((c) => c.champs.workout).map((c) => c.element),
       ...decisions.ajouts.map((a) => a.element), ...decisions.reposes.map((a) => a.element)].filter((e) => e.genre === 'seance' && e.id.endsWith(':renfo'));
@@ -180,7 +209,7 @@ export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jour
     }
     const actuel = (await lirePlanDeCoaching(planId))!;
     const restent = [...poses.values()].some((l) => l.some((x) => x.erreur || x.tentative));
-    const nouveau = { ...neuf, coaching: true, genere_le: garde.genere_le, saisie: garde.saisie, ...(fige ? { questionnaire: garde.questionnaire } : {}),
+    const nouveau = { ...neuf, coaching: true, genere_le: garde.genere_le, saisie: garde.saisie, questionnaire: garde.questionnaire,
       version_moteur: r.version ?? enLigne, correction: { le: aujourdhui, version: r.version ?? enLigne },
       // Un envoi arrêté avant la fin (sans refus) reste à reprendre ; des refus tous reposés le closent.
       envoi: restent || !actuel.envoi?.erreurs ? actuel.envoi : { ...actuel.envoi, etat: 'fait', erreurs: undefined } } as unknown as DonneesCoaching;
@@ -201,11 +230,10 @@ export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jour
     ...(laissees.length ? ['', 'Laissé tel quel :', ...[...laissees].sort((a, b) => a.date.localeCompare(b.date)).map((x) => `- ${dit(x.date)} : ${x.nom} (${POURQUOI_LAISSEE[x.raison]})`)] : []),
     ...(refus.length ? ['', 'Refusé par Nolio :', ...refus.map((t) => `- ${t}`)] : []),
     ...(decisions?.notesNonReportees ? ['', `${decisions.notesNonReportees} note(s) ou bandeau(x) changés par le moteur : pas réécrits (le site ne peut pas prouver qu’ils sont intacts).`] : []),
-    ...(!fige && decisions ? ['', 'Ce plan date d’avant l’enregistrement du questionnaire : il est rejoué avec le profil et l’objectif d’aujourd’hui.'] : []),
     ...(arret ? ['', `Arrêté avant la fin : ${arret} Rien n’est posé en double ; le reste part au prochain passage (ou avec le bouton).`] : []),
   ];
   const plus = { corrigees: faites.length, posees: ajoutees.length + reposees.length, laissees: laissees.length };
-  if (lignes.length > 1) await prevenir(`Plan de ${nom} : corrections du moteur`, lignes);
+  if (lignes.length > 1) await prevenir(() => `Plan de ${nom} : corrections du moteur`, () => lignes);
   if (arret) return bilan('à reprendre', `Arrêté avant la fin : ${arret} Relance plus tard : rien ne se pose en double.`, plus);
   return bilan('corrigé', `À partir du ${dit(lundi)} : ${plus.corrigees} corrigée(s), ${plus.posees} posée(s), ${plus.laissees} laissée(s).`
     + (lignes.length > 1 ? ' Le détail est dans ton e-mail.' : ''), plus);
@@ -219,7 +247,7 @@ export async function corrigerLesPlans({ aujourdhui = jourParis(), budgetMs = BU
   const version = await versionDuMoteur();
   const bilans: Bilan[] = [];
   for (const { planId, donnees } of plans) {
-    if (donnees.version_moteur === version) continue;
+    if (donnees.version_moteur === version && donnees.questionnaire) continue;
     const reste = budgetMs - (Date.now() - debut);
     if (reste <= 0) break;
     try {

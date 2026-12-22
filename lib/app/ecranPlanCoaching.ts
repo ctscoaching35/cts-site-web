@@ -48,7 +48,7 @@ export const TEXTES_PLAN = {
   annuler: 'Annuler',
   apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas. Si le moteur change, ses corrections partent le dimanche matin, sans toucher à tes retouches.',
   corriger: 'Reporter les corrections à partir de lundi',
-  confirmationCorriger: 'Les séances que tu n’as pas touchées sont mises à jour à partir de lundi ; rien n’est supprimé ni déplacé, et tu reçois le détail par e-mail.',
+  confirmationCorriger: 'Si le moteur a changé depuis ce plan, les séances que tu n’as pas touchées sont mises à jour à partir de lundi, rien n’est supprimé ni déplacé, et tu reçois le détail par e-mail. Sinon, rien ne bouge dans Nolio.',
   confirmerCorriger: 'Oui, reporter',
   generePasParti: 'Le plan est généré, mais rien n’est encore parti dans Nolio.',
   envoiEnCours: 'Relance l’envoi : il ne pose que ce qui manque. Le plan généré est gardé, il ne se regénère pas.',
