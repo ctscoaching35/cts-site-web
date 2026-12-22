@@ -229,6 +229,12 @@ export function vitesseCritiqueCoach(a: Effort, b: Effort):
   return { vc_ms, d_prime_m, avertissement };
 }
 
+// La règle du moteur (SEUIL1_COHERENT, 17/11/2026, reprise le 21/12/2026) : la FC au seuil 1 est entre 85 et 93 % de celle du
+// seuil 2, sinon l'un des deux tests est à revoir. La même dans le profil gratuit et dans « Tes tests ».
+export const MESSAGE_SEUILS = 'Ta FC au seuil 1 doit représenter entre 85 et 93 % de ta FC au seuil 2 : l’un de tes deux tests est à revoir.';
+export const seuilsIncoherents = (fc1: number | null | undefined, fc2: number | null | undefined): boolean =>
+  fc1 != null && fc2 != null && (fc1 < fc2 * 0.85 || fc1 > fc2 * 0.93);
+
 // « 12 », « 12:00 », « 11:42 » -> secondes ; « 3150 », « 3,15 » (km) -> mètres.
 export function lireDuree(texte: string): number | null {
   const m = /^\s*(\d{1,2})(?:[:'h](\d{1,2}))?\s*$/.exec(texte);

@@ -19,7 +19,7 @@ const PARTIES: [string, string][] = [['01', Q.sections.qui], ['02', Q.sections.e
 // (l'expérience, les tests, les courses) n'est pas redemandé : le serveur le joint. Le contrôle est refait côté serveur.
 
 type Valeurs = {
-  nom: string; naissance: string; ville: string;
+  nom: string; naissance: string; ville: string; accord_parental: boolean;
   course_depuis: string; experience_trail: Experience | ''; courses_marquantes: string; objectif_court: string; objectif_moyen: string; objectif_long: string;
   seances: string; volume: string; sortie: string;
   attentes: string;
@@ -31,7 +31,7 @@ type Valeurs = {
 // nouvelles réponses (durées, objectifs) : elles restent vides ; ses anciennes réponses ne sont plus posées ni reprises.
 function depart(d: Partial<ReponsesCoaching> | null, extra: { sante: string | null; consentement: boolean; telephone: string; moments: string[] }): Valeurs {
   return {
-    nom: d?.nom ?? '', naissance: d?.naissance ? String(d.naissance) : '', ville: d?.ville ?? '',
+    nom: d?.nom ?? '', naissance: d?.naissance ? String(d.naissance) : '', ville: d?.ville ?? '', accord_parental: Boolean(d?.accord_representant),
     course_depuis: d?.course_depuis ?? '', experience_trail: d?.experience_trail ?? '', courses_marquantes: d?.courses_marquantes ?? '',
     objectif_court: d?.objectif_court ?? '', objectif_moyen: d?.objectif_moyen ?? '', objectif_long: d?.objectif_long ?? '',
     seances: d?.seances ?? '', volume: d?.volume_hebdo_actuel ?? '', sortie: d?.sortie_longue_actuelle ?? '',
@@ -118,7 +118,7 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
     }
     setEnCours(true);
     const r = await envoyerDemandeCoaching({
-      nom: v.nom, naissance: v.naissance, ville: v.ville, course_depuis: v.course_depuis, experience_trail: v.experience_trail,
+      nom: v.nom, naissance: v.naissance, accord_parental: v.accord_parental, ville: v.ville, course_depuis: v.course_depuis, experience_trail: v.experience_trail,
       courses_marquantes: v.courses_marquantes, objectif_court: v.objectif_court, objectif_moyen: v.objectif_moyen, objectif_long: v.objectif_long,
       seances: v.seances, volume_hebdo_actuel: v.volume, sortie_longue_actuelle: v.sortie,
       attentes: v.attentes,
@@ -170,6 +170,12 @@ export default function FormulaireCoaching({ experienceConnue, demande, envoyeeL
         <p className={s.aide}>{Q.avantAppel.intro}</p>
         <Texte id="nom" titre={Q.appel.nom} valeur={v.nom} onChange={pose('nom')} autoComplete="name" required />
         <Texte id="naissance" titre={Q.avantAppel.naissance} valeur={v.naissance} onChange={pose('naissance')} inputMode="numeric" placeholder="1988" required />
+        {/^\d{4}$/.test(v.naissance.trim()) && new Date().getFullYear() - Number(v.naissance) <= 18 && (
+          <label className="flex gap-2.5 items-start text-t-texte text-gris cursor-pointer">
+            <input type="checkbox" className="mt-1 w-4 h-4 accent-vert shrink-0" checked={v.accord_parental} onChange={(e) => pose('accord_parental')(e.target.checked)} />
+            <span>{Q.avantAppel.accord}</span>
+          </label>
+        )}
         <Texte id="ville" titre={Q.avantAppel.ville} valeur={v.ville} onChange={pose('ville')} autoComplete="address-level2" required />
       </Section>
 

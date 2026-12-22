@@ -12,11 +12,18 @@ import { ficheDuCompte } from './demandes';
 import { objectifEcrit, plansALaMain, zonesDeLaFicheVersNolio, zonesVersNolio } from './ecriture';
 import { modifierLesChamps } from './dossier';
 import { clientServeur, clientService } from './supabase';
-import { lireDistance, lireDuree, vitesseCritique } from './zones';
+import { lireDistance, lireDuree, MESSAGE_SEUILS, seuilsIncoherents, vitesseCritique } from './zones';
 
 export type EtatZones = { message: string; ok: boolean } | null;
 
 const aujourdhui = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+
+// Un test de FC se vérifie contre l'autre seuil, déjà gardé ; la vitesse critique seule n'est pas concernée.
+function seuilsRefuses(valeurs: Record<string, unknown>, garde: { fc_seuil1?: unknown; fc_seuil2?: unknown } | null | undefined): boolean {
+  if (!('fc_seuil1' in valeurs) && !('fc_seuil2' in valeurs)) return false;
+  const fc = (cle: 'fc_seuil1' | 'fc_seuil2') => Number(valeurs[cle] ?? garde?.[cle]) || null;
+  return seuilsIncoherents(fc('fc_seuil1'), fc('fc_seuil2'));
+}
 
 async function enregistrer(planId: string, consentement: boolean, valeurs: Record<string, unknown>): Promise<EtatZones> {
   const supabase = await clientServeur();
@@ -27,7 +34,8 @@ async function enregistrer(planId: string, consentement: boolean, valeurs: Recor
   if (coache) return coache;
   const { data: plan } = await supabase.from('plans').select('id').eq('id', planId).maybeSingle();
   if (!plan) return { ok: false, message: 'Cette préparation n’est pas dans ton compte.' };
-  const { data: existant } = await supabase.from('zones').select('plan_id').eq('plan_id', planId).maybeSingle();
+  const { data: existant } = await supabase.from('zones').select('plan_id, fc_seuil1, fc_seuil2').eq('plan_id', planId).maybeSingle();
+  if (seuilsRefuses(valeurs, existant)) return { ok: false, message: MESSAGE_SEUILS };
   if (!existant && !consentement)
     return { ok: false, message: 'Coche la case pour que City to Summit garde tes valeurs : sans ton accord, rien n’est enregistré.' };
   const { error } = await clientService()
@@ -59,6 +67,7 @@ async function enregistrerSurLaFiche(compteId: string, planId: string, valeurs: 
   if (!fiche || !moi) return null;
   if (!(await accordDeLAthlete(moi.coach_id, moi.id)))
     return { ok: false, message: 'Ton coach attend encore ton accord pour garder tes repères : réponds oui à son message, puis reviens ici.' };
+  if (seuilsRefuses(valeurs, fiche)) return { ok: false, message: MESSAGE_SEUILS };
   const le = aujourdhui();
   const r3 = (x: unknown) => Math.round(Number(x) * 1000) / 1000;
   const sources = { ...fiche.reperes_sources };

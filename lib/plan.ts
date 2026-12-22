@@ -7,6 +7,7 @@
  * Aucune logique d'entraînement ici : les refus métier sont décidés par l'API.
  */
 
+import { lireHeures, tempsPourLeMoteur, type CourseSaisie } from './temps';
 import { TEXTES_COTE, terrainDeLaCote } from './cote';
 import { CRITERES_BRANCHES } from './criteres';
 import { EXPERIENCES, PHRASE_SOUS_LA_GRILLE } from './grilleExperience';
@@ -249,7 +250,7 @@ export function reperesChrono(c: Champs, config: ConfigPlan, coach = false): Rep
 export const PHRASE_TEMPS_DE_TETE = 'C’est un temps de tête de course : vérifie-le, ta préparation en dépend.';
 export function tempsDeTete(c: Champs): boolean {
   const ke = kmEffort(c.distance_km, c.dplus_m);
-  const h = lireTemps(c.temps_cible ?? '');
+  const h = lireTemps(c.temps_cible ?? '', { km: c.distance_km, dplus: c.dplus_m });
   if (!c.format || FORMATS_ROUTE.some((f) => f.code === c.format) || !(ke > 0) || h === null || !(h > 0)) return false;
   return h < ke / (COUPURES[0] * vitesseMediane(ke));
 }
@@ -267,7 +268,7 @@ export type CourseReference = { km: string; dplus: string; temps: string };
 // qui juge).
 export function referenceExigee(c: Champs, config: ConfigPlan, coach = false): number | null {
   const porte = config.porte_ultra;
-  const h = lireTemps(c.temps_cible ?? '');
+  const h = lireTemps(c.temps_cible ?? '', { km: c.distance_km, dplus: c.dplus_m });
   if (coach || !porte || !(c.format === 'UT' || (h !== null && h > porte.temps_tl_h))) return null;
   const ke = kmEffort(c.distance_km, c.dplus_m);
   return ke > 0 ? Math.ceil(ke * porte.part_min) : null;
@@ -275,7 +276,7 @@ export function referenceExigee(c: Champs, config: ConfigPlan, coach = false): n
 export function placementReference(c: Champs, ref: CourseReference): string | null {
   const ke = kmEffort(c.distance_km, c.dplus_m);
   const keRef = kmEffort(ref.km, ref.dplus);
-  const tRef = lireTemps(ref.temps);
+  const tRef = lireTemps(ref.temps, { km: ref.km, dplus: ref.dplus });
   if (!(ke > 0 && keRef > 0 && tRef && tRef > 0)) return null;
   const t = tRef * (ke / keRef) ** 1.2;
   const r = ke / t / vitesseMediane(ke);
@@ -319,7 +320,7 @@ export function formatDepuisDistance(distance: string, config: ConfigPlan): stri
 // de 4 à 8 h ne se prépare pas en 3 mois). Plus de durée proposée que le moteur refuserait ensuite.
 export function dureesPossibles(c: Champs, config: ConfigPlan): number[] {
   const duFormat = config.durees_par_format[c.format] ?? [];
-  const h = lireTemps(c.temps_cible ?? '');
+  const h = lireTemps(c.temps_cible ?? '', { km: c.distance_km, dplus: c.dplus_m });
   const bornes = config.bandes_temps_cible?.bornes_h;
   if (h === null || h <= 0 || !config.mois_par_bande || !bornes) return duFormat;
   const i = bornes.findIndex((b) => h < b);
@@ -374,7 +375,7 @@ export function dureesProposees(c: Champs, config: ConfigPlan, aujourdhui = new 
 // proposé à sa place (avant le 21/11/2026, quand le 4 mois aurait été rejoint en semaine 3 ou plus tard : sans plan rejoint,
 // le seuil des 14 jours n'a plus d'objet). Seulement si le format a un 3 mois et que le temps visé admet le 4 mois.
 const troisMoisPossible = (c: Champs, config: ConfigPlan): boolean => {
-  const h = lireTemps(c.temps_cible ?? '');
+  const h = lireTemps(c.temps_cible ?? '', { km: c.distance_km, dplus: c.dplus_m });
   const bornes = config.bandes_temps_cible?.bornes_h;
   if (h === null || !bornes || bornes.length < 3 || !(h >= bornes[1] && h < bornes[2])) return false;
   const possibles = dureesPossibles(c, config);
@@ -498,15 +499,9 @@ export function joursRecuperation(heures: number, format?: string): number {
   return heures >= RECUPERATION_LONGUE_DES_H ? Math.max(RECUPERATION_MARATHON_J, jours) : jours;
 }
 
-export function lireTemps(brut: string): number | null {
-  const s = brut.trim().toLowerCase();
-  let m = s.match(/^([-+]?\d+)\s*(?:h|:)\s*(\d{1,2})\s*(?:min|mn)?$/);
-  if (m) return Number(m[2]) < 60 ? Number(m[1]) + Number(m[2]) / 60 : null;
-  m = s.match(/^([-+]?\d+(?:[.,]\d+)?)\s*(?:min|mn)$/);
-  if (m) return Number(m[1].replace(',', '.')) / 60;
-  m = s.match(/^([-+]?\d+(?:[.,]\d+)?)\s*h?$/);
-  if (m) return Number(m[1].replace(',', '.'));
-  return null;
+// La lecture unique des temps (lib/temps.ts), en heures. course : pour un temps visé, sa distance et son D+.
+export function lireTemps(brut: string, course?: CourseSaisie): number | null {
+  return lireHeures(brut, course);
 }
 
 /**
@@ -574,7 +569,9 @@ export function intakeSelon(c: Champs, criteres: boolean) {
   // La côte se dit en minutes (23/11/2026) ; le moteur en ligne lit encore l'ancien terrain, que ce nombre donne (lib/cote.ts).
   // Les minutes ne partent pas tant que le contrat du moteur n'a pas écrit leur nom ; sans nombre lu, le terrain d'avant reste
   // (un profil d'avant, la route).
-  const reste = { ...lu, terrain: terrainDeLaCote(cote_min) ?? lu.terrain };
+  const reste = { ...lu, terrain: terrainDeLaCote(cote_min) ?? lu.terrain,
+    // « 45:00 » pour un 10 km part « 0h45 » (lib/temps.ts).
+    temps_cible: tempsPourLeMoteur(lu.temps_cible, { km: lu.distance_km, dplus: lu.dplus_m }) };
   if (!criteres) return { ...reste, niveau };
   return FORMATS_ROUTE.some((f) => f.code === c.format) ? { ...reste, critere_intensite } : { ...reste, critere_intensite, critere_denivele };
 }

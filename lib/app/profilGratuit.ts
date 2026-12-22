@@ -5,7 +5,7 @@
  * l'app des acheteurs. Pur : le même calcul tourne dans le navigateur (le visiteur, qui n'enregistre rien) et sur le serveur
  * (le compte gratuit, qui garde ses tests).
  */
-import { PROFIL_VIDE, lireDistance, lireDuree, vitesseCritique, type Effort, type Profil } from './zones';
+import { MESSAGE_SEUILS, PROFIL_VIDE, lireDistance, lireDuree, seuilsIncoherents, vitesseCritique, type Effort, type Profil } from './zones';
 
 import { EXPERIENCES, type Experience } from '../grilleExperience';
 export { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '../grilleExperience';
@@ -44,9 +44,16 @@ export const aDesFcGardees = (t: TestsGratuits) => Boolean(t.parole || t.fc2);
 // Le calcul d'une saisie : une erreur dite en clair, ou les tests et le profil de repères qui en sortent. Les mêmes bornes
 // que l'app des acheteurs (lib/app/actionsZones.ts) : une FC de 80 à 220, une allure de 2:30 à 12:00 par km, deux efforts de
 // 2 à 15 minutes, au moins 5 minutes d'écart.
-export function calculer(s: Saisie, jour: string): Calcul {
+// gardes : les tests déjà connus. Une vitesse critique venue de la fiche d'un coaché n'a pas ses deux efforts : les cases
+// restent vides, et elle compte quand même (sa FC au seuil 2 se saisit).
+export function calculer(s: Saisie, jour: string, gardes: TestsGratuits = {}): Calcul {
   const tests: TestsGratuits = {};
   let profil: Profil = { ...PROFIL_VIDE };
+  const sansEfforts = gardes.vc && !gardes.vc.efforts[0].duree_s ? gardes.vc : null;
+  if (sansEfforts && ![s.e1t, s.e1d, s.e2t, s.e2d].some(plein)) {
+    tests.vc = sansEfforts;
+    profil = { ...profil, vc_ms: sansEfforts.vc_ms, d_prime_m: sansEfforts.d_prime_m, vc_le: sansEfforts.le };
+  }
   if ([s.e1t, s.e1d, s.e2t, s.e2d].some(plein)) {
     const efforts = [[s.e1t, s.e1d], [s.e2t, s.e2d]].map(([t, d]) => ({ duree_s: lireDuree(t ?? ''), distance_m: lireDistance(d ?? '') }));
     if (efforts.some((e) => e.duree_s === null || e.distance_m === null))
@@ -75,10 +82,8 @@ export function calculer(s: Saisie, jour: string): Calcul {
     if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
     // Comme dans l'app des acheteurs (testOuvert) : la FC au seuil 2 attend la vitesse critique.
     if (!tests.vc) return { ok: false, message: 'Ta FC au seuil 2 se mesure une fois ta vitesse critique connue : entre d’abord ton test de vitesse critique.' };
-    // La règle du moteur (SEUIL1_COHERENT, 17/11/2026, reprise le 21/12/2026) : la FC au seuil 1 est entre 85 et 93 % de celle du seuil 2,
-    // sinon l'un des deux tests est à revoir (sans elle, la fenêtre du Tempo en FC se vide).
-    if (tests.parole && (tests.parole.fc_seuil1 < fc * 0.85 || tests.parole.fc_seuil1 > fc * 0.93))
-      return { ok: false, message: 'Ta FC au seuil 1 doit représenter entre 85 et 93 % de ta FC au seuil 2 : l’un de tes deux tests est à revoir.' };
+    // Sans elle, la fenêtre du Tempo en FC se vide.
+    if (seuilsIncoherents(tests.parole?.fc_seuil1, fc)) return { ok: false, message: MESSAGE_SEUILS };
     tests.fc2 = { fc_seuil2: fc, le: jour };
     profil = { ...profil, fc_seuil2: fc, fc_seuil2_le: jour };
   }
@@ -100,7 +105,8 @@ export const profilDesTests = (t: TestsGratuits): Profil => ({
 // d'un coaché (son coach, son Nolio) n'a pas ses deux efforts, et la relire champ par champ la perdait (coach, 07/12/2026).
 export const calculDesTests = (t: TestsGratuits): Calcul | null => (aDesTests(t) ? { ok: true, tests: t, profil: profilDesTests(t) } : null);
 
-const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+// Arrondir d'abord, découper ensuite : sinon « 6:00 » gardé revenait « 5:60 ».
+const minutesSecondes = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
 // Ce qui est gardé, remis dans les champs du formulaire.
 export function saisieDepuis(t: TestsGratuits): Saisie {
   return {

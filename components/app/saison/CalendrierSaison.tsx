@@ -145,7 +145,7 @@ export default function CalendrierSaison(p: Props) {
 
   // Un changement : relu ici avec la même règle que le serveur, montré tout de suite, puis enregistré.
   async function changer(c: Course, champs: Record<string, unknown>, message?: string): Promise<string | null> {
-    const lu = lireModification(champs);
+    const lu = lireModification(champs, { km: c.km, dplus: c.dplus });
     if (!lu.ok) return lu.message;
     setCourses((liste) => liste.map((x) => (x.cle === c.cle ? appliquer(x, lu.colonnes) : x)));
     // Un dossier qui entre au calendrier change de clé : sa page se referme.
@@ -747,8 +747,7 @@ function Ajout({ coache, jour, ajouter }: {
   const [enCours, setEnCours] = useState(false);
   const saisir = (cle: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((x) => ({ ...x, [cle]: e.target.value }));
   const err = (champ: string) => erreur?.champ === champ && <span className={s.err} role="alert">{erreur.message}</span>;
-  const demain = new Date(Date.parse(`${jour}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
-  return (
+    return (
     <>
       <div className={s.titrePanneau}><span className={s.eyebrow}>Nouvelle course</span><h3>Ajoute une course à ta saison</h3></div>
       <form className={s.shCorps} noValidate onSubmit={async (e) => {
@@ -758,10 +757,10 @@ function Ajout({ coache, jour, ajouter }: {
         setEnCours(false);
       }}>
         <label className={s.champ}>Nom de la course<input type="text" autoComplete="off" maxLength={80} placeholder="Trail des…" value={v.nom} onChange={saisir('nom')} />{err('nom')}</label>
-        <label className={s.champ}>Date<SelecteurDate min={demain} valeur={v.date} onValeur={(d) => setV((x) => ({ ...x, date: d }))} />{err('date')}</label>
+        <label className={s.champ}>Date<SelecteurDate min={jour} valeur={v.date} onValeur={(d) => setV((x) => ({ ...x, date: d }))} />{err('date')}</label>
         <div className={s.deux}>
-          <label className={s.champ}>Distance (km)<input type="number" inputMode="decimal" min={1} placeholder="25" value={v.km} onChange={saisir('km')} />{err('distance')}</label>
-          <label className={s.champ}>Dénivelé (m D+)<input type="number" inputMode="numeric" min={0} placeholder="800" value={v.dplus} onChange={saisir('dplus')} />{err('dplus')}</label>
+          <label className={s.champ}>Distance (km)<input type="text" inputMode="decimal" placeholder="25" value={v.km} onChange={saisir('km')} />{err('distance')}</label>
+          <label className={s.champ}>Dénivelé (m D+)<input type="text" inputMode="numeric" placeholder="800" value={v.dplus} onChange={saisir('dplus')} />{err('dplus')}</label>
         </div>
         <div className={s.blocT}>
           <h4>Sa place dans ta saison</h4>

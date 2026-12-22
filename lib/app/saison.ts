@@ -1,3 +1,4 @@
+import { denivelePossible, lireNombre, lireTempsDeCourse, MESSAGES_TEMPS, MESSAGE_DENIVELE, type CourseSaisie } from '../temps';
 /**
  * « TA SAISON » (lot 1 de l'app, maquette validée par le coach le 30/11/2026, « Ligne de saison ») : les courses d'une
  * personne sur un fil, du passé vers les objectifs. Pur : ni Next ni lecture ; le calendrier, les accueils, les actions et
@@ -138,16 +139,11 @@ export function lienSur(brut: unknown): string | null | false {
     return false;
   }
 }
-// « 4 h 02 », « 4h02 », « 4:02 » (heures et minutes), « 4:02:30 », « 52 min ». null : vide ; false : illisible.
-export function lireTempsCourse(brut: unknown): number | null | false {
-  const t = String(brut ?? '').trim().toLowerCase().replace(/\s+/g, '');
-  if (!t) return null;
-  let s: number | null = null;
-  let r = /^(\d{1,3})min(\d{2})?$/.exec(t);
-  if (r) s = Number(r[1]) * 60 + Number(r[2] ?? 0);
-  r = /^(\d{1,3})[h:](\d{2})(?::(\d{2}))?$/.exec(t);
-  if (r && Number(r[2]) < 60 && Number(r[3] ?? 0) < 60) s = Number(r[1]) * 3600 + Number(r[2]) * 60 + Number(r[3] ?? 0);
-  return s && s > 0 ? s : false;
+// Le temps couru, en secondes (lib/temps.ts, la lecture unique). null : vide ; false : illisible ou impossible.
+export function lireTempsCourse(brut: unknown, course: CourseSaisie = {}): number | null | false {
+  if (!String(brut ?? '').trim()) return null;
+  const lu = lireTempsDeCourse(brut, course);
+  return lu.ok ? Math.round(lu.secondes) : false;
 }
 
 export const OUVERTURE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -158,8 +154,8 @@ const ouvertureSure = (v: unknown) => {
 };
 const borne = (v: unknown, min: number, max: number, entier: boolean): number | null | false => {
   if (v === null || v === undefined || String(v).trim() === '') return null;
-  const n = Number(String(v).replace(',', '.'));
-  if (!Number.isFinite(n) || n < min || n > max) return false;
+  const n = lireNombre(v);
+  if (n === null || n < min || n > max) return false;
   return entier ? Math.round(n) : Math.round(n * 100) / 100;
 };
 
@@ -174,12 +170,13 @@ const refus = (champ: string, message: string): Lu => ({ ok: false, champ, messa
 export const MESSAGES = {
   nom: 'Donne-lui un nom pour la retrouver.',
   date: 'Choisis une date à venir.',
+  tropLoin: 'Cette date est trop loin : choisis une course dans les trois ans.',
   dateCourse: 'Vérifie la date.',
   distance: 'Vérifie la distance.',
   dplus: 'Vérifie le dénivelé.',
   lien: 'Le lien doit commencer par http:// ou https://.',
   ouverture: 'Vérifie la date d’ouverture.',
-  temps: 'Écris ton temps comme « 4 h 02 » ou « 52 min ».',
+  temps: MESSAGES_TEMPS.illisible,
   rang: 'Vérifie ton classement.',
 };
 
@@ -189,14 +186,17 @@ export function lireNouvelle(brut: unknown, jour: string): Lu {
   const nom = String(e.nom ?? '').trim().slice(0, 80);
   if (!nom) return refus('nom', MESSAGES.nom);
   const date = String(e.date ?? '');
-  if (!dateValide(date) || date <= jour || joursAvant(date, jour) > 1100) return refus('date', MESSAGES.date);
+  // La course du jour s'ajoute aussi, comme sur la fiche de course.
+  if (!dateValide(date) || date < jour) return refus('date', MESSAGES.date);
+  if (joursAvant(date, jour) > 1100) return refus('date', MESSAGES.tropLoin);
   const suite = lireModification({ km: e.km, dplus: e.dplus, principale: e.principale === true, etat: estEtat(e.etat) ? e.etat : 'avenir',
     ouverture: e.etat === 'avenir' || e.etat === 'tirage' ? e.ouverture : '', lien: e.lien });
   return suite.ok ? { ok: true, colonnes: { nom, course_date: date, ...suite.colonnes } } : suite;
 }
 
 // Un changement : seuls les champs présents changent.
-export function lireModification(brut: unknown): Lu {
+// course : la distance et le D+ déjà connus, quand le changement ne les porte pas (le temps couru se lit avec eux).
+export function lireModification(brut: unknown, course: CourseSaisie = {}): Lu {
   const e = (brut ?? {}) as Record<string, unknown>;
   const c: Colonnes = {};
   if ('nom' in e) {
@@ -219,6 +219,9 @@ export function lireModification(brut: unknown): Lu {
     if (v === false) return refus('dplus', MESSAGES.dplus);
     c.dplus_m = v;
   }
+  const km = 'km' in e ? c.distance_km : course.km;
+  const dplus = 'dplus' in e ? c.dplus_m : course.dplus;
+  if (('km' in e || 'dplus' in e) && !denivelePossible(km, dplus)) return refus('dplus', MESSAGE_DENIVELE);
   if ('principale' in e) c.principale = e.principale === true;
   if ('etat' in e) c.inscription = estEtat(e.etat) ? e.etat : null;
   if ('ouverture' in e) {
@@ -232,8 +235,13 @@ export function lireModification(brut: unknown): Lu {
     c.lien = v;
   }
   if ('temps' in e) {
-    const v = lireTempsCourse(e.temps);
-    if (v === false || (v !== null && v > 1_000_000)) return refus('temps', MESSAGES.temps);
+    let v: number | null = null;
+    if (String(e.temps ?? '').trim()) {
+      const lu = lireTempsDeCourse(e.temps, { km, dplus });
+      if (!lu.ok) return refus('temps', MESSAGES_TEMPS[lu.raison]);
+      v = Math.round(lu.secondes);
+      if (v > 1_000_000) return refus('temps', MESSAGES.temps);
+    }
     c.temps_s = v;
   }
   if ('rang' in e || 'partants' in e) {

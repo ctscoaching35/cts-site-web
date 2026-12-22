@@ -4,6 +4,7 @@
  * navigateur, partagé par l'écran et ses tests. Le moteur reste l'arbitre : ces contrôles redisent les siens (moteur/plan_vendu.py)
  * pour ramener à la bonne question avant l'appel. La santé et la case du format ne partent jamais.
  */
+import { lireNombre } from './temps';
 import { lireCoteSaisie } from '@/lib/cote';
 
 export const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
@@ -78,12 +79,7 @@ export function etatDuBrouillon(brut: unknown): Etat {
   return e as Etat;
 }
 
-export function nombre(brut: string): number | null {
-  const s = brut.trim().replace(',', '.');
-  if (!s) return null;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : null;
-}
+export const nombre = (brut: string): number | null => lireNombre(brut);
 const nombreFr = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
 /** La durée saisie en heures ; null tant que rien n'est écrit ou si les minutes débordent. */

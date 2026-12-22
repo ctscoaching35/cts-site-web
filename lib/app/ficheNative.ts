@@ -50,7 +50,10 @@ export function lireFiche(slug: string): FicheLue | null {
   const titre = texte(premier(html, /<h1[^>]*>([\s\S]*?)<\/h1>/));
   const corpsBrut = premier(html, /<main[^>]*>([\s\S]*?)<\/main>/);
   if (!titre || !corpsBrut) return null;
-  const sansNote = corpsBrut.replace(/<!--[\s\S]*?-->/g, '');
+  // Les liens restent dans l'app, partout : le corps, « À retenir » et la bande du coaching.
+  const sansNote = corpsBrut.replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/href="\/bibliotheque(?=["/#?])/g, 'href="/app/bibliotheque')
+    .replace(/href="\/(calculateur[a-z-]*)(?=["#?])/g, 'href="/app/calculateurs/$1');
   // Un bloc <div class="…"> sorti du corps, en comptant les <div> imbriqués (un tableau peut s'y trouver).
   const bloc = (classe: string) => {
     const debut = sansNote.indexOf(`<div class="${classe}">`);
@@ -72,9 +75,6 @@ export function lireFiche(slug: string): FicheLue | null {
   const retires = [blocRetenir, blocCoaching].filter((b): b is NonNullable<typeof b> => Boolean(b)).sort((a, b) => b.debut - a.debut);
   let corps = sansNote;
   for (const b of retires) corps = corps.slice(0, b.debut) + corps.slice(b.fin);
-  corps = corps
-    .replace(/href="\/bibliotheque\/([a-z0-9-]+)"/g, 'href="/app/bibliotheque/$1"')
-    .replace(/href="\/(calculateur[a-z-]*)"/g, 'href="/app/calculateurs/$1"');
   return {
     surtitre: texte(premier(html, /<span class="surtitre">([\s\S]*?)<\/span>/)).replace(/^Fiche\s*·\s*/, ''),
     titre,

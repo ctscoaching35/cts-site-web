@@ -13,6 +13,7 @@ import { majListeSiInscrit, synchroniserListe } from './listeGratuit';
 import { rangerDossier } from './rangerDossier';
 import { aDesFcGardees, calculer, saisieSure, sansLaFc, testsSurs, type TestsGratuits } from './profilGratuit';
 import { assurerCompte } from './compteGratuit';
+import { testsAvecLaFiche } from './reperesFichePur';
 import { clientServeur } from './supabase';
 
 export type EtatGratuit = { ok: boolean; message: string };
@@ -105,10 +106,13 @@ export async function garderApresConnexion(entree: { saisie: unknown; liste: boo
 export async function enregistrerProfilGratuit(entree: { saisie: unknown; consentementFc: boolean }): Promise<EtatGratuit> {
   const acces = await lireAcces();
   if (acces.cas !== 'gratuit' || !acces.compteId) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
-  const calcul = calculer(saisieSure(entree.saisie), aujourdhui());
-  if (!calcul.ok) return { ok: false, message: calcul.message };
+  let calcul: ReturnType<typeof calculer>;
   try {
     const existant = await ligneDuCompte(acces.compteId);
+    // Les tests connus, ceux de la fiche d'un coaché compris : la vitesse critique que son coach a posée compte.
+    const fiche = await import('./reperesDeLaFiche').then((m) => m.reperesDeLaFiche(acces.compteId!)).catch(() => null);
+    calcul = calculer(saisieSure(entree.saisie), aujourdhui(), testsAvecLaFiche(existant?.tests ?? {}, fiche));
+    if (!calcul.ok) return { ok: false, message: calcul.message };
     const avecFc = aDesFcGardees(calcul.tests);
     if (avecFc && !existant?.consentement_fc_le && !entree.consentementFc)
       return { ok: false, message: 'Coche la case pour que City to Summit garde tes valeurs : sans ton accord, rien n’est enregistré.' };

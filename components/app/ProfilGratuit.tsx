@@ -73,7 +73,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
     e.preventDefault();
     setErreur('');
     setStatut('');
-    const c = calculer(saisie, new Date().toISOString().slice(0, 10));
+    const c = calculer(saisie, new Date().toISOString().slice(0, 10), gardee?.tests);
     if (!c.ok) { setErreur(c.message); return; }
     if (compte) {
       setEnCours(true);

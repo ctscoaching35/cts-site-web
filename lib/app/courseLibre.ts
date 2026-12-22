@@ -12,6 +12,7 @@ import { requeteCalculateurNutrition } from './plan';
 import { parametresCalculateur, type Strategie } from './strategiePure';
 import type { Experience, TestsGratuits } from './profilGratuit';
 import { API_URL } from '@/lib/plan';
+import { denivelePossible, lireNombre, lireTempsDeCourse, tempsPossible, tempsPourLeMoteur, MESSAGES_TEMPS, MESSAGE_DENIVELE } from '../temps';
 
 // L'identifiant du dossier d'un visiteur : celui de son onglet (les dossiers d'un compte ont celui de leur ligne).
 export const ID_VISITEUR = 'ici';
@@ -111,10 +112,7 @@ export function reperesDuProfil(tests: TestsGratuits, avecFc: boolean): NonNulla
   return Object.keys(r).length ? r : null;
 }
 
-const nombre = (t: string): number | string => {
-  const n = Number(t.trim().replace(',', '.'));
-  return t.trim() !== '' && Number.isFinite(n) ? n : t.trim();
-};
+const nombre = (t: string): number | string => lireNombre(t) ?? t.trim();
 
 // Le corps de la demande : ce qui est vide ne part pas ; avec une trace, la distance et le D+ donnés font foi (le moteur).
 export function construireDemande(s: SaisieCourse, profil: { reperes: DemandeCourseLibre['reperes'] | null }): DemandeCourseLibre {
@@ -123,6 +121,8 @@ export function construireDemande(s: SaisieCourse, profil: { reperes: DemandeCou
   if (s.dplus.trim()) d.dplus_m = nombre(s.dplus);
   if (profil.reperes && Object.keys(profil.reperes).length) d.reperes = profil.reperes;
   if (s.nom.trim()) d.course_nom = s.nom.trim().slice(0, 120);
+  // « 45:00 » pour un 10 km part « 0h45 » (le moteur, seul, le lirait en heures).
+  d.temps_cible = tempsPourLeMoteur(d.temps_cible, { km: d.distance_km, dplus: d.dplus_m });
   return d;
 }
 
@@ -133,11 +133,30 @@ export const MESSAGE_INCIDENT = 'Le dossier de course n’est pas disponible pou
 export const MESSAGE_TROP_DE_DEMANDES = 'Trop de demandes d’un coup : attends une minute, puis recommence.';
 export const MESSAGE_SANS_RESEAU = 'La connexion n’a pas abouti. Vérifie ton réseau, puis recommence.';
 
+// Ce qui ne peut pas exister se dit avant tout appel. Avec une trace, la distance n'est connue qu'au retour (refusDuRetour).
+export function refusDemande(d: DemandeCourseLibre, avecTrace: boolean): string | null {
+  if (!denivelePossible(d.distance_km, d.dplus_m)) return MESSAGE_DENIVELE;
+  if (!d.temps_cible) return null;
+  const lu = lireTempsDeCourse(d.temps_cible, avecTrace ? {} : { km: d.distance_km, dplus: d.dplus_m });
+  // Une saisie illisible reste au moteur, qui la refuse avec sa phrase.
+  return lu.ok || lu.raison === 'illisible' ? null : MESSAGES_TEMPS[lu.raison];
+}
+// Les distances que le moteur annonce : de 1 à 500 km (une trace en sortait sans refus).
+export const MESSAGE_TRACE_HORS_BORNES = 'Une course se lit de 1 à 500 km : vérifie ta trace GPX.';
+function refusDuRetour(r: ReponseCourseLibre): string | null {
+  const { distance_km: km, dplus_m: dplus, temps_cible_h: h } = r.course;
+  if (km < 1 || km > 500) return MESSAGE_TRACE_HORS_BORNES;
+  if (!denivelePossible(km, dplus)) return MESSAGE_DENIVELE;
+  return tempsPossible(h * 3600, km, dplus) ? null : MESSAGES_TEMPS.impossible;
+}
+
 export type ResultatAppel = { ok: true; reponse: ReponseCourseLibre } | { ok: false; message: string; raison?: string };
 
 // Le navigateur appelle le moteur directement, sans clé : la trace peut dépasser les 4,5 Mo que le serveur du site relaie.
 // Sans trace, le même JSON en corps de requête ; avec, un envoi multipart (`corps` et `gpx`).
 export async function appelerCourseLibre(demande: DemandeCourseLibre, gpx: Blob | null = null, appel: typeof fetch = fetch): Promise<ResultatAppel> {
+  const avant = refusDemande(demande, Boolean(gpx));
+  if (avant) return { ok: false, message: avant };
   let r: Response;
   try {
     r = await appel(`${API_URL}/v1/course-libre`, gpx
@@ -160,7 +179,9 @@ export async function appelerCourseLibre(demande: DemandeCourseLibre, gpx: Blob 
       raison: typeof o.raison === 'string' ? o.raison : undefined };
   }
   const reponse = reponseSure(corps);
-  return reponse ? { ok: true, reponse } : { ok: false, message: MESSAGE_INCIDENT };
+  if (!reponse) return { ok: false, message: MESSAGE_INCIDENT };
+  const apres = refusDuRetour(reponse);
+  return apres ? { ok: false, message: apres } : { ok: true, reponse };
 }
 
 // ─── Lire une réponse (du moteur, de l'onglet, de la base) ─────────────────────────────────────────

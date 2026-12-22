@@ -81,11 +81,11 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
   const [genre, id] = String(cle).split(':');
   if (compte && genre === 'c') return suivreUneCourseDuCoaching(compte.id, changement, course);
   if (!compte || !UUID.test(id ?? '')) return { ok: false, message: SESSION_EXPIREE };
-  const lu = lireModification(changement);
-  if (!lu.ok) return { ok: false, message: lu.message };
   const supabase = await clientServeur();
   if (genre === 's') {
-    const { data: ligne } = await supabase.from('courses_saison').select('nom, course_date, dossier_id').eq('id', id).eq('compte_id', compte.id).maybeSingle();
+    const { data: ligne } = await supabase.from('courses_saison').select('nom, course_date, dossier_id, distance_km, dplus_m').eq('id', id).eq('compte_id', compte.id).maybeSingle();
+    const lu = lireModification(changement, { km: ligne?.distance_km, dplus: ligne?.dplus_m });
+    if (!lu.ok) return { ok: false, message: lu.message };
     // Sa fiche, rattachée par son nom ou sa date, se note avant qu'ils changent : sans cela les deux se séparent.
     const fiche = ligne && compte.dossiers ? await ficheSuitLaCourse(compte.id, ligne, lu.colonnes) : null;
     const { error } = await supabase.from('courses_saison')
@@ -98,15 +98,17 @@ export async function modifierCourse(cle: string, changement: unknown, course?: 
   const { data: d } = await supabase.from('courses_gratuites').select('nom, course_date, distance_km, dplus_m')
     .eq('compte_id', compte.id).eq('id', id).maybeSingle();
   if (!d?.course_date) return { ok: false, message: ECHEC };
+  const lu = lireModification(changement, { km: d.distance_km, dplus: d.dplus_m });
+  if (!lu.ok) return { ok: false, message: lu.message };
   await ficheSuitLaCourse(compte.id, { nom: d.nom, course_date: d.course_date, dossier_id: id }, lu.colonnes);
   return inserer(compte.id, { nom: String(d.nom).slice(0, 80), course_date: d.course_date, distance_km: d.distance_km, dplus_m: d.dplus_m,
     ...lu.colonnes, dossier_id: id });
 }
 
 async function suivreUneCourseDuCoaching(compteId: string, changement: unknown, course: unknown): Promise<EtatSaison> {
-  const lu = lireModification(changement);
-  if (!lu.ok) return { ok: false, message: lu.message };
   const k = (course ?? {}) as Record<string, unknown>;
+  const lu = lireModification(changement, { km: k.km as number | null, dplus: k.dplus as number | null });
+  if (!lu.ok) return { ok: false, message: lu.message };
   const base = lireModification({ nom: k.nom, date: k.date, km: k.km, dplus: k.dplus, principale: k.principale === true });
   if (!base.ok || !base.colonnes.nom || !base.colonnes.course_date) return { ok: false, message: ECHEC };
   const { nom: _nom, course_date: _date, distance_km: _km, dplus_m: _dplus, ...suivi } = lu.colonnes;

@@ -4,6 +4,7 @@
  * dans Nolio, annule les ajustements d'une semaine (question 20) ; l'athlète ou le coach ajoute une course secondaire
  * (O2, O3). Chaque geste revérifie à qui est le plan.
  */
+import { denivelePossible, lireHeures, lireNombre, tempsPourLeMoteur } from '../temps';
 import { revalidatePath } from 'next/cache';
 import { API_URL } from '@/lib/plan';
 import {
@@ -105,7 +106,8 @@ export async function modifierCourse(planId: string, ancienne: string, _e: EtatG
 export async function modifierCourseObjectif(planId: string, _e: EtatGeste, form: FormData): Promise<EtatGeste> {
   const lire = (cle: string) => String(form.get(cle) ?? '');
   const r = await modifierLaCourseDeLObjectif(planId, {
-    nom: lire('nom'), date: lire('date'), distance_km: lire('distance_km'), dplus_m: lire('dplus_m'), dmoins_m: lire('dmoins_m'), temps_cible: lire('chrono'),
+    nom: lire('nom'), date: lire('date'), distance_km: lire('distance_km'), dplus_m: lire('dplus_m'), dmoins_m: lire('dmoins_m'),
+    temps_cible: tempsPourLeMoteur(lire('chrono'), { km: lire('distance_km'), dplus: lire('dplus_m') }),
   }, await qui());
   if (r.ok) {
     revalidatePath('/app/plan');
@@ -145,19 +147,19 @@ async function enregistrerCourse(planId: string, form: FormData, ancienne: strin
     return { ok: false, message: 'Ta course doit tomber à partir de lundi prochain : la semaine en cours est déjà préparée.' };
   }
   // PO3 : le chrono visé (« 2h15 », « 2:15 », « 135 min ») ; il règle les jours autour de la course et sa fiche.
-  const temps_h = heuresDuChrono(String(form.get('chrono') ?? ''));
+  const temps_h = lireHeures(String(form.get('chrono') ?? ''), { km: String(form.get('distance_km') ?? ''), dplus: String(form.get('dplus_m') ?? '') });
   // Trail ou route (décision coach du 23/10/2026) : sur route, ni dénivelé ni trace.
   const route = form.get('discipline') === 'route';
   const course = {
     nom: String(form.get('nom') ?? '').trim().slice(0, 80) || 'Course de préparation', date,
-    distance_km: Number(String(form.get('distance_km') ?? '').replace(',', '.')),
-    dplus_m: route ? 0 : Number(String(form.get('dplus_m') ?? '0').replace(',', '.')) || 0,
+    distance_km: lireNombre(form.get('distance_km')) ?? NaN,
+    dplus_m: route ? 0 : lireNombre(form.get('dplus_m')) ?? (String(form.get('dplus_m') ?? '').trim() ? NaN : 0),
     discipline: route ? 'route' as const : 'trail' as const,
     // En gestion ou à fond (CP1, décision coach du 01/11/2026) : la récupération et ce que le moteur accepte en dépendent.
     mode: form.get('mode') === 'a_fond' ? 'a_fond' as const : 'gestion' as const,
     ...(temps_h !== null ? { temps_h, chrono: `${Math.floor(temps_h)}h${String(Math.round((temps_h % 1) * 60)).padStart(2, '0')}` } : {}),
   };
-  if (!(course.distance_km > 0 && course.distance_km <= 200) || course.dplus_m < 0 || course.dplus_m > 15000) {
+  if (!(course.distance_km > 0 && course.distance_km <= 200) || !(course.dplus_m >= 0) || !denivelePossible(course.distance_km, course.dplus_m) || course.dplus_m > 15000) {
     return { ok: false, message: o.coache ? 'Je ne comprends pas la distance ou le dénivelé.' : 'La distance ou le dénivelé ne sont pas valides.' };
   }
   if (temps_h === null || temps_h < 0.25 || temps_h > 48) return { ok: false, message: o.coache ? 'Je ne comprends pas le chrono visé : par exemple 2h15.' : 'Le chrono visé n’est pas valide : par exemple 2h15.' };
@@ -360,17 +362,6 @@ export async function retirerCourse(planId: string, date: string, _e: EtatGeste)
 }
 
 // « 2h15 », « 2h », « 2:15 », « 135 min », « 2,5 » : des heures ; null illisible.
-function heuresDuChrono(brut: string): number | null {
-  const t = brut.trim().toLowerCase().replace(',', '.');
-  if (!t) return null;
-  const hm = /^(\d{1,2})\s*[h:]\s*(\d{0,2})$/.exec(t);
-  if (hm) return Number(hm[1]) + Number(hm[2] || 0) / 60;
-  const m = /^(\d{1,4})\s*min$/.exec(t);
-  if (m) return Number(m[1]) / 60;
-  const h = /^(\d{1,2}(?:\.\d+)?)$/.exec(t);
-  return h ? Number(h[1]) : null;
-}
-
 // T5 : l'acheteur retire son accord de lecture, depuis son Compte.
 // « Réessayer » sur une semaine pas partie dans Nolio : réservé au coach de cet objectif.
 export async function reessayerLaSemaine(planId: string, _e: EtatGeste): Promise<EtatGeste> {

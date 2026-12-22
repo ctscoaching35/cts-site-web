@@ -16,7 +16,7 @@ type Choix = { cle: string; titre: string };
 export const QUESTIONS_COACHING = {
   titre: 'Demander le coaching',
   intro: 'Nous sommes deux kinés du sport, Juliette et Romain. Quelques questions pour comprendre où tu en es et ce que tu vises, puis on t’appelle pour voir si on peut travailler ensemble. Aucun paiement ici, cinq minutes au plus.',
-  dejaConnu: 'Repris de ton compte : tes tests, ton expérience et tes courses sont joints à ta demande, tu ne les redonnes pas.',
+  dejaConnu: 'Repris de ton compte : tes tests et tes courses sont joints à ta demande, tu ne les redonnes pas.',
   // Ta semaine : le nombre de séances, puis le volume et la plus longue sortie EN DURÉE, comme au questionnaire du plan (lib/plan.ts : même saisie, même lecture).
   semaine: {
     titre: 'Ta semaine',
@@ -29,6 +29,7 @@ export const QUESTIONS_COACHING = {
     volumeIllisible: 'Écris ton volume par semaine en durée, par exemple 4 h ou 4 h 30.',
     longue: textesPlan.charge.sortieLongue,
     longueAide: 'En durée aussi, par exemple 1 h 30 ou 90 min.',
+    longueTropLongue: 'Ta plus longue sortie récente dépasse ton volume hebdomadaire total : vérifie les deux durées.',
     longueIllisible: 'Écris ta plus longue sortie en durée, par exemple 1 h 30 ou 90 min.',
   },
   // Retirées de la demande le 02/12/2026 (le coach) : jours, temps d'une séance, jour de la sortie longue. Le questionnaire du dimanche dans Nolio les redemande et sa réponse prime.
@@ -79,6 +80,8 @@ export const QUESTIONS_COACHING = {
     intro: 'Ces réponses sont pour nous : on les lit avant de t’appeler.',
     naissance: 'Année de naissance',
     ville: 'Ville',
+    accord: 'Je suis majeur (ou j’ai l’accord de mon représentant légal).',
+    accordManque: 'Le coaching s’adresse aux personnes majeures : confirme que tu es majeur, ou que ton représentant légal est d’accord.',
     depuis: 'Depuis combien de temps tu cours ?',
     depuisChoix: [
       { cle: 'moins_1', titre: 'Moins d’un an' }, { cle: '1_3', titre: '1 à 3 ans' },
@@ -145,7 +148,7 @@ export const QUESTIONS_COACHING = {
   },
   envoyer: 'Envoyer ma demande',
   metAJour: 'Mettre ma demande à jour',
-  apres: 'C’est envoyé. Je t’appelle dans la semaine, à l’un des moments que tu as choisis.',
+  apres: 'C’est envoyé. On t’appelle dans la semaine, à l’un des moments que tu as choisis.',
   apresSuite: 'En attendant, continue à courir comme d’habitude : ton profil, tes courses et la bibliothèque restent là.',
   deja: 'Ta demande est déjà envoyée. Tu peux la mettre à jour : elle remplace la précédente.',
   ensuite: 'Un appel, pour voir si on peut travailler ensemble. Aucun engagement.',
@@ -190,6 +193,8 @@ export type ObjectifDemande =
 // sont plus posées, et une demande d'avant n'a pas les nouvelles (volume, sortie longue, critères, points trail, glucides, objectifs moyen et long).
 export type ReponsesCoaching = {
   nom: string; naissance: number; ville: string;
+  // Donné à 18 ans ou moins (année de naissance).
+  accord_representant?: boolean;
   course_depuis: string; experience_trail: Experience | null; courses_marquantes: string;
   // Depuis le 02/12/2026 : trois objectifs en texte libre (le court terme est obligatoire). Une demande d'avant n'a pas `objectif_court`.
   objectif_court?: string; objectif_moyen: string; objectif_long: string;
@@ -267,6 +272,9 @@ export function lireDemande(
     return { ok: false, message: 'Écris ton année de naissance en quatre chiffres, par exemple 1988.' };
   const ville = texte(o.ville, 80);
   if (!ville) return manque('ta ville');
+  // La règle des conditions de vente : majeur, ou avec l'accord du représentant légal. L'année seule : 18 ans dans l'année se demande aussi.
+  const jeune = options.anneeCourante - naissance <= 18;
+  if (jeune && o.accord_parental !== true) return { ok: false, message: Q.avantAppel.accordManque };
   if (!dans(Q.avantAppel.depuisChoix, o.course_depuis)) return manque('depuis combien de temps tu cours');
   // Le niveau déclaré (Débutant, Intermédiaire, Confirmé) n'est plus demandé (le coach, 06/12/2026 : la demande reste générale, le précis vit dans « Ton profil de
   // traileur ») ; une demande d'avant qui le porte se lit encore.
@@ -279,6 +287,8 @@ export function lireDemande(
   const sortie = texte(o.sortie_longue_actuelle, 20);
   const hSortie = lireTemps(sortie);
   if (hSortie === null || !(hSortie > 0) || hSortie > 24) return { ok: false, message: Q.semaine.longueIllisible };
+  // La règle du moteur, avec ses mots.
+  if (hSortie > hVolume + 1e-9) return { ok: false, message: Q.semaine.longueTropLongue };
   // Les trois objectifs, en texte libre : le court terme est obligatoire (la prochaine course ou le prochain cap).
   const objectifCourt = paragraphes(o.objectif_court, 300);
   if (!objectifCourt) return manque('ton objectif à court terme');
@@ -296,6 +306,7 @@ export function lireDemande(
     ok: true,
     demande: {
       reponses: {
+        ...(jeune ? { accord_representant: true } : {}),
         nom, naissance, ville, course_depuis: o.course_depuis, experience_trail: options.experienceConnue ? null : experience,
         courses_marquantes: paragraphes(o.courses_marquantes, 400),
         objectif_court: objectifCourt, objectif_moyen: paragraphes(o.objectif_moyen, 300), objectif_long: paragraphes(o.objectif_long, 300),
