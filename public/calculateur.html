@@ -156,8 +156,8 @@ tr.clair td.nomzone { color: var(--navy); }
       </div>
       <p id="p_texte"></p>
       <div class="conseils">
-        <div class="conseil"><h4>Loin de ton objectif</h4><p id="p_loin"></p></div>
-        <div class="conseil"><h4>À l'approche de ton objectif</h4><p id="p_pres"></p></div>
+        <div class="conseil"><h4>Loin de ta course</h4><p id="p_loin"></p></div>
+        <div class="conseil"><h4>Près de ta course</h4><p id="p_pres"></p></div>
       </div>
       <p class="petit" id="p_note"></p>
     </div>
@@ -343,9 +343,8 @@ tr.clair td.nomzone { color: var(--navy); }
       ? 'Ton profil est complet : voici tes zones, en FC et en allure.'
       : 'Tests remplis : ' + faits + ' sur 3. Les cases se remplissent à mesure que tu fais les tests.';
 
-    // Le profil : la jauge du coefficient de Riegel et les conseils, loin et près de l'objectif
-    // (approche du coach, 09/10/2026 : le point faible à distance, le point fort et la spécificité
-    // de l'épreuve à l'approche). Le texte du profil (décision coach du 13/10/2026) :
+    // Le profil : la jauge du coefficient de Riegel et les conseils, loin et près de la course
+    // (loin d'elle, le point faible ; près d'elle, c'est elle qui décide, coach, 30/11/2026). Le texte du profil (décision coach du 13/10/2026) :
     // un coefficient bas dit une marge en endurance (la part de sa vitesse tenue longtemps), pas une vitesse
     // mesurée — le test ne contient aucun sprint ; le coefficient ≈ VC / VMA (Zinoubi 2017).
     $('profil-bloc').hidden = !r;
@@ -361,8 +360,8 @@ tr.clair td.nomzone { color: var(--navy); }
         ? 'Travaille ton point faible, l\u2019endurance : des blocs longs juste sous ta vitesse critique, du tempo, du seuil' + N + '1 et du volume d\u2019endurance. Garde quelques rappels de vitesse.'
         : 'Travaille ton point faible, la vitesse : des intervalles courts au-dessus de ta vitesse critique, des côtes courtes, des accélérations. Garde ton volume d\u2019endurance.';
       $('p_pres').textContent = rapide
-        ? 'Appuie-toi sur ta vitesse, ton point fort, et sur la spécificité de ton épreuve : sa durée, son dénivelé, son allure de course. Sur un format long, des sorties longues sur un terrain proche de la course.'
-        : 'Appuie-toi sur ton endurance, ton point fort, et sur la spécificité de ton épreuve : sa durée, son dénivelé, son allure de course. Sur un format court, des séances à l\u2019allure de course.';
+        ? 'C\u2019est elle qui décide : sa durée, son dénivelé, son allure de course. Sur un format long, des sorties longues sur un terrain proche de la course.'
+        : 'C\u2019est elle qui décide : sa durée, son dénivelé, son allure de course. Sur un format court, des séances à l\u2019allure de course.';
       var note = 'Le repère de 0,90 est un repère de coach. Ce profil oriente l\u2019entraînement' + N + '; tes sensations et ton objectif décident.';
       $('p_note').textContent = note;
     }

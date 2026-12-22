@@ -267,12 +267,12 @@ const tourATour = (faible: string, fort: string) => `Ta préparation travaille t
 export function conseilsV1(rapide: boolean): { loin: string; pres: string; note: string } {
   return {
     loin: rapide ? tourATour(LONGS, COURTS) : tourATour(COURTS, LONGS),
-    pres: 'Ta préparation suit ce que demande ta course : sa durée, son dénivelé, son allure.',
+    pres: 'C’est elle qui décide : ta préparation suit sa durée, son dénivelé, son allure.',
     note: 'Ce style oriente ta préparation ; tes sensations et ton objectif décident.',
   };
 }
 export const STYLE_SANS_TEST_V1 = {
-  ecrite: 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Loin de ton objectif, ta préparation en tient compte.',
+  ecrite: 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Loin de ta course, ta préparation en tient compte.',
   sans: 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.',
 } as const;
 
@@ -291,11 +291,9 @@ export function profilCoureur(p: Pick<Profil, 'vc_ms' | 'd_prime_m'>): ProfilCou
       ? 'Ta vitesse baisse plus que la moyenne quand l’effort s’allonge. Ta marge de progrès est surtout en endurance : tenir plus longtemps une plus grande part de ta vitesse.'
       : 'Tu tiens bien ta vitesse quand l’effort s’allonge. Ta marge de progrès est surtout en vitesse, sur les efforts courts.',
     loin: rapide
-      ? 'Ta préparation en tient compte : loin de ton objectif, plus d’endurance (des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1, du volume), avec quelques rappels de vitesse.'
-      : 'Ta préparation en tient compte : loin de ton objectif, plus de vitesse (des intervalles courts, des côtes courtes, des accélérations), sans lâcher ton volume d’endurance.',
-    pres: rapide
-      ? 'Près de ton objectif, elle s’appuie sur ta vitesse, ton point fort, et sur ce que demande ta course : sa durée, son dénivelé, son allure.'
-      : 'Près de ton objectif, elle s’appuie sur ton endurance, ton point fort, et sur ce que demande ta course : sa durée, son dénivelé, son allure.',
+      ? 'Ta préparation en tient compte : loin de ta course, plus d’endurance (des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1, du volume), avec quelques rappels de vitesse.'
+      : 'Ta préparation en tient compte : loin de ta course, plus de vitesse (des intervalles courts, des côtes courtes, des accélérations), sans lâcher ton volume d’endurance.',
+    pres: 'C’est elle qui décide : sa durée, son dénivelé, son allure.',
     note: 'Ce style oriente ta préparation ; tes sensations et ton objectif décident.',
   };
 }

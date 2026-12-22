@@ -207,7 +207,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const c = calcul && calcul.ok ? calcul : null;
   const profil = c?.profil;
   const coureur = profil ? profilCoureur(profil) : null;
-  const conseils = coureur && coureur.coefficient < 0.9 ? CONSEILS_GRATUITS.rapide : CONSEILS_GRATUITS.endurant;
+  const conseil = coureur && coureur.coefficient < 0.9 ? CONSEILS_GRATUITS.rapide : CONSEILS_GRATUITS.endurant;
   const tests = c?.tests ?? {};
   const reperes: [string, string | null, string, string, SlugTest][] = [
     ['Seuil 1', profil?.fc_seuil1 != null ? String(profil.fc_seuil1) : null, 'bpm · test de la parole', 'test de la parole', 'parole'],
@@ -259,6 +259,13 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
               : profil?.vc_ms != null ? 'Ton style de coureur, plutôt rapide ou plutôt endurant, se lit sur les deux efforts du test de vitesse critique : entre-les pour le voir.'
                 : 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant.'}
           </p>
+          {coureur && (
+            <div className={s.servir}>
+              <span className={s.eyebrow}>{CONSEILS_GRATUITS.titre}</span>
+              <p><b>{CONSEILS_GRATUITS.loin}</b>{conseil}</p>
+              <p><b>{CONSEILS_GRATUITS.pres}</b>{CONSEILS_GRATUITS.elle}</p>
+            </div>
+          )}
           {cartes}
           {!c && <button type="button" onClick={ouvrir} className={clsx(s.btn, s.clair, s.press)}>Entrer mon premier test</button>}
         </div>
@@ -284,15 +291,6 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
         ) : (
           <>
             <p className={s.note}>Tes repères, tirés de tes tests. Ils règlent tes zones, et la façon de gérer ta course.</p>
-            {coureur && (
-              <section className={s.carte}>
-                <ul className={s.points}>
-                  <Apport picto="eclair" titre="Loin de ta course" texte={conseils.loin} />
-                  <Apport picto="fiche" titre="Près de ta course" texte={conseils.pres} />
-                </ul>
-                <p className={s.aide}>{CONSEILS_GRATUITS.note}</p>
-              </section>
-            )}
             <Zones profil={profil!} />
             {apres}
             <Link href="/app/courses" className={clsx(s.rang, s.press)}>

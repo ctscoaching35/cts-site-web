@@ -21,7 +21,7 @@ const nomDeZone = (nom: string) => {
 };
 
 // C38 : sans test complet, sous la 8.x.
-export const STYLE_SANS_TEST = 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Ta préparation en tient compte : ton point faible loin de ton objectif, ton point fort près de lui.';
+export const STYLE_SANS_TEST = 'Il se tire de ton test de vitesse critique : plutôt rapide ou plutôt endurant. Ta préparation en tient compte : ton point faible loin de ta course ; près d’elle, c’est elle qui décide.';
 
 // zones : celles du plan (Plan.zones) ; lignes : ses zones et leur RPE (Plan.mode_emploi.effort.zones, sans l'en-tête).
 // plat : sous la 9.x (décision 220 du coach, 24/11/2026), « Ses zones » est un morceau de la carte du coach sur son athlète (components/app/CarteSavoir.tsx) : le même tableau, sans
@@ -103,8 +103,8 @@ export function StyleCoureur({ profil, titre, plat = false, v1 = null }: { profi
   const coureur = profilCoureur(profil);
   // null : rien à dire d'une préparation que le moteur n'écrit pas.
   const conseils = !coureur || v1 === 'sans' ? null : v1 ? conseilsV1(coureur.coefficient < 0.9) : coureur;
-  const loin = v1 ? 'Loin de ton objectif' : 'Loin de ton objectif · ton point faible';
-  const pres = v1 ? 'Près de ton objectif' : 'Près de ton objectif · ton point fort';
+  const loin = v1 ? 'Loin de ta course' : 'Loin de ta course · ton point faible';
+  const pres = 'Près de ta course';
   if (plat) {
     if (!coureur) return null;
     return (

@@ -60,14 +60,14 @@ export function CarteIdentite({ profil, saisie, v1, phrase, niveau: Titre = 'h1'
   );
 }
 
-// Loin de l'objectif et près de lui : les deux titres, le texte au toucher. v1 : ce que le moteur en fait ; « sans », rien.
+// Loin de la course et près d'elle : les deux titres, le texte au toucher. v1 : ce que le moteur en fait ; « sans », rien.
 export function Conseils({ profil, v1 }: { profil: Pick<Profil, 'vc_ms' | 'd_prime_m'>; v1: PreparationV1 | null }) {
   const coureur = profilCoureur(profil);
   const conseils = !coureur || v1 === 'sans' ? null : v1 ? conseilsV1(coureur.coefficient < 0.9) : coureur;
   if (!conseils) return null;
   const lignes: [string, string, 'eclair' | 'fiche'][] = [
-    [v1 ? 'Loin de ton objectif' : 'Loin de ton objectif · ton point faible', conseils.loin, 'eclair'],
-    [v1 ? 'Près de ton objectif' : 'Près de ton objectif · ton point fort', conseils.pres, 'fiche'],
+    [v1 ? 'Loin de ta course' : 'Loin de ta course · ton point faible', conseils.loin, 'eclair'],
+    ['Près de ta course', conseils.pres, 'fiche'],
   ];
   return (
     <Carte className="!py-3">

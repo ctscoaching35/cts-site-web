@@ -134,18 +134,14 @@ export function testsSurs(brut: unknown): TestsGratuits {
   return out;
 }
 
-// Les conseils de la maquette (« Profil »), sous le style de coureur. « Plutôt endurant » : les mots de la maquette ;
-// « plutôt rapide » : la même phrase, retournée (validée par le coach le 16/11/2026, comme tous les textes du lot A1 ; retouches à l'usage).
-// Décision du coach du 30/11/2026 : près de la course, le style ne compte plus (« ton point fort » était un ancien texte).
-const PRES_DE_LA_COURSE = 'C’est ce que ta course demande qui décide : sa durée, son dénivelé, son allure.';
+// « Comment t’en servir », dans la carte d’identité, sous la phrase du profil (option B validée par le coach le 22/12/2026) :
+// deux phrases, la première selon le style, la seconde pour tous (près de la course, le style ne compte plus).
+// Chaque phrase s’écrit à la suite de son début en gras (« Loin de ta course », « Près de ta course »).
 export const CONSEILS_GRATUITS = {
-  endurant: {
-    loin: 'Plus de vitesse : des intervalles courts, des côtes courtes, des accélérations, sans lâcher ton volume d’endurance.',
-    pres: PRES_DE_LA_COURSE,
-  },
-  rapide: {
-    loin: 'Plus d’endurance : des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1, du volume, avec quelques rappels de vitesse.',
-    pres: PRES_DE_LA_COURSE,
-  },
-  note: 'Ce style oriente ton entraînement ; tes sensations et ton objectif décident.',
+  titre: 'Comment t’en servir',
+  loin: 'Loin de ta course',
+  pres: 'Près de ta course',
+  endurant: ' : plus de vitesse, avec des intervalles courts, des côtes courtes et des accélérations, sans lâcher ton volume d’endurance.',
+  rapide: ' : plus d’endurance, avec des blocs longs juste sous ta vitesse critique, du tempo, du seuil 1 et du volume, sans oublier quelques rappels de vitesse.',
+  elle: ', c’est elle qui décide.',
 };

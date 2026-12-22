@@ -418,6 +418,9 @@
 .styleC .eyebrow { color: var(--menthe); }
 .styleC h1, .styleC h2 { margin-top: -6px; font-size: 31px; line-height: 1.08; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
 .styleC > p { font-size: var(--t-texte); line-height: 1.5; color: var(--creme); }
+.servir { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.servir p { font-size: var(--t-detail); line-height: 1.5; color: var(--creme); }
+.servir b { font-weight: 800; color: var(--blanc); }
 .curseur { position: relative; height: 12px; margin-top: 8px; border-radius: var(--rayon-champ); background: linear-gradient(90deg, var(--violet), var(--menthe)); }
 .curseur i { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--blanc); border: 6px solid var(--vert); box-shadow: 0 4px 12px rgba(33, 31, 56, .5); }
 .curseurL { display: flex; justify-content: space-between; margin-top: -4px; font-size: var(--t-note); font-weight: 700; color: var(--sur-indigo-discret); }
