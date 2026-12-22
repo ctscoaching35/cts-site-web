@@ -121,7 +121,7 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   const page = lire('app/app/courses/page.tsx');
   // Revu le 05/12 avec le coach (« pro, épuré, attractif ») : deux blocs, trois lignes, une image « Exemple », un bouton ;
   // le compte se demande en ajoutant sa première course (la connexion revient sur l'ajout), le coaching en dernier.
-  assert.match(page, /<BlocCalendrier jour=\{jour\} \/>\s*<ListeVisiteur planOuvert=\{await planOuvert\(\)\} \/>/);
+  assert.match(page, /<BlocCalendrier jour=\{jour\} \/>\s*<ListeVisiteur planOuvert=\{await planOuvert\(\)\} prixDes=\{await prixLePlusBas\(\)\} \/>/);
   const presentation = lire('components/app/courses/PresentationCourses.tsx');
   assert.equal(presentation.split('<Apport ').length - 1, 7, 'trois lignes pour le calendrier, quatre pour la fiche');
   assert.equal(presentation.split('<MarqueExemple />').length - 1, 1, 'une image « Exemple » pour le calendrier, pas pour la fiche');
@@ -137,7 +137,7 @@ test('étape 3 : le calendrier vide est prêt à remplir, avec la saison de l’
   assert.match(cal, /etat: 'ouvertes' \},\s*\{[^}]*etat: 'attente' \},\s*\{[^]*?principale: true, etat: 'dossard'/);
   assert.match(presentation, /<h3>Garde tout, partout<\/h3>/);
   assert.match(presentation, /<Ic p="cadenas" \/>/);
-  assert.match(visiteur, /<AllerPlusLoin planOuvert=\{planOuvert\} \/>/);
+  assert.match(visiteur, /<AllerPlusLoin planOuvert=\{planOuvert\} prixDes=\{prixDes\} \/>/);
 });
 
 test('étape 4 : « Une nouvelle course » montre la trame de la fiche, chaque rubrique cochée dès que sa valeur est entrée', () => {
