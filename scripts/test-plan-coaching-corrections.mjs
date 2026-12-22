@@ -163,13 +163,54 @@ test('une séance ajoutée par le coach n’est jamais touchée ; sa semaine ne 
   assert.ok(m.tables.nolio_envois.some((l) => l.seances.some((x) => x.jour_id === 'S2-samedi' && x.ecartee)));
 });
 
-test('un plan d’avant le questionnaire gardé : rejoué avec le dossier d’aujourd’hui, rien n’est ajouté', async () => {
-  const m = await envoye(planDe('v2', [...Object.keys(JOURS), 'S3-samedi']), { questionnaire: undefined });
-  moteur.plan.semaines[2].nolio.seances.at(-1).nolio.date_start = '2027-03-06';
+// Un plan d'avant : sans questionnaire gardé ; `moteur` rejoue à la même version ce qu'on lui donne.
+async function ancien(rejoue = planDe('v1'), version = '10.3') {
+  const m = await envoye(rejoue, { questionnaire: undefined });
+  moteur.version = version;
+  return m;
+}
+
+test('sans questionnaire, moteur inchangé, rejeu identique (clés en désordre) : le questionnaire est gardé, rien dans Nolio, puis rien à refaire', async () => {
+  const rejoue = planDe('v1');
+  rejoue.semaines = rejoue.semaines.map((x) => Object.fromEntries(Object.entries(x).reverse()));
+  const m = await ancien(rejoue);
+  const bilans = await C.corrigerLesPlans({ aujourdhui: DIMANCHE });
+  assert.equal(bilans[0].quoi, 'à jour', bilans[0].message);
+  assert.deepEqual(gardee(m).questionnaire, demandes[0].questionnaire);
+  assert.equal(gardee(m).version_moteur, '10.3');
+  assert.equal(m.appels.length, 0);
+  assert.match(mail(m), /Coaché Inventé[\s\S]*questionnaire est gardé/);
+  assert.deepEqual(await C.corrigerLesPlans({ aujourdhui: DIMANCHE }), []);
+  assert.equal(m.mails.length, 1);
+});
+
+test('sans questionnaire, moteur inchangé, rejeu différent : rien n’est gardé, l’e-mail le dit', async () => {
+  const m = await ancien(planDe('v2'));
+  assert.equal((await passer()).quoi, 'sans questionnaire');
+  assert.equal(gardee(m).questionnaire, undefined);
+  assert.equal(m.appels.length, 0);
+  assert.match(mail(m), /ne redonne pas le plan envoyé/);
+});
+
+test('sans questionnaire, moteur changé : aucun rejeu, aucune écriture, l’e-mail le dit', async () => {
+  const m = await ancien(planDe('v1'), '10.4');
+  const avant = structuredClone(gardee(m));
+  assert.equal((await passer()).quoi, 'sans questionnaire');
+  assert.equal(demandes.length, 0);
+  assert.equal(m.appels.length, 0);
+  assert.deepEqual(gardee(m), avant);
+  assert.match(mail(m), /de 10\.3 à 10\.4/);
+});
+
+test('profil changé ET moteur changé : aucune écriture dans Nolio', async () => {
+  const m = await ancien(planDe('v2'), '10.4');
+  m.tables.athletes_coaches[0].profil = { cote_min: 30, critere_intensite: 'regulier' };
+  const nolio = structuredClone(m.nolio);
   await passer();
-  assert.equal(ecritures(m).filter((a) => a.methode === 'POST').length, 0);
-  assert.equal(corrigees(m).length, 4);
-  assert.match(mail(m), /profil et l’objectif d’aujourd’hui/);
+  await C.corrigerLesPlans({ aujourdhui: DIMANCHE });
+  assert.equal(m.appels.length, 0);
+  assert.deepEqual(m.nolio, nolio);
+  assert.equal(gardee(m).version_moteur, '10.3');
 });
 
 test('une séance que la nouvelle version n’écrit plus : gardée, nommée, et sa remplaçante n’est pas ajoutée en double', async () => {
