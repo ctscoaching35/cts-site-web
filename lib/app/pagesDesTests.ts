@@ -135,3 +135,65 @@ export const PAGES_DES_TESTS: PageTest[] = [
 
 export const pageDuTest = (slug: string) => PAGES_DES_TESTS.find((p) => p.slug === slug);
 export const lienDuTest = (slug: SlugTest) => `/app/profil/test/${slug}`;
+
+// Les pages épurées (maquette validée par le coach le 22/12/2026) : à l'écran, les faits, « Avant de partir », les étapes et
+// la saisie ; le reste se replie sous « En savoir plus ». Les textes restent ceux des rubriques ci-dessus, piochés par rang.
+export type Presentation = { faits: [string, string][]; prudence: boolean; consignes: string[]; etapes: Etape[]; replis: Rubrique[] };
+
+const points = (page: PageTest, titre: string) => [...page.avant, ...page.apres].find((r) => r.titre === titre)?.points ?? [];
+const rangs = (liste: string[], ...i: number[]) => i.map((n) => liste[n]);
+
+// L'échauffement devient la première étape : sa durée passe dans le titre.
+function etapeDEchauffement(texte: string): Etape {
+  const [, duree, reste] = texte.match(/^([\d à]+) minutes(?:, dont| de)?\s*(.*)$/)!;
+  return { quoi: `Échauffement · ${duree} min`, consigne: reste.charAt(0).toUpperCase() + reste.slice(1) };
+}
+
+export function presentation(page: PageTest): Presentation {
+  const materiel = points(page, 'Le matériel et le terrain');
+  const releve = points(page, 'Ce que tu relèves');
+  const erreurs = points(page, 'Les erreurs à éviter');
+  const quand = { titre: 'Quand le refaire', points: points(page, 'Quand le refaire') };
+  const exemple = { titre: 'Un exemple chiffré', points: [page.exemple] };
+  const etapes = [etapeDEchauffement(page.echauffement), ...page.protocole];
+  const ceinture = 'Avec une ceinture cardio : la mesure au poignet décroche quand l’allure change.';
+  if (page.slug === 'vitesse-critique') return {
+    faits: [['Terrain', 'Plat'], ['Matériel', 'Montre GPS'], ['Efforts', '3 + 12 min']],
+    prudence: true,
+    consignes: [...rangs(materiel, 2, 3), 'Pendant le test, une douleur, un malaise ou un essoufflement anormal : arrête-toi.'],
+    etapes,
+    replis: [
+      { titre: 'À quoi il sert', points: [...points(page, 'À quoi il sert'), 'Ce test montre aussi ton style de coureur, ramené à un test de référence.'] },
+      { titre: 'Le terrain et la météo', points: rangs(materiel, 0, 1) },
+      exemple,
+      { titre: 'Ce que tu relèves, et sur piste', points: rangs(releve, 0, 1) },
+      { titre: 'Les erreurs à éviter', points: rangs(erreurs, 0, 1, 3) },
+      quand,
+    ],
+  };
+  if (page.slug === 'parole') return {
+    faits: [['Terrain', 'Plat'], ['Matériel', 'Ceinture cardio'], ['Durée', '35 à 45 min']],
+    prudence: false,
+    consignes: ['Un jour où tu es reposé, sans grosse chaleur, à la place d’une sortie facile.', ceinture],
+    etapes,
+    replis: [
+      { titre: 'À quoi il sert', points: points(page, 'À quoi il sert') },
+      exemple,
+      { titre: 'Les erreurs à éviter', points: rangs(erreurs, 0, 1, 3, 4) },
+      quand,
+    ],
+  };
+  return {
+    faits: [['Terrain', 'Plat'], ['Matériel', 'Ceinture cardio'], ['Efforts', '2 × 10 min']],
+    prudence: false,
+    consignes: ['Jamais dans les deux dernières semaines avant une course.', ceinture, 'Sans chaleur ni déshydratation : à allure égale, ta FC monterait nettement.'],
+    etapes,
+    replis: [
+      { titre: 'À quoi elle sert', points: points(page, 'À quoi elle sert') },
+      { titre: 'Le terrain', points: rangs(materiel, 0) },
+      exemple,
+      { titre: 'Ce que tu relèves', points: releve },
+      { titre: 'L’erreur à éviter', points: rangs(erreurs, 0) },
+    ],
+  };
+}

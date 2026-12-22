@@ -13,7 +13,7 @@ import {
 import { allure, profilCoureur } from '@/lib/app/zones';
 import { profilExemple } from '@/lib/app/coureurExemple';
 import { AllerPlusLoin } from './AllerPlusLoin';
-import { lienDuTest, pageDuTest, type PageTest, type SlugTest } from '@/lib/app/pagesDesTests';
+import { lienDuTest, pageDuTest, presentation, type Presentation, type SlugTest } from '@/lib/app/pagesDesTests';
 import s from './habillage/habillage.module.css';
 import { Ic } from './habillage/Pieces';
 import { Bandeau, CoinGratuit, Corps, Page, Titre } from './habillage/Bandeau';
@@ -91,42 +91,28 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   useEffect(() => { window.scrollTo(0, 0); }, [etape]);
 
   const coin = <CoinGratuit cas={compte ? 'gratuit' : 'visiteur'} email={email} />;
+  // Les champs de chaque test : sur sa page (le déroulé est au-dessus) et dans la saisie groupée (un lien vers sa page).
   const saisieVc = (
-        <section className={s.carte}>
-          <Numero n="01" titre="La vitesse critique" />
-          <p className={s.cP}>
-            Sur le plat, le même jour : <strong>3 minutes à fond</strong>, 30 minutes de récupération, puis <strong>12 minutes à fond</strong>. Note la distance de chaque effort. D’autres durées marchent : chaque effort de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.
-          </p>
-          <div className={s.deux}>
-            <Champ id="e1t" titre="Effort 1 · min" valeur={saisie.e1t} onChange={champ('e1t')} placeholder="3" />
-            <Champ id="e1d" titre="Distance · m" valeur={saisie.e1d} onChange={champ('e1d')} placeholder="1020" />
-            <Champ id="e2t" titre="Effort 2 · min" valeur={saisie.e2t} onChange={champ('e2t')} placeholder="12" />
-            <Champ id="e2d" titre="Distance · m" valeur={saisie.e2d} onChange={champ('e2d')} placeholder="3480" />
-          </div>
-          <p className={s.aide}>Ce test montre ton style de coureur, ramené à un test de référence.</p>
-        </section>
+    <>
+      <div className={s.deux}>
+        <Champ id="e1t" titre="Effort 1 · min" valeur={saisie.e1t} onChange={champ('e1t')} placeholder="3" />
+        <Champ id="e1d" titre="Distance · m" valeur={saisie.e1d} onChange={champ('e1d')} placeholder="1020" />
+        <Champ id="e2t" titre="Effort 2 · min" valeur={saisie.e2t} onChange={champ('e2t')} placeholder="12" />
+        <Champ id="e2d" titre="Distance · m" valeur={saisie.e2d} onChange={champ('e2d')} placeholder="3480" />
+      </div>
+      <p className={s.aide}>D’autres durées marchent : chaque effort de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.</p>
+    </>
   );
   const saisieParole = (
-        <section className={s.carte}>
-          <Numero n="02" titre="Le test de la parole" />
-          <p className={s.cP}>
-            Des paliers de 3 minutes sur le plat, de plus en plus rapides. Les 30 dernières secondes de chaque palier, compte à voix haute de 1 à 30. Au premier palier où ta respiration te coupe, note ta FC et ton allure : c’est ton seuil 1.
-          </p>
-          <div className={s.deux}>
-            <Champ id="fc1" titre="FC au palier · bpm" valeur={saisie.fc1} onChange={champ('fc1')} placeholder="152" />
-            <Champ id="al1" titre="Allure · min/km" valeur={saisie.al1} onChange={champ('al1')} placeholder="4:30" inputMode="text" />
-          </div>
-        </section>
+    <>
+      <div className={s.deux}>
+        <Champ id="fc1" titre="FC au palier · bpm" valeur={saisie.fc1} onChange={champ('fc1')} placeholder="152" />
+        <Champ id="al1" titre="Allure · min/km" valeur={saisie.al1} onChange={champ('al1')} placeholder="4:30" inputMode="text" />
+      </div>
+      {test && <p className={s.aide}>La FC et l’allure du premier palier où ta réponse est « pas vraiment ».</p>}
+    </>
   );
-  const saisieFc2 = (
-        <section className={s.carte}>
-          <Numero n="03" titre="La mesure de ta FC au seuil 2" />
-          <p className={s.cP}>
-            Une fois ta vitesse critique connue, sur le plat : 15 min d’échauffement, puis 2 blocs de 10 minutes à 95 % de ta vitesse critique. Note ta FC en fin de second bloc.
-          </p>
-          <Champ id="fc2" titre="FC en fin de bloc · bpm" valeur={saisie.fc2} onChange={champ('fc2')} placeholder="facultatif" />
-        </section>
-  );
+  const saisieFc2 = <Champ id="fc2" titre="FC en fin de bloc · bpm" valeur={saisie.fc2} onChange={champ('fc2')} placeholder={test ? '168' : 'facultatif'} />;
   const basDuFormulaire = (
     <>
           {compte && !consentementDonne && aDesFc(saisie) && (
@@ -144,29 +130,46 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const page = test ? pageDuTest(test) : undefined;
   if (page) {
     const vcConnue = Boolean(calcul?.ok && calcul.profil.vc_ms != null) || [saisie.e1t, saisie.e1d, saisie.e2t, saisie.e2d].every((v) => v.trim() !== '');
+    const pres = presentation(page);
+    const bloque = page.slug === 'fc-seuil-2' && !vcConnue;
+    const vcMs = calcul?.ok ? calcul.profil.vc_ms : null;
     return (
       <Page className={s.etroite}>
         <Bandeau retour={{ href: '/app/profil', libelle: 'Retour à mon profil' }}>
           <Titre surtitre={`Test ${page.no} · ta carte d’identité de coureur`} titre={page.titre}>
             <p>{page.accroche}</p>
           </Titre>
+          <dl className={clsx(s.faitsN, s.faitsTest)}>{pres.faits.map(([nom, valeur]) => <div key={nom}><dt>{nom}</dt><dd>{valeur}</dd></div>)}</dl>
+          {!bloque && <a href="#resultat" className={clsx(s.enLigneClair, s.versResultat)}>Test déjà fait ? Entrer mon résultat ↓</a>}
         </Bandeau>
         <Corps>
-          <DetailDuTest page={page} vcMs={calcul?.ok ? calcul.profil.vc_ms : null} />
-          <TitreSection titre="Ton résultat" />
-          {page.slug === 'fc-seuil-2' && !vcConnue ? (
-            <Carte>
+          {bloque && (
+            <Carte surtitre="D’abord le test 01">
               <p className={s.cP}>Cette séance se cale sur ta vitesse critique : fais d’abord le test 01.</p>
               <Link href={lienDuTest('vitesse-critique')} className={clsx(s.btn, s.press)}>Le test 01</Link>
             </Carte>
-          ) : (
-            <form onSubmit={valider} className="flex flex-col gap-3.5">
-              {page.slug === 'vitesse-critique' ? saisieVc : page.slug === 'parole' ? saisieParole : saisieFc2}
-              {basDuFormulaire}
-            </form>
           )}
+          <DetailDuTest pres={pres} seance={page.slug === 'fc-seuil-2'} vcMs={vcMs} />
+          {!bloque && (
+            <>
+              <TitreSection id="resultat" titre="Ton résultat" />
+              <form onSubmit={valider} className="flex flex-col gap-3.5">
+                <section className={s.carte}>{page.slug === 'vitesse-critique' ? saisieVc : page.slug === 'parole' ? saisieParole : saisieFc2}</section>
+                {basDuFormulaire}
+              </form>
+            </>
+          )}
+          <TitreSection titre="En savoir plus" />
+          <section className={clsx(s.carte, s.replis)}>
+            {pres.replis.map((r) => (
+              <details key={r.titre}>
+                <summary>{r.titre}<span className={s.chev} aria-hidden="true" /></summary>
+                <div>{r.points.map((p) => <p key={p} className={s.cP}>{p}</p>)}</div>
+              </details>
+            ))}
+          </section>
           <p className={s.note}><Link href={`/app/bibliotheque/${page.fiche}`}>La fiche complète ›</Link></p>
-        {apres}
+          {apres}
         </Corps>
       </Page>
     );
@@ -187,11 +190,11 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
         </header>
         <Corps>
           <form onSubmit={valider} className="flex flex-col gap-3.5">
-            {saisieVc}
+            <CarteSaisie no="01" titre="La vitesse critique" slug="vitesse-critique">{saisieVc}</CarteSaisie>
 
-            {saisieParole}
+            <CarteSaisie no="02" titre="Le test de la parole" slug="parole">{saisieParole}</CarteSaisie>
 
-            {saisieFc2}
+            <CarteSaisie no="03" titre="Ta FC au seuil 2" slug="fc-seuil-2">{saisieFc2}</CarteSaisie>
 
             {basDuFormulaire}
           </form>
@@ -321,12 +324,19 @@ export function Apport({ picto, titre, texte }: { picto: Parameters<typeof Ic>[0
   );
 }
 
-function Numero({ n, titre }: { n: string; titre: string }) {
+// Une carte de la saisie groupée : le numéro et le titre du test, le lien vers son déroulé, ses champs.
+function CarteSaisie({ no, titre, slug, children }: { no: string; titre: string; slug: SlugTest; children: React.ReactNode }) {
   return (
-    <div className={s.tTete}>
-      <span className={s.no}>{n}</span>
-      <h2>{titre}</h2>
-    </div>
+    <section className={s.carte}>
+      <div className={s.teteSaisie}>
+        <div className={s.tTete}>
+          <span className={s.no}>{no}</span>
+          <h2>{titre}</h2>
+        </div>
+        <Link href={lienDuTest(slug)} className={s.voirDeroule}>Le déroulé ›</Link>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -354,34 +364,28 @@ function LigneTest({ no, titre, detail, fait, etat, href }: { no: string; titre:
   );
 }
 
-// Le détail d'un test, rubrique par rubrique (lib/app/pagesDesTests.ts) : pourquoi, avec quoi, l'échauffement, le déroulé pas à pas
-// avec son exemple, ce qu'on relève, les erreurs, quand le refaire. vcMs : la vitesse critique connue, pour l'allure des blocs du test 03.
-function DetailDuTest({ page, vcMs }: { page: PageTest; vcMs: number | null }) {
-  const rubrique = (r: PageTest['avant'][number]) => (
-    <Carte key={r.titre} surtitre={r.titre}>
-      {r.points.map((p) => <p key={p} className={s.cP}>{p}</p>)}
-    </Carte>
-  );
+// Ce qu'on lit avant de partir (lib/app/pagesDesTests.ts) : les consignes, puis le déroulé pas à pas, échauffement compris.
+// vcMs : la vitesse critique connue, pour l'allure des blocs du test 03.
+function DetailDuTest({ pres, seance, vcMs }: { pres: Presentation; seance: boolean; vcMs: number | null }) {
   return (
     <>
-      {page.avant.map(rubrique)}
-      <TitreSection titre="Le déroulé" />
-      <Carte surtitre="L’échauffement"><p className={s.cP}>{page.echauffement}</p></Carte>
-      <Carte surtitre="Le test, pas à pas">
+      <section className={clsx(s.carte, pres.prudence && s.prudence)}>
+        <span className={s.cT}>Avant de partir</span>
+        {pres.consignes.map((c) => <p key={c} className={s.cP}>{c}</p>)}
+      </section>
+      <Carte surtitre={seance ? 'La séance, pas à pas' : 'Le test, pas à pas'}>
         <ul className={s.points}>
-          {page.protocole.map((e, i) => (
+          {pres.etapes.map((e, i) => (
             <li key={e.quoi}>
               <span className={s.rondP}>{i + 1}</span>
               <div><b>{e.quoi}</b><span className={s.t}>{e.consigne}</span></div>
             </li>
           ))}
         </ul>
-        {page.slug === 'fc-seuil-2' && vcMs != null && (
+        {seance && vcMs != null && (
           <p className={s.cP}>Pour toi, 95 % de ta vitesse critique : <strong>{allure(vcMs * 0.95)} /km</strong>.</p>
         )}
-        <p className={s.aide}>Exemple : {page.exemple}</p>
       </Carte>
-      {page.apres.map(rubrique)}
     </>
   );
 }

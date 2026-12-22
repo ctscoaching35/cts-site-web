@@ -462,6 +462,23 @@
 .tTete { display: flex; align-items: center; gap: 10px; }
 .tTete h2 { font-size: var(--t-champ); font-weight: 800; color: var(--indigo); }
 
+/* Les pages des tests (maquette du 22/12/2026) : les faits du bandeau, les consignes, « En savoir plus », la saisie groupée. */
+.faitsN.faitsTest dd { font-size: var(--t-texte); }
+.enLigneClair.versResultat { margin: 4px 20px 0; padding: 10px 0; }
+.titreS[id] { scroll-margin-top: 80px; }
+.carte.prudence { background: var(--ambre-fond); border-color: var(--ambre-bord); }
+.prudence .cT, .prudence .cP { color: var(--ambre-texte); }
+.carte.replis { gap: 0; padding: 2px var(--dans); }
+.replis details { border-top: 1px solid var(--sauge); }
+.replis details:first-child { border-top: 0; }
+.replis summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; list-style: none; cursor: pointer; font-size: var(--t-texte); font-weight: 700; color: var(--indigo); }
+.replis summary::-webkit-details-marker { display: none; }
+.replis details > div { display: flex; flex-direction: column; gap: 10px; padding: 0 0 16px; }
+.replis .chev { width: 8px; height: 8px; margin: -4px 4px 0 0; flex: none; border-right: 2px solid var(--gris); border-bottom: 2px solid var(--gris); transform: rotate(45deg); transition: transform .15s; }
+.replis details[open] .chev { margin-top: 4px; transform: rotate(-135deg); }
+.teteSaisie { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.voirDeroule { flex: none; padding: 10px 0; margin: -10px 0; font-size: var(--t-detail); font-weight: 700; color: var(--vert); white-space: nowrap; }
+
 /* La bibliothèque */
 .une { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 12px; border: 1px solid var(--sauge); border-radius: var(--rayon); background: var(--blanc); text-align: left; box-shadow: var(--ombre-couleur); }
 .une img { display: block; width: 112px; height: auto; border-radius: var(--rayon-champ); }

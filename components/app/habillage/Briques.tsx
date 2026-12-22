@@ -14,8 +14,8 @@ type Picto = keyof typeof PICTOS;
 export type Ton = 'n' | 'v' | 'm' | 'b';
 
 // Le titre d'une section, avec son tiret menthe. droite : une étiquette ou un lien, au bout de la ligne.
-export function TitreSection({ titre, droite = null }: { titre: string; droite?: React.ReactNode }) {
-  return <div className={s.titreS}><h2>{titre}</h2>{droite}</div>;
+export function TitreSection({ titre, droite = null, id }: { titre: string; droite?: React.ReactNode; id?: string }) {
+  return <div id={id} className={s.titreS}><h2>{titre}</h2>{droite}</div>;
 }
 
 // La carte de couleur : une entrée vers un outil ou une page. Par deux ou par quatre, jamais seule.
