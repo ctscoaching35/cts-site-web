@@ -8,7 +8,8 @@
  *   - une séance absente n'est jamais reposée ; ce que le coach a ajouté n'est jamais touché ;
  *   - une semaine « touchée » (une séance modifiée, déplacée, supprimée ou ajoutée) ne reçoit ni ajout ni repose : des contenus seulement.
  */
-import { avecLignesSansTest, elementsDeLaSemaine, filtrerCibles, type Element, type Pose, type SemaineVendue } from './planVenduEnvoi';
+import { avecLignesSansTest, elementsDeLaSemaine, filtrerCibles, type Element, type Pose, type SemaineVendue,
+  empreinteDeCibles, empreinteDeTexte } from './planVenduEnvoi';
 import { texteSimple } from './trameNolio';
 
 export type Vue = Record<string, unknown> & { id: string; date_start?: string; revision?: string };
@@ -121,7 +122,11 @@ export function decider({ anciennes, nouvelles, poses, dansNolio, dispo, lundi, 
     if (!nouvelle) disparues.add(semaine);
     if (!vue) { touchees.add(semaine); d.laissees.push({ ...nom, raison: 'supprimee' }); continue; }
     const prouvee = Boolean(pose.revision) && !pose.retrouvee;
-    const intacte = prouvee && vue.revision === pose.revision && jour(vue.date_start) === posee;
+    // Double verrou : la révision de Nolio, et ce qu'on a posé relu dans la séance (contenu, texte), quand la liste le rend. Au
+    // moindre écart, la séance est tenue pour retouchée : on la laisse.
+    const memeContenu = !pose.contenu || !Array.isArray(vue.workout) || empreinteDeCibles(vue) === pose.contenu;
+    const memeTexte = !pose.texte || !texteDe(vue) || empreinteDeTexte(vue) === pose.texte;
+    const intacte = prouvee && vue.revision === pose.revision && jour(vue.date_start) === posee && memeContenu && memeTexte;
     if (!intacte) touchees.add(semaine);
     if (!nouvelle) { d.laissees.push({ ...nom, raison: 'disparue' }); continue; }
     const baseApres = basesApres.get(pose.jour_id)!;
