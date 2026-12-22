@@ -1,9 +1,9 @@
 /**
- * LES CORRECTIONS DU MOTEUR DANS LES PLANS DE COACHING DÉJÀ ENVOYÉS (772, 773) : le dimanche matin (app/api/plans/corrections), et au
- * clic du coach (lib/app/actionsPlanCoaching.ts), quand la version du moteur a changé depuis l'écriture du plan. Le plan est rejoué avec le
+ * LES CORRECTIONS DU MOTEUR DANS LES PLANS DE COACHING DÉJÀ ENVOYÉS (772, 773, 779) : SEULEMENT au clic du coach
+ * (lib/app/actionsPlanCoaching.ts ; les plans sont figés, aucun passage automatique), quand la version du moteur a changé depuis l'écriture du plan. Le plan est rejoué avec le
  * même questionnaire et le même jour d'écriture ; ce qui part dans Nolio se décide dans planCoachingCorrectionsPur.ts (la règle y est écrite) :
  * à partir du lundi qui suit, jamais sur une retouche, JAMAIS un DELETE, jamais un déplacement. Chaque écriture est notée aussitôt : un quota
- * arrête proprement, le passage suivant reprend. Le coach reçoit un e-mail.
+ * arrête proprement, un nouveau clic reprend. Le coach reçoit un e-mail.
  *
  * LE QUESTIONNAIRE D'UN PLAN D'AVANT (qui ne l'a pas gardé) ne se prend que PROUVÉ : tant que le moteur est à la version du plan, on le rebâtit du
  * dossier du jour, on rejoue, et il n'est gardé que si les semaines rejouées sont celles gardées (rien n'est écrit dans Nolio). Moteur changé sans
@@ -17,7 +17,7 @@ import { basesDesSeances, canonique, decider, lundiSuivant, type DansNolio, type
 import type { DonneesCoaching } from './planCoachingDonnees';
 import { CADRE_COACHING } from './planCoachingEnvoi';
 import { estUnRefus, genererPlanDeCoaching, questionnaireDeCoaching, versionDuMoteur } from './planCoachingMoteur';
-import { garderLePlanDeCoaching, lirePlanDeCoaching, plansDeCoachingEnvoyes } from './planCoachingStockage';
+import { garderLePlanDeCoaching, lirePlanDeCoaching } from './planCoachingStockage';
 import {
   CHEMINS, elementCourse, empreinteDeCibles, empreinteDeTexte, garderLesPoses, lireLesPoses, poser, prendreLeVerrou, rendreLeVerrou, requete,
   type Element, type Pose, type PlanVendu, type SemaineVendue,
@@ -51,14 +51,13 @@ async function nomDuCoache(athleteId: string): Promise<string> {
   return String(data?.nom ?? '').trim() || 'un coaché';
 }
 
-/** Un plan. `coachId` null : le passage du dimanche (le coach de l'objectif). */
-export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jourParis(), version, budgetMs = BUDGET_CORRECTIONS_MS }:
-  { planId: string; coachId?: string | null; aujourdhui?: string; version?: string; budgetMs?: number }): Promise<Bilan> {
+/** Un plan, au clic de son coach. */
+export async function corrigerUnPlan({ planId, coachId, aujourdhui = jourParis(), version, budgetMs = BUDGET_CORRECTIONS_MS }:
+  { planId: string; coachId: string | null; aujourdhui?: string; version?: string; budgetMs?: number }): Promise<Bilan> {
   const debut = Date.now();
   const bilan = (quoi: Bilan['quoi'], message: string, plus: Partial<Bilan> = {}): Bilan =>
     ({ plan: planId, quoi, message, corrigees: 0, posees: 0, laissees: 0, ...plus });
-  const { data: lien } = await clientService().from('coaching').select('coach_id').eq('plan_id', planId).maybeSingle();
-  const coach = (coachId ?? lien?.coach_id ?? null) as string | null;
+  const coach = coachId;
   const acces = await objectifDuCoach(planId, coach);
   if ('erreur' in acces) return bilan('rien à faire', acces.erreur);
   const garde = await lirePlanDeCoaching(planId);
@@ -230,31 +229,11 @@ export async function corrigerUnPlan({ planId, coachId = null, aujourdhui = jour
     ...(laissees.length ? ['', 'Laissé tel quel :', ...[...laissees].sort((a, b) => a.date.localeCompare(b.date)).map((x) => `- ${dit(x.date)} : ${x.nom} (${POURQUOI_LAISSEE[x.raison]})`)] : []),
     ...(refus.length ? ['', 'Refusé par Nolio :', ...refus.map((t) => `- ${t}`)] : []),
     ...(decisions?.notesNonReportees ? ['', `${decisions.notesNonReportees} note(s) ou bandeau(x) changés par le moteur : pas réécrits (le site ne peut pas prouver qu’ils sont intacts).`] : []),
-    ...(arret ? ['', `Arrêté avant la fin : ${arret} Rien n’est posé en double ; le reste part au prochain passage (ou avec le bouton).`] : []),
+    ...(arret ? ['', `Arrêté avant la fin : ${arret} Rien n’est posé en double ; le reste part en relançant le report.`] : []),
   ];
   const plus = { corrigees: faites.length, posees: ajoutees.length + reposees.length, laissees: laissees.length };
   if (lignes.length > 1) await prevenir(() => `Plan de ${nom} : corrections du moteur`, () => lignes);
   if (arret) return bilan('à reprendre', `Arrêté avant la fin : ${arret} Relance plus tard : rien ne se pose en double.`, plus);
   return bilan('corrigé', `À partir du ${dit(lundi)} : ${plus.corrigees} corrigée(s), ${plus.posees} posée(s), ${plus.laissees} laissée(s).`
     + (lignes.length > 1 ? ' Le détail est dans ton e-mail.' : ''), plus);
-}
-
-/** Le passage du dimanche matin : tous les plans envoyés, la version lue une fois ; le temps compté, le reste au passage suivant. */
-export async function corrigerLesPlans({ aujourdhui = jourParis(), budgetMs = BUDGET_CORRECTIONS_MS } = {}): Promise<Bilan[]> {
-  const debut = Date.now();
-  const plans = await plansDeCoachingEnvoyes();
-  if (!plans.length) return [];
-  const version = await versionDuMoteur();
-  const bilans: Bilan[] = [];
-  for (const { planId, donnees } of plans) {
-    if (donnees.version_moteur === version && donnees.questionnaire) continue;
-    const reste = budgetMs - (Date.now() - debut);
-    if (reste <= 0) break;
-    try {
-      bilans.push(await corrigerUnPlan({ planId, aujourdhui, version, budgetMs: reste }));
-    } catch (e) {
-      bilans.push({ plan: planId, quoi: 'en échec', message: e instanceof Error ? e.message : String(e), corrigees: 0, posees: 0, laissees: 0 });
-    }
-  }
-  return bilans;
 }

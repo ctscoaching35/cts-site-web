@@ -45,17 +45,6 @@ export async function objectifsAvecUnPlanDeCoaching(): Promise<Set<string>> {
   return new Set((data ?? []).map((l: { plan_id: unknown }) => String(l.plan_id)));
 }
 
-/** Les plans de coaching dont l'envoi a commencé : ceux que le report des corrections du moteur regarde. */
-export async function plansDeCoachingEnvoyes(): Promise<{ planId: string; donnees: DonneesCoaching }[]> {
-  const { data, error } = await clientService().from(TABLE_PLANS_COACHING).select('plan_id, donnees');
-  if (error) {
-    if (tableAbsente(error)) return [];
-    throw new Error(`plans_coaching : ${error.message}`);
-  }
-  return (data ?? []).map((l: { plan_id: unknown; donnees: unknown }) => ({ planId: String(l.plan_id), donnees: l.donnees as DonneesCoaching }))
-    .filter((l) => Boolean(l.donnees?.envoi?.etat));
-}
-
 /** Les mêmes, pour une page : l'état de plusieurs objectifs d'un coup. Sans la table, rien (tolérant : une page ne tombe pas). */
 export async function plansDeCoachingDe(planIds: string[]): Promise<Map<string, DonneesCoaching>> {
   if (!planIds.length) return new Map();

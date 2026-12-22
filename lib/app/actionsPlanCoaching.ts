@@ -3,7 +3,7 @@
  * LES GESTES DU COACH POUR LE PLAN D'UN COACHING (732, 733, 739), la porte que l'écran appelle : préparer (le questionnaire prérempli, ce qui manque,
  * la SL minimale), générer (le moteur écrit, le plan est gardé, rien dans Nolio), envoyer (au clic, dans le Nolio du coaché). Chacun revérifie que le compte
  * connecté est le coach de l'objectif (lib/app/planCoaching.ts, objectifDuCoach). Jamais appelés par un passage automatique (740).
- * Le quatrième (772) : reporter dès maintenant les corrections du moteur, à partir de lundi, sans attendre le passage du dimanche.
+ * Le quatrième (772) : reporter les corrections du moteur, à partir de lundi ; seul ce clic les porte (779).
  */
 import { revalidatePath } from 'next/cache';
 import { coachConnecte } from './nolio';
@@ -55,7 +55,7 @@ export async function envoyerLePlan(planId: string): Promise<EnvoiDuPlanCoaching
   }
 }
 
-/** « Reporter les corrections à partir de lundi » : la même règle que le dimanche matin. */
+/** « Reporter les corrections à partir de lundi » : à la demande du coach seulement (planCoachingCorrections.ts). */
 export async function refaireAPartirDeLundi(planId: string): Promise<{ ok: boolean; message: string }> {
   if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
   try {

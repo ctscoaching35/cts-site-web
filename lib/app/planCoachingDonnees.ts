@@ -1,14 +1,14 @@
 /**
  * LE PLAN D'UN COACHING DANS LA BASE (21/12, décisions 737 à 746 ; revu le 22/12) : écrit une fois par le moteur (POST /v1/plan-coaching), gardé
  * dans la table `plans_coaching` (planCoachingStockage.ts), JAMAIS sur la ligne `plans` de l'objectif : l'app du coaché lit cette ligne (objectif, course,
- * fiche de course, saison) et rien ne doit y changer. Envoyé dans Nolio au clic du coach, puis UN SEUL passage automatique : les corrections du moteur (772, 773, planCoachingCorrections.ts) (740) : le coach retouche à la main.
+ * fiche de course, saison) et rien ne doit y changer. Envoyé dans Nolio au clic du coach, puis PLUS RIEN D'AUTOMATIQUE (779 : les corrections du moteur ne partent qu'au clic) (740) : le coach retouche à la main.
  * Pur : sans réseau ni base.
  *
  * LA PROTECTION (740), plusieurs verrous qui se recoupent :
  *   1. la table n'est lue par aucun passage automatique : seuls planCoaching.ts, planCoachingEnvoi.ts et planCoachingStockage.ts l'ouvrent ;
  *   2. l'objectif qui a un plan de coaching compte parmi ceux qu'on programme « à la main » (plansALaMain, lib/app/ecriture.ts) : ni semaine, ni trame,
  *      ni départ, ni questionnaire, ni réalignement ne s'écrivent dans son Nolio ;
- *   3. le plan n'est envoyé que par le clic du coach ; ensuite seul le report des corrections du moteur l'écrit (le dimanche matin ou au clic),
+ *   3. le plan n'est envoyé que par le clic du coach ; ensuite seul le report des corrections du moteur l'écrit (au clic aussi),
  *      et jamais sur ce que le coach a touché.
  * Les verrous d'avant le 22/12 (schéma 101, `parametres = null`, `nolio_statut = 'coaching'`) ne servent plus : aucune ligne n'est écrite ainsi. Les filtres
  * `estPlanDeCoaching` / `SCHEMA_COACHING` restent dans les passages, inoffensifs (aucune ligne n'a ce schéma).

@@ -46,7 +46,7 @@ export const TEXTES_PLAN = {
     `Le plan entier part d’un coup dans le Nolio ${deQui(prenom)}, du ${jourEnLettres(debut)} à la course. Rien n’est supprimé dans Nolio : les séances déjà programmées restent. Tu le relis et tu le retouches dans Nolio.`,
   confirmer: 'Oui, générer et envoyer',
   annuler: 'Annuler',
-  apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas. Si le moteur change, ses corrections partent le dimanche matin, sans toucher à tes retouches.',
+  apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas. Il ne change plus tout seul.',
   corriger: 'Reporter les corrections à partir de lundi',
   confirmationCorriger: 'Si le moteur a changé depuis ce plan, les séances que tu n’as pas touchées sont mises à jour à partir de lundi, rien n’est supprimé ni déplacé, et tu reçois le détail par e-mail. Sinon, rien ne bouge dans Nolio.',
   confirmerCorriger: 'Oui, reporter',

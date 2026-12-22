@@ -6,7 +6,7 @@
  * passages qui s'en chargent pour les plans achetés ne lisent pas ce plan). Les séances que le coach a déjà programmées restent : rien ne se supprime.
  *
  * L'envoi n'est lancé que par lib/app/actionsPlanCoaching.ts (le clic) ; planCoachingCorrections.ts lui emprunte son `cadre` pour reporter les
- * corrections du moteur (772, 773) ; aucun autre passage ne l'importe (scripts/test-plan-coaching-protection.mjs le vérifie).
+ * corrections du moteur au clic (772, 779) ; aucun passage automatique ne l'importe (scripts/test-plan-coaching-protection.mjs le vérifie).
  */
 import { jourParis } from '@/lib/apercu';
 import { objectifDuCoach, type LienDeCoaching } from './planCoaching';
