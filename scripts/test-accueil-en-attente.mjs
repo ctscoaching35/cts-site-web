@@ -12,7 +12,7 @@ test('l’accueil ne dit jamais « Aucune course à venir » quand le résumé e
 
 test('un coaché n’a pas l’encart « Aller plus loin » (coaching, plans) sur son accueil (coach, 07/12/2026)', () => {
   const src = readFileSync(new URL('../components/app/AccueilCompte.tsx', import.meta.url), 'utf8');
-  assert.match(src, /\{!coache && !acheteur && <PlaceFixe planOuvert=\{planOuvert\} \/>\}/);
+  assert.match(src, /\{!coache && !acheteur && <PlaceFixe planOuvert=\{planOuvert\} prixDes=\{prixDes\} \/>\}/);
   const page = readFileSync(new URL('../app/app/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /coache=\{Boolean\(acces\.coache\)\}/);
 });

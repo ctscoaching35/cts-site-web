@@ -75,7 +75,7 @@ test('étape 1 (revue le 05/12 : « la première page doit être concise ») : l
   assert.doesNotMatch(accueil, /Ce que tu obtiens|<MarqueExemple|<ZonesExemple|<MoisExemple|<CourseExemple/, 'les exemples vivent sur leurs pages');
   assert.equal(accueil.split('<CarteCouleur ').length - 1, 4);
   assert.match(accueil, /<TitreSection titre="Dans la bibliothèque" \/>/);
-  assert.match(accueil, /<PlaceFixe planOuvert=\{planOuvert\} coachs \/>/);
+  assert.match(accueil, /<PlaceFixe planOuvert=\{planOuvert\} coachs prixDes=\{prixDes\} \/>/);
   assert.doesNotMatch(accueil, MOTS_DES_PLANS);
 });
 
