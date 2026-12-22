@@ -145,7 +145,7 @@ export async function genererLePlanDeCoaching({ coachId, planId, saisie, aujourd
   const r = await genererPlanDeCoaching(questionnaire, aujourdhui);
   if (estUnRefus(r)) return { ok: false, message: r.texte, refus: r.refus };
   const plan = r.plan as Record<string, unknown> & { date_debut?: string; semaines?: unknown[]; sl_actuelle_min?: number; sl_minimale_min?: number | null; course?: { nom?: string; date?: string } };
-  const donnees = { ...plan, coaching: true, genere_le: aujourdhui, version_moteur: r.version, saisie } as DonneesCoaching;
+  const donnees = { ...plan, coaching: true, genere_le: aujourdhui, version_moteur: r.version, saisie, questionnaire } as DonneesCoaching;
   const garde = await garderLePlanDeCoaching(planId, donnees);
   if (!garde.ok) return { ok: false, message: garde.message };
   return { ok: true, regenere: etat.etat === 'brouillon', date_debut: String(plan.date_debut ?? ''), semaines: plan.semaines?.length ?? 0,

@@ -16,7 +16,7 @@ import { clientService, espaceCoachOuvert } from '@/lib/app/supabase';
 
 // Toujours calculée à la visite : la page lit la session du coach.
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // LE PLAN D'UN COACHING, L'ÉCRAN DU COACH (21/12, décisions 732 à 746) : préparer, puis générer et envoyer d'un seul geste dans le Nolio du coaché (pas de relecture ici). La page ne fait que LIRE
 // (le formulaire prérempli, par `preparerLePlan`, qui n'écrit rien et n'envoie rien) ; générer et envoyer ne partent que d'un clic, dans

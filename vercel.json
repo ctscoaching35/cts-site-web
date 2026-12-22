@@ -4,6 +4,14 @@
   ],
   "crons": [
     {
+      "path": "/api/plans/corrections",
+      "schedule": "0 5 * * 0"
+    },
+    {
+      "path": "/api/plans/corrections",
+      "schedule": "30 6 * * 0"
+    },
+    {
       "path": "/api/relance/envoyer",
       "schedule": "30 18 * * *"
     },

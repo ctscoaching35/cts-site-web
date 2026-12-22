@@ -37,10 +37,13 @@ export const BUDGET_ENVOI_MS = 220_000;
 export type Pose = { jour_id: string; nolio_id: string | null; genre?: Genre; revision?: string | null; contenu?: string;
   cibles?: string[];
   // texte : la description posée (707, lib/app/planVenduNutrition.ts) ; laissee : le texte non posé sur une séance retouchée.
-  texte?: string; laissee?: string; tentative?: true; deja?: true; erreur?: true };
+  texte?: string; laissee?: string; tentative?: true; deja?: true; erreur?: true;
+  // Les corrections du moteur dans un plan de coaching (planCoachingCorrections.ts) : `moteur`, ce que le moteur écrivait pour la séance
+  // que Nolio porte ; `ecartee`, une séance nouvelle qu'on ne pose pas ; `retrouvee`, une pose relue dans Nolio après une coupure.
+  moteur?: { nolio: Record<string, unknown>; sans_test?: Record<string, string> }; ecartee?: true; retrouvee?: true };
 
 type Corps = Record<string, unknown>;
-type Element = { id: string; genre: Genre; date: string; corps: Corps; metriques?: string[] };
+export type Element = { id: string; genre: Genre; date: string; corps: Corps; metriques?: string[] };
 export type SemaineVendue = { numero: number; nolio?: { cycle: Corps | null;
   seances: { id: string; famille: string; metriques: string[]; sans_test?: Record<string, string>; nolio: Corps }[];
   notes: { moment: string; note: Corps | null }[] } };
@@ -116,6 +119,12 @@ export function elementsDeLaSemaine(s: SemaineVendue, dispo: Set<string>, aujour
   }
   return elements.filter((e) => e.genre === 'cycle' || e.date >= aujourdhui);
 }
+
+// La course du plan, une compétition dans Nolio.
+export const elementCourse = (c: PlanVendu['course']): Element => ({ id: `course:${c.date}`, genre: 'course', date: c.date, corps: {
+  name: c.nom, event: c.nom, date_start: c.date, sport: SPORT_TRAIL, goal_type: 'a',
+  distance: { value: c.distance_km, unit: 'km' }, elevation_gain: { value: c.dplus_m, unit: 'm' },
+} });
 
 // ─── Les appels ────────────────────────────────────────────────────────────
 
@@ -294,10 +303,7 @@ export async function envoyerCeQuiManque(planId: string, budgetMs: number, aujou
       const deja = await listeNolio<{ id: string }>(`planned/competitions/?${params}`);
       let pose: Pose = { jour_id: `course:${c.date}`, nolio_id: null, genre: 'course', deja: true };
       if (!deja.length) {
-        const r = await poser(d, { id: `course:${c.date}`, genre: 'course', date: c.date, corps: {
-          name: c.nom, event: c.nom, date_start: c.date, sport: SPORT_TRAIL, goal_type: 'a',
-          distance: { value: c.distance_km, unit: 'km' }, elevation_gain: { value: c.dplus_m, unit: 'm' },
-        } });
+        const r = await poser(d, elementCourse(c));
         if ('nolio_id' in r) { pose = r; poses += 1; } else { pose = { jour_id: `course:${c.date}`, nolio_id: null, genre: 'course', erreur: true }; erreurs += 1; await prevenir(planId, 'course', r.erreur as string, cadre); }
       }
       await garderLesPoses(planId, coachId, `${PREFIXE}course`, [pose]);
@@ -328,7 +334,7 @@ export async function envoyerCeQuiManque(planId: string, budgetMs: number, aujou
         };
         if (avant?.tentative) {
           const retrouvee = await retrouver(d, e);
-          if (retrouvee) { await ecrire(retrouvee); continue; }
+          if (retrouvee) { await ecrire({ ...retrouvee, retrouvee: true }); continue; }
         }
         await ecrire({ jour_id: e.id, nolio_id: null, tentative: true });
         let r: Pose | { erreur: string };

@@ -5,7 +5,8 @@
  * l'athlète est celui de la fiche du coaché ; le coaché ne rejoint pas le groupe des acheteurs ; ni la nutrition ni les cibles ne se refont ensuite (les
  * passages qui s'en chargent pour les plans achetés ne lisent pas ce plan). Les séances que le coach a déjà programmées restent : rien ne se supprime.
  *
- * Il n'est appelé que par lib/app/actionsPlanCoaching.ts (le clic) ; aucun cron ne l'importe (scripts/test-plan-coaching-protection.mjs le vérifie).
+ * L'envoi n'est lancé que par lib/app/actionsPlanCoaching.ts (le clic) ; planCoachingCorrections.ts lui emprunte son `cadre` pour reporter les
+ * corrections du moteur (772, 773) ; aucun autre passage ne l'importe (scripts/test-plan-coaching-protection.mjs le vérifie).
  */
 import { jourParis } from '@/lib/apercu';
 import { objectifDuCoach, type LienDeCoaching } from './planCoaching';

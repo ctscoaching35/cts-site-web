@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import { useRef, useState } from 'react';
 import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, Surtitre } from '../Ui';
-import { envoyerLePlan, genererLePlan, preparerLePlan } from '@/lib/app/actionsPlanCoaching';
+import { envoyerLePlan, genererLePlan, preparerLePlan, refaireAPartirDeLundi } from '@/lib/app/actionsPlanCoaching';
 import {
   champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
 } from '@/lib/app/ecranPlanCoaching';
@@ -97,6 +97,9 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   const [aConfirmer, setAConfirmer] = useState(false);
   const [envoi, setEnvoi] = useState<Envoi | null>(null);
   const [envoyeCeJour, setEnvoyeCeJour] = useState(false);
+  const [aCorriger, setACorriger] = useState(false);
+  const [correction, setCorrection] = useState<string | null>(null);
+  const [corrige, setCorrige] = useState(false);
   const tour = useRef(0);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
   const haut = useRef<HTMLDivElement>(null);
@@ -195,6 +198,13 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
       if (p.ok) setEtat(p.etat);
     }
     setEnCours(null);
+  }
+
+  async function corriger() {
+    setACorriger(false);
+    setCorrige(true);
+    setCorrection((await refaireAPartirDeLundi(planId)).message);
+    setCorrige(false);
   }
 
   const ligne = (c: ChampDeLEcran) => {
@@ -333,6 +343,21 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
           <p className="text-sm font-semibold text-indigo">{`Envoyé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''} dans le Nolio ${deQui(prenom)}.`}</p>
           {envoi && envoi.poses > 0 && <p role="status" className="text-t-detail text-indigo">{`${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.`}</p>}
           <p className="rounded-champ bg-sauge p-3.5 text-t-detail leading-relaxed text-vert-fonce">{TEXTES_PLAN.apresEnvoi}</p>
+          {!aCorriger && (
+            <button type="button" onClick={() => { setCorrection(null); setACorriger(true); }} disabled={corrige} className={BOUTON_SECONDAIRE}>
+              {corrige ? 'Report en cours…' : TEXTES_PLAN.corriger}
+            </button>
+          )}
+          {aCorriger && (
+            <div role="alertdialog" aria-label="Confirmer le report des corrections" className="rounded-champ bg-sauge p-4 space-y-3">
+              <p className="text-sm leading-relaxed text-vert-fonce">{TEXTES_PLAN.confirmationCorriger}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={corriger} className={BOUTON}>{TEXTES_PLAN.confirmerCorriger}</button>
+                <button type="button" onClick={() => setACorriger(false)} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.annuler}</button>
+              </div>
+            </div>
+          )}
+          {correction && <p role="status" className="text-t-detail font-semibold text-indigo">{correction}</p>}
         </Carte>
       )}
 

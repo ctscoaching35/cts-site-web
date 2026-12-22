@@ -1,11 +1,13 @@
 'use server';
 /**
- * LES TROIS GESTES DU COACH POUR LE PLAN D'UN COACHING (732, 733, 739), la porte que l'écran appelle : préparer (le questionnaire prérempli, ce qui manque,
+ * LES GESTES DU COACH POUR LE PLAN D'UN COACHING (732, 733, 739), la porte que l'écran appelle : préparer (le questionnaire prérempli, ce qui manque,
  * la SL minimale), générer (le moteur écrit, le plan est gardé, rien dans Nolio), envoyer (au clic, dans le Nolio du coaché). Chacun revérifie que le compte
  * connecté est le coach de l'objectif (lib/app/planCoaching.ts, objectifDuCoach). Jamais appelés par un passage automatique (740).
+ * Le quatrième (772) : reporter dès maintenant les corrections du moteur, à partir de lundi, sans attendre le passage du dimanche.
  */
 import { revalidatePath } from 'next/cache';
 import { coachConnecte } from './nolio';
+import { corrigerUnPlan } from './planCoachingCorrections';
 import { envoyerLePlanDeCoaching, type EnvoiDuPlanCoaching } from './planCoachingEnvoi';
 import { genererLePlanDeCoaching, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
 import type { SaisieDuCoach } from './planCoachingMoteur';
@@ -50,5 +52,19 @@ export async function envoyerLePlan(planId: string): Promise<EnvoiDuPlanCoaching
     return r;
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'L’envoi n’a pas abouti.', poses: 0, fini: false, aReprendre: true };
+  }
+}
+
+/** « Reporter les corrections à partir de lundi » : la même règle que le dimanche matin. */
+export async function refaireAPartirDeLundi(planId: string): Promise<{ ok: boolean; message: string }> {
+  if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
+  try {
+    const coach = await coachId();
+    if (!coach) return { ok: false, message: 'Réservé au coach de cet objectif.' };
+    const r = await corrigerUnPlan({ planId, coachId: coach });
+    rafraichir(planId);
+    return { ok: r.quoi === 'corrigé' || r.quoi === 'à jour', message: r.message };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Les corrections n’ont pas pu être reportées.' };
   }
 }

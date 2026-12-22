@@ -100,6 +100,14 @@ export async function genererPlanDeCoaching(questionnaire: Record<string, unknow
   return { plan, version: typeof corps?.version_moteur === 'string' ? corps.version_moteur : null };
 }
 
+/** La version du moteur en ligne (GET /v1/config), ou une erreur en clair. */
+export async function versionDuMoteur(): Promise<string> {
+  const r = await fetch(`${API_URL}/v1/config`, { headers: enTetesMoteur(), cache: 'no-store', signal: AbortSignal.timeout(DELAI_PLAN_MS) }).catch(() => null);
+  const v = r?.ok ? ((await r.json().catch(() => null)) as { version_moteur?: unknown } | null)?.version_moteur : null;
+  if (typeof v !== 'string' || !v) throw new Error('Le moteur ne donne pas sa version pour le moment : réessaie dans un moment.');
+  return v;
+}
+
 export const estUnRefus = (r: unknown): r is Refus => Boolean(r && typeof r === 'object' && 'refus' in r);
 
 // ─── Le questionnaire du moteur, depuis le dossier, l'objectif et le coach ────────────────────────────────────
