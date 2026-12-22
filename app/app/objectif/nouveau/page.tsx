@@ -41,7 +41,7 @@ export default async function NouvelObjectif({ searchParams }: { searchParams: P
   const fiche = await ficheDuCompte(compteId);
   // Un coaché ne propose plus d'objectif (coach, 08/12/2026 : « libres de rentrer leurs objectifs, faire leurs fiches, ils n'ont pas besoin de moi ») : une ancienne adresse mène à « Ajouter une course ».
   if (fiche && DEMANDE_DU_COACHE_RETIREE) redirect('/app/courses?ajout=1');
-  if (!fiche && ANCIEN_ACHAT_RETIRE) redirect((await planOuvert()) ? '/plan' : '/app/courses?ajout=1');
+  if (!fiche && ANCIEN_ACHAT_RETIRE) redirect((await planOuvert()) ? '/plan?depuis=app' : '/app/courses?ajout=1');
   // D'abord l'aiguillage, objectif majeur ou course de préparation ; le questionnaire ensuite (?majeur=1). Un coaché
   // (décision coach du 20/10/2026 : « parle bien d'objectifs majeurs »), et un acheteur, pour qu'il n'achète pas une
   // préparation pour une course qui s'ajoute gratuitement à la sienne (décision coach du 20/10/2026, les nuances des plans).

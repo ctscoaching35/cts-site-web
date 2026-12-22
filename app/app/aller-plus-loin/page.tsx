@@ -82,7 +82,7 @@ export default async function AllerPlusLoin() {
             </>
           )}
           {formules.length === 0 && <p className="text-t-note leading-relaxed text-sur-indigo-discret">Paiement unique, en 3, 4 ou 6 mois : la formule qui colle à ta date est proposée d’office.</p>}
-          <Bouton href="/plan" ton="clair">Construire mon plan</Bouton>
+          <Bouton href="/plan?depuis=app" ton="clair">Construire mon plan</Bouton>
         </section>
         )}
 

@@ -39,7 +39,7 @@ export default async function SansPlan() {
         <Titre titre={ouvert ? 'Tu n’as pas encore de plan' : 'Rien à afficher pour l’instant'} />
       </Bandeau>
       <Corps>
-        {ouvert && <Link href="/plan" className={`${BOUTON} w-full`}>Construire ma préparation</Link>}
+        {ouvert && <Link href="/plan?depuis=app" className={`${BOUTON} w-full`}>Construire ma préparation</Link>}
         <Compte email={email} />
       </Corps>
     </Page>

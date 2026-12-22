@@ -98,12 +98,14 @@ const Coche = ({ coche, onChange, children }: { coche: boolean; onChange: (v: bo
   </label>
 );
 
-export default function QuestionnairePlan({ lienCoaching, simulation = false, verification = null }: {
+export default function QuestionnairePlan({ lienCoaching, simulation = false, verification = null, depuisApp = false }: {
   lienCoaching: string;
   // Le coach connecté : il peut simuler l'achat, sans paiement (/plan/simuler).
   simulation?: boolean;
   // Ses réponses modifiées après l'achat (444) : pré-remplies, les écrans 5 à 8 seuls, puis la validation.
   verification?: { planId: string; reponses: Record<string, unknown>; ecrireLe: string } | null;
+  // Arrivé depuis l’app : « Retour à l’app » et le logo y ramènent, jamais au site.
+  depuisApp?: boolean;
 }) {
   const router = useRouter();
   const [e, setE] = useState<Q.Etat>(() => (verification ? Q.etatDesReponses(verification.reponses) : Q.ETAT_VIDE));
@@ -685,7 +687,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   return (
     <div className="min-h-screen bg-sand">
     <Page className={habillage.etroite}>
-      <Bandeau accueil={verification ? '/app' : '/'} droite={<a href={verification ? '/app/plan' : '/'} className={habillage.lienClair}>{verification ? 'Ton plan' : 'Retour au site'}</a>}>
+      <Bandeau accueil={verification || depuisApp ? '/app' : '/'} droite={<a href={verification ? '/app/plan' : depuisApp ? '/app' : '/'} className={habillage.lienClair}>{verification ? 'Ton plan' : depuisApp ? 'Retour à l’app' : 'Retour au site'}</a>}>
         <Titre surtitre={surtitre} titre={titre}>{ecran.sous && <p>{ecran.sous}</p>}</Titre>
         <div className={clsx('mx-5 mt-4 h-[5px] rounded bg-verre-bord', verification && 'hidden')} aria-hidden="true"><div className="h-full rounded bg-menthe" style={{ width: `${pct}%` }} /></div>
       </Bandeau>
