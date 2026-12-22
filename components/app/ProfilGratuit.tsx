@@ -290,7 +290,6 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
           </>
         ) : (
           <>
-            <p className={s.note}>Tes repères, tirés de tes tests. Ils règlent tes zones, et la façon de gérer ta course.</p>
             <Zones profil={profil!} />
             {apres}
             <Link href="/app/courses" className={clsx(s.rang, s.press)}>
