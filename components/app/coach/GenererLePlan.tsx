@@ -93,6 +93,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   const [ouverts, setOuverts] = useState<string[]>([]);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(alerte);
+  const [avertissement, setAvertissement] = useState<string | null>(null);
   const [remontee, setRemontee] = useState(false);
   const [calcul, setCalcul] = useState(false);
   const [enCours, setEnCours] = useState<'generer' | 'envoyer' | null>(null);
@@ -193,6 +194,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
     if (!r.ok) { setEnCours(null); ranger(r.refus, r.message); return; }
     setErreurs({});
     setMessage(null);
+    setAvertissement(r.avertissement ?? null);
     setEtat({ etat: 'brouillon', genere_le: aujourdhui, date_debut: r.date_debut, sl_actuelle_min: r.sl_actuelle_min, saisie, version: r.version, semaines: r.semaines });
     haut.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     await envoyer();
@@ -344,6 +346,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
 
   return (
     <div ref={haut} className="flex flex-col gap-5 scroll-mt-6">
+      {avertissement && <p role="alert" className="text-t-detail font-semibold text-indigo">{avertissement}</p>}
       {aReprendre && (
         <Carte className="!p-5 space-y-3">
           <Surtitre>Envoi à reprendre</Surtitre>

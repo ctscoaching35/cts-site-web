@@ -9,12 +9,11 @@ import { revalidatePath } from 'next/cache';
 import { coachConnecte } from './nolio';
 import { corrigerUnPlan } from './planCoachingCorrections';
 import { envoyerLePlanDeCoaching, type EnvoiDuPlanCoaching } from './planCoachingEnvoi';
-import { genererLePlanDeCoaching, objectifDuCoach, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
+import { courseDeLObjectif, genererLePlanDeCoaching, objectifDuCoach, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
 import type { SaisieDuCoach } from './planCoachingMoteur';
 import { demonstrationCoachOuverte } from './demonstrationCoachPorte';
 import { preparerEnDemonstration } from './demonstrationCoachPlan';
 import { estPlanDeDemonstration, REFUS_DEMONSTRATION } from './demonstrationPorte';
-import { garderLeGpxDuPlan, lireLaTraceV9 } from './traceV9';
 
 const coachId = async () => (await coachConnecte())?.compteId ?? null;
 // La démonstration de l'espace coach (coachés fictifs, base en mémoire) : ni moteur ni Nolio, rien ne s'enregistre.
@@ -36,9 +35,16 @@ export async function preparerLePlan(planId: string, saisie: SaisieDuCoach = {})
 export async function genererLePlan(planId: string, saisie: SaisieDuCoach): Promise<PlanGenere | Echec> {
   if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
   try {
-    const r = await genererLePlanDeCoaching({ coachId: await coachId(), planId, saisie });
-    if (r.ok) rafraichir(planId);
-    return r;
+    const coach = await coachConnecte();
+    const r = await genererLePlanDeCoaching({ coachId: coach?.compteId ?? null, planId, saisie });
+    if (!r.ok || !coach) return r;
+    // La course corrigée ici : l'objectif et sa fiche de course suivent (ce que le coaché lit dans son app).
+    const { suivreLaCourseCorrigee } = await import('./objectifParLeFormulaire');
+    const l = await objectifDuCoach(planId, coach.compteId);
+    const avertissement = 'erreur' in l ? null : await suivreLaCourseCorrigee(planId, l.plan, courseDeLObjectif(l.plan), coach, saisie)
+      .catch(() => 'Le plan est écrit, mais sa fiche de course n’a pas suivi.');
+    rafraichir(planId);
+    return { ...r, avertissement };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Le plan n’a pas pu être écrit.' };
   }
@@ -70,15 +76,14 @@ export async function refaireAPartirDeLundi(planId: string): Promise<{ ok: boole
   }
 }
 
-/** La trace GPX de la course, donnée sur l'écran du plan : le moteur la lit, son profil se garde avec l'objectif (`parametres.champs.gpx`). Rien dans Nolio. */
+/** La trace GPX de la course, donnée sur l'écran du plan : le même geste que « Ajouter la trace » (sa fiche de course, et le profil gardé avec l'objectif). Rien dans Nolio. */
 export async function donnerLaTraceDuPlan(planId: string, form: FormData): Promise<{ ok: boolean; message: string }> {
   if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
   const l = await objectifDuCoach(planId, await coachId());
   if ('erreur' in l) return { ok: false, message: l.erreur };
-  const gpx = form.get('gpx');
-  if (!(gpx instanceof File) || !gpx.size || gpx.size > 4_000_000) return { ok: false, message: 'Choisis un fichier GPX de moins de 4 Mo.' };
-  const profil = await lireLaTraceV9(gpx);
-  if (!profil || !(await garderLeGpxDuPlan(planId, profil))) return { ok: false, message: 'Je n’ai pas pu utiliser cette trace : le plan partira de la distance et du D+.' };
+  const { ajouterTraceObjectif } = await import('./actionsEcriture');
+  const fiche = await ajouterTraceObjectif(planId, null, form);
+  if (!fiche?.ok) return { ok: false, message: fiche?.message ?? 'Je n’ai pas pu utiliser cette trace : le plan partira de la distance et du D+.' };
   rafraichir(planId);
-  return { ok: true, message: 'Trace gardée.' };
+  return { ok: true, message: 'Trace gardée, sa fiche de course la montre.' };
 }

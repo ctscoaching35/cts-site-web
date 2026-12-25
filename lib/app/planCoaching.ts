@@ -121,7 +121,7 @@ export async function preparerLePlanDeCoaching({ coachId, planId, saisie = {}, a
 
 // ─── Générer et garder ──────────────────────────────────────────────────────
 
-export type PlanGenere = { ok: true; regenere: boolean; date_debut: string; semaines: number; sl_actuelle_min: number | null; sl_minimale_min: number | null; version: string | null };
+export type PlanGenere = { ok: true; regenere: boolean; date_debut: string; semaines: number; sl_actuelle_min: number | null; sl_minimale_min: number | null; version: string | null; avertissement?: string | null };
 
 /**
  * Le moteur écrit le plan du coaching ; il est gardé dans `plans_coaching` (drapeau `coaching: true`, jour de génération, version, saisie du coach). La ligne `plans`

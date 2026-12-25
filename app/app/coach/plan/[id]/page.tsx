@@ -15,7 +15,6 @@ import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
 import { motsDuCoach } from '@/lib/app/motsDuCoach';
 import { exigerCoach } from '@/lib/app/nolio';
 import { dateLongue, jMoins } from '@/lib/app/plan';
-import { estPlanDeCoaching } from '@/lib/app/planCoachingDonnees';
 import { plansDeCoachingDe } from '@/lib/app/planCoachingStockage';
 import { aujourdhuiParis } from '@/lib/app/signauxSuivi';
 import { clientService, espaceCoachOuvert } from '@/lib/app/supabase';
@@ -41,8 +40,6 @@ export default async function ObjectifCoache({ params }: { params: Promise<{ id:
   const { course } = o.plan;
   const planDe = planDeLObjectif((await plansDeCoachingDe([id])).get(id));
   const fond = Boolean(o.plan.fond);
-  // Un objectif créé d'un clic ne porte que sa course : ni fiche ni ancien questionnaire à rouvrir.
-  const courseSeule = estPlanDeCoaching({ donnees: o.plan });
   const statut = planDe === 'envoye' ? 'plan envoyé dans Nolio' : planDe === 'a_reprendre' ? 'plan généré, envoi à reprendre' : 'plan à générer';
   const valeurs = [o.athlete.fc_seuil1 && mots.cibles.fc1(String(o.athlete.fc_seuil1)), o.athlete.v_seuil1_ms && mots.cibles.vs1(allureDepuisVitesse(o.athlete.v_seuil1_ms)),
     o.athlete.vc_ms && mots.cibles.vc(allureDepuisVitesse(o.athlete.vc_ms)), o.athlete.fc_seuil2 && mots.cibles.fc2(String(o.athlete.fc_seuil2))].filter(Boolean).join(' · ');
@@ -55,10 +52,10 @@ export default async function ObjectifCoache({ params }: { params: Promise<{ id:
             {nolio ? '' : 'Pas encore associé à Nolio : choisis son nom sur sa fiche. '}{valeurs ? mots.cibles.liste(valeurs) : mots.cibles.sans}
       </>}
       action={<>
-          {!courseSeule && !fond && ligne?.parametres && course.date >= jour && (
+          {!fond && ligne?.parametres && course.date >= jour && (
             <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className={clsx(hab.lienClair, hab.press)}>Modifier</Link>
           )}
-          {!courseSeule && !fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Fiche de course</a>}
+          {!fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Fiche de course</a>}
           <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Ouvrir dans Nolio</a>
       </>}>
       {retrait && (

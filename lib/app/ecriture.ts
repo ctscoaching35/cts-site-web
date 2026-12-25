@@ -325,7 +325,7 @@ async function trameDuMoteurV1(planId: string): Promise<Trame | null> {
 export async function trameDuPlan(planId: string): Promise<Trame | null> {
   const service = clientService();
   const { data: p } = await service.from('plans').select('parametres, trame, donnees').eq('id', planId).maybeSingle();
-  if (!p?.parametres || estPlanDeCoaching({ donnees: p.donnees })) return null;
+  if (!p?.parametres) return null;
   // Sous le moteur v1 (9.x), la trame se demande avec les paramètres du moteur v1 et se lit dans la forme de l'app (lib/app/semaineLue.ts, trameLue) ; une trame
   // gardée par l'autre moteur n'est pas la bonne, elle se redemande (et se remplace) : un retour à la 8.x en fait autant.
   const v9 = await moteurEstV9();

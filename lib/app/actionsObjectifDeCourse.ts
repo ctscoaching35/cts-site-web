@@ -1,21 +1,23 @@
 'use server';
 /**
  * « GÉNÉRER SON PLAN » DEPUIS UNE COURSE À VENIR (coach, 25/12/2026) : l'objectif se crée tout seul à partir de la course et du profil, puis l'écran de génération
- * s'ouvre ; plus de long questionnaire. Seulement au clic. L'ancien moteur n'est pas appelé : la ligne ne porte que la course (schéma du coaching, donc ni l'app de
- * l'athlète ni aucun passage automatique ne la lisent) et les réponses du coureur ; le plan, lui, vit dans plans_coaching. Recliquer rouvre l'objectif existant.
+ * s'ouvre ; le long questionnaire ne s'ouvre que s'il manque une réponse. Seulement au clic. L'objectif est celui du questionnaire (mêmes réponses préremplies, même
+ * chemin) : le coaché le voit dans son app, avec sa fiche de course. Recliquer rouvre l'objectif existant.
  */
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { ficheAthlete, quitterLAttenteDuProfil, reponsesSansLaCourse } from './coaching';
+import { champsVides, intakePourApi, type Champs } from '@/lib/plan';
+import { ficheAthlete, questionnairePrerempli } from './coaching';
 import { courseNolio, type CourseNolio } from './coursesNolio';
 import { courseDeSonApp } from './coursesDeSonApp';
 import { demonstrationCoachOuverte } from './demonstrationCoachPorte';
 import { lienDuPlan } from './ecranPlanCoaching';
 import { coachConnecte } from './nolio';
-import { SCHEMA_COACHING } from './planCoachingDonnees';
+import { envoyerAuFormulaire } from './objectifParLeFormulaire';
+import { semaineReprise } from './sesCourses';
 import { clientService } from './supabase';
 
-export type EtatCreation = { message: string } | null;
+export type EtatCreation = { message: string; formulaire?: string } | null;
 
 export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string, _e: EtatCreation): Promise<EtatCreation> {
   if (demonstrationCoachOuverte()) return { message: 'Démonstration : rien ne s’enregistre.' };
@@ -38,27 +40,22 @@ export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string
     if (deja) redirect(lienDuPlan(String(deja.id)));
   }
 
-  // Les réponses du coureur, celles de son dernier objectif, sans la course ni sa trace.
-  const dernier = a.objectifs[a.objectifs.length - 1];
-  const { data: avant } = dernier ? await service.from('plans').select('intake').eq('id', dernier.plan_id).maybeSingle() : { data: null };
-  const { gpx: _gpx, ...reponses } = reponsesSansLaCourse(avant?.intake ?? {});
+  // Ce que le questionnaire prérempli enverrait : son profil, sa charge lue, la semaine de son objectif en cours, et la course.
+  const suite = await questionnairePrerempli(coach.compteId, a.id);
+  const enCours = a.objectifs.find((o) => o.course_date >= aujourdhui);
+  const { data: avant } = enCours ? await service.from('plans').select('parametres').eq('id', enCours.plan_id).maybeSingle() : { data: null };
+  const { gpx: _gpx, ...reponses } = { ...suite?.initial, ...semaineReprise((avant?.parametres as { champs?: Record<string, unknown> } | null)?.champs) } as Record<string, unknown>;
   const texte = (v: unknown) => (v === null || v === undefined ? '' : String(v));
-  const intake = { ...reponses, course_nom: course.nom, date_course: course.date, distance_km: texte(course.distance_km),
-    dplus_m: texte(course.dplus_m), dmoins_m: texte(course.dmoins_m), temps_cible: texte(course.chrono) };
-  const donnees = { schema: SCHEMA_COACHING, coaching: true, athlete: { nom: a.nom }, semaines: [],
-    course: { nom: course.nom, date: course.date, distance_km: course.distance_km, dplus_m: course.dplus_m, temps_cible: course.chrono } };
-  const { data: plan, error } = await service.from('plans').insert({
-    compte_id: coach.compteId, coach_id: coach.compteId, course_nom: course.nom, course_date: course.date, debut_plan: aujourdhui,
-    schema: SCHEMA_COACHING, donnees, intake, parametres: { champs: {}, courses_secondaires: [] },
-  }).select('id').single();
-  if (error || !plan) return { message: 'L’enregistrement n’a pas abouti. Réessaie.' };
-  const { error: lien } = await service.from('coaching').insert({ plan_id: plan.id, coach_id: coach.compteId, athlete_nom: a.nom, athlete_id: a.id });
-  if (lien) {
-    await service.from('plans').delete().eq('id', plan.id);
-    return { message: 'L’enregistrement n’a pas abouti. Réessaie.' };
+  const c = { ...champsVides, ...(reponses as Partial<Champs>), nom: a.nom, email: coach.email, duree_mois: 'auto', coupure: '',
+    course_nom: course.nom, date_course: course.date, distance_km: texte(course.distance_km), dplus_m: texte(course.dplus_m),
+    dmoins_m: texte(course.dmoins_m), temps_cible: texte(course.chrono) } as Champs;
+  c.niveau = c.niveau || 'intermediaire';
+  const r = await envoyerAuFormulaire({ intake: intakePourApi(c), athlete_id: a.id });
+  // Une réponse manque (chrono, jour de sortie longue…) ou le moteur refuse : le questionnaire, déjà rempli, la demande.
+  if (!r.page) {
+    return { message: r.message ?? 'L’enregistrement n’a pas abouti. Réessaie.', formulaire: `/app/coach/nouveau?athlete=${a.id}&course=${encodeURIComponent(courseId)}` };
   }
-  await quitterLAttenteDuProfil(coach.compteId, a.id);
   revalidatePath(`/app/coach/athlete/${a.id}`);
   revalidatePath('/app/coach');
-  redirect(lienDuPlan(plan.id));
+  redirect(`${r.page}/generer`);
 }
