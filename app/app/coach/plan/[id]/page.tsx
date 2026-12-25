@@ -1,4 +1,5 @@
 import { nomCourt } from '@/lib/app/codeSeance';
+import { lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { notFound } from 'next/navigation';
@@ -177,9 +178,11 @@ export default async function ObjectifCoache({ params, searchParams }: {
         <div className="flex-[1_1_460px] min-w-0 space-y-5">
           {ecriture?.parametres && (
             <Carte className="!p-5 space-y-3.5">
-              <Surtitre>Semaine par semaine</Surtitre>
+              <Surtitre>{v9 && !ecriture.demarre_le ? 'Son plan' : 'Semaine par semaine'}</Surtitre>
               {!ecriture.demarre_le ? (
                 <div className="space-y-3">
+                  {/* Sous le moteur d'aujourd'hui, plus d'écriture semaine après semaine (384, coach 25/12) : le plan se génère en entier. */}
+                  {v9 ? <p className="text-t-detail text-gris leading-relaxed">{TEXTES_PLAN.unSeulGeste}</p> : (<>
                   {/* Coaching individualisé, les objectifs s'enchaînent (décision coach du 22/10/2026) : ni le début
                       calendaire du plan ni la semaine rejointe, seulement ce qui part et quand. */}
                   <p className="text-t-detail text-gris leading-relaxed">
@@ -205,9 +208,9 @@ export default async function ObjectifCoache({ params, searchParams }: {
                         : `Programmé : il démarre tout seul le ${dateLongue(String(ecriture.depart_prevu), true)}.`}
                     </p>
                   )}
-                  {/* Sous la 9.x (décision 241), seul « Lancer sa préparation » démarre, sur sa page, carte complète et accord reçu ; la 8.x garde son bouton. */}
+                  </>)}
                   {v9
-                    ? !ecriture.depart_prevu && <Link href={`/app/coach/athlete/${o.athlete.id}#lancer-sa-preparation`} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold">Lancer sa préparation ›</Link>
+                    ? <Link href={lienDuPlan(id)} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold">Générer son plan ›</Link>
                     : <DemarrerNolio planId={id} actif={Boolean(nolio)} lundi={lundiDepart} premier={premierLundi} dernier={dernierLundi}
                         programme={Boolean(ecriture.depart_prevu)} />}
                 </div>
