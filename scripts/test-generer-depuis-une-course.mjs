@@ -7,18 +7,25 @@ const RACINE = new URL('..', import.meta.url).pathname;
 const source = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
 const ACTION = source('lib/app/actionsObjectifDeCourse.ts');
 
-test('l’objectif se crée au clic seulement, sans l’ancien moteur, et recliquer le rouvre', () => {
+test('l’objectif se crée au clic seulement, et recliquer le rouvre', () => {
   assert.match(source('components/app/coach/GenererSonPlan.tsx'), /<form action=\{action\}>\s*<button type="submit" disabled=\{enCours\}/);
   assert.doesNotMatch(source('app/app/coach/athlete/[id]/page.tsx'), /ouvrirLePlanDeLaCourse/, 'la page ne l’appelle pas à l’affichage');
-  assert.doesNotMatch(ACTION, /\/v1\/|API_URL|appelNolio/);
   assert.match(ACTION, /if \(deja\) redirect\(lienDuPlan\(String\(deja\.id\)\)\);/);
-  assert.ok(ACTION.indexOf('if (deja)') < ACTION.indexOf(".from('plans').insert("));
+  assert.ok(ACTION.indexOf('if (deja)') < ACTION.indexOf('envoyerAuFormulaire({'));
 });
 
-test('la ligne créée reste hors de l’app de l’athlète et des passages automatiques, sans la trace d’une autre course', () => {
-  assert.match(ACTION, /schema: SCHEMA_COACHING, donnees/);
-  assert.match(ACTION, /coaching: true/);
-  assert.match(ACTION, /const \{ gpx: _gpx, \.\.\.reponses \} = reponsesSansLaCourse/);
+test('l’objectif est celui du questionnaire, donc visible dans l’app du coaché avec sa fiche ; ce qui manque se demande', () => {
+  assert.match(source('lib/app/objectifParLeFormulaire.ts'), /await import\('@\/app\/app\/coach\/athletes\/route'\)/);
+  assert.doesNotMatch(ACTION, /SCHEMA_COACHING|\.insert\(/, 'aucune ligne à part, que son app ignorerait');
+  assert.match(ACTION, /const \{ gpx: _gpx, \.\.\.reponses \} =/);
+  assert.match(ACTION, /formulaire: `\/app\/coach\/nouveau\?athlete=/);
+});
+
+test('la trace et la course corrigée sur l’écran du plan vont aussi à sa fiche de course', () => {
+  const a = source('lib/app/actionsPlanCoaching.ts');
+  assert.match(a, /await ajouterTraceObjectif\(planId, null, form\)/);
+  assert.match(a, /await suivreLaCourseCorrigee\(planId, l\.plan, courseDeLObjectif\(l\.plan\), coach, saisie\)/);
+  assert.doesNotMatch(a.split('export async function preparerLePlan')[1].split('export async function genererLePlan')[0], /suivreLaCourse|ajouterTrace/, 'rien à l’affichage');
 });
 
 test('les départs automatiques respectent la pause, comme le passage du dimanche', () => {
