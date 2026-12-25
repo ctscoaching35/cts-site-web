@@ -131,9 +131,9 @@ test('la page : sous la 9.x, la liste d’un mot et le reste replié dans « Ré
   assert.match(liste, /\{l\.un\.externe \? <a href=\{l\.un\.href\} target="_blank" rel="noopener"/);
 });
 
-test('sous la 9.x, la page de l’objectif n’a plus « Démarrer dans Nolio » : elle renvoie à « Lancer sa préparation » ; en 8.x rien ne change', () => {
+test('sous la 9.x, la page de l’objectif n’a plus « Démarrer dans Nolio » : elle mène à « Générer son plan » ; en 8.x rien ne change', () => {
   const p = readFileSync(`${RACINE}app/app/coach/plan/[id]/page.tsx`, 'utf8');
-  assert.match(p, /\{v9\n?\s*\? !ecriture\.depart_prevu && [\s\S]{0,200}?#lancer-sa-preparation[\s\S]{0,400}?: <DemarrerNolio/);
+  assert.match(p, /\{v9\n\s*\? <Link href=\{lienDuPlan\(id\)\}[^\n]*Générer son plan ›<\/Link>\n\s*: <DemarrerNolio/);
   assert.equal((p.match(/<DemarrerNolio/g) ?? []).length, 1);
   // La page d'un athlète : l'ancien bouton ne reste que dans la branche 8.x.
   const a = readFileSync(`${RACINE}app/app/coach/athlete/[id]/page.tsx`, 'utf8');

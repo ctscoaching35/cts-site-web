@@ -214,7 +214,7 @@ test('la page d’un objectif : la légende de « Semaine par semaine » passe p
   assert.match(plan, /\{mots\.semaines\.legende\.length > 0 && \(\s*legendeDesSemaines\.length > 0 && \(\s*<ul className="space-y-0\.5 text-t-note leading-snug text-gris">\s*\{legendeDesSemaines\.map\(\(t\) => <li key=\{t\}>\{t\}<\/li>\)\}/);
   assert.ok(plan.includes('r ? `Faite · ${r.seances_faites}/${r.seances_prevues}` : `Écrite le ${dateLongue(String(w.ecrite_le).slice(0, 10), true)}`'));
   // Le bloc entier ne disparaît pas : il porte le départ dans Nolio, la prochaine semaine, les notes et les ajustements ; ce qui se cache est ce qui parle d'un réalisé absent.
-  assert.ok(plan.includes('<Surtitre>Semaine par semaine</Surtitre>'));
+  assert.ok(plan.includes("<Surtitre>{v9 && !ecriture.demarre_le ? 'Son plan' : 'Semaine par semaine'}</Surtitre>"));
   assert.ok(plan.includes('<DemarrerNolio planId={id}'));
 });
 
