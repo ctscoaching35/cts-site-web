@@ -358,7 +358,8 @@ export default async function ObjectifCoache({ params, searchParams }: {
         </div>
 
         <div className="flex-[1_1_320px] min-w-0 space-y-5">
-          {jauge && (
+          {/* Rien à suivre tant que rien n'a démarré (coach, 25/12) : la carte vient avec le suivi. */}
+          {jauge && (!v9 || Boolean(ecriture?.demarre_le)) && (
             <CarteSombre className="space-y-2.5">
               <Surtitre ton="clair">Sa préparation</Surtitre>
               {/* La montée et son chiffre, comme l'athlète les voit (lot 2, réponse du coach du 12/11/2026 : plus de verdict des
