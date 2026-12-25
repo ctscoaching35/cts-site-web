@@ -37,7 +37,7 @@ test('elle s’ajoute aux dix coachés fictifs, sans rien changer à eux ; une s
   assert.ok(!apres.semaines_ecrites.some((s) => s.plan_id === P.PLAN_PRET));
 });
 
-test('sa carte est complète comme la page la vérifie, son objectif n’a pas démarré : « Lancer sa préparation » est actif', () => {
+test('sa carte est complète comme la page la vérifie, son objectif n’a pas démarré : « Générer son plan » se montre', () => {
   const d = P.avecLaCoacheePrete(lues());
   const a = d.athletes.at(-1);
   const plan = d.plans.at(-1);
@@ -53,7 +53,7 @@ test('sa carte est complète comme la page la vérifie, son objectif n’a pas d
   assert.deepEqual([fiche.trail_montees, fiche.trail_descentes], ['faible', 'fort']);
   const etat = page.etatDeLaCarte({ champs: plan.parametres.champs }, fiche);
   assert.deepEqual([etat.complet, etat.manquants], [true, []]);
-  assert.deepEqual(page.etatDuLancement({ objectif: { ecrit: true, demarre: false, prevu: null }, complet: etat.complet, nolio: true, accord: true, aLaMain: false }), { actif: true, pourquoi: null });
+  assert.deepEqual(page.etatDuLancement({ objectif: { ecrit: true, demarre: false, prevu: null }, plan: 'aucun', route: false, aLaMain: false }), { plan: 'aucun' });
   // La fiche d'un autre coaché fictif ne gagne rien.
   assert.deepEqual(Object.keys(P.profilDeDemonstration(d.athletes[0].champs)), ['niveau', 'terrain', 'jours_disponibles', 'jour_sl', 'freq_hebdo']);
 });

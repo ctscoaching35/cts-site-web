@@ -56,7 +56,10 @@ test('un seul mot, le plus urgent : la santé, la semaine, la demande, Nolio, l�
   assert.equal(mot({ test: { geste: 'test_vc' }, sansReponse: true }).mot, 'Saisir son test');
   assert.equal(mot({ sansReponse: true }).mot, 'Pas de réponse dimanche');
   assert.equal(mot({ objectif: null }).mot, 'Pas d’objectif');
-  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null } }).mot, 'À lancer');
+  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null } }).mot, 'Générer son plan');
+  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null, plan: 'a_reprendre' } }).mot, 'Envoi à reprendre');
+  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null, plan: 'envoye' } }).mot, 'Rien à faire', 'plan envoyé : plus rien à générer');
+  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null, route: true } }).mot, 'Rien à faire', 'sur route : aucun plan à générer');
   assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, prevu: '2027-01-04', partie: null } }).mot, 'Rien à faire', 'programmé : rien à lancer');
   assert.equal(mot({ aLaMain: true, accord: false, manque: 'x' }).mot, 'À la main', 'le coach écrit lui-même : rien de la v1');
 });
@@ -68,7 +71,7 @@ test('le clic ouvre le bon geste : la fiche pour la côte et les critères, l’
   assert.equal(mot({ accord: false }).href, '/app/coach/athlete/a1#son-entree');
   assert.equal(mot({ test: { geste: 'test_vc' } }).href, '/app/coach/athlete/a1#geste-test-vc');
   assert.equal(mot({ test: { geste: 'reperes' } }).href, '/app/coach/athlete/a1#geste-reperes');
-  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null } }).href, '/app/coach/athlete/a1#lancer-sa-preparation', 'le bouton « Lancer sa préparation »');
+  assert.equal(mot({ objectif: { ...BASE.objectif, demarre: false, partie: null } }).href, '/app/coach/plan/p1/generer', 'l’écran « Générer son plan »');
   assert.equal(mot({ objectif: null }).href, '/app/coach/nouveau?athlete=a1');
   const m = mot({ points: [P('mot', 'sante', 'https://nolio/x', true)] });
   assert.deepEqual([m.href, m.externe], ['https://nolio/x', true]);
@@ -133,7 +136,7 @@ test('la page : sous la 9.x, la liste d’un mot et le reste replié dans « Ré
 
 test('sous la 9.x, la page de l’objectif n’a plus « Démarrer dans Nolio » : elle mène à « Générer son plan » ; en 8.x rien ne change', () => {
   const p = readFileSync(`${RACINE}app/app/coach/plan/[id]/page.tsx`, 'utf8');
-  assert.match(p, /\{v9\n\s*\? <Link href=\{lienDuPlan\(id\)\}[^\n]*Générer son plan ›<\/Link>\n\s*: <DemarrerNolio/);
+  assert.match(p, /\{v9\n\s*\? <Link href=\{lienDuPlan\(id\)\}[^\n]*\{planDe === 'envoye' \? TEXTES_PLAN\.voir : planDe === 'a_reprendre' \? TEXTES_PLAN\.reprendreLEnvoi : TEXTES_PLAN\.genererSonPlan\} ›<\/Link>\n\s*: <DemarrerNolio/);
   assert.equal((p.match(/<DemarrerNolio/g) ?? []).length, 1);
   // La page d'un athlète : l'ancien bouton ne reste que dans la branche 8.x.
   const a = readFileSync(`${RACINE}app/app/coach/athlete/[id]/page.tsx`, 'utf8');
@@ -146,10 +149,16 @@ test('sous la 9.x, la page de l’objectif n’a plus « Démarrer dans Nolio »
   assert.ok(c.includes('<div id="champ-gpx"') && c.includes('<div id="champ-semaine"'));
 });
 
-test('« À faire pour lui » sous la 9.x : la ligne du départ dit « Lancer sa préparation › » et mène au bouton du bas ; la phrase sur les anciennes séries reste', async () => {
-  const page = await import(pathToFileURL(`${RACINE}lib/app/pageAthleteSimple.ts`).href);
-  const entree = { etapes: [{ cle: 'depart', titre: 'Démarré dans Nolio', fait: false, action: { texte: 'Démarrer ›', href: '/app/coach/plan/p1' } }] };
-  const [ligne] = page.aFairePourLui([], entree, false);
-  assert.deepEqual([ligne.ligne.action, ligne.ligne.texte], [{ texte: 'Lancer sa préparation ›', href: '#lancer-sa-preparation' }, 'Son objectif n’a pas démarré dans Nolio.']);
-  assert.match(ligne.ligne.sous, /^Avant de démarrer, retire de son Nolio tes anciennes séries/);
+test('« À faire pour lui » sous la 9.x : la ligne du départ parle du plan et mène à l’écran « Générer son plan » ; envoyé, elle disparaît', async () => {
+  const { aFairePourLui } = await import(`${RACINE}lib/app/pageAthleteSimple.ts`);
+  const { entreeDe } = await import(`${RACINE}lib/app/entree.ts`);
+  const objectif = { plan_id: 'p1', ecrit: true, demarre: false, prevu: null, plan: 'aucun', route: false };
+  const lignes = (o, x = {}) => aFairePourLui([], entreeDe({ athleteId: 'a1', nolio: true, accord: true, programmation: 'auto', objectif: { ...objectif, ...o }, aujourdhui: '2026-12-25', v9: true, ...x }), false);
+  const [ligne] = lignes({});
+  assert.deepEqual([ligne.ligne.action, ligne.ligne.texte], [{ texte: 'Générer son plan ›', href: '/app/coach/plan/p1/generer' }, 'Son plan n’est pas encore généré.']);
+  assert.match(ligne.ligne.sous, /anciennes séries/);
+  assert.deepEqual([lignes({ plan: 'a_reprendre' })[0].ligne.action.texte, lignes({ plan: 'a_reprendre' })[0].ligne.texte], ['Reprendre l’envoi ›', 'Son plan est généré, mais pas en entier dans Nolio.']);
+  for (const o of [{ plan: 'envoye' }, { route: true }, { demarre: true }, { prevu: '2027-01-04' }]) assert.deepEqual(lignes(o), [], JSON.stringify(o));
+  // Sous la 8.x, l'étape d'avant.
+  assert.equal(entreeDe({ athleteId: 'a1', nolio: true, accord: true, programmation: 'auto', objectif, aujourdhui: '2026-12-25' }).etapes.at(-1).action.texte, 'Démarrer ›');
 });

@@ -218,7 +218,7 @@ test('la table plans_coaching n’est ouverte que par le plan de coaching (gén�
   assert.deepEqual(lecteurs.sort(), ['lib/app/planCoachingEnvoi.ts', 'lib/app/planCoachingStockage.ts']);
   // Les autres passent par ses fonctions : seuls ces fichiers importent le stockage.
   const importeurs = fichiers.filter((f) => /from '[^']*planCoachingStockage'/.test(lire(f)));
-  assert.deepEqual(importeurs.sort(), ['app/app/coach/athlete/[id]/page.tsx', 'app/app/coach/plan/[id]/generer/page.tsx', 'lib/app/ecriture.ts', 'lib/app/planCoaching.ts', 'lib/app/planCoachingCorrections.ts', 'lib/app/planCoachingEnvoi.ts']);
+  assert.deepEqual(importeurs.sort(), ['app/app/coach/athlete/[id]/page.tsx', 'app/app/coach/plan/[id]/generer/page.tsx', 'app/app/coach/plan/[id]/page.tsx', 'lib/app/ecriture.ts', 'lib/app/espaceCoach.ts', 'lib/app/planCoaching.ts', 'lib/app/planCoachingCorrections.ts', 'lib/app/planCoachingEnvoi.ts']);
 });
 
 test('aucun passage automatique ne lit le plan gardé : ni plansActifs, ni la nuit, ni le soir, ni les envois de plans achetés', () => {

@@ -125,7 +125,10 @@ test('« Mes athlètes » : en saison de fond, « Saison de fond » quand rien n
   assert.equal(sansCote.mot, 'Il manque : sa côte en minutes');
   const date = { id: 'o1', parametres: { champs: { ...SEMAINE, gpx: JSON.stringify({ montees: [] }), format: 'R10' } }, course_date: '2027-03-01', demarre_le: null, depart_prevu: null };
   const avecDate = await mots({ plans: [SAISON_EN_BASE, date], liens: [{ plan_id: 's1', athlete_id: 'a1' }, { plan_id: 'o1', athlete_id: 'a1' }] });
-  assert.equal(avecDate.mot, 'À lancer');
+  // Sa course est un 10 km : aucun plan à générer. En trail, elle attend toujours le coach.
+  assert.equal(avecDate.mot, 'Partie');
+  const enTrail = await mots({ plans: [SAISON_EN_BASE, { ...date, parametres: { champs: { ...date.parametres.champs, format: undefined } } }], liens: [{ plan_id: 's1', athlete_id: 'a1' }, { plan_id: 'o1', athlete_id: 'a1' }] });
+  assert.deepEqual([enTrail.mot, attendLeCoach(enTrail)], ['Il manque : sa trace GPX', true]);
   // Sans objectif ni saison encore : sa fiche complète le dit « Pas d’objectif » jusqu’au soir.
   assert.equal((await mots({ plans: [], objectif: null })).mot, 'Pas d’objectif');
 });

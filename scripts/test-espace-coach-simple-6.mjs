@@ -655,7 +655,6 @@ const ANCRES_DE_LA_PAGE_ATHLETE = {
   'geste-reperes': 'haut', // CarteSavoir.tsx : « Saisir le résultat de son test de fréquence cardiaque »
   'champ-gpx': 'haut', // CarteSavoir.tsx : « Il manque : sa trace » (Mes athlètes)
   'champ-semaine': 'haut', // CarteSavoir.tsx : « Il manque : sa semaine » (Mes athlètes)
-  'lancer-sa-preparation': 'haut', // LancerSaPreparation.tsx : « Son objectif n'a pas démarré » (À faire pour lui) et « À lancer » (Mes athlètes)
   'son-entree': 'haut', // PointsPourLui.tsx (la ligne « accord ») ; CarteEntree.tsx dans « Réglages » quand l'entrée est faite (les deux s'excluent)
   'sa-semaine-passee': 'reglages', // la revue, quand il y a un réalisé
   'courses-nolio': 'haut', // la revue, quand il y a des courses dans Nolio : la carte est sous ses objectifs (27/11/2026)

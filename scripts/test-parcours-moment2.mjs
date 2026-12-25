@@ -175,32 +175,26 @@ test('sa fiche : les champs remplis changent, rien ne s’efface ; son niveau ga
   assert.deepEqual(C.profilAvecLaCarte(ancien, C.lireSaisieCoureur(formulaire([['tapis', 'peut-être'], ['critere_intensite', 'souvent'], ['jours_disponibles', 'jamais']]))).profil, ancien);
 });
 
-test('« Lancer sa préparation » : actif carte complète, Nolio associé et accord reçu ; sinon une ligne dit le premier qui manque ; rien une fois démarré', () => {
+test('« Générer son plan » : pour l’objectif sans plan ; « reprendre l’envoi » pour un plan pas en entier dans Nolio ; rien une fois envoyé, démarré ou sur route', () => {
   const objectif = { ecrit: true, demarre: false, prevu: null };
-  const base = { objectif, complet: true, nolio: true, accord: true, aLaMain: false };
+  const base = { objectif, plan: 'aucun', route: false, aLaMain: false };
   const etat = (x) => page.etatDuLancement({ ...base, ...x });
-  assert.deepEqual(etat({}), { actif: true, pourquoi: null });
-  assert.deepEqual(etat({ complet: false }), { actif: false, pourquoi: 'Sa carte n’est pas complète.' });
-  assert.deepEqual(etat({ nolio: false, accord: false }), { actif: false, pourquoi: 'Son compte Nolio n’est pas associé.' });
-  assert.deepEqual(etat({ accord: false }), { actif: false, pourquoi: 'Son accord de lecture n’est pas reçu.' });
+  assert.deepEqual(etat({}), { plan: 'aucun' });
+  assert.deepEqual(etat({ plan: 'a_reprendre' }), { plan: 'a_reprendre' });
   assert.deepEqual(etat({ objectif: { ...objectif, prevu: '2027-01-04' } }), { programme: '2027-01-04' });
-  for (const x of [{ objectif: null }, { objectif: { ...objectif, demarre: true } }, { objectif: { ...objectif, ecrit: false } }, { aLaMain: true }]) assert.equal(etat(x), null, JSON.stringify(x));
-  assert.equal(page.TEXTES_PAGE_ATHLETE.lancer, 'Lancer sa préparation');
+  for (const x of [{ objectif: null }, { plan: 'envoye' }, { route: true }, { objectif: { ...objectif, demarre: true } }, { objectif: { ...objectif, ecrit: false } }, { aLaMain: true }]) assert.equal(etat(x), null, JSON.stringify(x));
 });
 
-test('le geste de départ : celui de la page de l’objectif, avec ses mots à elle par défaut ; sur la page de l’athlète, l’alerte juste au-dessus du bouton', () => {
+test('la page de l’objectif garde son geste de départ (8.x) ; sur la page de l’athlète, l’alerte juste au-dessus du lien « Générer son plan », sans écriture semaine par semaine', () => {
   const g = source('components/app/GestesEcriture.tsx');
-  assert.match(g, /libelle = 'Démarrer dans Nolio', pourquoi = 'Associe d’abord l’athlète à Nolio, sur sa fiche\.',/);
-  assert.match(g, /aide = 'Vide : dès que possible\. Plus tard : par exemple après un objectif que tu prépares à la main\.', classe = 'btn btn-primary !py-2\.5 disabled:opacity-50' \}/, 'la page de l’objectif garde son aide et son bouton');
   assert.match(g, /\{enCours \? 'Départ…' : programme \? 'Changer le départ' : libelle\}/);
   assert.match(source('app/app/coach/plan/[id]/page.tsx'), /<DemarrerNolio planId=\{id\} actif=\{Boolean\(nolio\)\}[^>]*\n\s*programme=\{Boolean\(ecriture\.depart_prevu\)\} \/>/, 'la page de l’objectif ne change pas');
   const l = source('components/app/LancerSaPreparation.tsx');
-  assert.ok(l.indexOf('alertes.map(') < l.indexOf('<DemarrerNolio'));
-  assert.equal((l.match(/<DemarrerNolio/g) ?? []).length, 1);
-  assert.match(l, /libelle=\{TEXTES_PAGE_ATHLETE\.lancer\}/);
+  assert.ok(l.indexOf('alertes.map(') < l.indexOf('<Link href={lienDuPlan(planId)}'));
+  assert.ok(!/DemarrerNolio|demarrerDansNolio/.test(l), 'aucun geste qui démarre l’écriture semaine par semaine');
   const p = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
   assert.match(p, /alertes: alertes\.filter\(\(x\) => x\.planId === o\?\.plan_id\)\.flatMap\(\(x\) => x\.phrases\)/);
-  assert.match(p, /complet: etatCarte\.complet, nolio: Boolean\(a\.nolio_athlete_id\), accord: Boolean\(accord\), aLaMain/);
+  assert.match(p, /plan: planDeLObjectif\(o \? plansDeCoaching\.get\(o\.plan_id\) : null\), route: estUneCourseSurRoute\(base\), aLaMain,/);
 });
 
 test('l’enregistrement : l’objectif d’abord par la route de « Modifier », puis sa fiche, ses repères, son test en dernier', () => {
@@ -255,26 +249,6 @@ test('une vitesse critique connue d’un test passé s’écrit dans la carte, e
   assert.equal(C.completer(a, { vc_allure: '' }).vc_allure, '4:10');
   const c = readFileSync(`${RACINE}components/app/CarteSavoir.tsx`, 'utf8');
   assert.ok(c.includes('{t.vcConnue}') && c.includes("maj('vc_allure', e.target.value)"));
-});
-
-test('une préparation qui commence plus tard dit son premier lundi sous le champ de date ; le bouton a la casse des autres', () => {
-  // La règle de la page de l'objectif : plus tard que demain.
-  assert.equal(page.auPlusTot('2026-12-21', '2026-11-11'), '2026-12-21');
-  assert.equal(page.auPlusTot('2026-11-16', '2026-11-11'), '2026-11-16');
-  assert.equal(page.auPlusTot('2026-11-16', '2026-11-15'), null, 'demain : elle part ce soir');
-  assert.equal(page.auPlusTot('2026-09-21', '2026-11-11'), null, 'sa préparation a commencé : dès que possible');
-  assert.equal(page.auPlusTot(null, '2026-11-11'), null);
-  assert.equal(page.TEXTES_PAGE_ATHLETE.departAuPlusTot('lundi 21 décembre 2026'), 'Vide : dès que possible, au plus tôt le lundi 21 décembre 2026.');
-  const l = source('components/app/LancerSaPreparation.tsx');
-  assert.match(l, /aide=\{plusTot \? TEXTES_PAGE_ATHLETE\.departAuPlusTot\(dateLongue\(plusTot, true\)\) : undefined\}/);
-  assert.ok(l.includes('premier={plusTot ?? premier}'), 'pas de lundi plus tôt à choisir');
-  assert.ok(/classe="[^"]*rounded-champ bg-vert[^"]*"/.test(l) && !/classe="[^"]*\bbtn\b/.test(l), 'la forme d’« Enregistrer », sans capitales');
-  const p = source('app/app/coach/athlete/[id]/page.tsx');
-  assert.ok(p.includes(': auPlusTot(p?.debut_plan as string | null | undefined, jour),') && p.includes('demarre_le, depart_prevu, debut_plan, '));
-  // Sur la récupération d'une course d'avant (v1) : le lundi qui la suit, s'il est à venir ; commencée, dès que possible.
-  assert.ok(p.includes('plusTot: surRecuperation ? (surRecuperation.lundi > jour ? surRecuperation.lundi : null) :'));
-  assert.ok(source('app/app/coach/plan/[id]/page.tsx').includes('const lointain = Boolean(!surRecuperation && '));
-  assert.match(source('lib/app/ecriture.ts'), /if \(!o\?\.coache \|\| !\(await moteurEstV9\(\)\)\) return null;/);
 });
 
 test('la date du test reste vide tant qu’aucun effort n’est entré', () => {

@@ -509,7 +509,7 @@ test('les textes nouveaux : apostrophe typographique, phrases courtes, mots simp
     assert.equal(t, t.trim());
   }
   assert.deepEqual(textes.map(([cle]) => cle), [
-    'aFaire', 'rienAFaire', 'aContacter', 'aRemplir', 'moteur', 'notes', 'nolio', 'accord', 'accordSous', 'depart', 'boutonAccord', 'ilManque', 'manqueObjectif', 'lancer', 'departAuPlusTot', 'pourquoiCarte', 'modifierProfil',
+    'aFaire', 'rienAFaire', 'aContacter', 'aRemplir', 'moteur', 'notes', 'nolio', 'accord', 'accordSous', 'depart', 'departAReprendre', 'boutonAccord', 'ilManque', 'manqueObjectif', 'modifierProfil',
     'saisirTest', 'modifierReperes', 'ceQuIlLit', 'objectifs', 'aucunObjectif', 'complet', 'envoyeEnEntier', 'manqueCote', 'manqueIntensite', 'manqueMecanique', 'manqueTapis', 'manqueGpx', 'manqueSemaine', 'gesteTrace', 'gesteObjectif',
     'titreCote', 'titreIntensite', 'titreMecanique', 'titreTapis', 'titreGpx', 'titreSemaine', 'coursesDePreparation', 'aucuneCourse', 'ajouterUneCourse', 'traceDonnee', 'sansValeur', 'reglagesSous', 'ouEnEstIl', 'aVenir', 'anciensObjectifs',
   ]);
@@ -521,7 +521,7 @@ test('les textes nouveaux : apostrophe typographique, phrases courtes, mots simp
   assert.ok(page.includes('Saisir son test de vitesse critique') && TEXTES_PAGE_ATHLETE.saisirTest === 'Saisir son test de vitesse critique', '« vitesse critique » reste : c’est le mot du coach');
   assert.equal(TEXTES_PAGE_ATHLETE.ilManque(['a', 'b']), 'Il manque : a, b');
   // Chaque texte de la liste est écrit dans le fichier, et les pages ne l'écrivent pas une seconde fois en dur.
-  for (const cle of ['nolio', 'accord', 'depart', 'lancer', 'complet', 'ouEnEstIl']) {
+  for (const cle of ['nolio', 'accord', 'depart', 'departAReprendre', 'complet', 'ouEnEstIl']) {
     const t = TEXTES_PAGE_ATHLETE[cle];
     assert.ok(![page, source('components/app/CarteSavoir.tsx'), source('components/app/LancerSaPreparation.tsx'), source('components/app/PointsPourLui.tsx'), source('components/app/ObjectifsAVerifier.tsx')].some((f) => sansCommentaires(f).includes(t)), cle);
   }

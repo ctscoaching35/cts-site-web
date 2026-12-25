@@ -174,7 +174,7 @@ test('les gestes sont sur la page : « Modifier son profil » mène aux champs d
 
 test('« Modifier son profil » enregistré : sous la 9.x, ce qui sert tout de suite et ce qui passe par l’objectif ; sous la 8.x, la phrase d’avant', () => {
   assert.equal(erreurs.profilEnregistre(false), 'C’est enregistré. Ses prochains objectifs partent de ce profil ; « Modifier » sur son objectif en cours le lui donne aussi.');
-  assert.equal(erreurs.profilEnregistre(true), 'C’est enregistré. Sa côte, ses critères et son tapis servent dès sa prochaine semaine, et ses prochains objectifs partent de ce profil ; pour ses jours, sa sortie longue et son nombre de séances, « Modifier » son objectif en cours.');
+  assert.equal(erreurs.profilEnregistre(true), 'C’est enregistré. Sa côte, ses critères et son tapis servent au prochain plan que tu génères, et ses prochains objectifs partent de ce profil ; pour ses jours, sa sortie longue et son nombre de séances, « Modifier » son objectif en cours.');
   assert.ok(!/\w'\w/.test(erreurs.profilEnregistre(true)));
   const a = sansCommentaires(source('lib/app/actionsCoaching.ts'));
   assert.ok(a.includes('return { ok: true, message: profilEnregistre(await moteurEstV9().catch(() => false)) };'));
@@ -276,7 +276,7 @@ test('l’alerte dans « À faire pour lui » : après ses points, avant les ét
   assert.deepEqual(simple.aFairePourLui([], entree, false, []), simple.aFairePourLui([], entree, false));
   const page = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
   assert.match(page, /const alertes: LigneAlerte\[\] = v9 \? \(await alertesDuCoach\(objectifsAVenir\.flatMap\(\(o\) => \{/);
-  assert.match(page, /if \(!p\?\.parametres \|\| p\.demarre_le\) return \[\];/, 'un objectif pas démarré : c’est « au départ »');
+  assert.match(page, /if \(!p\?\.parametres \|\| p\.demarre_le \|\| planDeLObjectif\(plansDeCoaching\.get\(o\.plan_id\)\) === 'envoye'\) return \[\];/, 'un objectif pas démarré, sans plan envoyé');
   assert.match(page, /premierLundi: \(p\.depart_prevu as string \| null\) \?\? prochainLundi\(jour\)/);
   assert.match(page, /\}\), lirePrerequisDuMoteur\)\)\.map\(\(x\) => \(\{ \.\.\.x, href: `\/app\/coach\/nouveau\?athlete=\$\{a\.id\}&modifier=\$\{x\.planId\}` \}\)\) : \[\];/);
   assert.ok(page.indexOf('const alertes: LigneAlerte[]') < page.indexOf('const lignesAFaire = v9'), 'lues avant d’être rangées');
