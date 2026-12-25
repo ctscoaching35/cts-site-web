@@ -3,9 +3,9 @@
 import clsx from 'clsx';
 import { useRef, useState } from 'react';
 import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, Surtitre } from '../Ui';
-import { envoyerLePlan, genererLePlan, preparerLePlan, refaireAPartirDeLundi } from '@/lib/app/actionsPlanCoaching';
+import { donnerLaTraceDuPlan, envoyerLePlan, genererLePlan, preparerLePlan, refaireAPartirDeLundi } from '@/lib/app/actionsPlanCoaching';
 import {
-  champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
+  champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, phraseDeLaSortieLue, refusDeLaSl, SL_BORNES, slDeDepart, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran, type SortieLue,
 } from '@/lib/app/ecranPlanCoaching';
 import { deQui } from '@/lib/app/elision';
 import { CRANS, JOURS, JOURS_COURTS, NOMS_CRANS, TERRAINS } from '@/lib/questionnairePlan';
@@ -81,13 +81,15 @@ function Saisir({ c, valeur, changer }: { c: ChampDeLEcran; valeur: unknown; cha
 
 const Refus = ({ texte }: { texte?: string | null }) => (texte ? <p role="alert" className="mt-1.5 text-t-detail font-semibold text-danger">{texte}</p> : null);
 
-export default function GenererLePlan({ planId, prenom, aujourdhui, initial, saisieInitiale, envoyeLe = null, demonstration = false, alerte = null }: {
-  planId: string; prenom: string; aujourdhui: string; initial: Formulaire; saisieInitiale: Saisie; envoyeLe?: string | null; demonstration?: boolean; alerte?: string | null;
+export default function GenererLePlan({ planId, prenom, aujourdhui, initial, saisieInitiale, envoyeLe = null, demonstration = false, alerte = null, sortieLue = null }: {
+  planId: string; prenom: string; aujourdhui: string; initial: Formulaire; saisieInitiale: Saisie; envoyeLe?: string | null; demonstration?: boolean; alerte?: string | null; sortieLue?: SortieLue | null;
 }) {
   const [f, setF] = useState<Formulaire>(initial);
   const [etat, setEtat] = useState<Etat>(initial.etat);
   const [saisie, setSaisie] = useState<Saisie>(() => ({ ...saisieInitiale,
-    sl_actuelle_min: slProposee(nombre(saisieInitiale.sl_actuelle_min), initial.sl_minimale?.minutes ?? null) ?? saisieInitiale.sl_actuelle_min ?? null }));
+    sl_actuelle_min: slProposee(nombre(saisieInitiale.sl_actuelle_min), initial.sl_minimale?.minutes ?? null)
+      ?? slDeDepart(sortieLue, initial.sl_minimale?.minutes ?? null) }));
+  const [trace_, setTrace] = useState<{ enCours: boolean; message: string | null }>({ enCours: false, message: null });
   const [ouverts, setOuverts] = useState<string[]>([]);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(alerte);
@@ -161,6 +163,17 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
     if (cle === 'sl_actuelle_min') setRemontee(false); else relire(s);
   }
 
+  // La trace de la course, facultative : lue par le moteur et gardée avec l'objectif, puis le formulaire se relit.
+  async function donnerLaTrace(fichier: File | null) {
+    if (!fichier) return;
+    setTrace({ enCours: true, message: null });
+    const envoiGpx = new FormData();
+    envoiGpx.set('gpx', fichier);
+    const r = await donnerLaTraceDuPlan(planId, envoiGpx).catch(() => ({ ok: false, message: 'La trace n’a pas pu partir. Réessaie.' }));
+    setTrace({ enCours: false, message: r.message });
+    if (r.ok) relire(saisie);
+  }
+
   // Avant la confirmation : la sortie longue se vérifie ici, pour ne rien confirmer qui serait refusé.
   function demander() {
     const refusSl = minimale !== null || nombre(saisie.sl_actuelle_min) !== null ? refusDeLaSl(nombre(saisie.sl_actuelle_min), minimale) : null;
@@ -216,7 +229,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="min-w-0 flex-[1_1_180px]">
             <p className="text-t-detail font-bold text-indigo">{c.titre}</p>
-            <p className="text-t-note text-gris">{SOURCE_DITE[saisi(c) ? 'coach' : c.source]}{c.genre === 'lecture' ? ' · se change dans l’objectif' : ''}</p>
+            <p className="text-t-note text-gris">{SOURCE_DITE[saisi(c) ? 'coach' : c.source]}</p>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold text-indigo">{dit ?? '—'}</span>
@@ -254,6 +267,11 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
         <p className="pt-1 text-t-detail leading-relaxed text-gris">Repris de son profil et de l’objectif. Chaque ligne se modifie pour ce plan.</p>
         <ul className="pt-1">{connus.filter((c) => c.groupe !== 'curseurs').map(ligne)}</ul>
         <p className="pt-2 text-t-note text-gris">{trace ? TEXTES_PLAN.avecTrace : TEXTES_PLAN.sansTrace}</p>
+        <label className="block text-t-note font-bold text-indigo">{trace ? 'Remplacer la trace GPX' : 'Ajouter la trace GPX (facultatif)'}
+          <input type="file" accept=".gpx" disabled={trace_.enCours} onChange={(e) => donnerLaTrace(e.target.files?.[0] ?? null)}
+            className="mt-1.5 block w-full max-w-full text-sm font-normal text-indigo file:mr-3 file:min-h-10 file:px-3 file:rounded-champ file:border-0 file:bg-sauge file:text-vert-fonce file:font-bold" />
+        </label>
+        {(trace_.enCours || trace_.message) && <p role="status" className="text-t-note text-indigo">{trace_.enCours ? 'Lecture de la trace…' : trace_.message}</p>}
         {connus.some((c) => c.groupe === 'curseurs') && (
           <>
             <p className="pt-3 text-t-note leading-relaxed text-gris">{TEXTES_PLAN.curseurs}</p>
@@ -288,6 +306,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
           <p className="text-t-note text-gris" aria-live="polite">
             {calcul ? 'Calcul de la minimale…' : f.sl_minimale ? (minimale === null ? TEXTES_PLAN.slAffutage : TEXTES_PLAN.slAide(minimale)) : TEXTES_PLAN.slAttente}
           </p>
+          {phraseDeLaSortieLue(sortieLue, minimale) && <p className="text-t-note text-gris">{phraseDeLaSortieLue(sortieLue, minimale)}</p>}
           <span className="mt-1.5 flex flex-wrap items-center gap-2">
             <input id="plan-sl" type="number" inputMode="numeric" min={minimale ?? SL_BORNES.min} max={SL_BORNES.max} step={5} value={sl ?? ''}
               onChange={(e) => changer('sl_actuelle_min', e.target.value === '' ? null : Number(e.target.value))}

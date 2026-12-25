@@ -16,6 +16,7 @@ import InvitationApp from '@/components/app/InvitationApp';
 import LancerSaPreparation from '@/components/app/LancerSaPreparation';
 import ObjectifsAVerifier, { type LigneObjectif } from '@/components/app/ObjectifsAVerifier';
 import { AjouterCourse } from '@/components/app/GestesEcriture';
+import GenererSonPlan from '@/components/app/coach/GenererSonPlan';
 import type { CourseDePreparation } from '@/components/app/CoursesDePreparation';
 import { detailsDeLaCourse, indiceDEndurance, rangerSesCourses } from '@/lib/app/sesCourses';
 import CarteIdentite, { BlocNotes, Lignes } from '@/components/app/CarteIdentite';
@@ -331,7 +332,7 @@ export default async function PageAthlete({ params, searchParams }: {
   const { aVenir: objectifsAVenir, passes: objectifsPasses } = v9 ? departagerLesObjectifs(objectifs, jour) : { aVenir: [], passes: [] };
   // L'alerte du moteur (entrée 234, lib/app/alerteCoach.ts) : pour un objectif qui n'a pas démarré, le moteur dit si sa sortie longue de départ ou ses séances par semaine ne tiennent pas. Les paramètres sont
   // ceux que le moteur lira (parametresDuPlanV9), entrée au prochain lundi sans départ prévu ; une route qui ne répond pas ne donne pas d'alerte et ne fait rien échouer.
-  const alertes: LigneAlerte[] = v9 ? (await alertesDuCoach(objectifsAVenir.flatMap((o) => {
+  const alertes: LigneAlerte[] = v9 && !coachesEnPause() ? (await alertesDuCoach(objectifsAVenir.flatMap((o) => {
     const p = parPlan.get(o.plan_id);
     if (!p?.parametres || p.demarre_le || planDeLObjectif(plansDeCoaching.get(o.plan_id)) === 'envoye') return [];
     return [{ planId: o.plan_id, nom: o.course_nom, parametres: parametresDuPlanV9({
@@ -360,7 +361,7 @@ export default async function PageAthlete({ params, searchParams }: {
   });
   const lignesObjectifs: LigneObjectif[] = rangerSesCourses(objectifsLus).map(({ majeur: o, mineures }) => (
     { planId: o.planId, nom: o.nom, date: o.date, principal: o.planId === prochain,
-      verif: o.parametres ? verifierObjectif(o.parametres.champs ?? {}, a.profil) : null, details: detailsDeLaCourse(o),
+      verif: o.parametres && !coachesEnPause() ? verifierObjectif(o.parametres.champs ?? {}, a.profil) : null, details: detailsDeLaCourse(o),
       // Ses courses de préparation (C5) : celles que l'objectif garde, quand il s'écrit semaine par semaine (il a des paramètres).
       courses: o.parametres ? (o.parametres.courses_secondaires ?? []) : null,
       // Le moteur n'écrit que des plans de trail : rien n'est proposé pour une course sur route.
@@ -383,13 +384,15 @@ export default async function PageAthlete({ params, searchParams }: {
     const champs = parametres ? parametres.champs ?? {} : null;
     const intakeDuPlan = (p?.intake ?? null) as Record<string, unknown> | null;
     const base = reponsesReprises(intakeDuPlan, champs);
-    const etatCarte = etatDeLaCarte(o ? { champs } : null, a.profil);
+    // Coaching en pause : la course se règle sur l'écran de génération, la carte ne porte plus que le coureur.
+    const objectifDeLaCarte = coachesEnPause() ? null : o;
+    const etatCarte = etatDeLaCarte(objectifDeLaCarte ? { champs } : null, a.profil);
     return {
       savoir: {
         athleteId: a.id, titre: TEXTES_PAGE_ATHLETE.moteur, nom: a.nom, email: coach.email, aujourdhui: jour, ...etatCarte,
         valeurs: valeursDeLaCarte({ fiche: a.profil, intake: intakeDuPlan, champs, courseDate: o?.course_date ?? '', fc1: a.fc_seuil1, fc2: a.fc_seuil2, vcAllure: a.vc_ms ? allureDepuisVitesse(a.vc_ms) : null }),
         niveau: String(profil.niveau ?? ''),
-        objectif: o ? {
+        objectif: objectifDeLaCarte && o ? {
           planId: o.plan_id, nom: o.course_nom, route: estUneCourseSurRoute(base), enRoute: Boolean(p?.demarre_le), programme: Boolean(p?.depart_prevu && !p?.demarre_le),
           envoyeEnEntier: !parametres, traceDonnee: Boolean(lireGpx(champs?.gpx)), base,
         } : null,
@@ -551,7 +554,9 @@ export default async function PageAthlete({ params, searchParams }: {
             {/* Sous la 9.x, pour chaque course, le coach choisit (27/11/2026 : « tu dois me laisser le choix entre objectif principal ou secondaire »). */}
             {v9 && (
               <div className="basis-full flex flex-wrap items-start gap-2">
-                <Link href={lienObjectif} className={BOUTON_COURSE}>Objectif principal ›</Link>
+                {formatRouteDe(c.distance_km, c.dplus_m, c.nom)
+                  ? <p className="self-center text-t-detail text-gris">Course sur route : le moteur n’écrit que des plans de trail.</p>
+                  : <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} />}
                 <details className="open:basis-full">
                   <summary className={clsx(BOUTON_COURSE, 'cursor-pointer list-none')}>Course secondaire ›</summary>
                   {pourSecondaire ? (
@@ -560,7 +565,7 @@ export default async function PageAthlete({ params, searchParams }: {
                       <div className="mt-3"><AjouterCourse planId={pourSecondaire.plan_id} initial={{ nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, chrono: c.chrono }} sansMode /></div>
                     </>
                   ) : (
-                    <p className="mt-3 rounded-champ border border-ambre-bord bg-ambre-fond p-3 text-sm font-semibold text-ambre-texte">{c.date < lundiProchain ? 'Elle tombe cette semaine, déjà préparée.' : 'Une course secondaire se place avant un objectif principal : crée d’abord l’objectif qui la suit.'}</p>
+                    <p className="mt-3 rounded-champ border border-ambre-bord bg-ambre-fond p-3 text-sm font-semibold text-ambre-texte">{c.date < lundiProchain ? 'Elle tombe cette semaine : trop tard pour l’ajouter.' : 'Une course secondaire se place avant une course avec un plan : génère d’abord celui de la course qui la suit.'}</p>
                   )}
                 </details>
               </div>

@@ -129,6 +129,23 @@ export function slProposee(saisie: number | null, minimale: number | null): numb
   return saisie === null || saisie < minimale ? minimale : saisie;
 }
 
+/** Sa plus longue sortie lue dans Nolio (lib/app/coaching.ts, chargeDepuisNolio) : en minutes, et son jour. */
+export type SortieLue = { min: number; date: string };
+
+/** Le départ du champ : la plus longue sortie lue, dans les bornes, jamais sous la minimale ; sans lecture, la minimale (slProposee). */
+export const slDeDepart = (sortie: SortieLue | null, minimale: number | null): number | null =>
+  slProposee(sortie ? Math.min(Math.max(Math.round(sortie.min), SL_BORNES.min), SL_BORNES.max) : null, minimale);
+
+/** La phrase sous le champ : d'où vient la valeur, ou pourquoi la minimale est proposée à sa place. null : rien n'a été lu. */
+export function phraseDeLaSortieLue(sortie: SortieLue | null, minimale: number | null): string | null {
+  if (!sortie) return null;
+  const le = jourEnLettres(sortie.date);
+  const duree = dureeDite(Math.round(sortie.min));
+  return minimale !== null && Math.round(sortie.min) < minimale
+    ? `Sa plus longue sortie lue dans Nolio (${duree}, ${le}) est sous la minimale : je te propose la minimale.`
+    : `Sa plus longue sortie lue dans Nolio : ${duree}, ${le}.`;
+}
+
 /** Ce qui cloche dans la SL saisie, en clair ; null si elle convient. */
 export function refusDeLaSl(saisie: number | null, minimale: number | null): string | null {
   if (saisie === null) return 'Il manque la sortie longue d’aujourd’hui.';

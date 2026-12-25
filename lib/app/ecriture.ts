@@ -39,6 +39,7 @@ import { fcSeuil2DuTest, lireParole, vcDuTest, type Flux, type Tour } from './te
 import { allure, coefficientRiegel, kmh, PROFIL_VIDE } from './zones';
 import { reperesDeBase } from './reperes';
 import { aDesReperes } from './reperesLus';
+import { coachesEnPause } from './pauseCoaches';
 import { estPlanDeCoaching, SCHEMA_COACHING, sansPlansDeCoaching } from './planCoachingDonnees';
 import { objectifsAvecUnPlanDeCoaching } from './planCoachingStockage';
 import { SCHEMA_VENDU } from './planVenduDonnees';
@@ -324,7 +325,7 @@ async function trameDuMoteurV1(planId: string): Promise<Trame | null> {
 export async function trameDuPlan(planId: string): Promise<Trame | null> {
   const service = clientService();
   const { data: p } = await service.from('plans').select('parametres, trame, donnees').eq('id', planId).maybeSingle();
-  if (!p?.parametres) return null;
+  if (!p?.parametres || estPlanDeCoaching({ donnees: p.donnees })) return null;
   // Sous le moteur v1 (9.x), la trame se demande avec les paramètres du moteur v1 et se lit dans la forme de l'app (lib/app/semaineLue.ts, trameLue) ; une trame
   // gardée par l'autre moteur n'est pas la bonne, elle se redemande (et se remplace) : un retour à la 8.x en fait autant.
   const v9 = await moteurEstV9();
@@ -1575,6 +1576,8 @@ const lundiDe = (jour: string) => ajouterJours(jour, -((new Date(`${jour}T12:00:
 // tous ses coachés démarrent le même dimanche) : passé ce temps, les départs suivants attendent le passage suivant
 // (REMIS), plutôt qu'une coupure en cours de départ ; le passage du dimanche les reprend aussi, à 17 h, 19 h et 21 h UTC.
 async function departsDuJour(budgetMs = 120_000): Promise<Compte[]> {
+  // La pause du coaching (384) vaut ici comme au passage du dimanche : rien ne part tout seul.
+  if (coachesEnPause()) return [];
   const debut = Date.now();
   const aujourdhui = aujourdhuiParis();
   // Un départ au lundi qui vient part la veille (défaut vu le 22/10/2026) : demarrerObjectif l'écrit dès ce soir.

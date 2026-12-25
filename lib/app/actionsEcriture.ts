@@ -4,6 +4,7 @@
  * dans Nolio, annule les ajustements d'une semaine (question 20) ; l'athlète ou le coach ajoute une course secondaire
  * (O2, O3). Chaque geste revérifie à qui est le plan.
  */
+import { coachesEnPause } from './pauseCoaches';
 import { denivelePossible, lireHeures, lireNombre, tempsPourLeMoteur } from '../temps';
 import { revalidatePath } from 'next/cache';
 import { API_URL } from '@/lib/plan';
@@ -240,6 +241,10 @@ async function enregistrerCourse(planId: string, form: FormData, ancienne: strin
       + `${course.nom}, le ${date}, ${course.distance_km} km${course.dplus_m ? `, ${course.dplus_m} m D+` : ''}, ${course.mode === 'a_fond' ? 'à fond' : 'en gestion'}.`
       + (aLaMain ? ' Tu le programmes à la main : adapte ses semaines autour d’elle.' : v9 ? ' Ses prochaines semaines s’ajustent autour d’elle.' : ' Ses semaines s’ajustent autour d’elle dans le moteur.'),
       o.coachId).catch(() => null);
+  }
+  // Le coach, coaching en pause : aucune semaine ne s'ajuste, et le plan généré ne lit pas ces courses.
+  if (coachesEnPause() && o.coache && coachId === o.coachId) {
+    return { ok: true, message: `Course ${ancienne !== null ? 'modifiée' : 'ajoutée'}. Le plan généré n’en tient pas compte : retouche-le dans Nolio.` };
   }
   if (aLaMain) {
     return { ok: true, message: `Course ${ancienne !== null ? 'modifiée' : 'ajoutée'} : ton coach en est prévenu, il adapte tes semaines autour d’elle.` };

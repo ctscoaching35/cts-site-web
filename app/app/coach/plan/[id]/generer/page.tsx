@@ -5,7 +5,7 @@ import GenererLePlan, { type Formulaire } from '@/components/app/coach/GenererLe
 import { Carte, LIEN } from '@/components/app/Ui';
 import { jourParis } from '@/lib/apercu';
 import { preparerLePlan } from '@/lib/app/actionsPlanCoaching';
-import { objectifCoache } from '@/lib/app/coaching';
+import { chargeDepuisNolio, objectifCoache } from '@/lib/app/coaching';
 import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoachPorte';
 import { etatDeDemonstration, etatVoulu } from '@/lib/app/demonstrationCoachPlan';
 import { departPropose, etatDuBouton, lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
@@ -50,6 +50,9 @@ export default async function PlanDeCoaching({ params, searchParams }: { params:
     if (!lu.ok) alerte = lu.message;
     else formulaire = demonstration && voulu !== 'aucun' ? { ...lu, etat: etatDeDemonstration(voulu) } : lu;
   }
+  // Sa plus longue sortie lue dans Nolio (avec son accord), pour préremplir la sortie longue ; lecture seule, et seulement tant que le plan reste à générer.
+  const charge = !demonstration && formulaire?.etat.etat === 'aucun' ? await chargeDepuisNolio(coach.compteId, o.athlete.nolio_athlete_id).catch(() => null) : null;
+  const sortieLue = demonstration ? { min: 100, date: jour } : charge?.longueMin && charge.longueLe ? { min: charge.longueMin, date: charge.longueLe } : null;
   // Le jour où l'envoi a commencé : la plus ancienne pose de ce plan.
   const poses = o.envois.filter((e) => String(e.semaine).startsWith('vendu:')).map((e) => String(e.envoye_le)).sort();
   const envoyeLe = demonstration && formulaire?.etat.etat === 'envoye' ? jour : poses[0] ? jourParis(new Date(poses[0])) : null;
@@ -80,7 +83,7 @@ export default async function PlanDeCoaching({ params, searchParams }: { params:
       )}
       {formulaire && !(passee && formulaire.etat.etat === 'aucun') && (
         <GenererLePlan key={`${id}:${voulu}`} planId={id} prenom={prenom} aujourdhui={jour} initial={formulaire} saisieInitiale={saisie} envoyeLe={envoyeLe}
-          demonstration={demonstration} alerte={alerte} />
+          demonstration={demonstration} alerte={alerte} sortieLue={sortieLue} />
       )}
     </CadreCoach>
   );

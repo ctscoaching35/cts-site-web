@@ -60,7 +60,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
                 <span className="mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ bg-sauge text-vert-fonce">
                   {o.plan === 'envoye' ? TEXTES_PLAN.envoyeCourt : 'Plan généré, pas encore dans Nolio'}
                 </span>
-              ) : <span className="block text-t-note text-gris">{t.envoyeEnEntier}</span>}
+              ) : null}
             </span>
             <span aria-hidden>›</span>
           </span>
@@ -94,7 +94,7 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = fal
         {o.plan === 'ancien' && <p className="px-3.5 pb-3.5 text-t-note leading-relaxed text-gris">{TEXTES_PLAN.ancien}</p>}
         {o.mineures?.map((m) => (
           <div key={m.planId} className="mx-3.5 mb-3.5 rounded-champ bg-sauge-clair border border-bord p-3">
-            <Link href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>
+            <Link href={`/app/coach/plan/${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>
             <p className="mt-0.5 text-t-note leading-relaxed text-gris">{TEXTE_DANS_LA_RECUPERATION(o.nom)}</p>
           </div>
         ))}

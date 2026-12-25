@@ -52,10 +52,10 @@ export function entreeDe(x: {
       ? { cle: 'objectif', titre: 'Programmé à la main', fait: true, detail: 'Tu écris ses séances dans Nolio : rien à écrire ici.' }
       : enFond ? { cle: 'objectif', titre: 'Saison de fond en cours', fait: true, detail: x.v9 ? undefined : 'Ses semaines s’écrivent seules, en attendant son prochain objectif.' }
       : { cle: 'objectif', titre: 'Son objectif', fait: Boolean(o),
-        detail: o ? undefined : x.courseA ? `${x.courseA.nom} est dans Nolio : son objectif se crée déjà rempli.`
+        detail: o ? undefined : x.courseA ? x.v9 ? `${x.courseA.nom} est dans Nolio : génère son plan depuis ses courses à venir.` : `${x.courseA.nom} est dans Nolio : son objectif se crée déjà rempli.`
           : 'Son profil se remplit avec son premier objectif.',
         action: o ? undefined : x.courseA
-          ? { texte: 'Créer l’objectif ›', href: `/app/coach/nouveau?athlete=${x.athleteId}&course=${x.courseA.id}` }
+          ? x.v9 ? { texte: 'Voir ses courses ›', href: '#courses-nolio' } : { texte: 'Créer l’objectif ›', href: `/app/coach/nouveau?athlete=${x.athleteId}&course=${x.courseA.id}` }
           : { texte: '+ Nouvel objectif', href: `/app/coach/nouveau?athlete=${x.athleteId}` } },
     main || enFond
       ? { cle: 'depart', titre: 'Rien à démarrer', fait: true }

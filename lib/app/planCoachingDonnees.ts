@@ -10,8 +10,8 @@
  *      ni départ, ni questionnaire, ni réalignement ne s'écrivent dans son Nolio ;
  *   3. le plan n'est envoyé que par le clic du coach ; ensuite seul le report des corrections du moteur l'écrit (au clic aussi),
  *      et jamais sur ce que le coach a touché.
- * Les verrous d'avant le 22/12 (schéma 101, `parametres = null`, `nolio_statut = 'coaching'`) ne servent plus : aucune ligne n'est écrite ainsi. Les filtres
- * `estPlanDeCoaching` / `SCHEMA_COACHING` restent dans les passages, inoffensifs (aucune ligne n'a ce schéma).
+ * Depuis le 25/12, un objectif créé d'un clic sur une course (actionsObjectifDeCourse.ts) porte le schéma 101 et `coaching: true`, avec la course seulement :
+ * les filtres `estPlanDeCoaching` / `SCHEMA_COACHING` le tiennent hors de l'app du coaché et des passages automatiques.
  * scripts/test-plan-coaching-protection.mjs échoue si un passage écrit dans Nolio pour un objectif qui a un plan de coaching.
  */
 

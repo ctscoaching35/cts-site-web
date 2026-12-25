@@ -173,7 +173,7 @@ const enHeuresMinutes = (min: number) => `${Math.floor(min / 60)}h${String(Math.
 // lu : la charge vient de Nolio ; sinon, detail dit pourquoi, et les champs gardent ses réponses précédentes (décision coach
 // du 23/10/2026 : « relis à chaque fois dans Nolio », et dis-le quand ce n'est pas possible). Une erreur de Nolio remonte.
 export type ChargeLue = { champs: Record<string, string>; detail: string; lu: boolean; derniereAllegee?: boolean; seancesDures?: number;
-  slSemaines?: number; longueMin?: number };
+  slSemaines?: number; longueMin?: number; longueLe?: string };
 export async function chargeDepuisNolio(coachId: string, usr: string | null): Promise<ChargeLue | null> {
   if (!usr || !nolioConfigure()) return null;
   const { data: accord } = await clientService().from('nolio_accords').select('accord_le').eq('coach_id', coachId).eq('nolio_athlete_id', usr).maybeSingle();
@@ -236,7 +236,7 @@ export async function chargeDepuisNolio(coachId: string, usr: string | null): Pr
   const retenu = volume.pourquoi === 'derniere' ? `retenu ${charge.volume_hebdo_actuel}, sa dernière semaine`
     : volume.pourquoi === 'plafond' ? `retenu ${charge.volume_hebdo_actuel}, la moyenne +30 % (sa dernière semaine, ${enHeuresMinutes(parSemaine[3])}, est bien au-dessus)`
       : `retenu la moyenne (sa dernière semaine, ${enHeuresMinutes(parSemaine[3])}, est plus basse)`;
-  return { champs: charge, lu: true, derniereAllegee, seancesDures, slSemaines: sansTrou ? 8 : 4, longueMin: longue.min,
+  return { champs: charge, lu: true, derniereAllegee, seancesDures, slSemaines: sansTrou ? 8 : 4, longueMin: longue.min, longueLe: longue.date,
     detail: `Lu dans Nolio ${periode}, course, trail et tapis seulement (sans renfo ni autres sports${sansCourse}) : `
     + `${semaines.join(' · ')}, soit ${enHeuresMinutes(volume.moyenne)} en moyenne, ${retenu} ; plus longue sortie ${charge.sortie_longue_actuelle} le ${jm(longue.date)}`
     + `${sansTrou ? ' (sur 8 semaines, sans coupure)' : ''} ; ${seancesDures} séance${seancesDures > 1 ? 's' : ''} dure${seancesDures > 1 ? 's' : ''} (RPE 7 ou plus) en 4 semaines.` };

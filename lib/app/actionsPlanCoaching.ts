@@ -9,11 +9,12 @@ import { revalidatePath } from 'next/cache';
 import { coachConnecte } from './nolio';
 import { corrigerUnPlan } from './planCoachingCorrections';
 import { envoyerLePlanDeCoaching, type EnvoiDuPlanCoaching } from './planCoachingEnvoi';
-import { genererLePlanDeCoaching, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
+import { genererLePlanDeCoaching, objectifDuCoach, preparerLePlanDeCoaching, type Echec, type FormulairePlanCoaching, type PlanGenere } from './planCoaching';
 import type { SaisieDuCoach } from './planCoachingMoteur';
 import { demonstrationCoachOuverte } from './demonstrationCoachPorte';
 import { preparerEnDemonstration } from './demonstrationCoachPlan';
 import { estPlanDeDemonstration, REFUS_DEMONSTRATION } from './demonstrationPorte';
+import { garderLeGpxDuPlan, lireLaTraceV9 } from './traceV9';
 
 const coachId = async () => (await coachConnecte())?.compteId ?? null;
 // La démonstration de l'espace coach (coachés fictifs, base en mémoire) : ni moteur ni Nolio, rien ne s'enregistre.
@@ -67,4 +68,17 @@ export async function refaireAPartirDeLundi(planId: string): Promise<{ ok: boole
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Les corrections n’ont pas pu être reportées.' };
   }
+}
+
+/** La trace GPX de la course, donnée sur l'écran du plan : le moteur la lit, son profil se garde avec l'objectif (`parametres.champs.gpx`). Rien dans Nolio. */
+export async function donnerLaTraceDuPlan(planId: string, form: FormData): Promise<{ ok: boolean; message: string }> {
+  if (enDemonstration(planId)) return { ok: false, message: REFUS_DEMONSTRATION };
+  const l = await objectifDuCoach(planId, await coachId());
+  if ('erreur' in l) return { ok: false, message: l.erreur };
+  const gpx = form.get('gpx');
+  if (!(gpx instanceof File) || !gpx.size || gpx.size > 4_000_000) return { ok: false, message: 'Choisis un fichier GPX de moins de 4 Mo.' };
+  const profil = await lireLaTraceV9(gpx);
+  if (!profil || !(await garderLeGpxDuPlan(planId, profil))) return { ok: false, message: 'Je n’ai pas pu utiliser cette trace : le plan partira de la distance et du D+.' };
+  rafraichir(planId);
+  return { ok: true, message: 'Trace gardée.' };
 }
