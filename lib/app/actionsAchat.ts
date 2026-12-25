@@ -12,7 +12,7 @@ import { COOKIE_PLAN, DUREE_COOKIE_PLAN } from './planChoisi';
 import { ErreurAchat, MESSAGE_RANGEMENT, rangerLePlan, signalerAchatNonRange } from './rangement';
 import { clientServeur } from './supabase';
 
-export async function finaliserAchat(sessionId: string): Promise<{ destination: string } | { erreur: string }> {
+export async function finaliserAchat(sessionId: string): Promise<{ destination: string; nolio: boolean } | { erreur: string }> {
   try {
     // Un achat simulé (décision coach du 24/10/2026) ne se range que pour le coach connecté.
     if (sessionId.startsWith('coach_') && !(await coachConnecte())) return { erreur: 'Cette simulation est réservée au coach connecté.' };
@@ -27,10 +27,10 @@ export async function finaliserAchat(sessionId: string): Promise<{ destination: 
     (await cookies()).set(COOKIE_PLAN, planId, { path: '/', maxAge: DUREE_COOKIE_PLAN, sameSite: 'lax' });
     if (sansCode) {
       const { error } = await (await clientServeur()).auth.verifyOtp({ token_hash: jeton, type });
-      if (!error) return { destination: vendu ? '/app/plan' : '/app' };
+      if (!error) return { destination: vendu ? '/app/plan' : '/app', nolio: aInviter };
       console.error(`Connexion sans code après l'achat ${sessionId} : ${error.message}`);
     }
-    return { destination: '/app/connexion?achat=1' };
+    return { destination: '/app/connexion?achat=1', nolio: aInviter };
   } catch (e) {
     console.error(`Rangement de l'achat ${sessionId} :`, e);
     // E2 (audits du 05/11/2026) : le coach prévenu au premier échec d'un achat payé, une seule fois.

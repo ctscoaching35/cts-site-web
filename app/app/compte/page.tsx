@@ -13,6 +13,7 @@ import { ListeEmail, MaDemande } from '@/components/app/ReglagesGratuit';
 import Installation from '@/components/app/Installation';
 import { DonnerAccord, RetirerAccord } from '@/components/app/GestesEcriture';
 import { estGratuit, lireAcces } from '@/lib/app/acces';
+import { aUnPlanAchete } from '@/lib/app/planVenduCompte';
 import { contexte, initiales, lien, type Recherche } from '@/lib/app/contexte';
 import { ajouterJours, dateLongue } from '@/lib/app/plan';
 import { clientServeur, clientService, supabaseConfigure } from '@/lib/app/supabase';
@@ -35,6 +36,8 @@ const COACHS: Record<string, string> = {
   Juliette: 'Kiné du sport, à Annecy.',
 };
 
+// L'acheteur d'un plan figé garde l'app gratuite (lib/app/planVenduCompte.ts) : son compte dit sa préparation, mène à sa
+// page « Ton plan », ne lui propose pas le coaching, et la suppression lui dit ce qu'elle fait dans Nolio.
 // Le compte (cadrage, 3.6 ; AP1 et maquette validée par le coach le 19/10/2026) : qui il est, son coach (un coaché),
 // Nolio et ses données (l'accord de lecture, T5), l'app sur l'écran d'accueil, les documents, la déconnexion, la
 // suppression ; l'avertissement santé, pour un acheteur seulement (décision coach du 19/10/2026).
@@ -54,6 +57,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
     const { data: demandeG } = supabaseGratuit ? await supabaseGratuit.from('demandes_coaching').select('envoyee_le').eq('compte_id', acces.compteId ?? '').maybeSingle()
       : { data: { envoyee_le: '2026-11-24' } };
     const email = demoGratuite ? 'alex@demonstration.test' : acces.email;
+    const acheteur = !demoGratuite && !acces.coache && await aUnPlanAchete();
     return (
       <Page>
         <Bandeau droite={<CoinGratuit cas="gratuit" email={email} />}>
@@ -63,13 +67,18 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             <span className={s.txtId}>
               <span className={s.eyebrow}>Connecté avec</span>
               <b>{email || 'un compte sans adresse'}</b>
-              <span className={s.etiq}>{acces.coache ? 'Compte coaché' : 'Compte gratuit'}</span>
+              <span className={s.etiq}>{acheteur ? 'PRÉPARATION CTS' : acces.coache ? 'Compte coaché' : 'Compte gratuit'}</span>
             </span>
           </div>
         </Bandeau>
         {/* Le corps des pages (trame, §5) : ce qui se règle à gauche, dans une carte en blocs sauge ; partir, dans la colonne de droite. */}
         <Corps className={s.avecCote}>
           <div className={s.principal}>
+            {acheteur && (
+              <nav className={clsx(s.liste, s.seule)} aria-label="Ta préparation">
+                <Link href="/app/plan"><span><b>Ton plan</b><span>Ta préparation, semaine par semaine.</span></span><Ic p="chevron" /></Link>
+              </nav>
+            )}
             <TitreSection titre="Tes réglages" />
             <Carte>
               <ListeEmail inscrit={Boolean(profilG?.liste_email_le)} />
@@ -79,7 +88,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
           <div className={s.cote}>
             {/* Installer l'app (coach, 07/12/2026) : le bouton, ou le geste propre à l'appareil, aussi dans la nouvelle app. */}
             {/* Un coaché est déjà suivi (coach, 17/12/2026) : l'offre ne lui est plus montrée. */}
-            {!acces.coache && (
+            {!acheteur && !acces.coache && (
               <>
                 <TitreSection titre="Le coaching" />
                 <nav className={clsx(s.liste, s.seule)} aria-label="Le coaching CTS">
@@ -91,7 +100,7 @@ export default async function Compte({ searchParams }: { searchParams: Recherche
             <Installation titre="Installer l’app" />
             <TitreSection titre="Ta connexion" />
             <Carte><Deconnexion contour /></Carte>
-            <Suppression />
+            <Suppression acheteur={acheteur} />
           </div>
         </Corps>
       </Page>

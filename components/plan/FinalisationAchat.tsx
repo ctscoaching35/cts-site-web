@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import clsx from 'clsx';
 import { Bandeau, Corps, Page, Titre } from '@/components/app/habillage/Bandeau';
 import { Carte } from '@/components/app/habillage/Briques';
 import habillage from '@/components/app/habillage/habillage.module.css';
 import { finaliserAchat } from '@/lib/app/actionsAchat';
+import { boutonMerci, lignesMerci, SOUS_MERCI, TITRE_MERCI } from '@/lib/app/merciAchat';
 
-// Le retour du paiement, avec les comptes : le plan (écrit, ou à écrire à J−3) se range dans le compte, et
-// l'app s'ouvre. Un seul appel, même si React rejoue l'effet en développement.
+// Le retour du paiement, avec les comptes : le plan (écrit, ou à écrire à J−3) se range dans le compte, puis le
+// merci, et l'acheteur ouvre son app. Un seul appel, même si React rejoue l'effet en développement.
 export default function FinalisationAchat({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const lance = useRef(false);
   const [erreur, setErreur] = useState('');
+  const [range, setRange] = useState<{ destination: string; nolio: boolean } | null>(null);
 
   useEffect(() => {
     if (lance.current) return;
@@ -33,14 +36,29 @@ export default function FinalisationAchat({ sessionId }: { sessionId: string }) 
         } catch {
           /* sans conséquence */
         }
-        router.replace(r.destination);
+        setRange(r);
       })
       .catch(() => setErreur('Le service de génération ne répond pas. Vérifie ta connexion et recharge cette page.'));
-  }, [router, sessionId]);
+  }, [sessionId]);
+
+  if (range) {
+    return (
+      <CadreAchat titre={TITRE_MERCI} sous={SOUS_MERCI}>
+        <Carte>
+          {lignesMerci(range.nolio).map((ligne) => (
+            <p key={ligne} className="text-t-texte text-indigo leading-relaxed">{ligne}</p>
+          ))}
+          <button type="button" className={clsx(habillage.btn, habillage.press)} onClick={() => router.replace(range.destination)}>
+            {boutonMerci(range.destination)}
+          </button>
+        </Carte>
+      </CadreAchat>
+    );
+  }
 
   // L'habillage du questionnaire (trame de l'app) : l'acheteur ne change pas de décor entre le paiement et son app.
   return (
-    <CadreAchat titre={erreur ? 'Un souci est survenu' : 'Ton plan se prépare'} sous={erreur ? undefined : 'Quelques secondes, et ton app s’ouvre dessus.'}>
+    <CadreAchat titre={erreur ? 'Un souci est survenu' : 'Ton plan se prépare'} sous={erreur ? undefined : 'Quelques secondes.'}>
       {erreur ? (
         <Carte attention><p className="text-t-texte text-ambre-texte leading-relaxed">{erreur}</p></Carte>
       ) : (
