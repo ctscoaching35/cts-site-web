@@ -20,6 +20,9 @@ import { demonstrationCoachOuverte } from './demonstrationCoach';
 import { demandesDuCoach, estRetrait, type Demande } from './demandes';
 import { coursesGardees, pasEncoreIci, type CourseNolio } from './coursesNolio';
 import { entreeDe } from './entree';
+import { lienDuPlan, planDeLObjectif, TEXTES_PLAN, type PlanDUnObjectif } from './ecranPlanCoaching';
+import { plansDeCoachingDe } from './planCoachingStockage';
+import { coachesEnPause } from './pauseCoaches';
 import { pointsDeLaReponse } from './passeDuLundi';
 import { cleLaissee, compteDuCoach, debutApres, plansALaMain, trameDuPlan, type Realise, type Trame } from './ecriture';
 import { lireTemps } from '@/lib/plan';
@@ -33,7 +36,7 @@ import { athletesNolio, ErreurNolio, nolioConfigure, type AthleteNolio } from '.
 import { faiteSansRpe } from './resumeSemaine';
 import { apresLePassage, lundiDeLaSemainePassee, lundiQuiVient } from './semainesDuDimanche';
 import { clientService } from './supabase';
-import { profilEstRempli } from './pageAthleteSimple';
+import { estUneCourseSurRoute, profilEstRempli } from './pageAthleteSimple';
 import { debutDeLObjectif, jaugeDuPlan, weekEndChoc, type Montee, type Verdict } from './tableau';
 
 export type LigneAthlete = {
@@ -87,7 +90,8 @@ export type ARegarder = { niveau: Niveau; genre: string; athlete: string; texte:
   cle: string; planId?: string; externe?: boolean; detail?: string };
 // semainePassee : le lundi de la semaine des chiffres de « Mes athlètes » (lundiDeLaSemainePassee), que la phrase sous
 // les titres du tableau date à son tour : jamais deux périodes sous une seule date.
-export type VueCoach = { athletes: LigneAthlete[]; aRegarder: ARegarder[]; semainePassee: string };
+// plans : où en est le plan généré de chaque objectif à venir (25/12, 384) ; absent d'un objectif, rien n'est généré.
+export type VueCoach = { athletes: LigneAthlete[]; aRegarder: ARegarder[]; semainePassee: string; plans?: Record<string, PlanDUnObjectif> };
 
 const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 const lundiDe = (jour: string) => ajouterJours(jour, -((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
@@ -162,6 +166,8 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
   const { data: plans } = ids.length
     ? await service.from('plans').select('id, parametres, demarre_le, depart_prevu, trame, course_date').in('id', ids)
     : { data: [] };
+  // Le plan de coaching de chaque objectif (lecture seule, pour l'affichage) : sans la table, aucun.
+  const plansDeCoaching = await plansDeCoachingDe(fiches.flatMap((a) => a.objectifs.filter((o) => o.course_date >= jour).map((o) => o.plan_id))).catch(() => new Map<string, never>());
   const { data: lignes } = ids.length
     ? await service.from('semaines_ecrites').select('plan_id, numero, realise, journal, bilan, sans_ajustement, ecrite_le, donnees').in('plan_id', ids)
     : { data: [] };
@@ -333,9 +339,14 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
     const infosFond = (o && trames.get(o.plan_id)?.fond) || null;
     const ecrit = Boolean(p?.parametres);
     const avenir = Boolean(o && o.course_date >= jour);
-    if (o && avenir && ecrit && !demarre && !p?.depart_prevu && a.nolio_athlete_id) {
-      aRegarder.push({ niveau: 'bloque', genre: 'demarrer', cle: `demarrer:${o.plan_id}`, athlete: a.nom, action: 'Démarrer ›', href: `/app/coach/plan/${o.plan_id}`,
-        texte: `${o.course_nom} n’a pas démarré dans Nolio.` });
+    // Sous la 9.x (25/12, 384), plus de départ semaine par semaine : ce qui attend est son plan, à générer ou à renvoyer ; rien pour une course sur route ni une saison de fond.
+    const planDe = v9 && o ? planDeLObjectif(plansDeCoaching.get(o.plan_id)) : undefined;
+    const sansPlanPossible = v9 && (estUneCourseSurRoute((p?.parametres as { champs?: Record<string, unknown> } | null)?.champs) || estUneSaisonDeFond(p?.parametres));
+    if (o && avenir && ecrit && a.nolio_athlete_id && (planDe === 'a_reprendre' || (!demarre && !p?.depart_prevu && planDe !== 'envoye' && !sansPlanPossible))) {
+      aRegarder.push({ niveau: 'bloque', genre: 'demarrer', cle: `demarrer:${o.plan_id}`, athlete: a.nom,
+        ...(v9 ? { action: `${planDe === 'a_reprendre' ? TEXTES_PLAN.reprendreLEnvoi : TEXTES_PLAN.genererSonPlan} ›`, href: lienDuPlan(o.plan_id),
+          texte: planDe === 'a_reprendre' ? `${o.course_nom} : plan généré, pas en entier dans Nolio.` : `${o.course_nom} : plan pas encore généré.` }
+          : { action: 'Démarrer ›', href: `/app/coach/plan/${o.plan_id}`, texte: `${o.course_nom} n’a pas démarré dans Nolio.` }) });
     }
     if (o && avenir && !a.nolio_athlete_id) {
       aRegarder.push({ niveau: 'bloque', genre: 'nolio', cle: `nolio:${a.id}`, athlete: a.nom, action: 'Associer ›', href: `/app/coach/athlete/${a.id}`,
@@ -389,7 +400,9 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
         && !semaines.some((l) => (l.donnees as Semaine | null)?.lundi === lundi)
         && (premiereDeSaison || semaines.some((l) => String((l.donnees as Semaine | null)?.lundi ?? '') < lundi))
         && reessayerPossible(v9, saisonDeFond));
-    if (pasPartie && o) {
+    // Coaching en pause (384) : aucune semaine ne s'écrit, aucune n'est « pas partie ».
+    const sansEcriture = v9 && coachesEnPause();
+    if (pasPartie && !sansEcriture && o) {
       aRegarder.push({ niveau: 'bloque', genre: 'semaine', cle: `semaine:${o.plan_id}:${lundi}`, athlete: a.nom, action: 'Réessayer ›', href: hrefPlan, planId: o.plan_id,
         texte: `sa semaine du ${jourMois(lundi)} n’est pas partie dans Nolio.` });
     }
@@ -446,7 +459,7 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
     const entree = entreeDe({
       athleteId: a.id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(a.nolio_athlete_id && avecAccord.has(a.nolio_athlete_id)),
       programmation: a.programmation, aujourdhui: jour, fond: Boolean(infosFond) && !o,
-      objectif: o && avenir ? { plan_id: o.plan_id, ecrit, demarre, prevu: (p?.depart_prevu as string | null) ?? null } : null,
+      objectif: o && avenir ? { plan_id: o.plan_id, ecrit, demarre, prevu: (p?.depart_prevu as string | null) ?? null, plan: planDe, route: sansPlanPossible } : null, v9,
     });
     return {
       id: a.id, nom: a.nom, usr: a.nolio_athlete_id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(a.nolio_athlete_id && avecAccord.has(a.nolio_athlete_id)),
@@ -456,7 +469,7 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
         montee: jauge?.montee ?? null,
         cours: enCours ? { numero: enCours.numero, type: enCours.type, bloc: enCours.bloc,
           reprise: semaines.some((l) => l.numero === enCours.numero && (l.donnees as { reprise_apres_course?: unknown } | null)?.reprise_apres_course === true) } : null,
-        partie: pasPartie ? false : ecriteDu(lundi) || laisseesAuCoach.has(o.plan_id) ? true : null,
+        partie: pasPartie && !sansEcriture ? false : ecriteDu(lundi) || laisseesAuCoach.has(o.plan_id) ? true : null,
         suivante: (() => {
           if (!lundiCeSoir || !demarre || aLaMain.has(o.plan_id)) return null;
           const l = trame?.find((x) => x.lundi === lundiCeSoir) ?? horsTrame(lundiCeSoir);
@@ -508,5 +521,6 @@ export async function vueDuCoach(coachId: string, membres: Set<string> | null = 
   const visibles = aRegarder.filter((r) => !reglees.has(r.cle));
   const rang = (n: Niveau) => NIVEAUX.findIndex((x) => x.cle === n);
   visibles.sort((x, y) => rang(x.niveau) - rang(y.niveau));
-  return { athletes, aRegarder: visibles, semainePassee: passee };
+  return { athletes, aRegarder: visibles, semainePassee: passee,
+    plans: Object.fromEntries([...plansDeCoaching].map(([id, d]) => [id, planDeLObjectif(d)])) };
 }

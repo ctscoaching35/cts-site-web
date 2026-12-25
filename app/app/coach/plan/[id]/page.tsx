@@ -1,5 +1,6 @@
 import { nomCourt } from '@/lib/app/codeSeance';
-import { lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
+import { lienDuPlan, planDeLObjectif, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
+import { plansDeCoachingDe } from '@/lib/app/planCoachingStockage';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { notFound } from 'next/navigation';
@@ -138,8 +139,11 @@ export default async function ObjectifCoache({ params, searchParams }: {
   const { course } = o.plan;
   const ecritesTriees = (ecrites ?? []).slice().sort((a, b) => Number(String(b.numero).slice(1)) - Number(String(a.numero).slice(1)));
   const legendeDesSemaines = legendeDesSemainesLues(mots.semaines.legende, ecritesTriees, v9);
-  const statut = !ecriture?.parametres ? 'envoyé en entier' : ecriture.demarre_le ? 'en route dans Nolio'
-    : ecriture.depart_prevu ? `démarre le ${dateLongue(String(ecriture.depart_prevu), true)}` : 'pas encore démarré';
+  // Sous la 9.x (25/12, 384) : où en est son plan, généré en entier ; il passe devant « pas encore démarré ».
+  const planDe = v9 ? planDeLObjectif((await plansDeCoachingDe([id])).get(id)) : 'aucun';
+  const statut = !ecriture?.parametres ? 'envoyé en entier' : planDe === 'envoye' ? 'plan envoyé dans Nolio' : planDe === 'a_reprendre' ? 'plan généré, envoi à reprendre'
+    : ecriture.demarre_le ? 'en route dans Nolio'
+    : v9 && !ecriture.depart_prevu ? 'plan à générer' : ecriture.depart_prevu ? `démarre le ${dateLongue(String(ecriture.depart_prevu), true)}` : 'pas encore démarré';
   return (
     <CadreCoach actif="athletes" titre={course.nom} surtitre={`Objectif · ${statut}`} retour={{ href: `/app/coach/athlete/${o.athlete.id}`, libelle: o.athlete.nom }}
       phrase={<>
@@ -182,7 +186,7 @@ export default async function ObjectifCoache({ params, searchParams }: {
               {!ecriture.demarre_le ? (
                 <div className="space-y-3">
                   {/* Sous le moteur d'aujourd'hui, plus d'écriture semaine après semaine (384, coach 25/12) : le plan se génère en entier. */}
-                  {v9 ? <p className="text-t-detail text-gris leading-relaxed">{TEXTES_PLAN.unSeulGeste}</p> : (<>
+                  {v9 ? <p className="text-t-detail text-gris leading-relaxed">{planDe === 'envoye' ? TEXTES_PLAN.apresEnvoi : planDe === 'a_reprendre' ? TEXTES_PLAN.generePasParti : TEXTES_PLAN.unSeulGeste}</p> : (<>
                   {/* Coaching individualisé, les objectifs s'enchaînent (décision coach du 22/10/2026) : ni le début
                       calendaire du plan ni la semaine rejointe, seulement ce qui part et quand. */}
                   <p className="text-t-detail text-gris leading-relaxed">
@@ -210,13 +214,14 @@ export default async function ObjectifCoache({ params, searchParams }: {
                   )}
                   </>)}
                   {v9
-                    ? <Link href={lienDuPlan(id)} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold">Générer son plan ›</Link>
+                    ? <Link href={lienDuPlan(id)} className="inline-flex items-center min-h-11 px-4 rounded-champ bg-vert text-blanc text-sm font-bold">{planDe === 'envoye' ? TEXTES_PLAN.voir : planDe === 'a_reprendre' ? TEXTES_PLAN.reprendreLEnvoi : TEXTES_PLAN.genererSonPlan} ›</Link>
                     : <DemarrerNolio planId={id} actif={Boolean(nolio)} lundi={lundiDepart} premier={premierLundi} dernier={dernierLundi}
                         programme={Boolean(ecriture.depart_prevu)} />}
                 </div>
               ) : (
                 <>
-                  {prochaine && (
+                  {/* Coaching en pause (384) : sous la 9.x, aucune semaine n'est annoncée. */}
+                  {!v9 && prochaine && (
                     <div className="flex gap-3.5 p-3.5 rounded-champ border border-dashed border-indigo/[0.22]">
                       <span className="w-12 text-t-detail font-extrabold text-gris">{jourMois(prochaine.lundi)}</span>
                       <div className="flex-1 min-w-0">
@@ -309,9 +314,9 @@ export default async function ObjectifCoache({ params, searchParams }: {
               {/* L'ancien format ne s'envoie plus en entier (décision coach du 23/10/2026, « que tout se modifie ») :
                   « Modifier » le passe au format semaine par semaine. */}
               <p className="text-sm leading-relaxed text-gris">
-                <strong className="text-indigo">Ancien format, envoyé en entier :</strong> ses semaines ne s’écrivent pas le
-                dimanche et ne s’ajustent pas. <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="font-bold text-vert underline">Modifier</Link>{' '}
-                le passe au format semaine par semaine (ses semaines déjà dans Nolio restent), puis tu le démarres dans Nolio.
+                <strong className="text-indigo">Ancien format, envoyé en entier :</strong> {v9 ? 'il ne s’ajuste pas.' : 'ses semaines ne s’écrivent pas le dimanche et ne s’ajustent pas.'}{' '}
+                <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className="font-bold text-vert underline">Modifier</Link>{' '}
+                {v9 ? 'le met au format actuel (ses semaines déjà dans Nolio restent), puis tu génères son plan.' : 'le passe au format semaine par semaine (ses semaines déjà dans Nolio restent), puis tu le démarres dans Nolio.'}
               </p>
               {o.plan.semaines.map((s) => {
                 const e = envois.find((x) => x.semaine === s.numero);

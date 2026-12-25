@@ -8,7 +8,7 @@
  *   (a) « À faire pour lui » : ses alertes et ce qui manque (ce qu'il doit revoir, une semaine pas partie, une alerte de fatigue, un arrêt ; son compte
  *       Nolio pas associé, son accord pas reçu, son objectif pas démarré). Un point n'y est dit qu'une fois.
  *   (b) « Ce que j’ai besoin de savoir » (décision 241 du coach, 25/11/2026, moment 2 ; components/app/CarteSavoir.tsx, lib/app/carteSavoir.ts) : le coureur et son objectif en un seul formulaire, ses zones et son style
- *       repliés ; ce qui manque en tête et surligné dans son champ ; dessous, « Lancer sa préparation ».
+ *       repliés ; ce qui manque en tête et surligné dans son champ ; dessous, « Générer son plan ».
  *   (c) Ses objectifs : la course, la date, et de quoi vérifier que tout est rempli (côte, critères, tapis, trace GPX).
  *   (d) Sa semaine qui arrive (components/app/SemaineQuiArrive.tsx, inchangée).
  * Rien ne disparaît : tout le reste est dans « Réglages » (ORDRE_DES_REGLAGES_9X), sauf ce que la 9.x ne porte pas encore (ses courses de préparation, sa saison de fond : lib/app/cacherSousLaV1.ts).
@@ -19,6 +19,7 @@
 import { coteEnClair, lireCote } from '@/lib/cote';
 import { estReponseCritere, titreReponse } from '@/lib/criteres';
 import { FORMATS_ROUTE } from '@/lib/plan';
+import type { PlanDUnObjectif } from './ecranPlanCoaching';
 import { NOTE_AVANT_DE_DEMARRER, type Entree } from './entree';
 import { GROUPES_URGENT, groupeUrgent, type Point } from './espaceParAthlete';
 import { lireGpx } from './gpxV9';
@@ -39,15 +40,12 @@ export const TEXTES_PAGE_ATHLETE = {
   nolio: 'Son compte Nolio n’est pas associé.',
   accord: 'Son accord de lecture n’est pas reçu.',
   accordSous: 'Envoie-lui le message d’accord dans Nolio. Quand il répond oui, clique sur « Accord reçu ».',
-  depart: 'Son objectif n’a pas démarré dans Nolio.',
+  depart: 'Son plan n’est pas encore généré.',
+  departAReprendre: 'Son plan est généré, mais pas en entier dans Nolio.',
   boutonAccord: 'Accord reçu',
   // (b) Les autres textes de la carte « Ce que j’ai besoin de savoir » sont dans lib/app/carteSavoir.ts.
   ilManque: (liste: string[]) => `Il manque : ${liste.join(', ')}`,
   manqueObjectif: 'son objectif',
-  lancer: 'Lancer sa préparation',
-  // Sous le champ de date, quand sa préparation commence plus tard (`date` : en clair).
-  departAuPlusTot: (date: string) => `Vide : dès que possible, au plus tôt le ${date}.`,
-  pourquoiCarte: 'Sa carte n’est pas complète.',
   // Les gestes sont ceux de la page d'avant, mot pour mot.
   modifierProfil: 'Modifier son profil',
   saisirTest: MOTS_DU_COACH.simple.test.geste,
@@ -154,7 +152,7 @@ export function lignesDEntree(entree: Pick<Entree, 'etapes'>): LigneEntree[] {
   const lignes: (LigneEntree | false | undefined)[] = [
     nolio && !nolio.fait && Boolean(nolio.action) && { cle: 'nolio', texte: TEXTES_PAGE_ATHLETE.nolio, action: nolio.action },
     accord && !accord.fait && Boolean(nolio?.fait) && { cle: 'accord', texte: TEXTES_PAGE_ATHLETE.accord, sous: TEXTES_PAGE_ATHLETE.accordSous, bouton: 'accord' },
-    depart && !depart.fait && Boolean(depart.action) && { cle: 'depart', texte: TEXTES_PAGE_ATHLETE.depart, sous: NOTE_AVANT_DE_DEMARRER, action: depart.action },
+    depart && !depart.fait && Boolean(depart.action) && { cle: 'depart', texte: depart.aReprendre ? TEXTES_PAGE_ATHLETE.departAReprendre : TEXTES_PAGE_ATHLETE.depart, sous: NOTE_AVANT_DE_DEMARRER, action: depart.action },
   ];
   return lignes.filter((l): l is LigneEntree => Boolean(l));
 }
@@ -182,8 +180,7 @@ export function aFairePourLui(points: Point[], entree: Pick<Entree, 'etapes'>, p
     .map(({ point }) => point);
   return [...aFaire.map((point): LigneAFaire => ({ type: 'point', point })), ...alertes.map((alerte): LigneAFaire => ({ type: 'alerte', alerte })),
     ...tests.map((test): LigneAFaire => ({ type: 'test', test })),
-    // Sous la 9.x (décision 241), le départ se fait par « Lancer sa préparation », sur sa page : la ligne en prend le nom et y mène (et non à la page de l'objectif).
-    ...lignes.map((ligne): LigneAFaire => ({ type: 'entree', ligne: ligne.cle === 'depart' && ligne.action ? { ...ligne, action: { texte: `${TEXTES_PAGE_ATHLETE.lancer} ›`, href: '#lancer-sa-preparation' } } : ligne }))];
+    ...lignes.map((ligne): LigneAFaire => ({ type: 'entree', ligne }))];
 }
 
 // Ce qui arrive (niveau « À venir » : une course A dans Nolio, rien après l'objectif… ; plus de course de préparation, la 9.x ne la porte pas) : il quitte le haut de la page et va dans « Réglages ».
@@ -274,20 +271,17 @@ export function etatDeLaCarte(objectif: { champs: Reponses } | null, fiche: Repo
   return { repere: repereDeLObjectif(v), complet: v.complet, manquants: cles };
 }
 
-// Le premier lundi possible d'une préparation qui commence plus tard (la règle de la page de l'objectif, « au plus tôt le … ») ; null quand elle peut partir tout de suite. `debutPlan` : le lundi de sa première semaine.
-export const auPlusTot = (debutPlan: string | null | undefined, aujourdhui: string): string | null => (debutPlan && debutPlan > ajouterJours(aujourdhui, 1) ? debutPlan : null);
-
-// « Lancer sa préparation », pour son objectif à venir : rien à montrer sans objectif écrit semaine par semaine, une fois démarré, ou s'il est programmé à la main ; programmé, la date ; sinon le bouton, actif quand sa
-// carte est complète, son compte Nolio associé et son accord de lecture reçu, avec une ligne qui dit le premier qui manque.
-export type EtatDuLancement = { programme: string } | { actif: boolean; pourquoi: string | null };
-export function etatDuLancement({ objectif, complet, nolio, accord, aLaMain }: {
-  objectif: { ecrit: boolean; demarre: boolean; prevu: string | null } | null; complet: boolean; nolio: boolean; accord: boolean; aLaMain: boolean;
+// Sous la carte « Ce que j’ai besoin de savoir », pour son objectif à venir (25/12, 384 : plus de départ semaine par semaine) : générer son plan, ou reprendre son envoi. Rien à montrer sans objectif,
+// une fois le plan envoyé, ou (sans plan) pour un objectif envoyé en entier, déjà démarré, sur route ou programmé à la main ; un départ programmé à l'ancienne garde sa date.
+export type EtatDuLancement = { programme: string } | { plan: 'aucun' | 'a_reprendre' };
+export function etatDuLancement({ objectif, plan, route, aLaMain }: {
+  objectif: { ecrit: boolean; demarre: boolean; prevu: string | null } | null; plan: PlanDUnObjectif; route: boolean; aLaMain: boolean;
 }): EtatDuLancement | null {
-  if (!objectif || !objectif.ecrit || objectif.demarre || aLaMain) return null;
+  if (!objectif || plan === 'envoye') return null;
+  if (plan === 'a_reprendre') return { plan };
+  if (!objectif.ecrit || objectif.demarre || aLaMain) return null;
   if (objectif.prevu) return { programme: objectif.prevu };
-  const t = TEXTES_PAGE_ATHLETE;
-  const pourquoi = !complet ? t.pourquoiCarte : !nolio ? t.nolio : !accord ? t.accord : null;
-  return { actif: pourquoi === null, pourquoi };
+  return route ? null : { plan };
 }
 
 // Ses objectifs à vérifier : ceux dont la course n'est pas passée ; les autres sont dans « Réglages » (« Ses objectifs passés »).

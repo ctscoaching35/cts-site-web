@@ -4,9 +4,10 @@
  * un seul mot : « Partie » (sa semaine est écrite dans Nolio, rien à faire) ou une seule action, la plus urgente ; un clic ouvre directement le bon geste. Rien d'autre sur la ligne.
  *
  * LE MOT D'UNE LIGNE, par ordre d'urgence (la liste, elle, reste dans l'ordre de Nolio, 26/11/2026) : sa santé (un arrêt, un silence, un message, une fatigue), sa semaine pas partie, une demande à relire, son compte Nolio à associer, son accord à recevoir, ce qui
- * manque à son objectif (sa côte, un critère, son tapis, sa trace, sa semaine), pas d'objectif, un objectif pas lancé, un test à saisir, pas de réponse au point du dimanche ; puis, quand rien n'attend, « Partie »,
+ * manque à son objectif (sa côte, un critère, son tapis, sa trace, sa semaine), pas d'objectif, un plan à générer, un test à saisir, pas de réponse au point du dimanche ; puis, quand rien n'attend, « Partie »,
  * « À la main » (le coach écrit lui-même) ou « Rien à faire ». Les textes sont lus par le coach seul.
  */
+import { lienDuPlan, TEXTES_PLAN, type PlanDUnObjectif } from './ecranPlanCoaching';
 import type { Point } from './espaceParAthlete';
 import type { TestASaisir } from './testsASaisir';
 
@@ -25,7 +26,8 @@ export const TEXTES_UN_MOT = {
   accord: 'Accord à recevoir',
   manque: (quoi: string) => `Il manque : ${quoi}`,
   sansObjectif: 'Pas d’objectif',
-  lancer: 'À lancer',
+  lancer: TEXTES_PLAN.genererSonPlan,
+  reprendre: 'Envoi à reprendre',
   test: 'Saisir son test',
   sansReponse: 'Pas de réponse dimanche',
   partie: 'Partie',
@@ -40,7 +42,9 @@ export type UnMot = { mot: string; href: string; externe?: boolean; ton: TonDuMo
 
 export type DeQuoiDireUnMot = {
   id: string; nolio: boolean; accord: boolean; aLaMain: boolean;
-  objectif: { plan_id: string; demarre: boolean; prevu: string | null; partie: boolean | null; suivante?: { partie: boolean } | null } | null;
+  objectif: { plan_id: string; demarre: boolean; prevu: string | null; partie: boolean | null; suivante?: { partie: boolean } | null;
+    // Où en est son plan (25/12, 384) ; une course sur route n'en a pas à générer.
+    plan?: PlanDUnObjectif; route?: boolean } | null;
   points: Pick<Point, 'genre' | 'niveau' | 'href' | 'externe'>[];
   // Ce qui manque à son objectif, le premier d'abord (verifierObjectif) ; null quand tout y est ou sans réponses à vérifier.
   manque: string | null;
@@ -86,7 +90,9 @@ export function unMot(a: DeQuoiDireUnMot): UnMot {
     return dit(8, t.manque(a.manque), a.gesteDuManque ? `${page}${ancre[a.gesteDuManque]}` : page, 'warn');
   }
   if (!a.objectif && !a.saison) return dit(9, t.sansObjectif, `/app/coach/nouveau?athlete=${a.id}`, 'neutre');
-  if (a.objectif && !a.objectif.demarre && !a.objectif.prevu) return dit(10, t.lancer, `${page}#lancer-sa-preparation`, 'warn');
+  const o = a.objectif;
+  if (o?.plan === 'a_reprendre') return dit(10, t.reprendre, lienDuPlan(o.plan_id), 'warn');
+  if (o && !o.demarre && !o.prevu && !o.route && o.plan !== 'envoye') return dit(10, t.lancer, lienDuPlan(o.plan_id), 'warn');
   if (a.test) return dit(11, t.test, `${page}#geste-${a.test.geste === 'test_vc' ? 'test-vc' : 'reperes'}`, 'warn');
   if (a.sansReponse) return dit(12, t.sansReponse, page, 'neutre');
   if (a.saison) return dit(13, t.saison, page, 'neutre');

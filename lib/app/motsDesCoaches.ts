@@ -1,9 +1,10 @@
 // Côté serveur : de quoi dire un mot par coaché sur « Mes athlètes » sous la 9.x (lib/app/unMot.ts) : trois lectures de la base du site (les fiches, les objectifs en cours, les semaines récentes de la v1), jamais Nolio.
 // Une lecture qui échoue (migration pas passée) ne fait rien échouer : la ligne dit alors ce que ses points disent.
+import type { PlanDUnObjectif } from './ecranPlanCoaching';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DossierLu } from './dossier';
 import { signauxAContacter } from './identiteAthlete';
-import { gestesDeLObjectif, verifierObjectif, type VerifObjectif } from './pageAthleteSimple';
+import { gestesDeLObjectif, verifierObjectif, estUneCourseSurRoute, type VerifObjectif } from './pageAthleteSimple';
 import { estUneSaisonDeFond } from './reessayerDeSaison';
 import { lireLesReponsesRecentes, lireLesSemainesRecentes, sansReponseAuPoint } from './stockageV9';
 import { testsASaisir, type SourcesDesReperes } from './testsASaisir';
@@ -42,7 +43,8 @@ const lundiDe = (jour: string) => new Date(Date.parse(`${jour}T12:00:00Z`) - ((n
 export type LigneDUnMot = { id: string; nom: string; un: UnMot; tag?: string | null; aLaMain?: boolean };
 
 // `lignes` : dans l'ordre de Nolio (lib/app/espaceParAthlete.ts, ordonner), que la liste garde (demande du coach du 26/11/2026 ; ce qui l'attend ne change plus l'ordre).
-export async function lireLesMots(service: SupabaseClient, coachId: string, lignes: EtatAthlete[], jour: string): Promise<LigneDUnMot[]> {
+// `plansDe` : où en est le plan de chaque objectif (25/12, 384, lu par vueDuCoach) ; sans plan généré, la ligne dit « Générer son plan ».
+export async function lireLesMots(service: SupabaseClient, coachId: string, lignes: EtatAthlete[], jour: string, plansDe: Record<string, PlanDUnObjectif> = {}): Promise<LigneDUnMot[]> {
   const planIds = lignes.flatMap((l) => (l.a.objectif ? [l.a.objectif.plan_id] : []));
   const depuis = new Date(Date.parse(`${jour}T12:00:00Z`) - 70 * 86_400_000).toISOString();
   const [fiches, plans, semaines, reponses, dossiers] = await Promise.all([
@@ -74,7 +76,9 @@ export async function lireLesMots(service: SupabaseClient, coachId: string, lign
     const test = planId ? testsASaisir({ semaines: semaines.filter((s) => s.planId === planId), sources: fiche?.reperes_sources, aujourdhui: jour })[0] ?? null : null;
     const entree: DeQuoiDireUnMot = {
       id: l.id, nolio: l.a.nolio, accord: l.a.accord, aLaMain: l.a.aLaMain || !l.a.coache, points: l.points, saison: saison && !date,
-      objectif: date && l.a.objectif ? { ...l.a.objectif, plan_id: date.id, demarre: false, prevu: date.prevu } : saison ? l.a.objectif && { ...l.a.objectif, demarre: true } : l.a.objectif,
+      objectif: date && l.a.objectif ? { ...l.a.objectif, plan_id: date.id, demarre: false, prevu: date.prevu, plan: plansDe[date.id] ?? 'aucun', route: estUneCourseSurRoute(date.parametres?.champs) }
+        : saison ? l.a.objectif && { ...l.a.objectif, demarre: true }
+          : l.a.objectif && { ...l.a.objectif, plan: plansDe[l.a.objectif.plan_id] ?? 'aucun', route: estUneCourseSurRoute(parametres?.champs) },
       manque: verif?.manque[0] ?? null, gesteDuManque: verif ? gestesDeLObjectif(verif)[0] ?? null : null, test,
       sansReponse: planId ? sansReponseAuPoint(reponses, planId, lundiDe(jour)) : false,
       aContacter: dossierDe.has(l.id) ? signauxAContacter({ fiche: dossierDe.get(l.id) } as DossierLu, jour)[0]?.texte ?? null : null,

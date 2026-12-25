@@ -15,6 +15,7 @@ import {
   athletesUrgents, bilanVisible, etiquettes, groupeDe, ordonner, raisonDuNiveau, seancesPasRemontees, texteRemontee, urgentDe,
   virgule, type DecisionMoteur, type Etiquette, type GroupeUrgent, type Point,
 } from './espaceParAthlete';
+import { coachesEnPause } from './pauseCoaches';
 import { lienNolioAthlete } from './liensNolio';
 import { ajouterJours, dateAbregee, dateLongue, jourMois, joursEntre } from './plan';
 import { prevision, type Prevision } from './prevision';
@@ -177,7 +178,7 @@ export async function espaceDuCoach(coachId: string, membres: Set<string> | null
     const arret = arrets.get(a.id);
     const sante = [...(arret ? [pointDArret(a, arret)] : []), ...(g && a.usr ? santeDesSignaux(a.nom, a.usr, g, jour) : [])].filter((x) => !reglees.has(x.cle));
     // Sous la 9.x, ni le point ni la promesse d'un « Réessayer » lundi pour une ancienne saison de fond de la 8.x : il ne pourrait pas réussir (lib/app/reessayerDeSaison.ts, décision 220 du coach, 24/11/2026, suite).
-    const pasParties: Point[] = ceSoir ? dimanche.ecrites.filter(({ a: f, o, plan }) => f.id === a.id && !dimanche.partis.has(o.plan_id)
+    const pasParties: Point[] = ceSoir && !(v9 && coachesEnPause()) ? dimanche.ecrites.filter(({ a: f, o, plan }) => f.id === a.id && !dimanche.partis.has(o.plan_id)
         && a.objectif?.suivante?.partie !== true && reessayerPossible(v9, estUneSaisonDeFond(plan.parametres)))
       .map(({ o }) => ({ niveau: 'bloque', genre: 'semaine', cle: `semaine:${o.plan_id}:${dimanche.lundi}`, athlete: a.nom, action: '', href: `/app/coach/athlete/${a.id}#semaine-qui-arrive`,
         planId: o.plan_id, sansGeste: true,
@@ -203,7 +204,7 @@ export async function espaceDuCoach(coachId: string, membres: Set<string> | null
   const ordonnees = ordonner(lignes);
   const urgent = urgentDe(ordonnees);
   // Sous la 9.x, la pastille compte les lignes de « Mes athlètes » qui attendent le coach, « Il manque » comprises ; sous la 8.x, les athlètes d'« Urgent ».
-  const mots = v9 ? await lireLesMots(clientService(), coachId, ordonnees, jour) : [];
+  const mots = v9 ? await lireLesMots(clientService(), coachId, ordonnees, jour, vue.plans) : [];
   const urgents = v9 ? mots.filter((m) => attendLeCoach(m.un)).length : athletesUrgents(urgent);
   const bilan = bilanVisible(rangDuJour(jour), apresLePassage(undefined, v9))
     ? await bilanDuDimanche(coachId, jour, dimanche, vue.aRegarder.filter((r) => r.genre === 'semaine').length, v9).catch(() => null) : null;

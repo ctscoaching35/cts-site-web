@@ -19,6 +19,13 @@ export function etatDuBouton(l: { coaching?: unknown; envoi?: unknown; demarre_l
 
 export const lienDuPlan = (planId: string) => `/app/coach/plan/${planId}/generer`;
 
+// Ce qui reste à faire pour le plan d'un objectif, là où l'on disait « pas démarré » (25/12, 384) : le générer, reprendre son envoi (brouillon, ou envoi interrompu), ou rien.
+export type PlanDUnObjectif = 'aucun' | 'a_reprendre' | 'envoye';
+export function planDeLObjectif(d: { envoi?: { etat?: unknown } | null } | null | undefined): PlanDUnObjectif {
+  if (!d) return 'aucun';
+  return d.envoi && d.envoi.etat !== 'en_cours' ? 'envoye' : 'a_reprendre';
+}
+
 // ─── Les mots ───────────────────────────────────────────────────────────
 
 const jourEnLettres = (iso: string) => {
@@ -33,6 +40,8 @@ export const dureeDite = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} 
 
 export const TEXTES_PLAN = {
   generer: 'Générer le plan de cette course',
+  genererSonPlan: 'Générer son plan',
+  reprendreLEnvoi: 'Reprendre l’envoi',
   genererEtEnvoyer: (prenom: string) => `Générer et envoyer dans le Nolio ${deQui(prenom)}`,
   reprendreCourt: 'Plan généré : reprendre l’envoi',
   envoyeCourt: 'Plan envoyé dans Nolio',

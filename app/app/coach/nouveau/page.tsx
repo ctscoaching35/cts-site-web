@@ -102,10 +102,12 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
                 : `Plan acheté, pas encore parti : tout se modifie, comme pour un coaché avant son départ. Sa formule${dureeAchetee ? ` de ${dureeAchetee} mois` : ''} reste celle de son achat. Son invitation dans Nolio et son départ suivent la nouvelle date, tout seuls.${traceDonnee ? ' Sa trace est gardée si tu n’en donnes pas d’autre.' : ''}`
               : aModifier
               ? !aModifier.parametres
-                ? 'Ancien format, envoyé en entier : à l’enregistrement, il passe au format semaine par semaine, et tout se modifie comme pour les autres. Ses semaines déjà dans Nolio restent ; démarre-le ensuite dans Nolio.'
+                ? v9 ? 'Ancien format, envoyé en entier : à l’enregistrement, il passe au format actuel, et tout se modifie comme pour les autres. Ses semaines déjà dans Nolio restent ; génère ensuite son plan.'
+                : 'Ancien format, envoyé en entier : à l’enregistrement, il passe au format semaine par semaine, et tout se modifie comme pour les autres. Ses semaines déjà dans Nolio restent ; démarre-le ensuite dans Nolio.'
               : `${aModifier.demarre_le
-                ? 'Il est en route : les semaines déjà écrites restent, les suivantes suivront tes réponses. Sa date, sa distance et son format ne changent plus. Sa charge est celle de son départ : corrige-la seulement si elle était fausse, la suite s’ajuste déjà chaque dimanche sur ce qu’il fait.'
-                : 'Tout se modifie. Un départ déjà programmé s’annule : tu redémarreras l’objectif après.'}${traceDonnee ? ' Sa trace est gardée si tu n’en donnes pas d’autre.' : ''}`
+                ? v9 ? 'Il est en route : les semaines déjà écrites restent. Sa date, sa distance et son format ne changent plus.'
+                : 'Il est en route : les semaines déjà écrites restent, les suivantes suivront tes réponses. Sa date, sa distance et son format ne changent plus. Sa charge est celle de son départ : corrige-la seulement si elle était fausse, la suite s’ajuste déjà chaque dimanche sur ce qu’il fait.'
+                : v9 ? 'Tout se modifie. Un départ déjà programmé s’annule : tu génèreras son plan.' : 'Tout se modifie. Un départ déjà programmé s’annule : tu redémarreras l’objectif après.'}${traceDonnee ? ' Sa trace est gardée si tu n’en donnes pas d’autre.' : ''}`
               : ''}
             {!aModifier && deNolio ? `${c?.nom} vient ${c?.origine === 'app' ? 'de son app' : 'de Nolio'} : la course est remplie, relis ${routeNolio ? 'sa date et le chrono visé' : 'sa distance, son dénivelé et le temps visé'}. ` : ''}
             {aModifier ? '' : demande
@@ -151,7 +153,7 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
                 </div>
               ))}
             </dl>
-            {aModifier && <p className="pt-1 text-t-note leading-relaxed text-gris">À l’enregistrement de l’objectif, sa préparation reprend ce profil dès la semaine suivante.</p>}
+            {aModifier && <p className="pt-1 text-t-note leading-relaxed text-gris">{v9 ? 'À l’enregistrement de l’objectif, il reprend ce profil.' : 'À l’enregistrement de l’objectif, sa préparation reprend ce profil dès la semaine suivante.'}</p>}
             <details className="pt-1">
               <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">Modifier son profil</summary>
               <div className="pt-2 pb-2"><ProfilAthlete athleteId={suite.athlete.id} profil={profilFiche} rafraichir pointDuDimanche={v9} /></div>

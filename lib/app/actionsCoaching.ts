@@ -209,7 +209,7 @@ export async function enregistrerValeurs(athleteId: string, _e: EtatCoach, form:
   // Sans objectif (décision coach du 20/10/2026, « tableau de bord complet ») : les zones de sa fiche.
   // Sous la 9.x (décision 220 du coach, 24/11/2026, suite), un souci de Nolio qui est un message technique (la clé de l'API…) se lit en une phrase simple (lib/app/erreursDuCoach.ts) ; sous la 8.x, tel quel.
   const soucis = await soucisAuCoach(o ? await zonesVersNolio(o) : dernier ? [] : await zonesDeLaFicheVersNolio(athleteId));
-  return { ok: true, message: `C’est enregistré. Les prochaines semaines envoyées partiront avec ces valeurs.${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}` };
+  return { ok: true, message: `C’est enregistré. ${(await moteurEstV9().catch(() => false)) ? 'Le prochain plan que tu génères partira de ces valeurs.' : 'Les prochaines semaines envoyées partiront avec ces valeurs.'}${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}` };
 }
 
 // « Ce que j’ai besoin de savoir » (décision 241 du coach, 25/11/2026, moment 2), sous la 9.x : ce que la carte remplit du coureur (côte, tapis, critères) et la semaine de son objectif (jours, sortie
@@ -406,7 +406,7 @@ export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: 
   const o = dernier ? await objectifEcrit(dernier.plan_id).catch(() => null) : null;
   const soucis = await soucisAuCoach(o ? await zonesVersNolio(o, { vc_ms, d_prime_m }) : dernier ? [] : await zonesDeLaFicheVersNolio(athleteId));
   const { allure } = await import('./zones');
-  return { ok: true, message: `C’est enregistré : vitesse critique à ${allure(vc_ms)}/km. Ses prochaines semaines et ses zones la prennent en repère.${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}`,
+  return { ok: true, message: `C’est enregistré : vitesse critique à ${allure(vc_ms)}/km. ${(await moteurEstV9().catch(() => false)) ? 'Ses zones et son prochain plan la prennent en repère.' : 'Ses prochaines semaines et ses zones la prennent en repère.'}${soucis.length ? ` Zones Nolio : ${soucis.join(' ; ')}.` : ''}`,
     ...(vc.avertissement ? { avertissement: vc.avertissement } : {}) };
 }
 

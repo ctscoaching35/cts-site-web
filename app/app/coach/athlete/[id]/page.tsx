@@ -42,7 +42,7 @@ import { demandeDeLAthlete } from '@/lib/app/demandesCoaching';
 import h from '@/components/app/habillage/habillage.module.css';
 import { entreeDe } from '@/lib/app/entree';
 import {
-  aFairePourLui, auPlusTot, departagerLesObjectifs, entreeDansLesReglages, estUneCourseSurRoute, etatDeLaCarte, etatDuLancement, pointsAVenir, profilEstRempli, TEXTES_PAGE_ATHLETE, verifierObjectif, type LigneAlerte, type LigneTest,
+  aFairePourLui, departagerLesObjectifs, entreeDansLesReglages, estUneCourseSurRoute, etatDeLaCarte, etatDuLancement, pointsAVenir, profilEstRempli, TEXTES_PAGE_ATHLETE, verifierObjectif, type LigneAlerte, type LigneTest,
 } from '@/lib/app/pageAthleteSimple';
 import { reponsesReprises, valeursDeLaCarte } from '@/lib/app/carteSavoir';
 import { lireGpx } from '@/lib/app/gpxV9';
@@ -67,7 +67,7 @@ import { PROFIL_VIDE, profilCoureur, type Profil } from '@/lib/app/zones';
 import { reperesDeBase } from '@/lib/app/reperes';
 import { demonstrationCoachOuverte } from '@/lib/app/demonstrationCoach';
 import { recuperationAEcrire } from '@/lib/app/ecriture';
-import { etatDuBouton } from '@/lib/app/ecranPlanCoaching';
+import { etatDuBouton, planDeLObjectif } from '@/lib/app/ecranPlanCoaching';
 import { plansDeCoachingDe } from '@/lib/app/planCoachingStockage';
 import { deQui } from '@/lib/app/elision';
 import { attendLeCoach, TEXTES_UN_MOT } from '@/lib/app/unMot';
@@ -110,7 +110,7 @@ const TENDANCE = { hausse: 'en hausse', baisse: 'en baisse', stable: 'stable' } 
 // migration de Supabase) : il reste au journal du serveur. Sous la 8.x, rien ne change.
 // DEUXIÈME SIMPLIFICATION, « une page athlète courte » (même décision 220, 24/11/2026 ; reports/Application coach — revue de simplicité, 24-11.md, proposition 2) : sous la 9.x,
 // la page tient en quatre blocs, dans cet ordre : (a) « À faire pour lui » (ses alertes et ce qui manque, dont les étapes de « Son entrée » que le coach fait lui-même),
-// (b) « Ce que j’ai besoin de savoir » (décision 241, moment 2, 25/11/2026 : le coureur et son objectif en un seul formulaire, ce qui manque surligné, puis « Lancer sa préparation »), (c) ses objectifs
+// (b) « Ce que j’ai besoin de savoir » (décision 241, moment 2, 25/11/2026 : le coureur et son objectif en un seul formulaire, ce qui manque surligné, puis « Générer son plan »), (c) ses objectifs
 // (la course, la date et de quoi vérifier que tout est rempli), (d) sa semaine qui arrive ; puis « Réglages », replié, où va tout le reste (sa revue du dimanche, sa semaine passée et ses 7 jours,
 // ses courses dans Nolio, ses courses de préparation, ce qui arrive, son entrée complète…). Rien ne disparaît. L'ordre et ce qui manque se calculent dans
 // lib/app/pageAthleteSimple.ts. Sous la 8.x, les treize blocs d'avant, dans leur ordre : le rendu est celui d'avant.
@@ -235,8 +235,9 @@ export default async function PageAthlete({ params, searchParams }: {
   const entree = entreeDe({
     athleteId: a.id, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(accord), programmation: aLaMain ? 'main' : 'auto',
     objectif: prochain ? { plan_id: prochain, ecrit: Boolean(pp?.parametres), demarre: Boolean(pp?.demarre_le),
-      prevu: (pp?.depart_prevu as string | null) ?? null } : null,
-    aujourdhui: jour, courseA, fond: saisonsEnCours,
+      prevu: (pp?.depart_prevu as string | null) ?? null, plan: planDeLObjectif(plansDeCoaching.get(prochain)),
+      route: estUneCourseSurRoute((pp?.parametres as { champs?: Record<string, unknown> } | null)?.champs) } : null,
+    aujourdhui: jour, courseA, fond: saisonsEnCours, v9,
   });
   // Une course B devient une préparation de son objectif en cours, à partir de lundi prochain et avant sa course.
   const lundiProchain = ajouterJours(jour, 7 - ((new Date(`${jour}T12:00:00Z`).getUTCDay() + 6) % 7));
@@ -332,7 +333,7 @@ export default async function PageAthlete({ params, searchParams }: {
   // ceux que le moteur lira (parametresDuPlanV9), entrée au prochain lundi sans départ prévu ; une route qui ne répond pas ne donne pas d'alerte et ne fait rien échouer.
   const alertes: LigneAlerte[] = v9 ? (await alertesDuCoach(objectifsAVenir.flatMap((o) => {
     const p = parPlan.get(o.plan_id);
-    if (!p?.parametres || p.demarre_le) return [];
+    if (!p?.parametres || p.demarre_le || planDeLObjectif(plansDeCoaching.get(o.plan_id)) === 'envoye') return [];
     return [{ planId: o.plan_id, nom: o.course_nom, parametres: parametresDuPlanV9({
       parametres: p.parametres as Record<string, unknown>, profil: { vc_ms: a.vc_ms, fc_seuil1: a.fc_seuil1, fc_seuil2: a.fc_seuil2 }, coache: true, accordLecture: Boolean(accord),
       premierLundi: (p.depart_prevu as string | null) ?? prochainLundi(jour), reperesSources: a.reperes_sources, dPrime: a.d_prime_m,
@@ -372,12 +373,8 @@ export default async function PageAthlete({ params, searchParams }: {
       <StyleCoureur profil={profilZones} titre="Son style de coureur" v1={aLaMain ? 'sans' : 'ecrite'} plat />
     </>
   ) : null;
-  // « CE QUE J'AI BESOIN DE SAVOIR » (décision 241 du coach, 25/11/2026, moment 2) : le coureur et son objectif en cours (le prochain à venir), puis « Lancer sa préparation » s'il n'a pas démarré. Les mêmes
+  // « CE QUE J'AI BESOIN DE SAVOIR » (décision 241 du coach, 25/11/2026, moment 2) : le coureur et son objectif en cours (le prochain à venir), puis « Générer son plan » (25/12, 384). Les mêmes
   // données que le reste de la page : sa fiche, et de cet objectif ses réponses (`parametres.champs`, ce que la v1 lit) par-dessus celles de son achat.
-  // Un objectif à lancer qui suit une course dont la récupération n'est pas finie (v1) : il partira le lundi d'après cette course, et non au début de son plan d'achat.
-  const aLancer = v9 ? objectifsAVenir[0] : undefined;
-  const planALancer = aLancer ? parPlan.get(aLancer.plan_id) : undefined;
-  const surRecuperation = aLancer && planALancer?.parametres && !planALancer.demarre_le ? await recuperationAEcrire(aLancer.plan_id).catch(() => null) : null;
   const carte = ((): { savoir: Omit<React.ComponentProps<typeof CarteSavoir>, 'zonesEtStyle'>; lancer: React.ComponentProps<typeof LancerSaPreparation> } | null => {
     if (!v9) return null;
     const o = objectifsAVenir[0] ?? null;
@@ -387,7 +384,6 @@ export default async function PageAthlete({ params, searchParams }: {
     const intakeDuPlan = (p?.intake ?? null) as Record<string, unknown> | null;
     const base = reponsesReprises(intakeDuPlan, champs);
     const etatCarte = etatDeLaCarte(o ? { champs } : null, a.profil);
-    const lundiDeSaCourse = o ? ajouterJours(o.course_date, -((new Date(`${o.course_date}T12:00:00Z`).getUTCDay() + 6) % 7)) : lundiProchain;
     return {
       savoir: {
         athleteId: a.id, titre: TEXTES_PAGE_ATHLETE.moteur, nom: a.nom, email: coach.email, aujourdhui: jour, ...etatCarte,
@@ -404,10 +400,9 @@ export default async function PageAthlete({ params, searchParams }: {
         planId: o?.plan_id ?? '',
         etat: etatDuLancement({
           objectif: o ? { ecrit: Boolean(parametres), demarre: Boolean(p?.demarre_le), prevu: (p?.depart_prevu as string | null) ?? null } : null,
-          complet: etatCarte.complet, nolio: Boolean(a.nolio_athlete_id), accord: Boolean(accord), aLaMain,
+          plan: planDeLObjectif(o ? plansDeCoaching.get(o.plan_id) : null), route: estUneCourseSurRoute(base), aLaMain,
         }),
         alertes: alertes.filter((x) => x.planId === o?.plan_id).flatMap((x) => x.phrases),
-        premier: lundiProchain, dernier: lundiDeSaCourse, plusTot: surRecuperation ? (surRecuperation.lundi > jour ? surRecuperation.lundi : null) : auPlusTot(p?.debut_plan as string | null | undefined, jour),
       },
     };
   })();
@@ -968,6 +963,7 @@ export default async function PageAthlete({ params, searchParams }: {
                 ? 'Rien ne s’écrit pour lui ici : sa fiche reste pour l’historique.'
                 : a.programmation === 'main'
                   ? 'À la main : tu écris ses séances dans Nolio, le moteur n’écrit rien pour lui. L’app reste son tableau de bord : sa semaine lue dans Nolio, ses données résumées chaque nuit, son profil, ses tests et ses badges ; avec un objectif, son J-, sa fiche de course et son jour J.'
+                  : v9 ? 'Automatique : son plan se génère en entier, depuis son objectif ; tu le retouches dans Nolio.'
                   : 'Automatique : le moteur écrit ses semaines chaque dimanche, d’après sa semaine écoulée ; tu retouches dans Nolio au besoin.'}
             </p>
             {!ancienPlan && (
@@ -979,7 +975,7 @@ export default async function PageAthlete({ params, searchParams }: {
                 </form>
                 <p className="text-t-note leading-relaxed text-gris">
                   {a.programmation === 'main'
-                    ? 'En automatique, l’écriture reprend au dimanche suivant ; un objectif pas encore démarré se démarre dans Nolio.'
+                    ? v9 ? 'En automatique, l’app peut générer son plan : depuis son objectif.' : 'En automatique, l’écriture reprend au dimanche suivant ; un objectif pas encore démarré se démarre dans Nolio.'
                     : 'À la main, ce qui est déjà dans Nolio y reste ; plus rien ne s’y écrit à partir de maintenant.'}
                 </p>
               </>

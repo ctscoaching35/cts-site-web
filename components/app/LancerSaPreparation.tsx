@@ -1,14 +1,12 @@
+import Link from 'next/link';
 import { Carte } from './Ui';
-import { DemarrerNolio } from './GestesEcriture';
-import { TEXTES_PAGE_ATHLETE, type EtatDuLancement } from '@/lib/app/pageAthleteSimple';
+import { lienDuPlan, TEXTES_PLAN } from '@/lib/app/ecranPlanCoaching';
+import type { EtatDuLancement } from '@/lib/app/pageAthleteSimple';
 import { dateLongue } from '@/lib/app/plan';
 
-// « LANCER SA PRÉPARATION », SOUS LA CARTE « CE QUE J’AI BESOIN DE SAVOIR », SOUS LA 9.x SEULEMENT (décision 241 du coach, 25/11/2026, moment 2) : un seul bouton, pour son objectif à venir pas encore démarré (le geste de
-// « Démarrer dans Nolio », components/app/GestesEcriture.tsx). Actif quand sa carte est complète, son compte Nolio associé et son accord reçu ; sinon une ligne dit pourquoi (lib/app/pageAthleteSimple.ts, etatDuLancement).
-// L'alerte du moteur sur cet objectif (entrée 234, lib/app/alerteCoach.ts) se dit juste au-dessus.
-export default function LancerSaPreparation({ planId, etat, alertes, premier, dernier, plusTot = null }: {
-  planId: string; etat: EtatDuLancement | null; alertes: string[]; premier: string; dernier: string; plusTot?: string | null;
-}) {
+// SOUS LA CARTE « CE QUE J’AI BESOIN DE SAVOIR », SOUS LA 9.x SEULEMENT : le plan de son objectif à venir (25/12, 384 : « Générer son plan » remplace « Lancer sa préparation », l'écriture semaine par semaine est
+// en pause). Ce qui se montre : lib/app/pageAthleteSimple.ts, etatDuLancement. L'alerte du moteur sur cet objectif (entrée 234, lib/app/alerteCoach.ts) se dit juste au-dessus.
+export default function LancerSaPreparation({ planId, etat, alertes }: { planId: string; etat: EtatDuLancement | null; alertes: string[] }) {
   if (!etat) return null;
   return (
     <Carte id="lancer-sa-preparation" className="!p-5 space-y-3 scroll-mt-6">
@@ -16,10 +14,9 @@ export default function LancerSaPreparation({ planId, etat, alertes, premier, de
       {'programme' in etat ? (
         <p className="text-t-detail font-semibold text-vert">Programmé : il démarre tout seul le {dateLongue(etat.programme, true)}.</p>
       ) : (
-        // Le bouton a la casse et la forme d'« Enregistrer », juste au-dessus ; une préparation plus lointaine dit son premier lundi.
-        <DemarrerNolio planId={planId} actif={etat.actif} pourquoi={etat.pourquoi ?? undefined} libelle={TEXTES_PAGE_ATHLETE.lancer}
-          aide={plusTot ? TEXTES_PAGE_ATHLETE.departAuPlusTot(dateLongue(plusTot, true)) : undefined} classe="w-full min-h-12 px-5 rounded-champ bg-vert text-blanc text-sm font-bold disabled:opacity-50"
-          lundi="" premier={plusTot ?? premier} dernier={dernier} programme={false} />
+        <Link href={lienDuPlan(planId)} className="w-full inline-flex items-center justify-center min-h-12 px-5 rounded-champ bg-vert text-blanc text-sm font-bold">
+          {etat.plan === 'a_reprendre' ? TEXTES_PLAN.reprendreLEnvoi : TEXTES_PLAN.genererSonPlan} ›
+        </Link>
       )}
     </Carte>
   );
