@@ -275,7 +275,7 @@ test('l’alerte dans « À faire pour lui » : après ses points, avant les ét
   assert.deepEqual(simple.aFairePourLui([], entree, false).map((l) => l.type), ['entree'], 'sans alerte, comme avant');
   assert.deepEqual(simple.aFairePourLui([], entree, false, []), simple.aFairePourLui([], entree, false));
   const page = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
-  assert.match(page, /const alertes: LigneAlerte\[\] = v9 \? \(await alertesDuCoach\(objectifsAVenir\.flatMap\(\(o\) => \{/);
+  assert.match(page, /const alertes: LigneAlerte\[\] = v9 && !coachesEnPause\(\) \? \(await alertesDuCoach\(objectifsAVenir\.flatMap\(\(o\) => \{/);
   assert.match(page, /if \(!p\?\.parametres \|\| p\.demarre_le \|\| planDeLObjectif\(plansDeCoaching\.get\(o\.plan_id\)\) === 'envoye'\) return \[\];/, 'un objectif pas démarré, sans plan envoyé');
   assert.match(page, /premierLundi: \(p\.depart_prevu as string \| null\) \?\? prochainLundi\(jour\)/);
   assert.match(page, /\}\), lirePrerequisDuMoteur\)\)\.map\(\(x\) => \(\{ \.\.\.x, href: `\/app\/coach\/nouveau\?athlete=\$\{a\.id\}&modifier=\$\{x\.planId\}` \}\)\) : \[\];/);

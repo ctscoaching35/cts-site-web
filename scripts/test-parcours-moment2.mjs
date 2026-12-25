@@ -185,10 +185,8 @@ test('« Générer son plan » : pour l’objectif sans plan ; « reprendre l’
   for (const x of [{ objectif: null }, { plan: 'envoye' }, { route: true }, { objectif: { ...objectif, demarre: true } }, { objectif: { ...objectif, ecrit: false } }, { aLaMain: true }]) assert.equal(etat(x), null, JSON.stringify(x));
 });
 
-test('la page de l’objectif garde son geste de départ (8.x) ; sur la page de l’athlète, l’alerte juste au-dessus du lien « Générer son plan », sans écriture semaine par semaine', () => {
-  const g = source('components/app/GestesEcriture.tsx');
-  assert.match(g, /\{enCours \? 'Départ…' : programme \? 'Changer le départ' : libelle\}/);
-  assert.match(source('app/app/coach/plan/[id]/page.tsx'), /<DemarrerNolio planId=\{id\} actif=\{Boolean\(nolio\)\}[^>]*\n\s*programme=\{Boolean\(ecriture\.depart_prevu\)\} \/>/, 'la page de l’objectif ne change pas');
+test('la page de l’objectif n’a plus de départ ; sur la page de l’athlète, l’alerte juste au-dessus du lien « Générer son plan », sans écriture semaine par semaine', () => {
+  assert.doesNotMatch(source('app/app/coach/plan/[id]/page.tsx'), /DemarrerNolio/, 'la page de l’objectif ne démarre plus rien (25/12)');
   const l = source('components/app/LancerSaPreparation.tsx');
   assert.ok(l.indexOf('alertes.map(') < l.indexOf('<Link href={lienDuPlan(planId)}'));
   assert.ok(!/DemarrerNolio|demarrerDansNolio/.test(l), 'aucun geste qui démarre l’écriture semaine par semaine');

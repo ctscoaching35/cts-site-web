@@ -15,9 +15,9 @@ const { MESSAGE_ACCORD, messageDAccord, lireNouveauCoache } = await import(pathT
 const source = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
 const formulaire = (champs) => { const f = new FormData(); for (const [k, v] of Object.entries(champs)) f.append(k, v); return f; };
 
-test('le message d’accord : mot pour mot celui du 19/10/2026 ; la signature suit le coach connecté, « Romain » à défaut', () => {
+test('le message d’accord : celui du 19/10/2026, sans « chaque dimanche » depuis le 25/12 ; la signature suit le coach connecté, « Romain » à défaut', () => {
   const cadrage = ['Salut, Je mets en place un tableau de bord dans l’app CTS pour suivre plus finement chacun de mes athlètes.',
-    'lire dans Nolio tes séances prévues et réalisées', 'Elles servent aussi à ajuster automatiquement tes séances chaque dimanche', 'effacé si tu retires ton accord',
+    'lire dans Nolio tes séances prévues et réalisées', 'Elles servent aussi à préparer ton plan', 'effacé si tu retires ton accord',
     'Personne d’autre que toi et moi ne les voit.', 'ni analysé par une intelligence artificielle', 'Réponds simplement oui ou non.', 'effacera tes repères et ces résumés.'];
   for (const phrase of cadrage) assert.ok(MESSAGE_ACCORD.includes(phrase), phrase);
   assert.ok(!/\w'\w/.test(MESSAGE_ACCORD), 'apostrophes typographiques');

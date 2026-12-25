@@ -484,7 +484,7 @@ test('ses objectifs : ceux à venir sont vérifiés, ceux dont la course est pas
   assert.deepEqual(aVenir.map((o) => o.n), [2, 3], 'le jour de la course compte encore à venir (comme « prochain »)');
   assert.deepEqual(passes.map((o) => o.n), [1]);
   assert.deepEqual(departagerLesObjectifs([], '2026-11-24'), { aVenir: [], passes: [] });
-  assert.match(page, /verif: o\.parametres \? verifierObjectif\(o\.parametres\.champs \?\? \{\}, a\.profil\) : null/, 'un objectif envoyé en entier n’a pas de réponses à vérifier');
+  assert.match(page, /verif: o\.parametres && !coachesEnPause\(\) \? verifierObjectif\(o\.parametres\.champs \?\? \{\}, a\.profil\) : null/, 'un objectif envoyé en entier n’a pas de réponses à vérifier');
   assert.match(page, /const parametres = \(p\?\.parametres \?\? null\) as/);
   // Aucune lecture de plus : la requête des plans est celle d'avant.
   assert.equal((page.match(/from\('plans'\)/g) ?? []).length, 2, 'la requête des plans et celle de l’intake, comme avant');

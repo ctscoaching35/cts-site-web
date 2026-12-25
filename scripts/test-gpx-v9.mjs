@@ -122,9 +122,9 @@ test('la création ou la refonte de l’objectif d’un coaché lit la trace, de
   assert.match(route, /const parametres = avecLeGpx\(\{\n\s+\.\.\.anciensParametres, \.\.\.nouveaux,\n[^]*?\n\s+\.\.\.\(ancien\.demarre_le \? \{ declaree_le: anciensParametres\.declaree_le \} : \{\}\),\n\s+\}, gpxV9, anciensParametres\);/);
   assert.equal((route.match(/\}, gpxV9, anciensParametres\);/g) ?? []).length, 2, 'un objectif modifié, un plan acheté repris');
   assert.match(route, /parametres: avecLeGpx\(c2\.parametres, gpxV9\), coach_id/);
-  // Personne d'autre que cette route et « Ajouter la trace » ne lit la trace du moteur v1.
+  // Personne d'autre que cette route, « Ajouter la trace » et la trace de l'écran du plan ne lit la trace du moteur v1.
   const lecteurs = execFileSync('grep', ['-rlE', `traceV9'|traceV9"`, 'app', 'components', 'lib'], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
-  assert.deepEqual(lecteurs, ['app/app/coach/athletes/route.ts', 'lib/app/actionsEcriture.ts']);
+  assert.deepEqual(lecteurs, ['app/app/coach/athletes/route.ts', 'lib/app/actionsEcriture.ts', 'lib/app/actionsPlanCoaching.ts']);
 });
 
 test('« Ajouter la trace » d’un objectif déjà écrit : sous la 9.x la trace passe aussi par /v1/trace et son profil s’ajoute aux paramètres ; sous la 8.x, rien de plus', () => {

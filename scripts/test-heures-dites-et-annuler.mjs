@@ -61,7 +61,7 @@ test('« Pour bien démarrer » : 21 h sous la 9.x (les deux voix), 18 h sous la
   assert.ok(!mots.motsDuQuestionnaire('pourBienDemarrer', false, true).includes('21 h'));
 });
 
-test('la confirmation de charge et son courriel de rappel : 21 h sous la 9.x, 18 h sinon ; la page d’un plan dit « Sa semaine part … vers 21 h » au coach', () => {
+test('la confirmation de charge et son courriel de rappel : 21 h sous la 9.x, 18 h sinon', () => {
   const carte = source('components/app/ConfirmationCharge.tsx');
   assert.match(carte, /heureLimite = '18 h'/, '18 h par défaut : la 8.x ne change pas');
   assert.match(carte, /Réponds d’ici \{dimanche\}, \{heureLimite\} :/);
@@ -71,8 +71,6 @@ test('la confirmation de charge et son courriel de rappel : 21 h sous la 9.x, 18
   const v1 = courriel.contenuRappelConfirmation('Alex Fictif', 'https://exemple.test/app', { volume_hebdo_actuel: '4h', sortie_longue_actuelle: '1h30' }, '21 h');
   assert.ok(v1.texte.includes('d’ici dimanche 21 h : « Oui »') && !v1.texte.includes('18 h') && v1.html.includes('d’ici dimanche 21 h'));
   assert.match(source('lib/app/confirmation.ts'), /\(await moteurEstV9\(\)\) \? '21 h' : '18 h'\);/);
-  const page = source('app/app/coach/plan/[id]/page.tsx');
-  assert.match(page, /\{v9 \? 'Sa semaine part' : 'S’écrit'\} le \{dateLongue\(ajouterJours\(prochaine\.lundi, -1\), true\)\}, vers \{v9 \? '21' : '18'\} h/);
 });
 
 // ─── « pas partie » après le passage de 22 h (heure de Paris) ────────────────────────────────────────
@@ -120,13 +118,10 @@ test('chaque lecteur du « passage » donne le moteur à apresLePassage ; rien n
 
 // ─── 213 : « Annuler » n'est plus affiché sous la 9.x ────────────────────────────────────────────────
 
-test('213 : le bouton « Annuler les ajustements » n’est affiché que sous la 8.x ; il n’y a pas d’autre endroit où il se montre', async () => {
-  const page = source('app/app/coach/plan/[id]/page.tsx');
-  assert.match(page, /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/);
-  assert.match(page, /\{!v9 && ajuste && w\.numero === ecritesTriees\.find\(\(x\) => \/\^S\\d\+\$\/\.test\(String\(x\.numero\)\)\)\?\.numero && <AnnulerSemaine planId=\{id\} numero=\{w\.numero\} \/>\}/);
+test('213 : plus aucun écran n’affiche « Annuler les ajustements » (25/12) ; le serveur garde son refus', async () => {
   const { execFileSync } = await import('node:child_process');
-  const lecteurs = execFileSync('grep', ['-rlE', '<AnnulerSemaine', 'app', 'components', 'lib'], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean);
-  assert.deepEqual(lecteurs, ['app/app/coach/plan/[id]/page.tsx']);
+  // grep sort en erreur quand il ne trouve rien.
+  assert.throws(() => execFileSync('grep', ['-rl', '<AnnulerSemaine', 'app', 'components'], { cwd: RACINE, stdio: 'ignore' }));
   // Le bouton lui-même, sa route serveur et leurs mots sont ceux d'avant (la 8.x les garde).
   assert.match(source('components/app/GestesEcriture.tsx'), /'Annuler les ajustements'/);
   assert.match(source('lib/app/actionsEcriture.ts'), /await annulerAjustements\(planId, numero\);/);

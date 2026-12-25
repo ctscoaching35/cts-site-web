@@ -209,15 +209,6 @@ test('la page d’un athlète : « Sa semaine passée » et sa revue ne se rende
 });
 const passeeAthlete = await import(`${RACINE}lib/app/pageAthleteSimple.ts`);
 
-test('la page d’un objectif : la légende de « Semaine par semaine » passe par `legendeDesSemainesLues` ; la 8.x garde sa condition ; la ligne d’une semaine sans réalisé dit « Écrite le … »', () => {
-  assert.ok(plan.includes('const legendeDesSemaines = legendeDesSemainesLues(mots.semaines.legende, ecritesTriees, v9);'));
-  assert.match(plan, /\{mots\.semaines\.legende\.length > 0 && \(\s*legendeDesSemaines\.length > 0 && \(\s*<ul className="space-y-0\.5 text-t-note leading-snug text-gris">\s*\{legendeDesSemaines\.map\(\(t\) => <li key=\{t\}>\{t\}<\/li>\)\}/);
-  assert.ok(plan.includes('r ? `Faite · ${r.seances_faites}/${r.seances_prevues}` : `Écrite le ${dateLongue(String(w.ecrite_le).slice(0, 10), true)}`'));
-  // Le bloc entier ne disparaît pas : il porte le départ dans Nolio, la prochaine semaine, les notes et les ajustements ; ce qui se cache est ce qui parle d'un réalisé absent.
-  assert.ok(plan.includes("<Surtitre>{v9 && !ecriture.demarre_le ? 'Son plan' : 'Semaine par semaine'}</Surtitre>"));
-  assert.ok(plan.includes('<DemarrerNolio planId={id}'));
-});
-
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // (ii) LES MESSAGES TECHNIQUES APRÈS UN CLIC
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════

@@ -71,8 +71,6 @@ const JOURNAL = [
   // (a) l'aperçu du dimanche
   ['Aperçu du dimanche', 'la page : l’adresse renvoie à l’objectif, avant de rien lire', APERCU,
     /if \(!apercuDisponible\(await moteurEstV9\(\)\.catch\(\(\) => false\)\)\) redirect\(`\/app\/coach\/plan\/\$\{id\}`\);/, [APERCU, 'Aperçu du dimanche']],
-  ['Page d’un objectif', 'le lien « Voir ce qu’elle donnerait aujourd’hui »', PLAN,
-    /\{apercuDisponible\(v9\) && \(\s*<Link href=\{`\/app\/coach\/plan\/\$\{id\}\/apercu`\}/, [PLAN, 'Voir ce qu’elle donnerait aujourd’hui ›']],
   ['Page d’un athlète › Sa semaine qui arrive', '« Voir ce que le moteur écrirait »', SEMAINE,
     /\{apercuDisponible\(v9\) && \(\s*<Link href=\{`\?apercu=\$\{s\.planId\}#semaine-qui-arrive`\}/, [SEMAINE, 'Voir ce que le moteur écrirait']],
   ['Page d’un athlète › Sa semaine qui arrive', '« Ouvrir l’aperçu complet » (trois états de la carte)', SEMAINE,
@@ -84,12 +82,6 @@ const JOURNAL = [
   ['Page d’un athlète › Sa semaine qui arrive', '« La passe du lundi n’a pas réécrit la semaine » et « Appliquer ce que le moteur aurait écrit »', SEMAINE,
     /revue\?\.lundi && \(passeDuLundiVisible\(v9\) \|\| revue\.lundi\.etat !== 'non_reecrite'\) \? revue\.lundi : undefined/, [SEMAINE, 'La passe du lundi n’a pas réécrit la semaine']],
   // (b) les courses de préparation
-  ['Page d’un objectif', 'la carte « Ses courses de préparation » et ses gestes (ajouter, modifier, retirer)', PLAN,
-    /\{preparationsDisponibles\(v9\) && ecriture\?\.parametres && \(\s*<Carte id="ajouter-course"/, [PLAN, '+ Ajouter une course de préparation']],
-  ['Page d’un objectif', 'les fiches de ses courses de préparation (non lues)', PLAN,
-    /ecriture\?\.parametres && preparationsDisponibles\(v9\) \? await fichesDePreparation\(id\)/, [PLAN, 'fichesDePreparation']],
-  ['Page d’un objectif', 'la course de Nolio qui préremplit le formulaire (?course=, non lue)', PLAN,
-    /courseId && preparationsDisponibles\(v9\) \? await courseNolio\(nolio, courseId\)/, [PLAN, 'Reprise de Nolio : relis la distance, le D+ et le chrono visé.']],
   ['Nouvel objectif', 'l’onglet « Course de préparation »', NOUVEAU,
     /\{court && !aModifier && !demande && preparationsDisponibles\(v9\) && \(\s*<div role="group" aria-label="Genre d’objectif"/, [NOUVEAU, 'Course de préparation']],
   // (c) la saison de fond
@@ -104,22 +96,18 @@ const JOURNAL = [
     [ATHLETE, '{saisonEnCours && (']],
   ['Page d’un athlète › Ses 7 jours', 'la mention « ou une saison » (rien de lu)', ATHLETE, /\{v9 \? TEXTES_CACHES\.septJoursVide : 'Rien de lu pour l’instant\./, [ATHLETE, 'dès qu’un objectif ou une saison a démarré']],
   // (d) les tests lus
-  ['Page d’un objectif', 'les lignes « test lu », leurs statuts, « Ses cibles et ses zones ont suivi » (la table n’est pas lue)', PLAN,
-    /const \{ data: tests \} = ecriture\?\.parametres && testsLusDisponibles\(v9\)\s*\? await service\.from\('tests_lus'\)/, [PLAN, 'Ses cibles et ses zones ont suivi']],
   ['Page d’un athlète › Saisir son test de vitesse critique', 'la phrase qui parlait de la lecture du test dans Nolio et du test « marqué lu »', ATHLETE,
     /\{testsLusDisponibles\(v9\) \? \(\s*<>\s*S’il ne l’a pas fait dans l’app, ou si sa lecture dans Nolio n’a pas abouti[^]*?<\/>\s*\) : TEXTES_CACHES\.testSaisi\}/, [ATHLETE, 'Un test écrit dans ses semaines et pas encore lu est alors marqué lu.']],
   // (e) les séances allégées, « Garder la séance d'origine », « Ajustements annulés »
   ['Mes athlètes et page d’un athlète', '« allégée en EF », « Garder la séance d’origine » et le détail de « Fatigue franche » (les données sont ôtées à la source)', 'lib/app/mesAthletes.ts',
     /const moteur = lignesDuMoteur\(ajustementsSansAllegees\(ajustements, v9\)\);/, [ATHLETE, 'Garder la séance d’origine']],
-  ['Page d’un objectif', '« Ajustements annulés. » sous une semaine', PLAN, /\{ajustementsAnnulesVisibles\(v9\) && w\.sans_ajustement && <p/, [PLAN, 'Ajustements annulés.']],
-  ['Page d’un objectif', '« Annuler les ajustements » (décision 213, déjà caché)', PLAN, /\{!v9 && ajuste && w\.numero === ecritesTriees\.find\([^\n]*<AnnulerSemaine planId=\{id\} numero=\{w\.numero\} \/>\}/, [GESTES, 'Annuler les ajustements']],
   // Les points, sur « Mes athlètes › À faire », « À faire pour lui » et la colonne « Ce qui l’attend »
   ['Mes athlètes, À faire, page d’un athlète', 'les points « course de préparation », « test à revoir », « passe du lundi à voir »', 'lib/app/mesAthletes.ts',
     /const dits = pointsSousLaV1\(vue\.aRegarder, v9\);/, ['lib/app/espaceCoach.ts', 'genre: \'preparation\'']],
 ];
 
 test('le journal : chaque élément caché l’est derrière `v9` dans le source de son écran, et la 8.x garde son texte', () => {
-  assert.ok(JOURNAL.length >= 20 && new Set(JOURNAL.map((j) => j[1])).size === JOURNAL.length, "chaque élément caché a sa ligne, une seule");
+  assert.ok(JOURNAL.length >= 16 && new Set(JOURNAL.map((j) => j[1])).size === JOURNAL.length, "chaque élément caché a sa ligne, une seule");
   for (const [ecran, ce, fichier, garde, [fichier8x, texte8x]] of JOURNAL) {
     assert.match(source(fichier), garde, `${ecran} : ${ce} (${fichier})`);
     assert.ok(source(fichier8x).includes(texte8x), `${ecran} : la 8.x garde « ${texte8x} » (${fichier8x})`);
@@ -217,11 +205,11 @@ test('« Ajustements annulés » : caché sous la 9.x ; « Annuler » reste pour
   assert.equal(ajustementsAnnulesVisibles(false), true);
   assert.equal(ajustementsAnnulesVisibles(true), false);
   // Le bouton : la 8.x seulement (décision 213), son action et sa phrase restent pour la 8.x.
-  assert.match(plan, /\{!v9 && ajuste && w\.numero === /);
+  assert.ok(!plan.includes('AnnulerSemaine'), 'la page de l’objectif ne suit plus de semaines (25/12)');
   const g = source(GESTES);
   assert.match(g, /export function AnnulerSemaine\(/);
   assert.ok(source('lib/app/actionsEcriture.ts').includes('réécrite sans ses ajustements, et mise à jour dans Nolio.'));
-  assert.deepEqual(grep('AnnulerSemaine', 'app', 'components', 'lib'), [PLAN, GESTES].sort(), 'rendu par la page de l’objectif seulement');
+  assert.deepEqual(grep('AnnulerSemaine', 'app', 'components', 'lib'), [GESTES], 'plus aucun écran ne le rend');
   const e = source('lib/app/ecriture.ts');
   assert.match(e, /export async function annulerAjustements\(planId: string, numero: string\): Promise<void> \{\n[^\n]*\n\s*if \(await moteurEstV9\(\)\) throw new Error\([^\n]*\n\s*const o = await objectifEcrit\(planId\);/);
 });
@@ -232,7 +220,7 @@ test('l’aperçu du dimanche : plus rien n’y mène sous la 9.x ; sous la 8.x,
   assert.equal(apercuDisponible(false), true);
   assert.equal(apercuDisponible(true), false);
   // Chaque lien vers l'aperçu est dans un bloc gardé (la page de l'objectif, « Sa semaine qui arrive »).
-  for (const [f, motif] of [[PLAN, /\/apercu`/g], [SEMAINE, /\/apercu`|\?apercu=/g]]) {
+  for (const [f, motif] of [[SEMAINE, /\/apercu`|\?apercu=/g]]) {
     const s = source(f);
     const liens = [...s.matchAll(motif)];
     assert.ok(liens.length >= 1, f);
@@ -240,7 +228,7 @@ test('l’aperçu du dimanche : plus rien n’y mène sous la 9.x ; sous la 8.x,
   }
   // Aucun autre écran du coach ne mène à l'aperçu.
   assert.deepEqual(grep('/apercu`|\\?apercu=', 'app/app/coach', 'components/app/SemaineQuiArrive.tsx', 'components/app/TableauAthletes.tsx', 'components/app/AFaire.tsx', 'components/app/PointsPourLui.tsx'),
-    [PLAN, SEMAINE].sort());
+    [SEMAINE]);
   // La page : sous la 9.x elle renvoie à l'objectif avant de lire l'objectif, Nolio ou le moteur.
   const a = source(APERCU);
   assert.ok(a.indexOf('redirect(`/app/coach/plan/${id}`)') < a.indexOf('await objectifCoache('));
@@ -271,7 +259,7 @@ test('la carte « Sa semaine qui arrive » d’avant le passage : sans « Voir c
 
 // ─── (b) les courses de préparation ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le choix : objectif principal ou course secondaire (le coach, 27/11/2026)', () => {
+test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le choix : « Générer son plan » ou course secondaire (le coach, 27/11/2026)', () => {
   const contexte = { prochain: 'p1', ecrit: true, lundiProchain: '2026-11-30', dateProchain: '2027-03-14' };
   const bDedans = { id: 'b1', type: 'b', date: '2027-01-17' };
   const courses = [{ id: 'a', type: 'a', date: '2027-03-14' }, bDedans, { id: 'b2', type: 'b', date: '2026-11-28' }, { id: 'c', type: null, date: '2027-01-10' }];
@@ -284,16 +272,17 @@ test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le c
   assert.ok(athlete.includes('const preparation = enPreparation(c);'));
   assert.ok(athlete.includes('{!v9 && (') && athlete.includes("{preparation ? 'En préparation ›' : 'Créer l’objectif ›'}"));
   // Sous la 9.x, les deux choix sur chaque course, sans condition de type.
-  assert.match(athlete, /\{v9 && \(\n\s+<div className="basis-full flex flex-wrap items-start gap-2">\n\s+<Link href=\{lienObjectif\} className=\{BOUTON_COURSE\}>Objectif principal ›<\/Link>/);
+  assert.match(athlete, /\{v9 && \(\n\s+<div className="basis-full flex flex-wrap items-start gap-2">\n\s+\{formatRouteDe\(/);
+  assert.ok(athlete.includes(': <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} />}'));
   assert.ok(athlete.includes('Course secondaire ›</summary>'));
   // La secondaire : avant l'objectif qui la suit, écrit semaine par semaine, à partir de lundi prochain ; sinon, dite avec sa raison.
   assert.ok(athlete.includes("const pourSecondaire = suivant && c.date >= lundiProchain && parPlan.get(suivant.plan_id)?.parametres ? suivant : null;"));
   assert.ok(athlete.includes('<AjouterCourse planId={pourSecondaire.plan_id} initial={{ nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, chrono: c.chrono }} sansMode />'));
-  assert.ok(athlete.includes('Une course secondaire se place avant un objectif principal : crée d’abord l’objectif qui la suit.'));
+  assert.ok(athlete.includes('Une course secondaire se place avant une course avec un plan : génère d’abord celui de la course qui la suit.'));
   assert.match(athlete, /const courseA = coursesPosees\.find\(\(c\) => c\.type === 'a'\) \?\? null;/);
 });
 
-test('les courses de préparation : la section de la page de l’objectif, ses liens et l’onglet restent cachés sous la 9.x ; leur saisie est dans « Ses objectifs » (C5, 25/11/2026)', () => {
+test('les courses de préparation : leurs liens et l’onglet restent cachés sous la 9.x ; leur saisie est dans « Ses objectifs » (C5, 25/11/2026)', () => {
   assert.equal(preparationsDisponibles(false), true);
   assert.equal(preparationsDisponibles(true), false);
   // Page de l'athlète : plus de section « Ses courses de préparation » sous la 9.x, ni de texte, ni de calcul ; l'ordre de « Réglages » ne la porte plus.
@@ -301,13 +290,10 @@ test('les courses de préparation : la section de la page de l’objectif, ses l
   assert.ok(!/TEXTES_PAGE_ATHLETE\.preparations|const preparations\b|\bpreparations\.(map|length)/.test(code));
   const pa = source('lib/app/pageAthleteSimple.ts');
   assert.ok(!/preparations/.test(sansCommentaires(pa)), 'ni la section, ni son texte, ni sa place');
-  // Sous la 8.x, la page de l'athlète garde ses courses de préparation dans « Ses objectifs » et la page de l'objectif sa carte entière.
+  // Sous la 8.x, la page de l'athlète garde ses courses de préparation dans « Ses objectifs » ; la page de l'objectif n'a plus de carte (25/12).
   assert.ok(athlete.includes('<span className="text-t-detail"><strong>{c.nom}</strong> · préparation · {c.distance_km} km'));
-  for (const t of ['Ses courses de préparation', 'Aucune pour l’instant.', '+ Ajouter une course de préparation', '<AjouterCourse planId={id} initial={depuisNolio} />', '<ModifierCourse planId={id} course={c} />',
-    '<RetirerCourse planId={id} date={c.date} nom={c.nom} />']) assert.ok(plan.includes(t), t);
   // Chaque lien vers le formulaire (#ajouter-course) est derrière la règle de la 9.x : le lien « En préparation » de la page de l'athlète (filtré) et l'onglet de « Nouvel objectif » (gardé).
   assert.deepEqual(grep('#ajouter-course', 'app/app/coach', 'components/app/SemaineQuiArrive.tsx', 'components/app/TableauAthletes.tsx', 'components/app/AFaire.tsx', 'components/app/PointsPourLui.tsx'), [ATHLETE, NOUVEAU].sort());
-  assert.ok(plan.includes('<Carte id="ajouter-course"'), 'la carte est la cible de ces deux liens, sous la 8.x');
   assert.match(source(NOUVEAU), /\{court && !aModifier && !demande && preparationsDisponibles\(v9\) && \(\s*<div role="group" aria-label="Genre d’objectif"[^]*?Course de préparation[^]*?<\/div>\s*\)\}/);
   // Le serveur : sous la 9.x, un acheteur n'a pas de course de préparation (refusée) ; un coaché l'ajoute, sans le moteur de la 8.x (scripts/test-routes-retirees.mjs, scripts/test-courses-mineures.mjs).
   assert.match(source('lib/app/actionsEcriture.ts'), /if \(v9 && !o\.coache\) return \{ ok: false, message: MESSAGE_COURSE_DE_PREPARATION_FERMEE \};/);
@@ -350,9 +336,7 @@ test('la saison de fond : ni son lien ni sa date de fin sous la 9.x (ses mots se
 test('les tests lus : cachés sous la 9.x ; le geste « Saisir son test de vitesse critique » et son test sur la carte restent', () => {
   assert.equal(testsLusDisponibles(false), true);
   assert.equal(testsLusDisponibles(true), false);
-  // La page de l'objectif ne lit même pas la table sous la 9.x ; ses lignes (et « Ses cibles et ses zones ont suivi ») n'ont alors rien à montrer.
-  assert.ok(plan.indexOf('testsLusDisponibles(v9)') < plan.indexOf("from('tests_lus')"));
-  assert.ok(plan.includes('Ses cibles et ses zones ont suivi.') && plan.includes("const TESTS: Record<string, string>") && plan.includes('const STATUTS'));
+  assert.ok(!plan.includes("from('tests_lus')"), 'la page de l’objectif ne lit plus la table (25/12)');
   // Le geste du coach et sa carte : inchangés, sous la 9.x comme sous la 8.x.
   assert.ok(athlete.includes('<TestVcCoach athleteId={a.id} aujourdhui={jour} />'));
   assert.ok(athlete.includes('Saisir son test de vitesse critique'));
@@ -438,9 +422,9 @@ test('les textes nouveaux : lus par le coach seul, apostrophe typographique, phr
   }
   // Le fichier n'est lu que par l'espace coach : ses pages, ses deux composants du coach et deux lectures du coach.
   assert.deepEqual(grep("from '[^']*cacherSousLaV1'", 'app', 'components', 'lib'), [
-    APERCU, ATHLETE, NOUVEAU, PLAN, SEMAINE, TABLEAU, 'lib/app/mesAthletes.ts', 'lib/app/semaineQuiArrive.ts',
+    APERCU, ATHLETE, NOUVEAU, SEMAINE, TABLEAU, 'lib/app/mesAthletes.ts', 'lib/app/semaineQuiArrive.ts',
   ].sort());
-  assert.deepEqual(grep("from '[^']*cacherSousLaV1'", 'app/app/coach', 'components/app/SemaineQuiArrive.tsx', 'components/app/TableauAthletes.tsx').length, 6);
+  assert.deepEqual(grep("from '[^']*cacherSousLaV1'", 'app/app/coach', 'components/app/SemaineQuiArrive.tsx', 'components/app/TableauAthletes.tsx').length, 5);
   for (const nom of ['SemaineQuiArrive', 'TableauAthletes']) {
     const dehors = grep(`components/app/${nom}'`, 'app', 'components', 'lib');
     assert.ok(dehors.every((f) => f.startsWith('app/app/coach/')), `${nom} n’est montré qu’à l’espace coach`);
@@ -451,11 +435,9 @@ test('les textes nouveaux : lus par le coach seul, apostrophe typographique, phr
 });
 
 test('la garde : chaque écran lit le moteur lui-même, et rien de ce qui est caché ne se rend sans `v9`', () => {
-  for (const f of [PLAN, ATHLETE, NOUVEAU]) assert.match(source(f), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/, f);
+  for (const f of [ATHLETE, NOUVEAU]) assert.match(source(f), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/, f);
   assert.match(source(APERCU), /apercuDisponible\(await moteurEstV9\(\)\.catch\(\(\) => false\)\)/);
   assert.match(source('lib/app/mesAthletes.ts'), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/);
-  // La version est lue avant d'être lue par un autre : la page de l'objectif lit `v9` avant sa première lecture de la base.
-  assert.ok(plan.indexOf('const v9 = await moteurEstV9()') < plan.indexOf("from('plans')"));
   // Les composants reçoivent `v9` de leur page : ils ne lisent pas le moteur.
   assert.ok(!/moteurEstV9/.test(sansCommentaires(semaine)) && !/moteurEstV9/.test(sansCommentaires(source(TABLEAU))));
   assert.match(athlete, /<SemainesQuiArrivent semaines=\{semaines\}[^]*?v9=\{v9\}/);

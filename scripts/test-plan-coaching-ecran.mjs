@@ -169,7 +169,7 @@ test('la démonstration : les trois gestes refusent ou répondent sans moteur ni
   assert.match(PAGE, /const voulu = demonstration \? etatVoulu\(\(await searchParams\)\.etat\) : 'aucun'/);
 });
 
-test('le dénivelé et la trace : le D− ne se demande pas s’il manque, le D+ seulement s’il manque ; la trace n’a pas de champ, une ligne dit ce qui part', () => {
+test('le dénivelé et la trace : le D− ne se demande pas s’il manque, le D+ seulement s’il manque ; la trace est facultative, une ligne dit ce qui part', () => {
   // « À compléter » ne porte que ce que le socle dit manquant, sans le dénivelé négatif ; ce qui est connu reste une ligne modifiable.
   assert.match(ECRAN, /const manquants = CHAMPS_DE_L_ECRAN\.filter\(\(c\) => aCompleter\.has\(c\.champ\) && c\.cle !== 'dmoins_m'\)/);
   assert.match(ECRAN, /const connus = CHAMPS_DE_L_ECRAN\.filter\(\(c\) => !aCompleter\.has\(c\.champ\)\)/);
@@ -177,7 +177,9 @@ test('le dénivelé et la trace : le D− ne se demande pas s’il manque, le D+
   assert.equal(M.CHAMPS_DU_QUESTIONNAIRE.find((c) => c.champ === 'dplus_m').facultatif, undefined);
   assert.equal(M.CHAMPS_DU_QUESTIONNAIRE.find((c) => c.champ === 'dmoins_m').facultatif, true);
   assert.equal(E.CHAMPS_DE_L_ECRAN.some((c) => /gpx|trace/i.test(c.cle)), false);
-  assert.doesNotMatch(ECRAN, /type="file"/);
+  // La trace se donne ici, facultative (25/12 : le long questionnaire n'est plus sur le chemin).
+  assert.equal((ECRAN.match(/type="file"/g) ?? []).length, 1);
+  assert.match(ECRAN, /donnerLaTraceDuPlan\(planId, envoiGpx\)/);
   assert.match(ECRAN, /const trace = Boolean\(f\.questionnaire\.gpx\)/);
   assert.match(ECRAN, /\{trace \? TEXTES_PLAN\.avecTrace : TEXTES_PLAN\.sansTrace\}/);
   assert.equal(E.TEXTES_PLAN.sansTrace, 'Sans trace GPX, le plan part de la distance et du D+.');

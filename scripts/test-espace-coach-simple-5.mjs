@@ -462,7 +462,6 @@ test('les piliers de la préparation : les mots d’avant par défaut (l’app d
     assert.match(source(f), motif, f);
     assert.ok(!source(f).includes('PILIERS') && !source(f).includes('motsDuCoach'), f);
   }
-  assert.match(plan, /jaugeDuPlan\(trame\.semaines, realises, jour, debutObjectif, mots\.piliers\)/);
 });
 
 // ─── Une ligne d'explication sous chaque chiffre : le sens vient du code ─────────────────────────────────────────
@@ -493,17 +492,11 @@ test('sous chaque chiffre qui n’est pas évident, une ligne d’explication (s
   assert.ok(t.includes('{mots.legendeDesChiffres.length > 0 && ('));
   assert.ok(t.includes('{mots.legendeSous && <span className="basis-full">{mots.legendeSous}</span>}'));
   assert.ok(t.includes('{mots.tenueSous && <span className="text-gris"> {mots.tenueSous}</span>}'));
-  // La page de l'objectif : la semaine par semaine (la charge, la part tenue, la fatigue), sa préparation (le premier chiffre, le second).
   assert.equal(a.semaines.legende.length, 0);
   assert.equal(s.semaines.legende.length, 3);
-  assert.match(s.semaines.legende[0], /^Semaine tenue/);
-  assert.match(s.semaines.legende[1], /^Charge faite/);
-  assert.match(s.semaines.legende[2], /^Fatigue déclarée/);
-  assert.ok(plan.includes('{mots.semaines.legende.length > 0 && ('));
   assert.equal(a.montee.sous, null);
   assert.ok(s.montee.sous);
   assert.ok(source(TABLEAU).includes('{aide && mots.sous && <span'));
-  assert.match(plan, /<EcartAuPrevu montee=\{jauge\.montee\} sombre v9=\{v9\} aide \/>/);
 });
 
 test('le sens des explications est celui du code : la charge est durée fois RPE, la tenue est charge tenue sur charge prévue, le Hooper haut est de la fatigue', () => {
@@ -531,11 +524,11 @@ test('le sens des explications est celui du code : la charge est durée fois RPE
 
 test('les écrans lisent le moteur eux-mêmes et prennent leurs mots dans le jeu : `motsDuCoach(v9)`', () => {
   for (const [f, motif] of [
-    [ATHLETE, /const mots = motsDuCoach\(v9\);/], [PLAN, /const mots = motsDuCoach\(v9\);/], [CHIFFRES, /const mots = motsDuCoach\(v9\);/], [DEMANDE, /const mots = motsDuCoach\(v9\);/],
+    [ATHLETE, /const mots = motsDuCoach\(v9\);/], [PLAN, /const mots = motsDuCoach\(await moteurEstV9\(\)\.catch\(\(\) => false\)\);/], [CHIFFRES, /const mots = motsDuCoach\(v9\);/], [DEMANDE, /const mots = motsDuCoach\(v9\);/],
     [SEMAINE, /const mots = motsDuCoach\(v9\);/], [TABLEAU, /const mots = motsDuCoach\(v9\);/], [SERIES, /motsDuCoach\(enLigne\)\.series\.marche/], [DEMANDES, /motsDuCoach\(v9\)\.demandes\.illisibles/],
     ['lib/app/demandeEnSections.ts', /const mots = motsDuCoach\(v9\);/],
   ]) assert.match(source(f), motif, f);
-  for (const f of [ATHLETE, PLAN, CHIFFRES, DEMANDE, DEMANDES]) assert.match(source(f), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/, f);
+  for (const f of [ATHLETE, CHIFFRES, DEMANDE, DEMANDES]) assert.match(source(f), /const v9 = await moteurEstV9\(\)\.catch\(\(\) => false\);/, f);
   // Chiffres : ses sous-composants (async) lisent le moteur eux-mêmes ; la page ne leur passe rien, leurs balises sont celles d'avant.
   const c = source(CHIFFRES);
   assert.equal((c.match(/motsDuCoach\(await moteurEstV9\(\)\.catch\(\(\) => false\)\)/g) ?? []).length, 2);
@@ -552,11 +545,8 @@ test('les écrans lisent le moteur eux-mêmes et prennent leurs mots dans le jeu
   const dplus = [...athlete.matchAll(/ m D\+/g)].map((m) => m.index);
   assert.equal(dplus.length, 2);
   assert.ok(debut8x > 0 && dplus.every((i) => i > debut8x), '« m D+ » : seulement dans la branche 8.x');
-  // La page de l'objectif : « m D+ » ne reste que dans la carte des courses de préparation (cachée sous la 9.x), « Hooper » que dans un commentaire.
-  const codePlan = sansCommentaires(plan).replace(/Reprise de Nolio : relis la distance, le D\+ et le chrono visé\./, '');
-  assert.ok(!/charge tenue|VC \$|FC seuil [12]|sans RPE|cibles au RPE/.test(codePlan), 'la page de l’objectif non plus');
-  assert.equal([...codePlan.matchAll(/ m D\+/g)].length, 1);
-  assert.ok(codePlan.indexOf(' m D+') > codePlan.indexOf('preparationsDisponibles(v9) && ecriture?.parametres'));
+  // La page de l'objectif : plus aucun jargon ni « m D+ » (25/12).
+  assert.ok(!/charge tenue|Hooper|VC \$|FC seuil [12]|sans RPE|cibles au RPE| m D\+/.test(sansCommentaires(plan)), 'la page de l’objectif non plus');
 });
 
 test('les composants partagés avec l’app de l’athlète ne changent pas de mots : leurs options sont réservées au coach et absentes par défaut', () => {
@@ -649,13 +639,12 @@ test('« Séries du samedi » : la ligne qui parlait du Hooper dit la question d
 
 // ─── La carte « Son départ » ──────────────────────────────────────────────────────────────────────────────────────────
 
-test('« Son départ » : caché sous la 9.x, parce que seul le départ de la 8.x écrit `depart_lu` ; la 8.x garde sa carte', () => {
+test('« Son départ » : caché sous la 9.x, parce que seul le départ de la 8.x écrit `depart_lu` ; la page de l’objectif n’a plus sa carte', () => {
   assert.equal(MOTS_DU_COACH.ancien.carteDepart, true);
   assert.equal(MOTS_DU_COACH.simple.carteDepart, false);
-  assert.ok(plan.includes('{depart && mots.carteDepart && ('));
-  assert.ok(plan.includes('<Surtitre>Son départ</Surtitre>') && plan.includes('Fondations sautées : il sortait d’un bloc de qualité'), 'la 8.x garde ses phrases');
+  assert.ok(!plan.includes('Son départ'), 'la page de l’objectif n’a plus cette carte (25/12)');
   // Qui écrit `depart_lu` : le départ de la 8.x seulement (lib/app/ecriture.ts, deciderLeDepart), appelé après le retour du départ sous le moteur v1.
-  assert.deepEqual(grep('depart_lu', 'app', 'components', 'lib'), [PLAN, 'lib/app/ecriture.ts'].sort());
+  assert.deepEqual(grep('depart_lu', 'app', 'components', 'lib'), ['lib/app/ecriture.ts']);
   const e = source('lib/app/ecriture.ts');
   assert.equal((e.match(/depart_lu: \{/g) ?? []).length, 1);
   assert.equal((e.match(/await deciderLeDepart\(/g) ?? []).length, 1);

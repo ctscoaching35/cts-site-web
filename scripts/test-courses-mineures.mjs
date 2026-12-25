@@ -103,7 +103,7 @@ test('le serveur : sous la 9.x un coaché ajoute sa course sans le moteur de la 
 
 // ─── La saisie, dans « Ses objectifs » ─────────────────────────────────────────────────────────────
 
-test('« Ses courses de préparation » : sous chaque objectif de « Ses objectifs », le formulaire de toujours sans « Comment tu la cours ? » ; la page de l’objectif garde sa section cachée', () => {
+test('« Ses courses de préparation » : sous chaque objectif de « Ses objectifs », le formulaire de toujours sans « Comment tu la cours ? »', () => {
   const g = source('components/app/GestesEcriture.tsx');
   assert.match(g, /\{!sansMode && <div className="text-xs font-semibold text-indigo">Comment tu la cours \?/);
   assert.match(g, /<AjouterCourse planId=\{planId\} ancienne=\{course\.date\} sansMode=\{sansMode\}/, 'modifier aussi');
@@ -119,10 +119,9 @@ test('« Ses courses de préparation » : sous chaque objectif de « Ses objecti
   const page = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
   assert.match(page, /courses: o\.parametres \? \(o\.parametres\.courses_secondaires \?\? \[\]\) : null/);
   assert.match(page, /<ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/>/);
-  // Les textes sont ceux du coach, dans le fichier des textes de la page ; la page de l'objectif garde sa section cachée sous la 9.x.
+  // Les textes sont ceux du coach, dans le fichier des textes de la page.
   const t = source('lib/app/pageAthleteSimple.ts');
   for (const m of ["coursesDePreparation: 'Ses courses de préparation'", "aucuneCourse: 'Aucune pour l’instant.'", "ajouterUneCourse: 'Ajouter une course de préparation'"]) assert.ok(t.includes(m), m);
-  assert.match(source('app/app/coach/plan/[id]/page.tsx'), /\{preparationsDisponibles\(v9\) && ecriture\?\.parametres && \(/);
 });
 
 test('dans son app, le coaché ajoute sa course sans « Comment tu la cours ? » sous la 9.x ; un acheteur n’a pas la carte', () => {
