@@ -86,5 +86,21 @@ test('une course du coaching porte l’inscription notée par la personne, sur u
 
 test('cette ligne n’est pas proposée au coach comme une nouvelle course', () => {
   const app = [{ nom: 'Trail A', date: '2027-05-02' }, { nom: 'Trail B', date: '2027-06-01' }];
-  assert.deepEqual(sansSesObjectifs(app, [{ nom: 'trail a', date: '2027-05-02' }]).map((c) => c.nom), ['Trail B']);
+  assert.deepEqual(sansSesObjectifs(app, [{ nom: 'Autre nom', date: '2027-05-02' }]).map((c) => c.nom), ['Trail B']);
+});
+
+test('la même date sous un autre nom : une seule course, avec ce que la personne en dit et sa propre fiche', () => {
+  const coach = { ...COURSE_VIDE, cle: 'c:objectif', source: 'coach', nom: 'Trail des Crêtes', date: '2027-05-02', fiche: '/app/plan/course' };
+  const sienne = { ...COURSE_VIDE, cle: 's:1', source: 'saisie', nom: 'Les Crêtes 42', date: '2027-05-02', etat: 'dossard', fiche: '/app/courses/x', nutrition: '/app/courses/x/nutrition' };
+  const r = rattacherAuCoaching([coach], [sienne]);
+  assert.equal(r.length, 1);
+  assert.deepEqual([r[0].nom, r[0].etat, r[0].fiche, r[0].nutrition], ['Trail des Crêtes', 'dossard', '/app/courses/x', '/app/courses/x/nutrition']);
+});
+
+test('sa fiche faite sans ligne au calendrier se range sur l’objectif, qui avait déjà celle du plan', () => {
+  const coach = { ...COURSE_VIDE, cle: 'c:objectif', source: 'coach', nom: 'Trail A', date: '2027-05-02', fiche: '/app/plan/course' };
+  const seule = { ...COURSE_VIDE, cle: 'd:x', source: 'dossier', nom: 'Trail A', date: '2027-05-02', fiche: '/app/courses/x', nutrition: '/app/courses/x/nutrition' };
+  const r = rattacherAuCoaching([coach], [seule]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].fiche, '/app/courses/x');
 });
