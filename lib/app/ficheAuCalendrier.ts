@@ -67,5 +67,8 @@ export async function ficheSuitLaCourse(compteId: string, ligne: { nom: string; 
 // Les lignes du calendrier au même nom et à la même date : ce que la personne dit d'une course de son coaching.
 export async function lignesDeLaCourse(compteId: string, nom: string, date: string): Promise<string[]> {
   const { data } = await (await clientServeur()).from('courses_saison').select('id, nom').eq('compte_id', compteId).eq('course_date', date);
-  return (data ?? []).filter((l) => memeNom(l.nom, nom)).map((l) => String(l.id));
+  const lignes = data ?? [];
+  const nommees = lignes.filter((l) => memeNom(l.nom, nom));
+  // La seule ligne de ce jour, sous un autre nom : c'est la même course (26/12/2026).
+  return (nommees.length || lignes.length !== 1 ? nommees : lignes).map((l) => String(l.id));
 }

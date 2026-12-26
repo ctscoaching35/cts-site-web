@@ -271,25 +271,36 @@ const memeNom = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b
 // La course sans fiche à laquelle une fiche se rattache : à sa date, celle du même nom ; sinon la seule, s'il n'y a
 // qu'une fiche à cette date (13/12/2026).
 function courseDeLaFiche(courses: Course[], d: { nom: string; date: string | null }, fichesCeJour: number): Course | null {
-  const libres = courses.filter((c) => c.date === d.date && !c.fiche);
+  // La fiche bâtie avec le plan cède la place à celle que la personne a faite et complétée (26/12/2026).
+  const libres = courses.filter((c) => c.date === d.date && (!c.fiche || c.fiche.startsWith('/app/plan/')));
   const nommees = libres.filter((c) => memeNom(c.nom, d.nom));
   if (nommees.length === 1) return nommees[0];
   return libres.length === 1 && fichesCeJour === 1 ? libres[0] : null;
 }
 
 // Les fiches seules (« d: ») se rattachent aux courses d'un coaching, qui ne vivent pas dans courses_saison : sans cela,
-// la fiche créée depuis une de ces courses faisait une seconde ligne. Une ligne du calendrier au même nom et à la même date
-// qu'une course du coaching porte ce que la personne en dit (inscription, place, résultat) : une seule course (14/12/2026).
+// la fiche créée depuis une de ces courses faisait une seconde ligne. Une ligne du calendrier à la date d'une course du
+// coaching porte ce que la personne en dit (inscription, place, résultat) et sa propre fiche : UNE SEULE course, même
+// écrite sous un autre nom (coach, 26/12/2026 : « je ne veux pas de doublon »). Deux courses du coaching ce jour-là : le
+// nom départage.
 export function rattacherAuCoaching(connues: Course[], siennes: Course[]): Course[] {
   const liste = connues.map((c) => ({ ...c }));
+  const duCoaching = (d: Course) => {
+    const ceJour = liste.filter((c) => c.source === 'coach' && c.date === d.date);
+    return ceJour.find((c) => memeNom(c.nom, d.nom)) ?? (ceJour.length === 1 ? ceJour[0] : null);
+  };
+  // Celle du même nom passe en dernier : c'est elle qui l'emporte.
+  const nommee = (d: Course) => Number(liste.some((c) => c.date === d.date && memeNom(c.nom, d.nom)));
+  const rangees = new Set<Course>();
+  for (const d of siennes.filter((x) => x.source === 'saisie').sort((x, y) => nommee(x) - nommee(y))) {
+    const course = duCoaching(d);
+    if (!course) continue;
+    Object.assign(course, { principale: d.principale, etat: d.etat, ouverture: d.ouverture, lien: d.lien, tempsS: d.tempsS, rang: d.rang,
+      partants: d.partants }, d.fiche ? { fiche: d.fiche, nutrition: d.nutrition, ...(d.resume ? { resume: d.resume } : {}) } : {});
+    rangees.add(d);
+  }
   const restantes = siennes.filter((d) => {
-    if (d.source === 'saisie') {
-      const course = liste.find((c) => c.source === 'coach' && c.date === d.date && memeNom(c.nom, d.nom));
-      if (!course) return true;
-      Object.assign(course, { principale: d.principale, etat: d.etat, ouverture: d.ouverture, lien: d.lien, tempsS: d.tempsS, rang: d.rang,
-        partants: d.partants }, course.fiche ? {} : { fiche: d.fiche, nutrition: d.nutrition, ...(d.resume ? { resume: d.resume } : {}) });
-      return false;
-    }
+    if (rangees.has(d)) return false;
     if (d.source !== 'dossier') return true;
     const course = courseDeLaFiche(liste, d, siennes.filter((x) => x.source === 'dossier' && x.date === d.date).length);
     if (course) Object.assign(course, { fiche: d.fiche, nutrition: d.nutrition }, d.resume ? { resume: d.resume } : {});

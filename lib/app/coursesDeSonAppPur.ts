@@ -17,12 +17,11 @@ export function coursesAVenirDeLApp(lignes: Ligne[], jour: string): CourseNolio[
     .map(enCourse).sort((x, y) => x.date.localeCompare(y.date));
 }
 
-// Une ligne au même nom et à la même date qu'un objectif déjà posé ne porte que ce que la personne en dit (inscription,
-// place) : elle n'est pas proposée comme une nouvelle course (14/12/2026).
+// Une ligne à la date d'un objectif déjà posé, même sous un autre nom, est cette course : elle n'est pas proposée comme une
+// nouvelle (14/12/2026, puis 26/12/2026 : « je ne veux pas de doublon »).
 export function sansSesObjectifs(app: CourseNolio[], objectifs: { nom: unknown; date: unknown }[]) {
-  const cle = (nom: unknown, date: unknown) => `${String(date).slice(0, 10)}|${String(nom).trim().toLocaleLowerCase('fr')}`;
-  const poses = new Set(objectifs.map((o) => cle(o.nom, o.date)));
-  return app.filter((c) => !poses.has(cle(c.nom, c.date)));
+  const poses = new Set(objectifs.map((o) => String(o.date).slice(0, 10)));
+  return app.filter((c) => !poses.has(c.date));
 }
 
 // Une course déjà dans Nolio à la même date n'est pas proposée deux fois : celle de Nolio reste.
