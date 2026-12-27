@@ -9,9 +9,9 @@ import { dateAbregee, dateLongue } from '@/lib/app/plan';
 import { lienDuPlan, TEXTES_PLAN, type EtatDuBouton, type PlanDUnObjectif } from '@/lib/app/ecranPlanCoaching';
 import { gestesDeLObjectif, repereDeLObjectif, TEXTES_PAGE_ATHLETE, type VerifObjectif } from '@/lib/app/pageAthleteSimple';
 
-// « SES COURSES À VENIR » ET « SES PLANS », SUR LA PAGE D'UN ATHLÈTE, SOUS LA 9.x SEULEMENT (maquette validée par le coach le 27/12/2026 ; avant, « Ses objectifs », décision 220 du 24/11/2026).
-// À venir : les courses posées dans Nolio ou dans son app (`posees`, leur carte vient de la page) et les objectifs sans plan, dans l'ordre des dates, chacun avec « Générer son plan ».
-// Ses plans : ce qui est généré ou envoyé, ce qui est déjà parti semaine par semaine ou en entier, et la course sur route (sans plan). La course mène à la page de son objectif.
+// « SES COURSES À VENIR », SUR LA PAGE D'UN ATHLÈTE, SOUS LA 9.x SEULEMENT (maquette validée par le coach le 27/12/2026 ; avant, « Ses objectifs », décision 220 du 24/11/2026).
+// Une seule liste, dans l'ordre des dates (coach, 27/12 : « laisse le tenerife dans les courses à venir mais stipule qu'un plan est en cours ») : les courses posées dans Nolio ou dans son
+// app (`posees`, leur carte vient de la page) et ses objectifs. Sans plan : « Générer son plan ». Avec un plan (généré, envoyé, parti semaine par semaine) : « Plan en cours » et « Voir le plan ».
 // Plus de « + Objectif » ni de « Course secondaire » : une course se pose dans Nolio ou dans son app. Ses courses de préparation et ses objectifs passés sont dans « Réglages ».
 // verif : null pour un objectif envoyé en entier (il n'a pas de réponses à vérifier) et pendant la pause. Ce qui manque a son geste, dessous : « Modifier son profil » pour la côte, les critères et le tapis ;
 // « Ajouter la trace » et « Modifier l'objectif » mènent au questionnaire de l'objectif. mineures : les courses qui tombent dans sa récupération, dites sous lui (C3).
@@ -85,11 +85,46 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, posees = [
       <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
     </span>
   );
+  // La course qui a un plan : son état, et le chemin vers lui.
+  const cartePlan = (o: LigneObjectif) => {
+    const genere = o.plan === 'brouillon' || o.plan === 'envoye';
+    const aReprendre = genere && o.envoi !== 'envoye';
+    const source = genere
+      ? aReprendre ? t.departAReprendre
+        : [o.semaines ? `${o.semaines} semaines` : null, o.envoyeLe ? `envoyées le ${dateLongue(o.envoyeLe.slice(0, 10), true)}` : null].filter(Boolean).join(', ')
+      : !o.plan ? 'Course sur route : le moteur n’écrit que des plans de trail.'
+        : o.demarre ? `En route dans Nolio, semaine par semaine, depuis le ${dateLongue(o.demarre.slice(0, 10), true)}.`
+          : o.plan === 'ancien' ? TEXTES_PLAN.ancien : t.envoyeEnEntier;
+    return (
+      <CarteCourse key={o.planId} date={o.date} href={`/app/coach/plan/${o.planId}`}
+        infos={<>{titreDe(o)}{source && <span className="block mt-0.5 text-t-note text-gris">{source}</span>}{!genere && repere(o)}</>}
+        geste={(
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-x-3 gap-y-2">
+            {genere ? (
+              <>
+                <span className={clsx(ETAT, aReprendre ? ETAT_A_REPRENDRE : ETAT_OK)}>{aReprendre ? 'Envoi à reprendre' : TEXTES_PLAN.planEnCours}</span>
+                {aReprendre
+                  ? <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.reprendreLEnvoi} ›</Link>
+                  : <Link href={lienDuPlan(o.planId)} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>}
+              </>
+            ) : o.plan && (
+              <>
+                {(o.demarre || o.entier) && <span className={clsx(ETAT, ETAT_OK)}>{TEXTES_PLAN.planEnCours}</span>}
+                <Link href={`/app/coach/plan/${o.planId}`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>
+                {o.plan === 'aucun' && o.date >= jour && <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.genererSonPlan} ›</Link>}
+              </>
+            )}
+          </div>
+        )}>
+        {sous(o)}
+      </CarteCourse>
+    );
+  };
   const aVenir = [
     ...posees,
-    ...lignes.filter((o) => !aUnPlan(o)).map((o) => ({
+    ...lignes.map((o) => ({
       date: o.date,
-      carte: (
+      carte: aUnPlan(o) ? cartePlan(o) : (
         <CarteCourse key={o.planId} date={o.date} href={`/app/coach/plan/${o.planId}`} infos={<>{titreDe(o)}{repere(o)}</>}
           geste={o.prevu
             ? <p className="text-t-detail font-semibold text-vert">Programmé : il démarre tout seul le {dateLongue(o.prevu, true)}.</p>
@@ -99,7 +134,6 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, posees = [
       ),
     })),
   ].sort((x, y) => x.date.localeCompare(y.date));
-  const plans = lignes.filter(aUnPlan);
   return (
     <div id="ses-objectifs" className="space-y-[var(--pas)] scroll-mt-6">
       <section id="courses-nolio" className={clsx(h.groupe, 'scroll-mt-6')}>
@@ -107,44 +141,6 @@ export default function ObjectifsAVerifier({ athleteId, lignes, jour, posees = [
         {aVenir.length === 0 && <p className="text-sm text-gris">{t.aucunObjectif}</p>}
         {aVenir.map((x) => x.carte)}
       </section>
-      {plans.length > 0 && (
-        <section className={h.groupe}>
-          <TitreSection titre="Ses plans" />
-          {plans.map((o) => {
-            const genere = o.plan === 'brouillon' || o.plan === 'envoye';
-            const aReprendre = genere && o.envoi !== 'envoye';
-            const source = genere
-              ? aReprendre ? t.departAReprendre
-                : [o.semaines ? `${o.semaines} semaines` : null, o.envoyeLe ? `envoyées le ${dateLongue(o.envoyeLe.slice(0, 10), true)}` : null].filter(Boolean).join(', ')
-              : !o.plan ? 'Course sur route : le moteur n’écrit que des plans de trail.'
-                : o.demarre ? `En route dans Nolio, semaine par semaine, depuis le ${dateLongue(o.demarre.slice(0, 10), true)}.`
-                  : o.plan === 'ancien' ? TEXTES_PLAN.ancien : t.envoyeEnEntier;
-            return (
-              <CarteCourse key={o.planId} date={o.date} href={`/app/coach/plan/${o.planId}`}
-                infos={<>{titreDe(o)}{source && <span className="block mt-0.5 text-t-note text-gris">{source}</span>}{!genere && repere(o)}</>}
-                geste={(
-                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-x-3 gap-y-2">
-                    {genere ? (
-                      <>
-                        <span className={clsx(ETAT, aReprendre ? ETAT_A_REPRENDRE : ETAT_OK)}>{aReprendre ? 'Envoi à reprendre' : TEXTES_PLAN.envoyeCourt}</span>
-                        {aReprendre
-                          ? <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.reprendreLEnvoi} ›</Link>
-                          : <Link href={lienDuPlan(o.planId)} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>}
-                      </>
-                    ) : o.plan && (
-                      <>
-                        <Link href={`/app/coach/plan/${o.planId}`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>
-                        {o.plan === 'aucun' && o.date >= jour && <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.genererSonPlan} ›</Link>}
-                      </>
-                    )}
-                  </div>
-                )}>
-                {sous(o)}
-              </CarteCourse>
-            );
-          })}
-        </section>
-      )}
     </div>
   );
 }

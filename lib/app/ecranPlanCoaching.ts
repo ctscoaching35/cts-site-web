@@ -44,6 +44,7 @@ export const TEXTES_PLAN = {
   reprendreLEnvoi: 'Reprendre l’envoi',
   genererEtEnvoyer: (prenom: string) => `Générer et envoyer dans le Nolio ${deQui(prenom)}`,
   reprendreCourt: 'Plan généré : reprendre l’envoi',
+  planEnCours: 'Plan en cours',
   envoyeCourt: 'Plan envoyé dans Nolio',
   voir: 'Voir l’envoi',
   reprendre: 'Reprendre l’envoi',

@@ -7,7 +7,7 @@
  * Sous la 9.x (maquette « épurée » du 27/12/2026), la page tient en quatre blocs, puis « Réglages », replié :
  *   (a) « À faire pour lui » : ses alertes et ce qui manque (ce qu'il doit revoir, une semaine pas partie, une alerte de fatigue, un arrêt ; son compte
  *       Nolio pas associé, son accord pas reçu, son objectif pas démarré). Un point n'y est dit qu'une fois.
- *   (b) Ses courses à venir et ses plans (components/app/ObjectifsAVerifier.tsx) : « Générer son plan » sur chaque course.
+ *   (b) Ses courses à venir, avec leur plan (components/app/ObjectifsAVerifier.tsx) : « Générer son plan » sur chaque course.
  *   (c) Son profil, en lignes repliées (profil, repères, zones, notes), à droite sur ordinateur : la carte « Ce que j’ai besoin de savoir » est dans la première.
  *   (d) Sa semaine passée, repliée.
  * Rien ne disparaît : tout le reste est dans « Réglages » (ORDRE_DES_REGLAGES_9X), sauf ce que la 9.x ne porte pas encore (ses courses de préparation, sa saison de fond : lib/app/cacherSousLaV1.ts).
