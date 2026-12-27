@@ -32,11 +32,9 @@ test('les départs automatiques respectent la pause, comme le passage du dimanch
   assert.match(source('lib/app/ecriture.ts'), /async function departsDuJour\(budgetMs = 120_000\): Promise<Compte\[\]> \{\n[^\n]*\n\s*if \(coachesEnPause\(\)\) return \[\];/);
 });
 
-test('la sortie longue se préremplit avec la sortie lue, jamais sous la minimale, et le dit', () => {
-  const e = source('lib/app/ecranPlanCoaching.ts');
-  assert.match(e, /export const slDeDepart/);
-  assert.match(e, /est sous la minimale : je te propose la minimale/);
-  assert.doesNotMatch(source('components/app/coach/GenererLePlan.tsx'), /volume/i);
+test('la sortie longue part de la minimale, sans la sortie lue dans Nolio (coach, 27/12)', () => {
+  assert.doesNotMatch(source('components/app/coach/GenererLePlan.tsx'), /volume|sortieLue|lue dans Nolio/i);
+  assert.doesNotMatch(source('app/app/coach/plan/[id]/generer/page.tsx'), /chargeDepuisNolio/);
   assert.doesNotMatch(source('lib/app/messageAccord.ts').split('export const MESSAGE_ACCORD')[1], /chaque dimanche|écrire tes séances/);
 });
 
