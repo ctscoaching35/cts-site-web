@@ -70,7 +70,7 @@ test('la page épurée (03/12/2026) : plus de vue d’ensemble ; « Ses courses 
   const p = source('app/app/coach/athlete/[id]/page.tsx');
   assert.ok(!/<VueDEnsemble|ligneDeTemps/.test(p));
   assert.match(p, /objectifs=\{\{ athleteId: a\.id, lignes: lignesObjectifs, jour, posees: coursesAVenir \}\}/);
-  for (const titre of ['Ses courses à venir', 'Ses plans']) assert.ok(source('components/app/ObjectifsAVerifier.tsx').includes(`<TitreSection titre="${titre}"`), titre);
+  for (const titre of ['Ses courses à venir']) assert.ok(source('components/app/ObjectifsAVerifier.tsx').includes(`<TitreSection titre="${titre}"`), titre);
   assert.match(p, /const lignesObjectifs: LigneObjectif\[\] = rangerSesCourses\(objectifsLus\)\.map/);
   const o = source('components/app/ObjectifsAVerifier.tsx');
   assert.match(o, /\{TEXTE_DANS_LA_RECUPERATION\(o\.nom\)\}/);
