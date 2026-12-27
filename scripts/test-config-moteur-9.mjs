@@ -23,15 +23,6 @@ registerHooks({
     }
   },
 });
-const { reperesChrono, champsVides } = await import(`${RACINE}lib/plan.ts`);
-
-test('les repères de chrono se disent sans les plafonds de temps, sans planter', () => {
-  const c = { ...champsVides, format: 'TM', distance_km: '47', dplus_m: '1772' };
-  const r = reperesChrono(c, { formats: [], durees_par_format: {}, semaines_par_formule: {} }, true);
-  assert.equal(r.kmEffort, 65);
-  assert.equal(r.bandes.length, 5);
-  assert.equal(r.fin, null);
-});
 
 test('le questionnaire ne lit les plafonds que s’ils sont là', () => {
   const q = readFileSync(`${RACINE}components/plan/Questionnaire.tsx`, 'utf8');

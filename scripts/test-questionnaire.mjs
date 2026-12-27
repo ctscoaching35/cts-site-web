@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Le questionnaire d'achat plus court (P4, P5 ; décisions coach du 07/11/2026, « tout A »), sans réseau : les repères de
- * chrono en liste (lib/plan.ts, reperesChrono), le même calcul et les mêmes bornes plafonnées qu'avant, et la note sous
- * les séances par semaine (plancherSeances), qui ne dit plus que ce qui s'applique. Des cas fictifs ; la configuration
+ * Le questionnaire d'achat plus court (P4, P5 ; décisions coach du 07/11/2026, « tout A »), sans réseau : la course de
+ * référence, le format déduit de la distance et la note sous les séances par semaine (plancherSeances), qui ne dit plus que ce qui s'applique. Des cas fictifs ; la configuration
  * reprend les seuils de /v1/config du moteur (cts_intake.config_formulaire).
  *
  *   node --test scripts/test-questionnaire.mjs
@@ -24,7 +23,7 @@ registerHooks({
     }
   },
 });
-const { champsVides, plancherSeances, reperesChrono, formatDepuisDistance } = await import('../lib/plan.ts');
+const { champsVides, plancherSeances, placementReference, formatDepuisDistance } = await import('../lib/plan.ts');
 
 const CONFIG = {
   temps_max_par_format: { TC: 7, TM: 15, TL: 24, UT: 70, R10: 2, R21: 3.5, R42: 7 },
@@ -35,51 +34,10 @@ const CONFIG = {
 };
 const course = (format, distance_km, dplus_m, niveau = 'intermediaire') => ({ ...champsVides, format, distance_km, dplus_m, niveau });
 
-test('repères : 50 km et 2 500 m D+ en Trail Marathon, 75 km-effort et les quatre bornes', () => {
-  assert.deepEqual(reperesChrono(course('TM', '50', '2500'), CONFIG), {
-    kmEffort: 75,
-    vainqueur: 'autour de 4h10',
-    bandes: [
-      { nom: 'Les 10 % de devant', temps: 'moins de 6h20' },
-      { nom: 'Devant', temps: '6h20 à 7h40' },
-      { nom: 'Milieu de peloton', temps: '7h40 à 8h55' },
-      { nom: 'Fin de peloton', temps: '8h55 à 9h55' },
-      { nom: 'Près des barrières', temps: 'plus de 9h55' },
-    ],
-    fin: null,
-  });
-  // La même structure pour le coach : sans plafond dépassé, pas de fin.
-  assert.equal(reperesChrono(course('TM', '50', '2500'), CONFIG, true).fin, null);
-});
-
-test('repères : au-delà du plafond du format, « plus de 7h » et la fin de l’acheteur ou du coach', () => {
-  // 29 km et 2 500 m D+ en Trail Court : 54 km-effort, la borne des 85 % au-delà de 7 h.
-  const r = reperesChrono(course('TC', '29', '2500'), CONFIG);
-  assert.equal(r.kmEffort, 54);
-  assert.deepEqual(r.bandes.map((b) => b.temps), ['moins de 4h30', '4h30 à 5h25', '5h25 à 6h15', '6h15 à 7h', 'plus de 7h']);
-  assert.equal(r.fin, 'Au-delà de 7h, c’est hors du plafond de ce plan : un coaching individualisé est plus adapté.');
-  assert.equal(reperesChrono(course('TC', '29', '2500'), CONFIG, true).fin,
-    'Au-delà de 7h, c’est hors du plafond de ce plan. Ce cas sort du parcours habituel : il se prépare à la main.');
-  // Plus loin au-delà : les bandes qui commencent après le plafond deviennent « plus de 7h », comme avant ; une borne
-  // qui s'affiche au plafond (7h00) aussi : plus de « 5h50 à 7h00 » ni de « 7h00 à 7h » (le défaut du 07/11/2026).
-  assert.deepEqual(reperesChrono(course('TC', '29', '4000'), CONFIG).bandes.map((b) => b.temps),
-    ['moins de 5h50', '5h50 à 7h', 'plus de 7h', 'plus de 7h', 'plus de 7h']);
-  // Toutes les bornes, sur une grille de Trails Courts plafonnés : jamais « à » entre deux valeurs qui se confondent, ni
-  // de « 7h00 ».
-  for (const km of ['20', '25', '29', '33']) {
-    for (const dplus of ['1500', '2500', '3200', '4000', '5000']) {
-      for (const t of reperesChrono(course('TC', km, dplus), CONFIG).bandes.map((b) => b.temps)) {
-        assert.ok(!t.includes('7h00'), `${km} km, ${dplus} m : ${t}`);
-        const m = /^(\S+) à (\S+)$/.exec(t);
-        assert.ok(!m || m[1] !== m[2], `${km} km, ${dplus} m : ${t}`);
-      }
-    }
-  }
-});
-
-test('repères : rien sans format ni distance', () => {
-  assert.equal(reperesChrono(course('', '50', '2500'), CONFIG), null);
-  assert.equal(reperesChrono(course('TM', '', '2500'), CONFIG), null);
+test('plus de tableau de temps (décision coach du 27/12/2026) ; la course de référence donne un temps estimé, sans bande', () => {
+  const phrase = placementReference(course('TM', '50', '2500'), { km: '42', dplus: '2000', temps: '6h' });
+  assert.match(phrase, /donne environ \dh\d\d ici/);
+  assert.doesNotMatch(phrase, /devant|peloton|barrières|vainqueur/);
 });
 
 test('séances : l’ultra, son minimum de 4 dit par son format, avant le km-effort qu’il a toujours', () => {

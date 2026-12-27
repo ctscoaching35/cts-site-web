@@ -63,15 +63,6 @@ const CONFIG = {
 };
 const trailCourt = { ...plan.champsVides, format: 'TC', distance_km: '29', dplus_m: '2500', niveau: 'intermediaire' };
 
-test('S52 : sous le temps visé, le coach et le coaché lisent « Ce cas sort du parcours habituel : il se prépare à la main. » ; l’acheteur garde sa phrase', () => {
-  const fin = plan.reperesChrono(trailCourt, CONFIG, true).fin;
-  assert.equal(fin, 'Au-delà de 7h, c’est hors du plafond de ce plan. Ce cas sort du parcours habituel : il se prépare à la main.');
-  assert.ok(!MACHINE.test(fin) && !/toi-même|automatique/.test(fin));
-  assert.equal(plan.reperesChrono(trailCourt, CONFIG).fin, 'Au-delà de 7h, c’est hors du plafond de ce plan : un coaching individualisé est plus adapté.');
-  const t = lire('lib/plan.ts');
-  une(t, "const HORS_DU_PARCOURS = 'Ce cas sort du parcours habituel : il se prépare à la main.';", 'lib/plan.ts');
-  assert.ok(!t.includes('HORS_DU_MOTEUR'), 'plus de constante « moteur »');
-});
 
 // ─── S73 ────────────────────────────────────────────────────────────────────────────────────────
 
