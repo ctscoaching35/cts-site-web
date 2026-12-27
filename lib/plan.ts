@@ -21,7 +21,7 @@ export type ConfigPlan = {
   // La course de référence de l'ultra et du Trail Long de plus de 10 h (P2, 30/10/2026) : sa part minimale du km-effort.
   porte_ultra?: { part_min: number; temps_tl_h: number };
   formats: { code: string; nom: string; bornes?: string }[];
-  formats_par_distance?: [string, number | null, boolean][];
+  formats_par_distance?: [string, number | null, boolean?][];
   durees_par_format: Record<string, number[]>;
   freq_min_par_format?: Record<string, number>;
   freq_min_km_effort_seuil?: number;
@@ -299,6 +299,9 @@ export function placementReference(c: Champs, ref: CourseReference): string | nu
  * 01/10/2026, F4) : la question du format n'avait qu'une réponse possible. Bornes lues dans
  * /v1/config (formats_par_distance : code, borne haute en km ou null, borne incluse) ; '' tant
  * que la distance n'est pas lisible ou que l'API ne fournit pas les bornes.
+ * Depuis la 10.x, /v1/config ne dit plus si la borne est incluse : on lit alors comme le contrôle du questionnaire côté moteur
+ * (Trail Marathon de 30 à 60 km, Trail Long jusqu'à 100 : seule la borne de 30 km est exclue). Sans cela, une course de
+ * 60 km pile partait en Trail Long et le moteur la refusait (vu le 27/12/2026).
  */
 // La route (moteur 8.349, CTS_ROUTE_CADRAGE.md) : les formats que seul le questionnaire du coach propose ; semaines : la
 // plus longue trame.
@@ -313,7 +316,7 @@ export function formatDepuisDistance(distance: string, config: ConfigPlan): stri
   const km = parseFloat(distance.replace(',', '.'));
   if (!(km > 0) || !config.formats_par_distance) return '';
   for (const [code, borne, incluse] of config.formats_par_distance) {
-    if (borne === null || km < borne || (incluse && km === borne)) return code;
+    if (borne === null || km < borne || ((incluse ?? code !== 'TC') && km === borne)) return code;
   }
   return '';
 }
