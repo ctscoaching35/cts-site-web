@@ -38,12 +38,13 @@ const course = (format, distance_km, dplus_m, niveau = 'intermediaire') => ({ ..
 test('repères : 50 km et 2 500 m D+ en Trail Marathon, 75 km-effort et les quatre bornes', () => {
   assert.deepEqual(reperesChrono(course('TM', '50', '2500'), CONFIG), {
     kmEffort: 75,
+    vainqueur: 'autour de 4h10',
     bandes: [
-      { nom: 'Élite', temps: 'moins de 6h20' },
-      { nom: 'Rapide', temps: '6h20 à 7h40' },
-      { nom: 'Intermédiaire', temps: '7h40 à 8h55' },
-      { nom: 'Prudent', temps: '8h55 à 9h55' },
-      { nom: 'Proche des barrières', temps: 'plus de 9h55' },
+      { nom: 'Les 10 % de devant', temps: 'moins de 6h20' },
+      { nom: 'Devant', temps: '6h20 à 7h40' },
+      { nom: 'Milieu de peloton', temps: '7h40 à 8h55' },
+      { nom: 'Fin de peloton', temps: '8h55 à 9h55' },
+      { nom: 'Près des barrières', temps: 'plus de 9h55' },
     ],
     fin: null,
   });
