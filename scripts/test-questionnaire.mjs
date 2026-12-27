@@ -24,7 +24,7 @@ registerHooks({
     }
   },
 });
-const { champsVides, plancherSeances, reperesChrono } = await import('../lib/plan.ts');
+const { champsVides, plancherSeances, reperesChrono, formatDepuisDistance } = await import('../lib/plan.ts');
 
 const CONFIG = {
   temps_max_par_format: { TC: 7, TM: 15, TL: 24, UT: 70, R10: 2, R21: 3.5, R42: 7 },
@@ -130,4 +130,9 @@ test('séances : les seuils se lisent dans la configuration', () => {
   const autre = { ...CONFIG, freq_min_km_effort_seuil: 80, freq_min_au_dela_du_seuil: 5 };
   assert.equal(plancherSeances(course('TL', '70', '1500'), autre).note,
     'Au moins 5 séances par semaine pour une course de cette taille (80 km-effort et plus).');
+});
+
+test('le format quand la config ne dit pas si la borne est incluse : 60 km reste un Trail Marathon, 100 km un Trail Long', () => {
+  const config = { formats_par_distance: [['TC', 30], ['TM', 60], ['TL', 100], ['UT', null]] };
+  assert.deepEqual(['29.9', '30', '60', '60,5', '100', '101'].map((km) => formatDepuisDistance(km, config)), ['TC', 'TM', 'TM', 'TL', 'TL', 'UT']);
 });
