@@ -13,21 +13,21 @@ import CarteSavoir from '@/components/app/CarteSavoir';
 import CarteEntree from '@/components/app/CarteEntree';
 import FormulaireValeurs from '@/components/app/FormulaireValeurs';
 import InvitationApp from '@/components/app/InvitationApp';
-import LancerSaPreparation from '@/components/app/LancerSaPreparation';
-import ObjectifsAVerifier, { type LigneObjectif } from '@/components/app/ObjectifsAVerifier';
+import ObjectifsAVerifier, { CarteCourse, GESTE_PRINCIPAL, type LigneObjectif } from '@/components/app/ObjectifsAVerifier';
+import CoursesDePreparation from '@/components/app/CoursesDePreparation';
 import { AjouterCourse } from '@/components/app/GestesEcriture';
 import GenererSonPlan from '@/components/app/coach/GenererSonPlan';
 import type { CourseDePreparation } from '@/components/app/CoursesDePreparation';
 import { detailsDeLaCourse, indiceDEndurance, rangerSesCourses } from '@/lib/app/sesCourses';
-import CarteIdentite, { BlocNotes, Lignes } from '@/components/app/CarteIdentite';
-import { TitreSection } from '@/components/app/habillage/Briques';
+import CarteIdentite, { Lignes, resumeDesNotes } from '@/components/app/CarteIdentite';
+import { TERRAINS_QUOTIDIENS } from '@/lib/criteres';
 import { blocMoteur, champsManquants, CLES_HORS_MOTEUR, signauxAContacter } from '@/lib/app/identiteAthlete';
 import { lireDossier } from '@/lib/app/dossier';
 import { alertesDuCoach, lirePrerequisDuMoteur, prochainLundi } from '@/lib/app/alerteCoach';
 import { parametresDuPlanV9 } from '@/lib/app/passeUnPlanV9';
 import { lireLesSemainesRecentes } from '@/lib/app/stockageV9';
 import { ANCRE_DU_GESTE, TEXTES_TESTS, testsASaisir } from '@/lib/app/testsASaisir';
-import PointsPourLui, { PointsAVenir } from '@/components/app/PointsPourLui';
+import { PointsAVenir } from '@/components/app/PointsPourLui';
 import ProfilAthlete from '@/components/app/ProfilAthlete';
 import SemainesQuiArrivent from '@/components/app/SemaineQuiArrive';
 import { Geste, Regle } from '@/components/app/PointsCoach';
@@ -43,7 +43,7 @@ import { demandeDeLAthlete } from '@/lib/app/demandesCoaching';
 import h from '@/components/app/habillage/habillage.module.css';
 import { entreeDe } from '@/lib/app/entree';
 import {
-  aFairePourLui, departagerLesObjectifs, entreeDansLesReglages, estUneCourseSurRoute, etatDeLaCarte, etatDuLancement, pointsAVenir, profilEstRempli, TEXTES_PAGE_ATHLETE, verifierObjectif, type LigneAlerte, type LigneTest,
+  aFairePourLui, departagerLesObjectifs, entreeDansLesReglages, estUneCourseSurRoute, etatDeLaCarte, pointsAVenir, profilEstRempli, TEXTES_PAGE_ATHLETE, verifierObjectif, type LigneAlerte, type LigneTest,
 } from '@/lib/app/pageAthleteSimple';
 import { reponsesReprises, valeursDeLaCarte } from '@/lib/app/carteSavoir';
 import { lireGpx } from '@/lib/app/gpxV9';
@@ -122,6 +122,8 @@ const TENDANCE = { hausse: 'en hausse', baisse: 'en baisse', stable: 'stable' } 
 // SIXIÈME ÉTAPE (même décision 220, 24/11/2026, suite) : sous la 9.x, « Sa semaine passée » ne se montre que s'il y a un réalisé à montrer (lib/app/semainePasseeSimple.ts : le moteur v1 n'en écrit pas,
 // le coach voit la semaine passée dans Nolio) ; le point « Réessayer » d'une ancienne saison de fond de la 8.x ne s'affiche plus (il ne pourrait pas réussir, lib/app/reessayerDeSaison.ts) ; et
 // un lien vers un réglage (une ancre dans « Réglages », replié) ouvre « Réglages » (components/app/OuvrirLeReglage.tsx, lib/app/ancresDuReglage.ts).
+// SOUS LA 9.x, DEPUIS LE 27/12/2026 (maquette « La page d'un athlète, épurée », validée par le coach) : ce qui suit sur les simplifications d'avant est de l'histoire ; le corps est dans
+// components/app/PageAthleteEnPause.tsx (en automatique comme en pause), « Réglages » reste ici.
 export default async function PageAthlete({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ apercu?: string }>;
 }) {
@@ -356,6 +358,7 @@ export default async function PageAthlete({ params, searchParams }: {
     return { planId: o.plan_id, nom: o.course_nom, date: o.course_date, temps_cible: texte(reponses.temps_cible), format: texte(reponses.format),
       distance_km: texte(reponses.distance_km) || String(p?.distance_km ?? ''), dplus_m: texte(reponses.dplus_m) || String(p?.dplus_m ?? ''),
       route: estUneCourseSurRoute(reponses), trace: Boolean(lireGpx(parametres?.champs?.gpx)), preparations: parametres?.courses_secondaires ?? [], parametres,
+      demarre: (p?.demarre_le as string | null) ?? null, prevu: (p?.depart_prevu as string | null) ?? null,
       // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou déjà lancé à l'ancienne (pas de génération).
       plan: etatDuBouton({ coaching: plansDeCoaching.has(o.plan_id) ? true : undefined, envoi: plansDeCoaching.get(o.plan_id)?.envoi, demarre_le: p?.demarre_le }) };
   });
@@ -366,6 +369,8 @@ export default async function PageAthlete({ params, searchParams }: {
       courses: o.parametres ? (o.parametres.courses_secondaires ?? []) : null,
       // Le moteur n'écrit que des plans de trail : rien n'est proposé pour une course sur route.
       plan: o.route && o.plan !== 'brouillon' && o.plan !== 'envoye' ? undefined : o.plan,
+      envoi: planDeLObjectif(plansDeCoaching.get(o.planId)), semaines: plansDeCoaching.get(o.planId)?.semaines?.length, envoyeLe: plansDeCoaching.get(o.planId)?.envoi?.demande_le,
+      demarre: o.demarre, prevu: aLaMain || o.demarre ? null : o.prevu, entier: !o.parametres,
       mineures: mineures.map((m) => ({ planId: m.planId, nom: m.nom, date: m.date })) }));
   // Ses zones et son style, repliés dans sa carte : seulement ce qu'il y a à lire.
   const zonesEtStyle = v9 && ((zones && lignesZones.length > 0) || profilCoureur(profilZones)) ? (
@@ -374,9 +379,9 @@ export default async function PageAthlete({ params, searchParams }: {
       <StyleCoureur profil={profilZones} titre="Son style de coureur" v1={aLaMain ? 'sans' : 'ecrite'} plat />
     </>
   ) : null;
-  // « CE QUE J'AI BESOIN DE SAVOIR » (décision 241 du coach, 25/11/2026, moment 2) : le coureur et son objectif en cours (le prochain à venir), puis « Générer son plan » (25/12, 384). Les mêmes
+  // « CE QUE J'AI BESOIN DE SAVOIR » (décision 241 du coach, 25/11/2026, moment 2) : le coureur et son objectif en cours (le prochain à venir). Les mêmes
   // données que le reste de la page : sa fiche, et de cet objectif ses réponses (`parametres.champs`, ce que la v1 lit) par-dessus celles de son achat.
-  const carte = ((): { savoir: Omit<React.ComponentProps<typeof CarteSavoir>, 'zonesEtStyle'>; lancer: React.ComponentProps<typeof LancerSaPreparation> } | null => {
+  const carte = ((): { savoir: Omit<React.ComponentProps<typeof CarteSavoir>, 'zonesEtStyle'>; planId: string } | null => {
     if (!v9) return null;
     const o = objectifsAVenir[0] ?? null;
     const p = o ? parPlan.get(o.plan_id) : undefined;
@@ -399,14 +404,7 @@ export default async function PageAthlete({ params, searchParams }: {
         reperes, allures: { vs1: a.v_seuil1_ms ? allureDepuisVitesse(a.v_seuil1_ms) : null, vc: a.vc_ms ? allureDepuisVitesse(a.vc_ms) : null },
         aideDuTest: TEXTES_CACHES.testSaisi, aideDesReperes: mots.reperesAide
       },
-      lancer: {
-        planId: o?.plan_id ?? '',
-        etat: etatDuLancement({
-          objectif: o ? { ecrit: Boolean(parametres), demarre: Boolean(p?.demarre_le), prevu: (p?.depart_prevu as string | null) ?? null } : null,
-          plan: planDeLObjectif(o ? plansDeCoaching.get(o.plan_id) : null), route: estUneCourseSurRoute(base), aLaMain,
-        }),
-        alertes: alertes.filter((x) => x.planId === o?.plan_id).flatMap((x) => x.phrases),
-      },
+      planId: o?.plan_id ?? '',
     };
   })();
   const lesPastilles = pastilles.map(([texte, bien]) => (
@@ -532,9 +530,6 @@ export default async function PageAthlete({ params, searchParams }: {
       {coursesNolio.map((c) => {
         const preparation = enPreparation(c);
         const lienObjectif = `/app/coach/nouveau?athlete=${a.id}&course=${c.id}${formatRouteDe(c.distance_km, c.dplus_m, c.nom) ? '&discipline=route' : ''}`;
-        // La course secondaire va à l'objectif qui la suit, s'il s'écrit semaine par semaine, et à partir de lundi prochain (les règles d'enregistrerCourse).
-        const suivant = [...objectifs].filter((o) => o.course_date > c.date).sort((x, y) => x.course_date.localeCompare(y.course_date))[0];
-        const pourSecondaire = suivant && c.date >= lundiProchain && parPlan.get(suivant.plan_id)?.parametres ? suivant : null;
         return (
           <div key={c.id} className="flex flex-wrap items-center gap-3 p-3 rounded-champ border border-indigo/[0.12]">
             <PastilleDate iso={c.date} />
@@ -545,36 +540,39 @@ export default async function PageAthlete({ params, searchParams }: {
                   c.distance_km ? `${c.distance_km} km` : 'distance à saisir', c.dplus_m ? mots.dplus(String(c.dplus_m)) : null].filter(Boolean).join(' · ')}
               </span>
             </span>
-            {!v9 && (
-              <Link href={preparation ? `/app/coach/plan/${prochain}?course=${c.id}#ajouter-course` : lienObjectif}
-                className={BOUTON_COURSE}>
-                {preparation ? 'En préparation ›' : 'Créer l’objectif ›'}
-              </Link>
-            )}
-            {/* Sous la 9.x, pour chaque course, le coach choisit (27/11/2026 : « tu dois me laisser le choix entre objectif principal ou secondaire »). */}
-            {v9 && (
-              <div className="basis-full flex flex-wrap items-start gap-2">
-                {formatRouteDe(c.distance_km, c.dplus_m, c.nom)
-                  ? <p className="self-center text-t-detail text-gris">Course sur route : le moteur n’écrit que des plans de trail.</p>
-                  : <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} manque={[...(c.distance_km ? [] : ['distance_km' as const]), ...(c.dplus_m === null ? ['dplus_m' as const] : []), ...(c.chrono ? [] : ['chrono' as const])]} />}
-                <details className="open:basis-full">
-                  <summary className={clsx(BOUTON_COURSE, 'cursor-pointer list-none')}>Course secondaire ›</summary>
-                  {pourSecondaire ? (
-                    <>
-                      <p className="mt-3 text-t-detail text-gris">Elle s’ajoute avant « {pourSecondaire.course_nom} ». Reprise de Nolio : relis la distance, le D+ et le chrono visé.</p>
-                      <div className="mt-3"><AjouterCourse planId={pourSecondaire.plan_id} initial={{ nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, chrono: c.chrono }} sansMode /></div>
-                    </>
-                  ) : (
-                    <p className="mt-3 rounded-champ border border-ambre-bord bg-ambre-fond p-3 text-sm font-semibold text-ambre-texte">{c.date < lundiProchain ? 'Elle tombe cette semaine : trop tard pour l’ajouter.' : 'Une course secondaire se place avant une course avec un plan : génère d’abord celui de la course qui la suit.'}</p>
-                  )}
-                </details>
-              </div>
-            )}
+            <Link href={preparation ? `/app/coach/plan/${prochain}?course=${c.id}#ajouter-course` : lienObjectif}
+              className={BOUTON_COURSE}>
+              {preparation ? 'En préparation ›' : 'Créer l’objectif ›'}
+            </Link>
           </div>
         );
       })}
     </>
   );
+  // SOUS LA 9.x : la carte d'une course posée dans Nolio ou dans son app. Ce qui est connu se lit, seul ce qui manque se saisit, et « Générer son plan » s'allume quand c'est rempli.
+  const coursesAVenir = !v9 ? [] : coursesNolio.map((c) => {
+    const route = Boolean(formatRouteDe(c.distance_km, c.dplus_m, c.nom));
+    const faits = [c.distance_km ? `${c.distance_km} km` : null, c.dplus_m ? mots.dplus(String(c.dplus_m)) : null, c.chrono ? `visé ${c.chrono}` : null].filter(Boolean);
+    const absents = route ? [] : [c.distance_km ? null : 'distance', c.dplus_m === null ? 'D+' : null, c.chrono ? null : 'chrono'].filter(Boolean) as string[];
+    return {
+      date: c.date,
+      carte: (
+        <CarteCourse key={c.id} date={c.date}
+          infos={<>
+            <span className="block text-t-fort font-bold">{c.nom}</span>
+            <span className="flex flex-wrap gap-x-3.5 text-t-detail">
+              {faits.map((x) => <span key={x}>{x}</span>)}
+              {absents.length > 0 && <span className="font-semibold text-ambre-texte">{absents.join(', ')} à saisir</span>}
+            </span>
+            <span className="block mt-0.5 text-t-note text-gris">
+              {[c.origine === 'app' ? 'Vient de son app' : 'Vient de Nolio', c.type === 'a' ? 'objectif A' : c.type === 'b' ? 'course B' : null].filter(Boolean).join(' · ')}
+            </span>
+            {route && <span className="block mt-0.5 text-t-note text-gris">Course sur route : le moteur n’écrit que des plans de trail.</span>}
+          </>}
+          geste={route ? null : <GenererSonPlan athleteId={a.id} courseId={c.id} className={GESTE_PRINCIPAL} manque={[...(c.distance_km ? [] : ['distance_km' as const]), ...(c.dplus_m === null ? ['dplus_m' as const] : []), ...(c.chrono ? [] : ['chrono' as const])]} />} />
+      ),
+    };
+  });
   const contenuTest = (
     <>
       <p className="mb-3 text-t-detail leading-relaxed text-gris">
@@ -603,13 +601,20 @@ export default async function PageAthlete({ params, searchParams }: {
     <section className="py-4 space-y-3">
       <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.ouEnEstIl}</h3>
       <div className="flex flex-wrap gap-2">{lesPastilles}</div>
+      {/* Ce que sa ligne de « Mes athlètes » dit de lui : la pastille qui était sous son nom. */}
+      {etat && <p className="text-t-detail text-gris">{etat.raison}</p>}
     </section>
   );
   const sectionsEnPlus = (
     <>
       <PointsAVenir points={pointsAVenir(points)} />
       <section id="revue" className="py-4">{contenuRevue}</section>
-      {(aUneSemaine || septJoursAffiches) && <section id="sa-semaine-passee" className="py-4 scroll-mt-6">{contenuSemainePassee}</section>}
+      {entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />}
+    </>
+  );
+  // Ses objectifs passés et sa demande de coaching : dans « Réglages », en automatique comme en pause.
+  const sectionsDuPasse = (
+    <>
       {objectifsPasses.length > 0 && (
         <section className="py-4 space-y-2">
           <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.anciensObjectifs}</h3>
@@ -627,14 +632,6 @@ export default async function PageAthlete({ params, searchParams }: {
           <Link href={`/app/coach/demandes/${demandeFiche.id}`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">
             Sa demande de coaching, du {dateLongue(demandeFiche.envoyee_le.slice(0, 10), true)} ›
           </Link>
-        </section>
-      )}
-      {entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />}
-      {/* Page épurée (03/12/2026) : ses zones et son style quittent sa carte pour « Réglages ». */}
-      {zonesEtStyle && (
-        <section id="ce-qu-il-lit" className="py-4 space-y-5 scroll-mt-6">
-          <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.ceQuIlLit}</h3>
-          {zonesEtStyle}
         </section>
       )}
     </>
@@ -677,35 +674,51 @@ export default async function PageAthlete({ params, searchParams }: {
       course={coursePrincipale ? { nom: coursePrincipale.nom, date: coursePrincipale.date, distance_km: coursePrincipale.distance_km, chrono: coursePrincipale.temps_cible,
         modifiee: (coursePrincipale.parametres as { course_modifiee?: unknown } | null)?.course_modifiee } : null} />
   );
-  // Le corps de sa page pendant la pause (components/app/PageAthleteEnPause.tsx).
-  const corpsEnPause = pause && (
-    <PageAthleteEnPause
-      aVoir={{ lignes: lignesAVoir(lignesAFaire), accordRecu: donnerLAccord, contacter: noteBasse ? [noteBasse, ...contacter] : contacter }}
-      point={sonPoint && a.nolio_athlete_id ? { point: sonPoint, usr: a.nolio_athlete_id } : null}
-      savoir={carte ? { ...carte.savoir, lecture: <Lignes lignes={[...lignesDuMoteur, ...lignesDeSaSemaine(a.profil)]} />, plusDeReperes: contenuReperes } : null}
-      objectifs={{ athleteId: a.id, lignes: lignesObjectifs, jour }}
-      courses={<>{carteRetirees}{coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}</>}
-      zones={zonesEtStyle}
-      notes={dossier ? { athleteId: a.id, dossier } : null} />
+  // Ce que disent les lignes repliées de la colonne de droite (maquette du 27/12/2026).
+  const terrain = TERRAINS_QUOTIDIENS.find(([v]) => v === profil.terrain_quotidien)?.[1];
+  const signaux = accord && septJours ? septJours.signaux.length : null;
+  const resumes = {
+    profil: profilRempli
+      ? [pluriel(Number(profil.freq_hebdo), 'séance'), `sortie longue le ${profil.jour_sl}`, terrain ? `terrain : ${terrain.toLowerCase()}` : null].filter(Boolean).join(' · ')
+      : 'À remplir',
+    reperes: [a.fc_seuil1 || a.fc_seuil2 ? `FC ${[a.fc_seuil1, a.fc_seuil2].filter(Boolean).join(' et ')}` : null,
+      a.vc_ms ? `vitesse critique ${allureDepuisVitesse(a.vc_ms)}/km` : null].filter(Boolean).join(' · ') || 'À tester',
+    notes: dossier ? resumeDesNotes(dossier) : '',
+    semaine: [`${periode.charAt(0).toUpperCase()}${periode.slice(1)}`, s ? `${pluriel(s.faites, 'séance')} sur ${s.prevues}` : null,
+      signaux === null ? null : signaux === 0 ? 'aucun signal' : pluriel(signaux, 'signal').replace('signals', 'signaux')].filter(Boolean).join(' · '),
+  };
+  const contenuSesReperes = (
+    <>
+      <dl className="text-t-detail text-indigo">
+        {reperes.map(([titre, valeur, d]) => (
+          <div key={titre} className="flex justify-between gap-3 py-1.5">
+            <dt className="font-semibold text-gris">{titre}{valeur && d && <span className="block text-t-note font-normal">{d}</span>}</dt>
+            <dd className={clsx('font-bold whitespace-nowrap', !valeur && 'text-ambre-texte')}>{valeur ?? 'à tester'}</dd>
+          </div>
+        ))}
+      </dl>
+      <details>
+        <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">{TEXTES_PAGE_ATHLETE.modifierReperes}</summary>
+        {contenuReperes}
+      </details>
+      <details>
+        <summary className="cursor-pointer min-h-11 flex items-center text-t-detail font-bold text-vert">{TEXTES_PAGE_ATHLETE.saisirTest}</summary>
+        {contenuTest}
+      </details>
+    </>
   );
+  // Ses courses de préparation : sous chaque objectif qui s'écrivait semaine par semaine, dans « Réglages ».
+  const avecPreparations = lignesObjectifs.filter((o) => o.courses);
   return (
     <CadreCoach actif="athletes" urgents={pause ? 0 : espace.urgents} titre={a.nom} surtitre={(pause ? prochainObjectif && `${prochainObjectif.nom} · ${dateLongue(prochainObjectif.date, true)} · ${jMoins(jour, prochainObjectif.date)}` : sousLeNom) || 'Athlète'} retour={{ href: '/app/coach', libelle: 'Mes athlètes' }}
       sous={<>
-        {etat && !pause && (
+        {etat && !v9 && (
           <span className={clsx('inline-flex items-center gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-full', PASTILLE_COULEUR[couleur])}>
             <span aria-hidden className={clsx('w-2 h-2 rounded-full', POINT_COULEUR[couleur])} />{etat.raison}
           </span>
         )}
         {!v9 && lesPastilles}
-        <details className="basis-full">
-          <summary className="inline-flex items-center min-h-11 cursor-pointer text-t-note font-bold text-menthe list-none">Corriger son nom</summary>
-          <form action={renommerAthlete.bind(null, a.id)} className="mt-1 max-w-xl flex flex-wrap items-center gap-2 p-3 rounded-bloc bg-blanc">
-            <input name="nom" key={a.nom} defaultValue={a.nom} maxLength={80} required aria-label="Son prénom puis son nom"
-              className="min-h-11 flex-[1_1_200px] rounded-champ border border-bord-champ bg-blanc px-3 text-t-champ text-indigo" />
-            <button type="submit" className="min-h-11 rounded-bouton border border-indigo px-4 text-t-detail font-bold text-indigo">Enregistrer</button>
-            <p className="basis-full text-t-note text-gris">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
-          </form>
-        </details>
+        {!v9 && <CorrigerSonNom a={a} classe="text-menthe" />}
       </>}
       action={suite && (
         <>
@@ -718,34 +731,26 @@ export default async function PageAthlete({ params, searchParams }: {
         </>
       )}>
 
-      {corpsEnPause}
-      {!pause && (<>
       {!v9 && identite}
 
       {v9 ? (
         <>
-        <div className={h.principal}>
-              {/* Une ancre pour les liens de « Mes athlètes » qui menaient à « Son point du dimanche » et à « Sa semaine qui arrive » : ils arrivent sur « À faire pour lui ». */}
-              <span id="point-du-dimanche" className="sr-only" aria-hidden />
-              <span id="semaine-qui-arrive" className="sr-only" aria-hidden />
-              <PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} contacter={contacter} manques={manquesDuDossier} />
-              {carte && <CarteSavoir key={`${a.id}:${carte.lancer.planId}`} {...carte.savoir} lecture={<Lignes lignes={lignesDuMoteur} />}
-                plusDeReperes={contenuReperes} />}
-              {carte && <LancerSaPreparation {...carte.lancer} />}
-              <section className={h.groupe}>
-                <TitreSection titre={TEXTES_PAGE_ATHLETE.objectifs} />
-                <Carte className="!p-5"><ObjectifsAVerifier athleteId={a.id} lignes={lignesObjectifs} jour={jour} plat /></Carte>
-              </section>
-              {/* Ses courses dans Nolio, sous ses objectifs, bien en vue (le coach, 27/11/2026). */}
-              {carteRetirees}
-              {coursesNolio.length > 0 && <Carte id="courses-nolio" className="!p-5 space-y-3 scroll-mt-6">{contenuCoursesNolio}</Carte>}
-              {dossier && (
-                <section className={h.groupe}>
-                  <TitreSection titre={TEXTES_PAGE_ATHLETE.notes} />
-                  <BlocNotes athleteId={a.id} dossier={dossier} />
-                </section>
-              )}
-        </div>
+          {/* Une ancre pour les liens de « Mes athlètes » qui menaient à « Son point du dimanche » et à « Sa semaine qui arrive » : ils arrivent sur « À faire pour lui ». */}
+          {!pause && <span id="point-du-dimanche" className="sr-only" aria-hidden />}
+          <span id="semaine-qui-arrive" className="sr-only" aria-hidden />
+          <PageAthleteEnPause key={`${a.id}:${carte?.planId ?? ''}`}
+            aVoir={{ titre: `À faire pour ${prenom}`, accordRecu: donnerLAccord,
+              lignes: pause ? lignesAVoir(lignesAFaire) : lignesAFaire,
+              contacter: pause && noteBasse ? [noteBasse, ...contacter] : contacter,
+              manques: pause ? [] : manquesDuDossier }}
+            objectifs={{ athleteId: a.id, lignes: lignesObjectifs, jour, posees: coursesAVenir }}
+            savoir={carte ? { ...carte.savoir, lecture: <Lignes lignes={[...lignesDuMoteur, ...lignesDeSaSemaine(a.profil)]} />, plusDeReperes: contenuReperes } : null}
+            resumes={resumes}
+            reperes={contenuSesReperes}
+            zones={zonesEtStyle}
+            notes={dossier ? { athleteId: a.id, dossier } : null}
+            point={sonPoint && a.nolio_athlete_id ? { point: sonPoint, usr: a.nolio_athlete_id } : null}
+            semainePassee={aUneSemaine || septJoursAffiches ? contenuSemainePassee : null} />
         </>
       ) : (
         <>
@@ -947,19 +952,23 @@ export default async function PageAthlete({ params, searchParams }: {
       )}
 
       {/* « Réglages », replié (décision coach du 04/11/2026) : ce qui se règle une fois. */}
-      {/* Sous la 9.x, un lien qui mène à un réglage (« Son compte Nolio », « Retirer cet athlète », sa semaine passée, ses courses…) ouvre « Réglages » : sixième étape, décision 220 du coach, 24/11/2026, suite. */}
-      </>)}
+      {/* Sous la 9.x, un lien qui mène à un réglage (« Son compte Nolio », « Retirer cet athlète »…) ou à une ligne repliée l'ouvre : sixième étape, décision 220 du coach, 24/11/2026, suite. */}
 
       {v9 && <OuvrirLeReglage />}
       <details id="reglages" open={reglagesOuverts} className="group bg-blanc rounded-bloc border border-indigo/[0.08] scroll-mt-6">
         <summary className="cursor-pointer list-none min-h-14 px-5 flex items-center justify-between gap-3">
           <span className="text-t-sur font-bold tracking-[0.14em] uppercase text-vert">Réglages</span>
-          <span className="text-xs text-gris">{pause && 'l’app, son compte Nolio, son accord '}{!pause && <>{v9 ? `${TEXTES_PAGE_ATHLETE.reglagesSous} ` : 'sa programmation, l’app, son compte Nolio, son accord '}</>}<span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
+          <span className="text-xs text-gris">{pause && 'son nom, l’app, son compte Nolio, son accord, ses objectifs passés '}{!pause && <>{v9 ? `${TEXTES_PAGE_ATHLETE.reglagesSous} ` : 'sa programmation, l’app, son compte Nolio, son accord '}</>}<span aria-hidden className="inline-block group-open:rotate-90">›</span></span>
         </summary>
         <div className="px-5 pb-5 divide-y divide-indigo/[0.07]">
           {!pause && (<>
           {v9 && sectionEtat}
           </>)}
+          {v9 && (
+            <div className="py-4">
+              <CorrigerSonNom a={a} classe="text-indigo" />
+            </div>
+          )}
           {!pause && (
           <section className="py-4 space-y-3">
             <h3 className="text-sm font-bold">Sa programmation</h3>
@@ -1053,9 +1062,22 @@ export default async function PageAthlete({ params, searchParams }: {
             </section>
           )}
 
+          {v9 && sectionsDuPasse}
           {!pause && (<>
           {v9 && sectionsEnPlus}
           </>)}
+          {v9 && avecPreparations.length > 0 && (
+            <div className="py-4 space-y-2">
+              <h3 className="text-sm font-bold">{TEXTES_PAGE_ATHLETE.coursesDePreparation}</h3>
+              {avecPreparations.map((o) => (
+                <div key={o.planId}>
+                  <p className="mb-1 text-t-detail font-semibold text-gris">{o.nom}</p>
+                  <CoursesDePreparation planId={o.planId} courses={o.courses ?? []} jour={jour} />
+                </div>
+              ))}
+            </div>
+          )}
+          {v9 && carteRetirees && <div className="py-4">{carteRetirees}</div>}
           <section id="retirer" className="py-4 scroll-mt-6">
             <details open={horsEquipe} className="text-t-detail text-gris">
               <summary className="cursor-pointer inline-flex items-center min-h-10 font-bold text-indigo">Retirer cet athlète</summary>
@@ -1088,6 +1110,21 @@ export default async function PageAthlete({ params, searchParams }: {
         </nav>
       )}
     </CadreCoach>
+  );
+}
+
+// Son nom, corrigé : sous la 8.x sous le titre de la page, sous la 9.x dans « Réglages ».
+function CorrigerSonNom({ a, classe }: { a: { id: string; nom: string }; classe: string }) {
+  return (
+    <details className="basis-full">
+      <summary className={clsx('inline-flex items-center min-h-11 cursor-pointer text-t-note font-bold list-none', classe)}>Corriger son nom</summary>
+      <form action={renommerAthlete.bind(null, a.id)} className="mt-1 max-w-xl flex flex-wrap items-center gap-2 p-3 rounded-bloc bg-blanc">
+        <input name="nom" key={a.nom} defaultValue={a.nom} maxLength={80} required aria-label="Son prénom puis son nom"
+          className="min-h-11 flex-[1_1_200px] rounded-champ border border-bord-champ bg-blanc px-3 text-t-champ text-indigo" />
+        <button type="submit" className="min-h-11 rounded-bouton border border-indigo px-4 text-t-detail font-bold text-indigo">Enregistrer</button>
+        <p className="basis-full text-t-note text-gris">Écris le prénom d’abord : la liste se classe par prénom. Rien ne change dans Nolio.</p>
+      </form>
+    </details>
   );
 }
 

@@ -1,106 +1,150 @@
 import Link from 'next/link';
 import clsx from 'clsx';
-import { Carte, PastilleDate, Surtitre } from './Ui';
-import CoursesDePreparation, { type CourseDePreparation } from './CoursesDePreparation';
+import { PastilleDate } from './Ui';
+import { TitreSection } from './habillage/Briques';
+import h from './habillage/habillage.module.css';
+import type { CourseDePreparation } from './CoursesDePreparation';
 import { TEXTE_DANS_LA_RECUPERATION } from '@/lib/app/mineursDesMajeurs';
-import { TEXTES_COURSES } from '@/lib/app/sesCourses';
-import { dateAbregee } from '@/lib/app/plan';
-import { lienDuPlan, TEXTES_PLAN, type EtatDuBouton } from '@/lib/app/ecranPlanCoaching';
+import { dateAbregee, dateLongue } from '@/lib/app/plan';
+import { lienDuPlan, TEXTES_PLAN, type EtatDuBouton, type PlanDUnObjectif } from '@/lib/app/ecranPlanCoaching';
 import { gestesDeLObjectif, repereDeLObjectif, TEXTES_PAGE_ATHLETE, type VerifObjectif } from '@/lib/app/pageAthleteSimple';
 
-// « SES OBJECTIFS », SUR LA PAGE D'UN ATHLÈTE, SOUS LA 9.x SEULEMENT (décision 220 du coach, 24/11/2026 : seulement ce qui sert à vérifier que tout est rempli). Pour chaque objectif à
-// venir : la course, sa date, un repère (« Complet » ou « Il manque : … ») et ce que le moteur lit : sa côte en minutes, ses deux critères, son tapis, la trace de sa course
-// (lib/app/pageAthleteSimple.ts, verifierObjectif). Le lien vers la page de l'objectif reste ; les deux boutons « + Objectif » aussi. Ses courses de préparation et ses objectifs passés
-// sont dans « Réglages ». Sous la 8.x, la page garde sa carte d'avant. verif : null pour un objectif envoyé en entier (il n'a pas de réponses à vérifier).
-// Ce qui manque a son geste, juste dessous (inventaire du 25/11/2026) : « Modifier son profil » pour la côte, les critères et le tapis (il mène à ces champs de la carte
-// « Ce que j'ai besoin de savoir », components/app/CarteSavoir.tsx) ; « Ajouter la trace » et « Modifier l'objectif » mènent au questionnaire de l'objectif. La ligne « Semaine » dit ce que le moteur lit
-// pour ses jours, sa sortie longue et son nombre de séances : ceux de l'objectif, pas ceux de sa fiche.
-// Sans la saison de fond (troisième simplification, lib/app/cacherSousLaV1.ts) : le moteur v1 n'en écrit pas, son lien « en cours » n'est plus ici.
-// courses : ses courses de préparation (`parametres.courses_secondaires`), quand l'objectif s'écrit semaine par semaine (sinon `null` : rien à ajouter) ; jour : aujourd'hui, pour ce qui se modifie encore.
-// details : la course en une ligne (lib/app/sesCourses.ts) ; mineures : les courses qui tombent dans sa récupération, dites sous lui avec leur ligne (C3).
+// « SES COURSES À VENIR » ET « SES PLANS », SUR LA PAGE D'UN ATHLÈTE, SOUS LA 9.x SEULEMENT (maquette validée par le coach le 27/12/2026 ; avant, « Ses objectifs », décision 220 du 24/11/2026).
+// À venir : les courses posées dans Nolio ou dans son app (`posees`, leur carte vient de la page) et les objectifs sans plan, dans l'ordre des dates, chacun avec « Générer son plan ».
+// Ses plans : ce qui est généré ou envoyé, ce qui est déjà parti semaine par semaine ou en entier, et la course sur route (sans plan). La course mène à la page de son objectif.
+// Plus de « + Objectif » ni de « Course secondaire » : une course se pose dans Nolio ou dans son app. Ses courses de préparation et ses objectifs passés sont dans « Réglages ».
+// verif : null pour un objectif envoyé en entier (il n'a pas de réponses à vérifier) et pendant la pause. Ce qui manque a son geste, dessous : « Modifier son profil » pour la côte, les critères et le tapis ;
+// « Ajouter la trace » et « Modifier l'objectif » mènent au questionnaire de l'objectif. mineures : les courses qui tombent dans sa récupération, dites sous lui (C3).
 export type LigneObjectif = { planId: string; nom: string; date: string; principal: boolean; verif: VerifObjectif | null; courses?: CourseDePreparation[] | null; details?: string; mineures?: { planId: string; nom: string; date: string }[];
-  // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou « ancien » (déjà lancé semaine par semaine : pas de génération). Absent : rien n'est proposé.
-  plan?: EtatDuBouton };
+  // Le plan de coaching de cette course (21/12, 733) : à générer, en brouillon, envoyé, ou « ancien ». Absent : course sur route, rien n'est proposé.
+  plan?: EtatDuBouton;
+  // Où en est l'envoi (un envoi interrompu se reprend), le nombre de semaines et le jour du clic.
+  envoi?: PlanDUnObjectif; semaines?: number; envoyeLe?: string;
+  // L'écriture semaine par semaine d'avant (parti le…, ou programmé pour le…), et l'objectif envoyé en entier.
+  demarre?: string | null; prevu?: string | null; entier?: boolean };
 
 const GESTE = 'inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert bg-blanc text-vert text-t-detail font-bold';
+// Le geste d'une course à venir : pleine largeur sur téléphone, à droite de la course sur ordinateur.
+export const GESTE_PRINCIPAL = 'w-full lg:w-auto shrink-0 inline-flex items-center justify-center min-h-12 px-5 rounded-bouton bg-vert text-blanc text-t-texte font-bold whitespace-nowrap disabled:opacity-45';
 
-// plat : sous la 9.x, dans la carte de « Ses objectifs » de la page épurée (03/12/2026), sous le titre de section : « Toutes ses courses, dans l'ordre ».
-export default function ObjectifsAVerifier({ athleteId, lignes, jour, plat = false }: { athleteId: string; lignes: LigneObjectif[]; jour: string; plat?: boolean }) {
-  const t = TEXTES_PAGE_ATHLETE;
-  // La carte d'avant, ou, dans la carte unique, une simple section : la même adresse « ses-objectifs ».
-  const Boite = plat ? 'div' : Carte;
+// La carte d'une course : sa date, ce qu'on en sait, puis son geste.
+export function CarteCourse({ date, href, infos, geste, children }: { date: string; href?: string; infos: React.ReactNode; geste?: React.ReactNode; children?: React.ReactNode }) {
+  const contenu = (
+    <>
+      <PastilleDate iso={date} />
+      <span className="flex-1 min-w-0">{infos}</span>
+    </>
+  );
+  const classe = 'flex-1 min-w-0 flex items-start gap-3 text-indigo';
   return (
-    <Boite id="ses-objectifs" className={plat ? 'space-y-3 scroll-mt-6' : '!p-5 space-y-3 scroll-mt-6'}>
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        {plat ? <h3 className="text-sm font-extrabold text-indigo">{TEXTES_COURSES.toutes}</h3> : <Surtitre>{t.objectifs}</Surtitre>}
-        {/* Deux entrées (décision coach du 23/10/2026) : le trail ou la route (10 km, semi, marathon). */}
-        <Link href={`/app/coach/nouveau?athlete=${athleteId}&discipline=route`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
-          + Objectif route
-        </Link>
-        <Link href={`/app/coach/nouveau?athlete=${athleteId}`} className="inline-flex items-center min-h-10 px-3.5 rounded-champ border border-vert text-vert text-t-detail font-bold">
-          + Objectif trail
-        </Link>
+    <div className="rounded-carte border border-bord bg-blanc p-[var(--dans)] shadow-relief space-y-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        {href ? <Link href={href} className={classe}>{contenu}</Link> : <div className={classe}>{contenu}</div>}
+        {geste}
       </div>
-      {lignes.length === 0 && <p className="text-sm text-gris">{t.aucunObjectif}</p>}
-      {lignes.map((o) => (
-        <div key={o.planId} className="rounded-champ border border-indigo/[0.12] text-indigo">
-        <Link href={`/app/coach/plan/${o.planId}`} className="block p-3.5 space-y-2">
-          <span className="flex items-center gap-3.5">
-            <PastilleDate iso={o.date} />
-            <span className="flex-1 min-w-0">
-              <span className="block text-t-fort font-bold">{o.nom}{o.principal ? ' · objectif principal' : ''}</span>
-              {o.details && <span className="block text-t-note text-gris">{o.details}</span>}
-              {o.verif ? (
-                <span className={clsx('mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ',
-                  // Page épurée (03/12/2026, `plat`) : une seule zone ambre sur la page, « À faire pour lui » ; le repère reste, sans ambre.
-                  o.verif.complet ? 'bg-sauge text-vert-fonce' : plat ? 'bg-creme text-indigo' : 'bg-ambre-fond text-ambre-texte')}>
-                  <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
-                </span>
-              ) : o.plan === 'brouillon' || o.plan === 'envoye' ? (
-                <span className="mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ bg-sauge text-vert-fonce">
-                  {o.plan === 'envoye' ? TEXTES_PLAN.envoyeCourt : 'Plan généré, pas encore dans Nolio'}
-                </span>
-              ) : null}
-            </span>
-            <span aria-hidden>›</span>
-          </span>
-          {/* Page épurée (`plat`) : ces valeurs sont dans « Ce qui fait tourner le moteur » (sa semaine, choix A, ne s'affiche plus) ; chaque info à un seul endroit. */}
-          {o.verif && !plat && (
-            <span className="block text-t-note text-gris leading-relaxed">
-              {o.verif.items.map((i, k) => (
-                <span key={i.cle}>
-                  {k > 0 && ' · '}
-                  <span className={i.valeur === null ? 'font-bold text-ambre-texte' : undefined}>{i.titre} : {i.valeur ?? t.sansValeur}</span>
-                </span>
-              ))}
-            </span>
-          )}
-        </Link>
-        {o.verif && gestesDeLObjectif(o.verif).length > 0 && (
-          <div className="flex flex-wrap gap-2 px-3.5 pb-3.5">
-            {gestesDeLObjectif(o.verif).map((g) => g === 'profil'
-              ? <a key={g} href="#geste-profil" className={GESTE}>{t.modifierProfil}</a>
-              : <Link key={g} href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${o.planId}`} className={GESTE}>{g === 'trace' ? t.gesteTrace : t.gesteObjectif}</Link>)}
-          </div>
-        )}
-        {/* Le plan de coaching de cette course : un seul geste selon son état, en contour (un seul bouton vert par page) ; déjà lancé à l'ancienne, une phrase dit pourquoi il n'y en a pas. */}
-        {o.plan && o.plan !== 'ancien' && (
-          <div className="flex flex-wrap gap-2 px-3.5 pb-3.5">
-            <Link href={lienDuPlan(o.planId)} className={GESTE}>
-              {o.plan === 'aucun' ? TEXTES_PLAN.generer : o.plan === 'brouillon' ? TEXTES_PLAN.reprendreCourt : TEXTES_PLAN.voir} ›
-            </Link>
-          </div>
-        )}
-        {o.plan === 'ancien' && <p className="px-3.5 pb-3.5 text-t-note leading-relaxed text-gris">{TEXTES_PLAN.ancien}</p>}
-        {o.mineures?.map((m) => (
-          <div key={m.planId} className="mx-3.5 mb-3.5 rounded-champ bg-sauge-clair border border-bord p-3">
-            <Link href={`/app/coach/plan/${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>
-            <p className="mt-0.5 text-t-note leading-relaxed text-gris">{TEXTE_DANS_LA_RECUPERATION(o.nom)}</p>
-          </div>
-        ))}
-        {o.courses && <CoursesDePreparation planId={o.planId} courses={o.courses} jour={jour} />}
+      {children}
+    </div>
+  );
+}
+
+const ETAT = 'inline-flex items-center gap-1.5 min-h-[26px] px-2.5 rounded-full text-t-note font-bold whitespace-nowrap';
+const ETAT_OK = 'bg-sauge text-vert-fonce';
+const ETAT_A_REPRENDRE = 'bg-ambre-fond text-ambre-texte border border-ambre-bord';
+
+export default function ObjectifsAVerifier({ athleteId, lignes, jour, posees = [] }: { athleteId: string; lignes: LigneObjectif[]; jour: string; posees?: { date: string; carte: React.ReactNode }[] }) {
+  const t = TEXTES_PAGE_ATHLETE;
+  // Dans « Ses plans » : un plan généré, une course déjà partie, envoyée en entier, ou sur route.
+  const aUnPlan = (o: LigneObjectif) => !o.plan || o.plan !== 'aucun' || Boolean(o.demarre) || Boolean(o.entier);
+  const titreDe = (o: LigneObjectif) => (
+    <>
+      <span className="block text-t-fort font-bold">{o.nom}{o.principal ? ' · objectif principal' : ''}</span>
+      {o.details && <span className="block text-t-detail">{o.details}</span>}
+    </>
+  );
+  // Sous la carte : ce qui manque avec son geste, et les courses de sa récupération.
+  const sous = (o: LigneObjectif) => (
+    <>
+      {o.verif && gestesDeLObjectif(o.verif).length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {gestesDeLObjectif(o.verif).map((g) => g === 'profil'
+            ? <a key={g} href="#geste-profil" className={GESTE}>{t.modifierProfil}</a>
+            : <Link key={g} href={`/app/coach/nouveau?athlete=${athleteId}&modifier=${o.planId}`} className={GESTE}>{g === 'trace' ? t.gesteTrace : t.gesteObjectif}</Link>)}
+        </div>
+      )}
+      {o.mineures?.map((m) => (
+        <div key={m.planId} className="rounded-champ bg-sauge-clair border border-bord p-3">
+          <Link href={`/app/coach/plan/${m.planId}`} className="block text-sm font-bold text-indigo">{dateAbregee(m.date, false)} · {m.nom}</Link>
+          <p className="mt-0.5 text-t-note leading-relaxed text-gris">{TEXTE_DANS_LA_RECUPERATION(o.nom)}</p>
         </div>
       ))}
-    </Boite>
+    </>
+  );
+  const repere = (o: LigneObjectif) => o.verif && (
+    // Une seule zone ambre sur la page, « À faire pour lui » : le repère reste, sans ambre.
+    <span className={clsx('mt-1 inline-flex items-start gap-1.5 text-t-note font-bold px-2.5 py-1 rounded-champ', o.verif.complet ? ETAT_OK : 'bg-creme text-indigo')}>
+      <span aria-hidden>{o.verif.complet ? '✓' : '!'}</span>{repereDeLObjectif(o.verif)}
+    </span>
+  );
+  const aVenir = [
+    ...posees,
+    ...lignes.filter((o) => !aUnPlan(o)).map((o) => ({
+      date: o.date,
+      carte: (
+        <CarteCourse key={o.planId} date={o.date} href={`/app/coach/plan/${o.planId}`} infos={<>{titreDe(o)}{repere(o)}</>}
+          geste={o.prevu
+            ? <p className="text-t-detail font-semibold text-vert">Programmé : il démarre tout seul le {dateLongue(o.prevu, true)}.</p>
+            : <Link href={lienDuPlan(o.planId)} className={GESTE_PRINCIPAL}>{TEXTES_PLAN.genererSonPlan} ›</Link>}>
+          {sous(o)}
+        </CarteCourse>
+      ),
+    })),
+  ].sort((x, y) => x.date.localeCompare(y.date));
+  const plans = lignes.filter(aUnPlan);
+  return (
+    <div id="ses-objectifs" className="space-y-[var(--pas)] scroll-mt-6">
+      <section id="courses-nolio" className={clsx(h.groupe, 'scroll-mt-6')}>
+        <TitreSection titre="Ses courses à venir" droite={<span className="text-t-detail text-gris">Posées dans Nolio ou dans son app.</span>} />
+        {aVenir.length === 0 && <p className="text-sm text-gris">{t.aucunObjectif}</p>}
+        {aVenir.map((x) => x.carte)}
+      </section>
+      {plans.length > 0 && (
+        <section className={h.groupe}>
+          <TitreSection titre="Ses plans" />
+          {plans.map((o) => {
+            const genere = o.plan === 'brouillon' || o.plan === 'envoye';
+            const aReprendre = genere && o.envoi !== 'envoye';
+            const source = genere
+              ? aReprendre ? t.departAReprendre
+                : [o.semaines ? `${o.semaines} semaines` : null, o.envoyeLe ? `envoyées le ${dateLongue(o.envoyeLe.slice(0, 10), true)}` : null].filter(Boolean).join(', ')
+              : !o.plan ? 'Course sur route : le moteur n’écrit que des plans de trail.'
+                : o.demarre ? `En route dans Nolio, semaine par semaine, depuis le ${dateLongue(o.demarre.slice(0, 10), true)}.`
+                  : o.plan === 'ancien' ? TEXTES_PLAN.ancien : t.envoyeEnEntier;
+            return (
+              <CarteCourse key={o.planId} date={o.date} href={`/app/coach/plan/${o.planId}`}
+                infos={<>{titreDe(o)}{source && <span className="block mt-0.5 text-t-note text-gris">{source}</span>}{!genere && repere(o)}</>}
+                geste={(
+                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-x-3 gap-y-2">
+                    {genere ? (
+                      <>
+                        <span className={clsx(ETAT, aReprendre ? ETAT_A_REPRENDRE : ETAT_OK)}>{aReprendre ? 'Envoi à reprendre' : TEXTES_PLAN.envoyeCourt}</span>
+                        {aReprendre
+                          ? <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.reprendreLEnvoi} ›</Link>
+                          : <Link href={lienDuPlan(o.planId)} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>}
+                      </>
+                    ) : o.plan && (
+                      <>
+                        <Link href={`/app/coach/plan/${o.planId}`} className="inline-flex items-center min-h-11 text-t-detail font-bold text-vert">Voir le plan ›</Link>
+                        {o.plan === 'aucun' && o.date >= jour && <Link href={lienDuPlan(o.planId)} className={GESTE}>{TEXTES_PLAN.genererSonPlan} ›</Link>}
+                      </>
+                    )}
+                  </div>
+                )}>
+                {sous(o)}
+              </CarteCourse>
+            );
+          })}
+        </section>
+      )}
+    </div>
   );
 }

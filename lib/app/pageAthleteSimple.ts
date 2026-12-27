@@ -4,13 +4,12 @@
  * endroit pour ce qui est à faire » (« Urgent » fondu dans « Mes athlètes »). Sous la 8.x, rien ne change : tout ce qui est ici est appelé derrière `v9`
  * (moteurEstV9, lib/app/moteurEnLigne.ts) par la page app/app/coach/athlete/[id]/page.tsx, qui garde pour la 8.x ses treize blocs, dans leur ordre.
  *
- * Sous la 9.x, la page tient en quatre blocs, dans cet ordre, puis « Réglages », replié :
+ * Sous la 9.x (maquette « épurée » du 27/12/2026), la page tient en quatre blocs, puis « Réglages », replié :
  *   (a) « À faire pour lui » : ses alertes et ce qui manque (ce qu'il doit revoir, une semaine pas partie, une alerte de fatigue, un arrêt ; son compte
  *       Nolio pas associé, son accord pas reçu, son objectif pas démarré). Un point n'y est dit qu'une fois.
- *   (b) « Ce que j’ai besoin de savoir » (décision 241 du coach, 25/11/2026, moment 2 ; components/app/CarteSavoir.tsx, lib/app/carteSavoir.ts) : le coureur et son objectif en un seul formulaire, ses zones et son style
- *       repliés ; ce qui manque en tête et surligné dans son champ ; dessous, « Générer son plan ».
- *   (c) Ses objectifs : la course, la date, et de quoi vérifier que tout est rempli (côte, critères, tapis, trace GPX).
- *   (d) Sa semaine qui arrive (components/app/SemaineQuiArrive.tsx, inchangée).
+ *   (b) Ses courses à venir et ses plans (components/app/ObjectifsAVerifier.tsx) : « Générer son plan » sur chaque course.
+ *   (c) Son profil, en lignes repliées (profil, repères, zones, notes), à droite sur ordinateur : la carte « Ce que j’ai besoin de savoir » est dans la première.
+ *   (d) Sa semaine passée, repliée.
  * Rien ne disparaît : tout le reste est dans « Réglages » (ORDRE_DES_REGLAGES_9X), sauf ce que la 9.x ne porte pas encore (ses courses de préparation, sa saison de fond : lib/app/cacherSousLaV1.ts).
  *
  * Le calcul seul, sans lecture ni réseau : il s'essaie avec des données fabriquées (scripts/test-espace-coach-simple-2.mjs). Les textes ci-dessous
@@ -82,7 +81,7 @@ export const TEXTES_PAGE_ATHLETE = {
   sansValeur: '—',
   // « Réglages » : les rubriques qui s'y ajoutent sous la 9.x. Sans « sa semaine passée » (décision 220 du coach, 24/11/2026, suite) : elle ne s'y trouve que s'il y a un réalisé à montrer, ce que le moteur v1 n'écrit
   // pas (lib/app/semainePasseeSimple.ts) ; la phrase est la même pour tous, elle ne promet pas ce qui n'est presque jamais là (comme « ses courses », qui n'y sont que s'il y en a dans Nolio).
-  reglagesSous: 'ses courses, sa programmation, l’app, son compte Nolio, son accord',
+  reglagesSous: 'son nom, sa programmation, l’app, son compte Nolio, son accord, ses objectifs passés',
   ouEnEstIl: 'Où il en est',
   aVenir: 'À venir pour lui',
   anciensObjectifs: 'Ses objectifs passés',
@@ -98,13 +97,13 @@ export const ORDRE_8X = [
 export type Bloc8x = (typeof ORDRE_8X)[number];
 
 // Sous la 9.x : quatre blocs, puis « Réglages ».
-export const ORDRE_9X = ['a_faire', 'carte', 'objectifs', 'semaine_qui_arrive', 'reglages'] as const;
+export const ORDRE_9X = ['a_faire', 'objectifs', 'carte', 'semaine_passee', 'semaine_qui_arrive', 'reglages'] as const;
 export type BlocHaut9x = (typeof ORDRE_9X)[number];
 
 // Dans « Réglages » : ce qui y est déjà sous la 8.x (le bloc `details` qui existe), puis ce qui s'y ajoute sous la 9.x, « Retirer cet athlète » toujours en dernier.
 export const ORDRE_DES_REGLAGES_8X = ['programmation', 'app', 'nolio', 'accord', 'retirer'] as const;
 export const ORDRE_DES_REGLAGES_9X = [
-  'etat', 'programmation', 'app', 'nolio', 'accord', 'a_venir', 'revue', 'semaine_passee', 'anciens_objectifs', 'demande', 'entree', 'retirer',
+  'etat', 'programmation', 'app', 'nolio', 'accord', 'anciens_objectifs', 'demande', 'a_venir', 'revue', 'entree', 'retirer',
 ] as const;
 export type SectionDesReglages = (typeof ORDRE_DES_REGLAGES_9X)[number];
 
@@ -114,7 +113,7 @@ export const ordreDesReglages = (v9: boolean): readonly string[] => (v9 ? ORDRE_
 // Où va, sous la 9.x, chacun des blocs d'avant : en haut, ou dans « Réglages ». Rien ne disparaît.
 //   - « À faire pour lui » : ses points à faire en (a) ; ce qui arrive (« À venir ») et sa revue du dimanche dans « Réglages » ;
 //   - « Son entrée » : ses étapes à faire sont des lignes de (a) ; la carte, une fois ces étapes faites, est dans « Réglages » ;
-//   - « Ses repères », « Son profil de coureur », « Ses zones », « Son style » : une seule carte, (b), « Ce que j’ai besoin de savoir » ;
+//   - « Ses repères », « Son profil de coureur », « Ses zones », « Son style » : les lignes repliées de « Son profil » ;
 //   - « Ses objectifs » : la course et ce qui se vérifie en (c) ; ses objectifs passés dans « Réglages ». Ses courses de préparation et sa saison de fond n'y sont plus : la 9.x ne les
 //     porte pas encore (troisième simplification, lib/app/cacherSousLaV1.ts) ; sous la 8.x, la page d'avant les montre.
 export const PLACE_EN_9X: Record<Bloc8x, readonly (BlocHaut9x | SectionDesReglages)[]> = {

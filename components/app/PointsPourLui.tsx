@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Carte } from './Ui';
-import { TitreSection } from './habillage/Briques';
 import h from './habillage/habillage.module.css';
 import { BOUTON_POINT, Geste, Regle } from './PointsCoach';
 import type { Point } from '@/lib/app/espaceParAthlete';
@@ -30,9 +29,9 @@ export default function PointsPourLui({ lignes, accordRecu, contacter = [], manq
   if (n + contacter.length + manques.length === 0) return null;
   return (
     <section className={h.groupe}>
-    {/* Trame, famille 3 : le titre de la section porte le nombre de points ; la carte ne le redit pas. */}
-    <TitreSection titre={t.aFaire} droite={n > 0 ? <span className={h.mq}>{n}</span> : null} />
-    <Carte id="a-faire" className="!p-5 !py-2 scroll-mt-6 !bg-ambre-fond !border-ambre-bord">
+    {/* Une seule zone ambre en haut de la page, qui porte son titre (maquette du 27/12/2026). */}
+    <Carte id="a-faire" className="!px-4 !py-2 scroll-mt-6 !bg-ambre-fond !border-ambre-bord">
+      <h2 className="pt-1 text-t-sur font-bold tracking-[0.14em] uppercase text-ambre-texte">{t.aFaire}</h2>
       {contacter.length > 0 && (
         <p className={clsx(ligne, 'text-sm font-semibold text-indigo')}>{t.aContacter} : {contacter.map((x) => x.texte).join(' · ')}</p>
       )}

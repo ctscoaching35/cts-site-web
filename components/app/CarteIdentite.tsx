@@ -9,6 +9,7 @@ import { allureDepuisVitesse } from '@/lib/app/allureCoach';
 import { lireNotes } from '@/lib/app/notesDatees';
 import { derniereModif, etiquetteModif, type DossierLu } from '@/lib/app/dossier';
 import { A_REMPLIR, blocPeuChange, blocQui, champsManquants, signauxAContacter, TITRES_TESTS, type CourseIdentite, type LigneIdentite, type TitresTests } from '@/lib/app/identiteAthlete';
+import { dateLongue } from '@/lib/app/plan';
 import c from './carteIdentite.module.css';
 
 // Les lignes d'un bloc : le libellé, la valeur (ou « à remplir »), et en petit sa date et son auteur (ou une note).
@@ -89,6 +90,14 @@ export default function CarteIdentite({ athleteId, dossier, profil, course, indi
       <BlocNotes athleteId={athleteId} dossier={dossier} essai={essai} />
     </section>
   );
+}
+
+// Ses notes en une phrase, sur leur ligne repliée de la page d'un athlète (9.x) : « 2 notes · la dernière le 9 décembre ».
+export function resumeDesNotes(dossier: DossierLu): string {
+  const modif = derniereModif(dossier.dernieres, 'notes_coach');
+  const notes = lireNotes(dossier.fiche.notes_coach, modif?.le ? modif.le.slice(0, 10) : null);
+  if (!notes.length) return 'Aucune pour l’instant';
+  return `${notes.length} note${notes.length > 1 ? 's' : ''}${notes[0].le ? ` · la dernière le ${dateLongue(notes[0].le, true)}` : ''}`;
 }
 
 // « Ce que tu décides » : ses notes, pour le coach seul (lecture, puis « Modifier »). Dans la carte d'identité (8.x) et, sous la 9.x, en bas de la page épurée.
