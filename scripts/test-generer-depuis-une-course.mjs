@@ -8,7 +8,7 @@ const source = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
 const ACTION = source('lib/app/actionsObjectifDeCourse.ts');
 
 test('l’objectif se crée au clic seulement, et recliquer le rouvre', () => {
-  assert.match(source('components/app/coach/GenererSonPlan.tsx'), /<form action=\{action\}>[\s\S]*<button type="submit" disabled=\{enCours \|\| incomplet\}/);
+  assert.match(source('components/app/coach/GenererSonPlan.tsx'), /<form action=\{action\}[^>]*>[\s\S]*<button type="submit" disabled=\{enCours \|\| incomplet\}/);
   assert.doesNotMatch(source('app/app/coach/athlete/[id]/page.tsx'), /ouvrirLePlanDeLaCourse/, 'la page ne l’appelle pas à l’affichage');
   assert.match(ACTION, /if \(deja\) redirect\(lienDuPlan\(String\(deja\.id\)\)\);/);
   assert.ok(ACTION.indexOf('if (deja)') < ACTION.indexOf('envoyerAuFormulaire({'));
