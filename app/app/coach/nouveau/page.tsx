@@ -112,10 +112,10 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
             {!aModifier && deNolio ? `${c?.nom} vient ${c?.origine === 'app' ? 'de son app' : 'de Nolio'} : la course est remplie, relis ${routeNolio ? 'sa date et le chrono visé' : 'sa distance, son dénivelé et le temps visé'}. ` : ''}
             {aModifier ? '' : demande
               ? `Sa demande du ${new Date(demande.cree_le).toLocaleDateString('fr-FR')} : ${court ? 'relis ses réponses, corrige si besoin, et lance l’objectif' : 'son profil de coureur d’abord, prérempli de sa demande ; sa course ensuite'}.${demande.gpx_chemin ? ' Sa trace part avec la demande.' : ''}`
-              : court && suite?.nolio
-              ? 'Son profil est déjà rempli : seules sa charge du moment et la course sont demandées. Sa charge est préremplie depuis Nolio, sur ses 4 dernières semaines complètes, sans les jours de course : relis et corrige si besoin.'
               : court
-              ? 'Son profil est déjà rempli : seules sa charge du moment et la course sont demandées.'
+              ? (suite?.initial as Record<string, unknown> | undefined)?.volume_hebdo_actuel && (suite?.initial as Record<string, unknown> | undefined)?.sortie_longue_actuelle
+                ? 'Son profil est déjà rempli : seule la course est demandée.'
+                : 'Son profil est déjà rempli : il reste la course, et sa charge du moment, que je n’ai pas pu lire.'
               : suite
               ? 'Son profil de coureur d’abord, une seule fois : sa semaine habituelle. Sa course ensuite.'
               : 'Remplis le questionnaire avec ses réponses. L’objectif se crée sans paiement et rejoint ton espace coach.'}

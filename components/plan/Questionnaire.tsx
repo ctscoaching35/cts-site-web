@@ -576,7 +576,8 @@ export default function Questionnaire({
       // Branchés, les critères remplacent la ligne du niveau (lib/criteres.ts) : les deux sur trail, l'intensité seule sur route.
       ...(CRITERES_BRANCHES ? criteresDe(route).map((q) => [q.court, titreReponse(c[q.champ])] as [string, string])
         : [['Niveau', nomNiveau] as [string, string]]),
-      ['En ce moment', `${c.volume_hebdo_actuel} de course par semaine · plus longue sortie ${c.sortie_longue_actuelle}`],
+      ...(coach && court && !demande && initial?.volume_hebdo_actuel && initial?.sortie_longue_actuelle ? []
+        : [['En ce moment', `${c.volume_hebdo_actuel} de course par semaine · plus longue sortie ${c.sortie_longue_actuelle}`] as [string, string]]),
       ['Formule', coach ? `${nomFormat} — jusqu’à la course` : `${nomFormat} — ${c.duree_mois} mois`],
       // La date de début, avant de payer (C1, audit de l'app plan du 03/11/2026).
       ...(!coach && debutChoisi ? [['Début', `Ta préparation commence le ${jourEnLettres(debutChoisi.premierJour)}`] as [string, string]] : []),
@@ -767,7 +768,10 @@ export default function Questionnaire({
   // L'ORDRE DES SECTIONS (P2, décision coach du 07/11/2026, « A ») : la course d'abord, puis toi, ton niveau, ta formule,
   // ton terrain, ta semaine et la santé. Le coach, la demande et la version courte suivent le même ordre, les sections
   // absentes sautées : les numéros restent continus.
-  const ordre = ['course', !court && 'toi', 'niveau', !coach && 'formule', !court && !route && 'terrain', !court && 'semaine', !coach && 'avant']
+  // Côté coach, un coaché déjà connu : sa charge ne se demande plus quand elle est déjà lue (coach, 27/12/2026). La sortie longue
+  // de départ se règle sur l'écran de génération.
+  const chargeDejaLue = coach && court && !demande && Boolean(initial?.volume_hebdo_actuel && initial?.sortie_longue_actuelle);
+  const ordre = ['course', !court && 'toi', !chargeDejaLue && 'niveau', !coach && 'formule', !court && !route && 'terrain', !court && 'semaine', !coach && 'avant']
     .filter((s): s is string => Boolean(s));
   const numero = (s: string) => ordre.indexOf(s) + 1;
   // Les boutons des jours, des séances et du jour de la sortie longue (P5) : au moins 44 px de côté.
@@ -983,7 +987,7 @@ export default function Questionnaire({
         </div>
       </Section>}
 
-      <Section numero={numero('niveau')} titre={court ? (demande ? 'Ta charge du moment' : 'Sa charge du moment') : CRITERES_BRANCHES ? TITRE_SECTION_CRITERES : 'Ton niveau'}>
+      {!chargeDejaLue && <Section numero={numero('niveau')} titre={court ? (demande ? 'Ta charge du moment' : 'Sa charge du moment') : CRITERES_BRANCHES ? TITRE_SECTION_CRITERES : 'Ton niveau'}>
         {!court && CRITERES_BRANCHES && <CriteresEntree c={c} maj={maj} route={route} />}
         {!court && !CRITERES_BRANCHES && (
           <>
@@ -1017,7 +1021,7 @@ export default function Questionnaire({
             <p role="status" className="bg-sand rounded-r-xl border-l-4 border-teal px-4 py-3 mt-2 text-[0.8125rem] text-indigo leading-relaxed">{alerteSl}</p>
           )}
         </div>
-      </Section>
+      </Section>}
 
       {!coach && <Section numero={numero('formule')} titre="Ta formule">
         <fieldset>
