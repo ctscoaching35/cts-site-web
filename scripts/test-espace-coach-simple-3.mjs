@@ -273,7 +273,7 @@ test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le c
   assert.ok(athlete.includes('{!v9 && (') && athlete.includes("{preparation ? 'En préparation ›' : 'Créer l’objectif ›'}"));
   // Sous la 9.x, les deux choix sur chaque course, sans condition de type.
   assert.match(athlete, /\{v9 && \(\n\s+<div className="basis-full flex flex-wrap items-start gap-2">\n\s+\{formatRouteDe\(/);
-  assert.ok(athlete.includes(': <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} />}'));
+  assert.ok(athlete.includes(': <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} manque={'));
   assert.ok(athlete.includes('Course secondaire ›</summary>'));
   // La secondaire : avant l'objectif qui la suit, écrit semaine par semaine, à partir de lundi prochain ; sinon, dite avec sa raison.
   assert.ok(athlete.includes("const pourSecondaire = suivant && c.date >= lundiProchain && parPlan.get(suivant.plan_id)?.parametres ? suivant : null;"));

@@ -8,7 +8,7 @@ const source = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
 const ACTION = source('lib/app/actionsObjectifDeCourse.ts');
 
 test('l’objectif se crée au clic seulement, et recliquer le rouvre', () => {
-  assert.match(source('components/app/coach/GenererSonPlan.tsx'), /<form action=\{action\}>\s*<button type="submit" disabled=\{enCours\}/);
+  assert.match(source('components/app/coach/GenererSonPlan.tsx'), /<form action=\{action\}>[\s\S]*<button type="submit" disabled=\{enCours\}/);
   assert.doesNotMatch(source('app/app/coach/athlete/[id]/page.tsx'), /ouvrirLePlanDeLaCourse/, 'la page ne l’appelle pas à l’affichage');
   assert.match(ACTION, /if \(deja\) redirect\(lienDuPlan\(String\(deja\.id\)\)\);/);
   assert.ok(ACTION.indexOf('if (deja)') < ACTION.indexOf('envoyerAuFormulaire({'));
@@ -38,4 +38,9 @@ test('la sortie longue se préremplit avec la sortie lue, jamais sous la minimal
   assert.match(e, /est sous la minimale : je te propose la minimale/);
   assert.doesNotMatch(source('components/app/coach/GenererLePlan.tsx'), /volume/i);
   assert.doesNotMatch(source('lib/app/messageAccord.ts').split('export const MESSAGE_ACCORD')[1], /chaque dimanche|écrire tes séances/);
+});
+
+test('ce qui manque à une course se saisit sur sa carte, sans long questionnaire', () => {
+  assert.match(source('app/app/coach/athlete/[id]/page.tsx'), /manque=\{\[\.\.\.\(c\.distance_km/);
+  for (const cle of ['distance_km', 'dplus_m', 'chrono']) assert.match(ACTION, new RegExp(`saisi\\('${cle}', course\\.`));
 });
