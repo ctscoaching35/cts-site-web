@@ -15,7 +15,7 @@ export default function GenererSonPlan({ athleteId, courseId, className, manque 
   const [saisie, setSaisie] = useState<Record<string, string>>({});
   const incomplet = manque.some((c) => !saisie[c]?.trim());
   return (
-    <form action={action}>
+    <form action={action} className="w-full lg:w-auto lg:max-w-[440px] shrink-0">
       <div className="flex flex-wrap lg:flex-nowrap lg:justify-end items-end gap-2.5">
         {manque.map((c) => (
           <label key={c} className="block flex-[1_1_104px] lg:flex-[0_0_104px] text-t-note font-bold text-indigo">{SAISIES[c][0]}
