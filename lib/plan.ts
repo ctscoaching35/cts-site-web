@@ -185,22 +185,18 @@ export function avertissements(c: Champs, config: ConfigPlan, aujourdhui = new D
   return out;
 }
 
-/** Repères de chrono, une aide jamais un contrôle : km-effort / vitesse, arrondi à 5 min. */
 // coach : le questionnaire du coaching individualisé (QD6, décision coach du 19/10/2026) : les mêmes portes, sans
 // renvoyer au coaching qu'il est en train de faire.
 // Décision 236 (S52) : une seule phrase pour le coach et le coaché, sans « moteur » ni « toi-même » ; « à la main » est le mot du coach.
 const HORS_DU_PARCOURS = 'Ce cas sort du parcours habituel : il se prépare à la main.';
 
-// LES REPÈRES DE CHRONO EN CINQ BANDES (décisions coach du 23/10/2026 ; CTS_CHRONO_RECHERCHE.md dans le dépôt du moteur) :
-// la vitesse médiane des finishers selon la taille de la course en km-effort (presque plate jusqu'à 190, puis la
-// deuxième nuit), et cinq bandes de finishers coupées à 10, 30, 60 et 85 % : élite au-dessus de 1,35 fois la médiane,
-// rapide de 1,12 à 1,35, intermédiaire de 0,96 à 1,12, prudent de 0,86 à 0,96, proche des barrières en dessous.
-// Les noms disent la place, pas le niveau (coach, 27/12/2026 : les 10 % les plus rapides ne sont pas « l'élite »).
+// LA VITESSE MÉDIANE DES FINISHERS selon la taille de la course en km-effort (CTS_CHRONO_RECHERCHE.md dans le dépôt du
+// moteur ; presque plate jusqu'à 190, puis la deuxième nuit). Elle ne sert plus qu'à signaler un temps de tête de course :
+// le tableau de temps par place a été retiré (décision coach du 27/12/2026, trop variable d'une course à l'autre).
 export function vitesseMediane(ke: number): number {
   return ke <= 190 ? 8.9 * (ke / 60) ** -0.07 : 8.2 * (ke / 190) ** -0.58;
 }
-const COUPURES = [1.35, 1.12, 0.96, 0.86];
-const NOMS_BANDES = ['les 10 % de devant', 'devant', 'milieu de peloton', 'fin de peloton', 'près des barrières'];
+const COUPURES = [1.35]; // au-dessus de 1,35 fois la médiane : les 10 % les plus rapides
 const heuresMinutes = (h: number) => {
   const t = Math.round(h * 12) * 5;
   return `${Math.floor(t / 60)}h${String(t % 60).padStart(2, '0')}`;
@@ -210,46 +206,8 @@ const kmEffort = (km: string, dplus: string) => {
   return k > 0 ? k + (parseFloat(dplus.replace(',', '.')) || 0) / 100 : 0;
 };
 
-// LES REPÈRES EN LISTE (P4, décision coach du 07/11/2026, « A ») : une structure au lieu d'une phrase, que le
-// questionnaire affiche en petite liste ; le même calcul et les mêmes bornes plafonnées. kmEffort : arrondi ; bandes : de
-// l'élite aux proches des barrières, le temps de chacune (« moins de 6h20 », « 6h20 à 7h40 », « plus de 9h55 ») ; fin :
-// la phrase du plafond dépassé, sinon null.
-export type ReperesChrono = { kmEffort: number; vainqueur: string | null; bandes: { nom: string; temps: string }[]; fin: string | null };
-// Le temps habituel du vainqueur (CTS_CHRONO_RECHERCHE.md : v = 43,9 × KE^-0,206, à 8 % près), entre 40 et 280 km-effort, les courses mesurées.
-const tempsDuVainqueur = (ke: number) => (ke >= 40 && ke <= 280 ? `autour de ${heuresMinutes(ke / (43.9 * ke ** -0.206))}` : null);
-export function reperesChrono(c: Champs, config: ConfigPlan, coach = false): ReperesChrono | null {
-  const ke = kmEffort(c.distance_km, c.dplus_m);
-  if (!c.format || !(ke > 0)) return null;
-  // Un repère au-delà du plafond du format le dit, au lieu de proposer un chrono que le formulaire refusera ensuite
-  // (audit du 27/09/2026, C21 ; décision coach du 28/09/2026 : « dire la vérité au bon endroit »).
-  // Le moteur 9 ne donne plus les plafonds de temps dans /v1/config : les repères se disent alors sans plafond (le 27/11/2026, la page de création d'objectif plantait ici).
-  const plafond = config.temps_max_par_format?.[c.format];
-  const [p10, p30, p60, p85] = COUPURES.map((k) => ke / (k * vitesseMediane(ke)));
-  // Une borne qui s'affiche au plafond (à 5 min près, l'arrondi de heuresMinutes) se dit au plafond : une bande qui y
-  // commence est au-delà (« plus de 7h »), une qui y finit s'arrête à « 7h » ; deux bornes qui se confondent, une seule
-  // valeur. Avant, un Trail Court très plafonné (29 km, 4 000 m D+) affichait « 5h50 à 7h00 » puis « 7h00 à 7h ».
-  const auPlafond = (h: number) => plafond !== undefined && Math.round(h * 12) / 12 >= plafond;
-  const borne = (h: number) => (auPlafond(h) ? `${plafond}h` : heuresMinutes(h));
-  const de = (h1: number, h2: number) => {
-    if (auPlafond(h1)) return `plus de ${plafond}h`;
-    const [a, b] = [heuresMinutes(h1), borne(h2)];
-    return a === b ? a : `${a} à ${b}`;
-  };
-  const temps = [`moins de ${borne(p10)}`, de(p10, p30), de(p30, p60), de(p60, p85), `plus de ${borne(p85)}`];
-  const depasse = plafond !== undefined && p85 > plafond;
-  const fin = !depasse ? null
-    : coach ? `Au-delà de ${plafond}h, c’est hors du plafond de ce plan. ${HORS_DU_PARCOURS}`
-      : `Au-delà de ${plafond}h, c’est hors du plafond de ce plan : un coaching individualisé est plus adapté.`;
-  return {
-    kmEffort: Math.round(ke),
-    vainqueur: tempsDuVainqueur(ke),
-    bandes: NOMS_BANDES.map((nom, i) => ({ nom: nom.charAt(0).toUpperCase() + nom.slice(1), temps: temps[i] })),
-    fin,
-  };
-}
-
 // UN TEMPS DE TÊTE DE COURSE (S13, décision coach du 05/11/2026, « A » ; audit A-9, I5) : un temps visé sous la borne
-// la première bande des repères de chrono (les 10 % les plus rapides des finishers de courses de cette taille) se dit sous le
+// celle des 10 % les plus rapides des finishers de courses de cette taille se dit sous le
 // champ, sans case ni refus : la préparation se calibre sur ce temps. Hors route (le coach seul la prépare).
 export const PHRASE_TEMPS_DE_TETE = 'C’est un temps de tête de course : vérifie-le, ta préparation en dépend.';
 export function tempsDeTete(c: Champs): boolean {
@@ -260,7 +218,7 @@ export function tempsDeTete(c: Champs): boolean {
 }
 
 // LA COURSE DE RÉFÉRENCE (décision coach du 23/10/2026, facultative) : une course récente, ramenée à la course visée par
-// la pente des vainqueurs (temps en km-effort à la puissance 1,2, la plus juste pour un même coureur) ; sa bande et un
+// la pente des vainqueurs (temps en km-effort à la puissance 1,2, la plus juste pour un même coureur) ; un
 // chrono estimé à 6 % près. Réserve quand les deux courses sont très différentes, ou au-delà d'une nuit.
 export type CourseReference = { km: string; dplus: string; temps: string };
 
@@ -283,14 +241,12 @@ export function placementReference(c: Champs, ref: CourseReference): string | nu
   const tRef = lireTemps(ref.temps, { km: ref.km, dplus: ref.dplus });
   if (!(ke > 0 && keRef > 0 && tRef && tRef > 0)) return null;
   const t = tRef * (ke / keRef) ** 1.2;
-  const r = ke / t / vitesseMediane(ke);
-  const bande = NOMS_BANDES[COUPURES.findIndex((k) => r > k)] ?? NOMS_BANDES[4];
   const ecart = ke / keRef;
   const reserves = [
     ecart > 2 || ecart < 0.5 ? `les deux courses sont très différentes (${Math.round(keRef)} contre ${Math.round(ke)} km-effort)` : '',
-    t > 30 && tRef < 24 ? 'au-delà d’une nuit, la fatigue pèse davantage : vise plutôt la bande d’en dessous' : '',
+    t > 30 && tRef < 24 ? 'au-delà d’une nuit, la fatigue pèse davantage : compte plutôt le haut de la fourchette' : '',
   ].filter(Boolean);
-  return `Cette course de référence (${Math.round(keRef)} km-effort en ${heuresMinutes(tRef)}) place dans « ${bande.charAt(0).toUpperCase() + bande.slice(1)} » : environ `
+  return `Cette course de référence (${Math.round(keRef)} km-effort en ${heuresMinutes(tRef)}) donne environ `
     + `${heuresMinutes(t)} ici (${heuresMinutes(t * 0.94)} à ${heuresMinutes(t * 1.06)}).${reserves.length ? ` À prendre avec prudence : ${reserves.join(' ; ')}.` : ''}`;
 }
 

@@ -11,7 +11,7 @@ import { type Apercu, type ApercuGarde, apercuGardeValide, apercuPourCeParcours,
 import { etatDeLaVente, lirePrerequisDeLAchat, messagesDesPrerequis, type PrerequisAchat } from '@/lib/prerequis';
 import { estimerChrono } from '@/lib/app/route';
 import { attestationDuFormat, phraseCaseNonCochee } from '@/lib/attestation';
-import { alerteSortieLongue, API_URL, avertissements, type Champs, champsVides, type ConfigPlan, courseTropProche, debutFormule, dureeCocheeDOffice, dureesProposees, formatDepuisDistance, MESSAGE_COURSE_TROP_PROCHE, messageTempsMinimum, formatOuvert, intakePourApi, noteFormat, PHRASE_TEMPS_DE_TETE, placementReference, referenceExigee, plancherSeances, reperesChrono, FORMATS_ROUTE, tempsDeTete, textes, type CourseReference } from '@/lib/plan';
+import { alerteSortieLongue, API_URL, avertissements, type Champs, champsVides, type ConfigPlan, courseTropProche, debutFormule, dureeCocheeDOffice, dureesProposees, formatDepuisDistance, MESSAGE_COURSE_TROP_PROCHE, messageTempsMinimum, formatOuvert, intakePourApi, noteFormat, PHRASE_TEMPS_DE_TETE, placementReference, referenceExigee, plancherSeances, FORMATS_ROUTE, tempsDeTete, textes, type CourseReference } from '@/lib/plan';
 
 const NOMS_JOURS: Record<string, string> = {
   lundi: 'Lundi', mardi: 'Mardi', mercredi: 'Mercredi', jeudi: 'Jeudi',
@@ -283,8 +283,7 @@ export default function Questionnaire({
   useEffect(() => {
     if (c.dmoins_m) setDmoinsOuvert(true);
   }, [c.dmoins_m]);
-  const reperes = config ? reperesChrono(c, config, coach) : null;
-  // La course de référence, facultative (décision coach du 23/10/2026) : elle place dans une bande ; elle n'est pas gardée.
+  // La course de référence, facultative (décision coach du 23/10/2026) : elle donne un chrono estimé ; elle n'est pas gardée.
   const [reference, setReference] = useState<CourseReference>({ km: '', dplus: '', temps: '' });
   const placement = placementReference(c, reference);
   // La course de référence exigée (P2) : son minimum en km-effort, ou null.
@@ -900,28 +899,6 @@ export default function Questionnaire({
           {!coach && !route && tempsDeTete(c) && (
             <p role="status" className="bg-sand rounded-r-xl border-l-4 border-[#E3A23B] px-4 py-3 mt-2 text-[0.8125rem] text-indigo leading-relaxed">{PHRASE_TEMPS_DE_TETE}</p>
           )}
-          {/* Les repères en liste (P4, décision coach du 07/11/2026, « A »). */}
-          {reperes && !route && (
-            <div className="text-sm text-teal mt-2 leading-relaxed">
-              <p>Repères moyens des courses de {reperes.kmEffort} km-effort (km + D+/100), pas les résultats de celle-ci :</p>
-              <dl className="mt-1 tabular-nums">
-                {reperes.vainqueur && (
-                  <div className="flex flex-wrap gap-x-1.5">
-                    <dt className="font-semibold">Le vainqueur<span aria-hidden="true"> ·</span></dt>
-                    <dd>{reperes.vainqueur}</dd>
-                  </div>
-                )}
-                {reperes.bandes.map((b) => (
-                  <div key={b.nom} className="flex flex-wrap gap-x-1.5">
-                    <dt className="font-semibold">{b.nom}<span aria-hidden="true"> ·</span></dt>
-                    <dd>{b.temps}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-1">Technique, chaude ou de nuit : vise la bande d’en dessous ; très roulante, celle d’au-dessus.</p>
-              {reperes.fin && <p className="mt-1">{reperes.fin}</p>}
-            </div>
-          )}
           {!route && (
             <details className="mt-3" open={Boolean(reference.km || reference.temps || refMin)}>
               <summary className="cursor-pointer inline-flex items-center min-h-11 text-sm font-semibold text-teal">
@@ -938,7 +915,7 @@ export default function Questionnaire({
               <p className={aideCls}>
                 {refMin
                   ? `Un ultra, ou une course visée en plus de 10 h, se prépare après une course plus courte déjà terminée : elle doit valoir au moins ${refMin} km-effort (km + D+/100), la moitié de celle-ci. Elle n’est pas gardée.`
-                  : 'Elle te place dans une de ces bandes, ramenée à la taille de ta course ; elle n’est pas gardée.'}
+                  : 'Elle donne un temps estimé sur ta course ; elle n’est pas gardée.'}
               </p>
             </details>
           )}
