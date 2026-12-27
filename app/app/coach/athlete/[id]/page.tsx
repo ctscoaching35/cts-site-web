@@ -556,7 +556,7 @@ export default async function PageAthlete({ params, searchParams }: {
               <div className="basis-full flex flex-wrap items-start gap-2">
                 {formatRouteDe(c.distance_km, c.dplus_m, c.nom)
                   ? <p className="self-center text-t-detail text-gris">Course sur route : le moteur n’écrit que des plans de trail.</p>
-                  : <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} />}
+                  : <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} manque={[...(c.distance_km ? [] : ['distance_km' as const]), ...(c.dplus_m === null ? ['dplus_m' as const] : []), ...(c.chrono ? [] : ['chrono' as const])]} />}
                 <details className="open:basis-full">
                   <summary className={clsx(BOUTON_COURSE, 'cursor-pointer list-none')}>Course secondaire ›</summary>
                   {pourSecondaire ? (

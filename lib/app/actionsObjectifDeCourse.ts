@@ -19,7 +19,7 @@ import { clientService } from './supabase';
 
 export type EtatCreation = { message: string; formulaire?: string } | null;
 
-export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string, _e: EtatCreation): Promise<EtatCreation> {
+export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string, _e: EtatCreation, form?: FormData): Promise<EtatCreation> {
   if (demonstrationCoachOuverte()) return { message: 'Démonstration : rien ne s’enregistre.' };
   const coach = await coachConnecte();
   const a = coach ? await ficheAthlete(coach.compteId, athleteId) : null;
@@ -46,9 +46,12 @@ export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string
   const { data: avant } = enCours ? await service.from('plans').select('parametres').eq('id', enCours.plan_id).maybeSingle() : { data: null };
   const { gpx: _gpx, ...reponses } = { ...suite?.initial, ...semaineReprise((avant?.parametres as { champs?: Record<string, unknown> } | null)?.champs) } as Record<string, unknown>;
   const texte = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+  // Ce que la course n'a pas, le coach l'a saisi sur sa carte (27/12/2026), sans passer par le long questionnaire.
+  const saisi = (cle: string, lu: unknown) => texte(lu) || String(form?.get(cle) ?? '').trim();
   const c = { ...champsVides, ...(reponses as Partial<Champs>), nom: a.nom, email: coach.email, duree_mois: 'auto', coupure: '',
-    course_nom: course.nom, date_course: course.date, distance_km: texte(course.distance_km), dplus_m: texte(course.dplus_m),
-    dmoins_m: texte(course.dmoins_m), temps_cible: texte(course.chrono) } as Champs;
+    course_nom: course.nom, date_course: course.date, distance_km: saisi('distance_km', course.distance_km), dplus_m: saisi('dplus_m', course.dplus_m),
+    dmoins_m: texte(course.dmoins_m),
+    temps_cible: saisi('chrono', course.chrono) } as Champs;
   c.niveau = c.niveau || 'intermediaire';
   const r = await envoyerAuFormulaire({ intake: intakePourApi(c), athlete_id: a.id });
   // Une réponse manque (chrono, jour de sortie longue…) ou le moteur refuse : le questionnaire, déjà rempli, la demande.
