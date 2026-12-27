@@ -1,4 +1,6 @@
 import { moteurEstV9 } from '@/lib/app/moteurEnLigne';
+import { redirect } from 'next/navigation';
+import { lienDuPlan } from '@/lib/app/ecranPlanCoaching';
 import { preparationsDisponibles } from '@/lib/app/cacherSousLaV1';
 import { semaineReprise } from '@/lib/app/sesCourses';
 import Link from 'next/link';
@@ -37,6 +39,11 @@ export default async function NouvelAthlete({ searchParams }: { searchParams: Re
   // Le questionnaire court pour tout athlète connu, sa demande comprise ; sans profil, son profil d'abord (décision coach
   // du 23/10/2026), prérempli de sa demande s'il en a fait une.
   const court = Boolean(suite?.profilConnu);
+  // PLUS DE LONG QUESTIONNAIRE POUR UNE COURSE (coach, 27/12/2026) : profil connu, un trail se génère depuis la page de l'athlète (seul ce qui manque se saisit sur sa carte), et
+  // « Modifier » mène à l'écran du plan, où chaque ligne se corrige. Il ne reste que le premier profil, la route, une demande du coaché et un plan acheté.
+  if (v9 && suite && court && !demande && r.discipline !== 'route') {
+    redirect(typeof r.modifier === 'string' ? lienDuPlan(r.modifier) : `/app/coach/athlete/${suite.athlete.id}#courses-nolio`);
+  }
   // « Modifier l'objectif » (décision coach du 22/10/2026) : ses réponses à lui, sa course comprise ; celles que le moteur
   // tient à jour (parametres.champs : sa charge relue au départ) l'emportent sur celles de la création.
   // Un plan acheté (PL6, décision coach du 04/11/2026 au soir, « A ») : depuis « Chiffres › Plans », avant son départ ;

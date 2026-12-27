@@ -56,7 +56,10 @@ export async function ouvrirLePlanDeLaCourse(athleteId: string, courseId: string
   const r = await envoyerAuFormulaire({ intake: intakePourApi(c), athlete_id: a.id });
   // Une réponse manque (chrono, jour de sortie longue…) ou le moteur refuse : le questionnaire, déjà rempli, la demande.
   if (!r.page) {
-    return { message: r.message ?? 'L’enregistrement n’a pas abouti. Réessaie.', formulaire: `/app/coach/nouveau?athlete=${a.id}&course=${encodeURIComponent(courseId)}` };
+    // Profil connu : jamais le long questionnaire (27/12/2026) ; la phrase du refus, et le chemin vers son profil s'il manque une réponse.
+    const message = r.message ?? 'L’enregistrement n’a pas abouti. Réessaie.';
+    if (!suite?.profilConnu) return { message, formulaire: `/app/coach/nouveau?athlete=${a.id}&course=${encodeURIComponent(courseId)}` };
+    return { message, ...(/obligatoire|manque/i.test(message) ? { formulaire: `/app/coach/athlete/${a.id}#geste-profil` } : {}) };
   }
   revalidatePath(`/app/coach/athlete/${a.id}`);
   revalidatePath('/app/coach');

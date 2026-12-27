@@ -27,7 +27,7 @@ export default function GenererSonPlan({ athleteId, courseId, className, manque 
         <button type="submit" disabled={enCours || incomplet} className={className}>{enCours ? 'Ouverture…' : `${TEXTES_PLAN.genererSonPlan} ›`}</button>
       </div>
       {etat && <p role="alert" className="mt-1.5 text-t-detail font-semibold text-danger">{etat.message}</p>}
-      {etat?.formulaire && <Link href={etat.formulaire} className="mt-1 inline-block text-t-detail font-bold text-indigo underline">Compléter ›</Link>}
+      {etat?.formulaire && <Link href={etat.formulaire} className="mt-1 inline-block text-t-detail font-bold text-indigo underline">{etat.formulaire.includes('#') ? 'Compléter son profil ›' : 'Compléter ›'}</Link>}
     </form>
   );
 }

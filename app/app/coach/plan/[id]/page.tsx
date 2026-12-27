@@ -52,8 +52,8 @@ export default async function ObjectifCoache({ params }: { params: Promise<{ id:
             {nolio ? '' : 'Pas encore associé à Nolio : choisis son nom sur sa fiche. '}{valeurs ? mots.cibles.liste(valeurs) : mots.cibles.sans}
       </>}
       action={<>
-          {!fond && ligne?.parametres && course.date >= jour && (
-            <Link href={`/app/coach/nouveau?athlete=${o.athlete.id}&modifier=${id}`} className={clsx(hab.lienClair, hab.press)}>Modifier</Link>
+          {!fond && !planDe && ligne?.parametres && course.date >= jour && (
+            <Link href={lienDuPlan(id)} className={clsx(hab.lienClair, hab.press)}>Modifier</Link>
           )}
           {!fond && <a href={lienFicheCourse(id)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Fiche de course</a>}
           <a href={lienNolioAthlete(nolio)} target="_blank" rel="noopener" className={clsx(hab.lienClair, hab.press)}>Ouvrir dans Nolio</a>
