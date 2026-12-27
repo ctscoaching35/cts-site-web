@@ -44,3 +44,9 @@ test('ce qui manque à une course se saisit sur sa carte, sans long questionnair
   assert.match(source('app/app/coach/athlete/[id]/page.tsx'), /manque=\{\[\.\.\.\(c\.distance_km/);
   for (const cle of ['distance_km', 'dplus_m', 'chrono']) assert.match(ACTION, new RegExp(`saisi\\('${cle}', course\\.`));
 });
+
+test('profil connu : plus de long questionnaire pour une course, ni à la création ni à la modification', () => {
+  assert.match(ACTION, /if \(!suite\?\.profilConnu\) return \{ message, formulaire: `\/app\/coach\/nouveau/);
+  assert.match(source('app/app/coach/nouveau/page.tsx'), /if \(v9 && suite && court && !demande && r\.discipline !== 'route'\) \{\s*redirect\(/);
+  assert.doesNotMatch(source('app/app/coach/plan/[id]/page.tsx'), /coach\/nouveau/);
+});
