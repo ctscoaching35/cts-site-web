@@ -58,6 +58,6 @@ test('ses zones restent sur sa page, repliées sous la carte', () => {
 
 test('ce qui fait tourner le moteur est replié, comme les zones', () => {
   const p = readFileSync(new URL('../components/app/PageAthleteEnPause.tsx', import.meta.url), 'utf8');
-  assert.match(p, /<Volet titre=\{savoir\.titre\}><CarteSavoir \{\.\.\.savoir\} sansTitre \/><\/Volet>/);
+  assert.match(p, /<Pli titre="Son profil" resume=\{resumes\.profil\}><CarteSavoir \{\.\.\.savoir\} sansTitre \/><\/Pli>/);
   assert.doesNotMatch(p, /<details[^>]*\bopen\b/);
 });

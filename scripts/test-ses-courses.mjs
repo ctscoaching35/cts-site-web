@@ -66,10 +66,11 @@ test('le nouvel objectif reprend la semaine de celui en cours, quand il l’a', 
   assert.match(p, /suite \? \{ \.\.\.suite\.initial, \.\.\.semaineDeLObjectifEnCours \} : undefined/);
 });
 
-test('la page épurée (03/12/2026) : plus de vue d’ensemble ; « Ses courses » dans « Ses objectifs », avec la ligne des récupérations, sous la 9.x seulement', () => {
+test('la page épurée (03/12/2026) : plus de vue d’ensemble ; « Ses courses à venir » et « Ses plans », avec la ligne des récupérations, sous la 9.x seulement', () => {
   const p = source('app/app/coach/athlete/[id]/page.tsx');
   assert.ok(!/<VueDEnsemble|ligneDeTemps/.test(p));
-  assert.match(p, /<TitreSection titre=\{TEXTES_PAGE_ATHLETE\.objectifs\} \/>\s*<Carte className="!p-5"><ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/><\/Carte>/);
+  assert.match(p, /objectifs=\{\{ athleteId: a\.id, lignes: lignesObjectifs, jour, posees: coursesAVenir \}\}/);
+  for (const titre of ['Ses courses à venir', 'Ses plans']) assert.ok(source('components/app/ObjectifsAVerifier.tsx').includes(`<TitreSection titre="${titre}"`), titre);
   assert.match(p, /const lignesObjectifs: LigneObjectif\[\] = rangerSesCourses\(objectifsLus\)\.map/);
   const o = source('components/app/ObjectifsAVerifier.tsx');
   assert.match(o, /\{TEXTE_DANS_LA_RECUPERATION\(o\.nom\)\}/);

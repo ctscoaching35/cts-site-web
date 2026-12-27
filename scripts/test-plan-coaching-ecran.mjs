@@ -43,8 +43,11 @@ test('le bouton, sur la page du coaché : à générer, brouillon, envoyé ; un 
   assert.match(E.TEXTES_PLAN.ancien, /semaine par semaine/);
   // La page du coaché le pose sur chaque objectif à venir ; la liste montre un geste par état, et la phrase pour l'ancien.
   assert.match(lire('app/app/coach/athlete/[id]/page.tsx'), /plan: etatDuBouton\(\{ coaching: plansDeCoaching\.has\(o\.plan_id\) \? true : undefined, envoi: plansDeCoaching\.get\(o\.plan_id\)\?\.envoi, demarre_le: p\?\.demarre_le \}\)/);
-  assert.match(OBJECTIFS, /o\.plan === 'aucun' \? TEXTES_PLAN\.generer : o\.plan === 'brouillon' \? TEXTES_PLAN\.reprendreCourt : TEXTES_PLAN\.voir/);
-  assert.match(OBJECTIFS, /o\.plan === 'ancien' && <p[^>]*>\{TEXTES_PLAN\.ancien\}/);
+  assert.match(OBJECTIFS, /const genere = o\.plan === 'brouillon' \|\| o\.plan === 'envoye';/);
+  assert.match(OBJECTIFS, /const aReprendre = genere && o\.envoi !== 'envoye';/);
+  assert.match(OBJECTIFS, /\{TEXTES_PLAN\.reprendreLEnvoi\} ›/);
+  assert.match(OBJECTIFS, /\{TEXTES_PLAN\.genererSonPlan\} ›/);
+  assert.match(OBJECTIFS, /o\.plan === 'ancien' \? TEXTES_PLAN\.ancien/);
   assert.match(OBJECTIFS, /href=\{lienDuPlan\(o\.planId\)\}/);
   assert.equal(E.lienDuPlan('p1'), '/app/coach/plan/p1/generer');
 });

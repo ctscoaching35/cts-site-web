@@ -92,7 +92,7 @@ const JOURNAL = [
   ['Mes athlètes', 'les filtres (une saison se compte « Sans objectif »)', TABLEAU,
     /function categorie\(e: EtatAthlete, jour: string, v9: boolean\)[^\n]*\n\s*const o = objectifSansSaison\(e\.a\.objectif, v9\);/, [TABLEAU, 'Sans objectif']],
   ['Page d’un athlète', 'son nom de saison et sa date sous son nom (sous la 9.x, « Saison de fond » seul)', ATHLETE, /const sousLeNom = v9 && saisonEnCours \? \[TEXTES_UN_MOT\.saison, prochaineCourse\]/, [ATHLETE, 'en cours']],
-  ['Page d’un athlète › Ses objectifs (9.x)', 'le lien « … · en cours » vers la saison', OBJECTIFS, /export default function ObjectifsAVerifier\(\{ athleteId, lignes, jour, plat = false \}: \{ athleteId: string; lignes: LigneObjectif\[\]; jour: string; plat\?: boolean \}\)/,
+  ['Page d’un athlète › Ses objectifs (9.x)', 'le lien « … · en cours » vers la saison', OBJECTIFS, /export default function ObjectifsAVerifier\(\{ athleteId, lignes, jour, posees = \[\] \}/,
     [ATHLETE, '{saisonEnCours && (']],
   ['Page d’un athlète › Ses 7 jours', 'la mention « ou une saison » (rien de lu)', ATHLETE, /\{v9 \? TEXTES_CACHES\.septJoursVide : 'Rien de lu pour l’instant\./, [ATHLETE, 'dès qu’un objectif ou une saison a démarré']],
   // (d) les tests lus
@@ -259,7 +259,7 @@ test('la carte « Sa semaine qui arrive » d’avant le passage : sans « Voir c
 
 // ─── (b) les courses de préparation ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le choix : « Générer son plan » ou course secondaire (le coach, 27/11/2026)', () => {
+test('sous la 9.x, toutes ses courses de Nolio se voient, chacune avec « Générer son plan » ; plus de « Course secondaire » (maquette du 27/12/2026)', () => {
   const contexte = { prochain: 'p1', ecrit: true, lundiProchain: '2026-11-30', dateProchain: '2027-03-14' };
   const bDedans = { id: 'b1', type: 'b', date: '2027-01-17' };
   const courses = [{ id: 'a', type: 'a', date: '2027-03-14' }, bDedans, { id: 'b2', type: 'b', date: '2026-11-28' }, { id: 'c', type: null, date: '2027-01-10' }];
@@ -270,15 +270,11 @@ test('sous la 9.x, toutes ses courses de Nolio se voient, et chacune laisse le c
   // Plus aucune course écartée ; sous la 8.x, le lien d'avant.
   assert.ok(athlete.includes('const coursesNolio = coursesPosees;'));
   assert.ok(athlete.includes('const preparation = enPreparation(c);'));
-  assert.ok(athlete.includes('{!v9 && (') && athlete.includes("{preparation ? 'En préparation ›' : 'Créer l’objectif ›'}"));
-  // Sous la 9.x, les deux choix sur chaque course, sans condition de type.
-  assert.match(athlete, /\{v9 && \(\n\s+<div className="basis-full flex flex-wrap items-start gap-2">\n\s+\{formatRouteDe\(/);
-  assert.ok(athlete.includes(': <GenererSonPlan athleteId={a.id} courseId={c.id} className={BOUTON_COURSE} manque={'));
-  assert.ok(athlete.includes('Course secondaire ›</summary>'));
-  // La secondaire : avant l'objectif qui la suit, écrit semaine par semaine, à partir de lundi prochain ; sinon, dite avec sa raison.
-  assert.ok(athlete.includes("const pourSecondaire = suivant && c.date >= lundiProchain && parPlan.get(suivant.plan_id)?.parametres ? suivant : null;"));
-  assert.ok(athlete.includes('<AjouterCourse planId={pourSecondaire.plan_id} initial={{ nom: c.nom, date: c.date, distance_km: c.distance_km, dplus_m: c.dplus_m, chrono: c.chrono }} sansMode />'));
-  assert.ok(athlete.includes('Une course secondaire se place avant une course avec un plan : génère d’abord celui de la course qui la suit.'));
+  assert.ok(athlete.includes("{preparation ? 'En préparation ›' : 'Créer l’objectif ›'}"));
+  // Sous la 9.x, chaque course, sans condition de type.
+  assert.ok(athlete.includes('const coursesAVenir = !v9 ? [] : coursesNolio.map((c) => {'));
+  assert.ok(athlete.includes('<GenererSonPlan athleteId={a.id} courseId={c.id} className={GESTE_PRINCIPAL} manque={'));
+  assert.ok(!athlete.includes('Course secondaire ›') && !athlete.includes('<AjouterCourse'));
   assert.match(athlete, /const courseA = coursesPosees\.find\(\(c\) => c\.type === 'a'\) \?\? null;/);
 });
 
@@ -342,7 +338,7 @@ test('les tests lus : cachés sous la 9.x ; le geste « Saisir son test de vites
   assert.ok(athlete.includes('Saisir son test de vitesse critique'));
   // Sous la 9.x, son test est dans la carte « Ce que j'ai besoin de savoir », enregistré par le même geste, avec la phrase sans lecture dans Nolio.
   const carte = source('components/app/CarteSavoir.tsx');
-  assert.ok(carte.includes('id="geste-test-vc"') && carte.includes('enregistrerTestVc(athleteId, null,') && athlete.includes('<CarteSavoir'));
+  assert.ok(carte.includes('id="geste-test-vc"') && carte.includes('enregistrerTestVc(athleteId, null,') && source('components/app/PageAthleteEnPause.tsx').includes('<CarteSavoir'));
   assert.ok(athlete.includes('aideDuTest: TEXTES_CACHES.testSaisi'));
   // Sa phrase d'explication : celle de la 8.x, mot pour mot ; sous la 9.x, sans la lecture dans Nolio ni le test « marqué lu ».
   const ancienne = 'S’il ne l’a pas fait dans l’app, ou si sa lecture dans Nolio n’a pas abouti : ses deux efforts donnent sa vitesse\n            critique et son profil de coureur. Un test écrit dans ses semaines et pas encore lu est alors marqué lu.';

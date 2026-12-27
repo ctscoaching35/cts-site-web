@@ -103,7 +103,7 @@ test('le serveur : sous la 9.x un coaché ajoute sa course sans le moteur de la 
 
 // ─── La saisie, dans « Ses objectifs » ─────────────────────────────────────────────────────────────
 
-test('« Ses courses de préparation » : sous chaque objectif de « Ses objectifs », le formulaire de toujours sans « Comment tu la cours ? »', () => {
+test('« Ses courses de préparation » : par objectif, dans « Réglages » (maquette du 27/12/2026), le formulaire de toujours sans « Comment tu la cours ? »', () => {
   const g = source('components/app/GestesEcriture.tsx');
   assert.match(g, /\{!sansMode && <div className="text-xs font-semibold text-indigo">Comment tu la cours \?/);
   assert.match(g, /<AjouterCourse planId=\{planId\} ancienne=\{course\.date\} sansMode=\{sansMode\}/, 'modifier aussi');
@@ -114,11 +114,11 @@ test('« Ses courses de préparation » : sous chaque objectif de « Ses objecti
   assert.match(c, /\{c\.date > jour && \(/, 'seule une course à venir se modifie ou se retire');
   for (const t of ['t.coursesDePreparation', 't.aucuneCourse', 't.ajouterUneCourse']) assert.ok(c.includes(t), t);
   const o = sansCommentaires(source('components/app/ObjectifsAVerifier.tsx'));
-  assert.match(o, /\{o\.courses && <CoursesDePreparation planId=\{o\.planId\} courses=\{o\.courses\} jour=\{jour\} \/>\}/);
   assert.match(o, /courses\?: CourseDePreparation\[\] \| null/);
   const page = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
   assert.match(page, /courses: o\.parametres \? \(o\.parametres\.courses_secondaires \?\? \[\]\) : null/);
-  assert.match(page, /<ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/>/);
+  assert.match(page, /const avecPreparations = lignesObjectifs\.filter\(\(o\) => o\.courses\);/);
+  assert.match(page, /<CoursesDePreparation planId=\{o\.planId\} courses=\{o\.courses \?\? \[\]\} jour=\{jour\} \/>/);
   // Les textes sont ceux du coach, dans le fichier des textes de la page.
   const t = source('lib/app/pageAthleteSimple.ts');
   for (const m of ["coursesDePreparation: 'Ses courses de préparation'", "aucuneCourse: 'Aucune pour l’instant.'", "ajouterUneCourse: 'Ajouter une course de préparation'"]) assert.ok(t.includes(m), m);

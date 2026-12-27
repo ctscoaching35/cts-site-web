@@ -37,17 +37,18 @@ test('chaque page de l’espace coach donne son titre au bandeau, et n’écrit 
   }
 });
 
-test('la page d’un athlète : sous la 9.x, une seule colonne (page épurée, 03/12/2026 : la carte d’identité a fondu dans la page) ; un seul bouton vert', () => {
+test('la page d’un athlète : sous la 9.x, deux colonnes sur ordinateur (maquette du 27/12/2026) ; un bouton vert par course à venir', () => {
   const p = lire('app/app/coach/athlete/[id]/page.tsx');
-  assert.match(p, /\{v9 \? \(\s*<>\s*<div className=\{h\.principal\}>/);
+  assert.match(p, /\{v9 \? \(\s*<>[\s\S]{0,900}<PageAthleteEnPause /);
+  assert.match(lire('components/app/PageAthleteEnPause.tsx'), /<div className=\{clsx\(h\.avecCote, h\.coteDevant\)\}>\s*<div className=\{h\.principal\}>[\s\S]*<div className=\{h\.cote\}>/);
   assert.ok(!p.includes('<aside className={h.cote}>'));
   assert.match(p, /\{!v9 && identite\}/, 'sous la 8.x, la carte reste en tête');
-  for (const [f, titre] of [['VueDEnsemble', 'titre={t.vueDEnsemble}'], ['PointsPourLui', 'titre={t.aFaire}'], ['SonPointDuDimanche', 'titre="Son point du dimanche"'],
+  for (const [f, titre] of [['VueDEnsemble', 'titre={t.vueDEnsemble}'], ['SonPointDuDimanche', 'titre="Son point du dimanche"'],
     ['CarteSavoir', 'titre={titre}'], ['SemaineQuiArrive', 'titre="Sa semaine qui arrive"']]) {
     assert.ok(lire(`components/app/${f}.tsx`).includes(`<TitreSection ${titre}`), f);
   }
   assert.ok(!lire('components/app/CarteSavoir.tsx').includes("const SURLIGNE = 'rounded-champ bg-ambre-fond"), 'un champ qui manque n’est plus une zone ambre');
-  assert.equal(compter(lire('components/app/ObjectifsAVerifier.tsx'), /bg-vert text-blanc/g), 0, '« + Objectif trail » en contour');
+  assert.equal(compter(lire('components/app/ObjectifsAVerifier.tsx'), /bg-vert text-blanc/g), 1, 'le seul vert plein : « Générer son plan »');
 });
 
 test('« Tes données » et « Nouveau coaché » : des sections, deux colonnes sur ordinateur', () => {

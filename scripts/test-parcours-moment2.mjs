@@ -185,14 +185,14 @@ test('« Générer son plan » : pour l’objectif sans plan ; « reprendre l’
   for (const x of [{ objectif: null }, { plan: 'envoye' }, { route: true }, { objectif: { ...objectif, demarre: true } }, { objectif: { ...objectif, ecrit: false } }, { aLaMain: true }]) assert.equal(etat(x), null, JSON.stringify(x));
 });
 
-test('la page de l’objectif n’a plus de départ ; sur la page de l’athlète, l’alerte juste au-dessus du lien « Générer son plan », sans écriture semaine par semaine', () => {
+test('la page de l’objectif n’a plus de départ ; sur la page de l’athlète, « Générer son plan » sur chaque course, l’alerte dans « À faire pour lui », sans écriture semaine par semaine', () => {
   assert.doesNotMatch(source('app/app/coach/plan/[id]/page.tsx'), /DemarrerNolio/, 'la page de l’objectif ne démarre plus rien (25/12)');
-  const l = source('components/app/LancerSaPreparation.tsx');
-  assert.ok(l.indexOf('alertes.map(') < l.indexOf('<Link href={lienDuPlan(planId)}'));
+  const l = source('components/app/ObjectifsAVerifier.tsx');
+  assert.match(l, /<Link href=\{lienDuPlan\(o\.planId\)\} className=\{GESTE_PRINCIPAL\}>\{TEXTES_PLAN\.genererSonPlan\} ›<\/Link>/);
   assert.ok(!/DemarrerNolio|demarrerDansNolio/.test(l), 'aucun geste qui démarre l’écriture semaine par semaine');
   const p = sansCommentaires(source('app/app/coach/athlete/[id]/page.tsx'));
-  assert.match(p, /alertes: alertes\.filter\(\(x\) => x\.planId === o\?\.plan_id\)\.flatMap\(\(x\) => x\.phrases\)/);
-  assert.match(p, /plan: planDeLObjectif\(o \? plansDeCoaching\.get\(o\.plan_id\) : null\), route: estUneCourseSurRoute\(base\), aLaMain,/);
+  assert.match(p, /const lignesAFaire = v9 \? aFairePourLui\(points, entree, !profilEstRempli\(profil\), alertes, testsAFaire\)/);
+  assert.ok(!p.includes('LancerSaPreparation'), 'la carte « Lancer sa préparation » est remplacée par le bouton de la course');
 });
 
 test('l’enregistrement : l’objectif d’abord par la route de « Modifier », puis sa fiche, ses repères, son test en dernier', () => {

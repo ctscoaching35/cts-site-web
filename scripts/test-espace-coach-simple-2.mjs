@@ -62,8 +62,8 @@ const ENTREE = (x = {}) => entreeDe({
 
 // ─── L'ordre des blocs : sous la 9.x le nouveau, sous la 8.x celui d'avant ─────────────────────────────────────────────────
 
-test('l’ordre : quatre blocs sous la 9.x (à faire, ce que le coach a besoin de savoir, objectifs, semaine qui arrive), puis « Réglages » ; sous la 8.x, les blocs d’avant', () => {
-  assert.deepEqual([...ordreDeLaPage(true)], ['a_faire', 'carte', 'objectifs', 'semaine_qui_arrive', 'reglages']);
+test('l’ordre sous la 9.x (à faire, ses courses et ses plans, son profil, sa semaine passée), puis « Réglages » ; sous la 8.x, les blocs d’avant', () => {
+  assert.deepEqual([...ordreDeLaPage(true)], ['a_faire', 'objectifs', 'carte', 'semaine_passee', 'semaine_qui_arrive', 'reglages']);
   assert.deepEqual([...ordreDeLaPage(false)], ['demande', 'entree', 'a_faire', 'semaine_qui_arrive', 'semaine_passee', 'objectifs', 'courses_nolio', 'reperes', 'zones', 'style', 'profil', 'reglages']);
   assert.equal(ORDRE_8X.length + 1, 13, 'les douze blocs du corps, plus l’en-tête : les treize blocs de la page d’avant');
   assert.deepEqual([...ordreDesReglages(false)], ['programmation', 'app', 'nolio', 'accord', 'retirer']);
@@ -83,8 +83,8 @@ test('rien ne disparaît : chaque bloc d’avant a sa place sous la 9.x, en haut
   for (const s of ORDRE_DES_REGLAGES_8X) assert.ok(sections.has(s), s);
   // Les quatre blocs d'avant (repères, profil, zones, style) deviennent une seule carte.
   for (const b of ['reperes', 'profil', 'zones', 'style']) assert.deepEqual([...PLACE_EN_9X[b]], ['carte']);
-  // Ce qui est en haut sous la 9.x : ni la semaine passée ni ses 7 jours, ni la revue du dimanche, ni une entrée complète.
-  assert.ok(!PLACE_EN_9X.semaine_passee.some((p) => hauts.has(p)), 'semaine_passee');
+  // Sa semaine passée est sur la page, repliée (maquette du 27/12/2026).
+  assert.deepEqual([...PLACE_EN_9X.semaine_passee], ['semaine_passee']);
   // Ses courses dans Nolio remontent avec ses objectifs (le coach, 27/11/2026 : « tu ne me proposes pas les courses qu’il a déjà rentré dans nolio »).
   assert.deepEqual([...PLACE_EN_9X.courses_nolio], ['objectifs']);
   assert.deepEqual([...PLACE_EN_9X.a_faire], ['a_faire', 'a_venir', 'revue']);
@@ -95,34 +95,18 @@ test('rien ne disparaît : chaque bloc d’avant a sa place sous la 9.x, en haut
   for (const s of ORDRE_DES_REGLAGES_9X) assert.ok(utilises.has(s), s);
 });
 
-test('la page 9.x suit cet ordre : (a), (b), (c), (d), puis « Réglages » ; rien d’autre en tête', () => {
-  // Page épurée (03/12/2026, « Oui, avec A ») : « À faire pour lui », « Ce qui fait tourner le moteur » et « Lancer sa préparation », « Ses objectifs », « Ses notes ». Plus de vue
-  // d'ensemble, de point du dimanche ni de semaine qui arrive.
-  const ordre = [...branche9.matchAll(/<(VueDEnsemble|PointsPourLui|CarteSavoir|LancerSaPreparation|ObjectifsAVerifier|BlocNotes)\b|\{(semaine)\}/g)].map((m) => m[1] ?? m[2]);
-  assert.deepEqual(ordre, ['PointsPourLui', 'CarteSavoir', 'LancerSaPreparation', 'ObjectifsAVerifier', 'BlocNotes']);
-  // La carte et son bouton « Lancer sa préparation » sont un seul bloc.
-  const sesNoms = { PointsPourLui: 'a_faire', CarteSavoir: 'carte', LancerSaPreparation: 'carte', ObjectifsAVerifier: 'objectifs' };
-  assert.deepEqual([...new Set(ordre.filter((o) => o !== 'BlocNotes').map((o) => sesNoms[o]))], ORDRE_9X.slice(0, 3));
-  // Aucun autre bloc dans la branche : pas de carte à part, pas de revue, pas de semaine passée, pas d'entrée.
-  assert.deepEqual([...branche9.matchAll(/<([A-Z][A-Za-z]*)\b/g)].map((m) => m[1]),
-    ['PointsPourLui', 'CarteSavoir', 'Lignes', 'LancerSaPreparation', 'TitreSection', 'Carte', 'ObjectifsAVerifier', 'Carte', 'TitreSection', 'BlocNotes']);
-  for (const parti of ['VueDEnsemble', 'SonPointDuDimanche', 'sonPoint', '{semaine}', 'CarteIdentite', 'identite']) assert.ok(!branche9.includes(parti), `${parti} a quitté la page 9.x`);
-  // La seule carte ajoutée en tête : ses courses dans Nolio, quand il y en a à reprendre.
-  assert.ok(branche9.includes('{coursesNolio.length > 0 && <Carte id="courses-nolio"'));
-  for (const interdit of ['CarteEntree', 'TableauZones', 'StyleCoureur', 'ProfilAthlete', 'contenuRevue', 'contenuSemainePassee']) {
-    assert.ok(!branche9.includes(interdit), `${interdit} n’est pas en tête sous la 9.x`);
-  }
+test('la page 9.x suit cet ordre : à faire, courses et plans, son profil, sa semaine passée, puis « Réglages »', () => {
+  // Maquette « La page d'un athlète, épurée » (27/12/2026). Plus de vue d'ensemble, de semaine qui arrive, ni de carte « Lancer sa préparation ».
+  const corps = source('components/app/PageAthleteEnPause.tsx');
+  const ordre = [...corps.matchAll(/<(PointsPourLui|ObjectifsAVerifier|CarteSavoir|BlocNotes|SonPointDuDimanche)\b/g)].map((m) => m[1]);
+  assert.deepEqual(ordre, ['PointsPourLui', 'ObjectifsAVerifier', 'CarteSavoir', 'BlocNotes', 'SonPointDuDimanche']);
+  assert.match(branche9, /<PageAthleteEnPause /);
+  for (const parti of ['VueDEnsemble', '{semaine}', 'CarteIdentite', 'identite', 'LancerSaPreparation']) assert.ok(!branche9.includes(parti) && !corps.includes(`<${parti}`), `${parti} a quitté la page 9.x`);
+  for (const interdit of ['CarteEntree', 'ProfilAthlete', 'contenuRevue']) assert.ok(!branche9.includes(interdit), `${interdit} n’est pas en tête sous la 9.x`);
   // L'en-tête (le nom) est avant, « Réglages » après, la barre « Athlète suivant » en dernier.
   assert.ok(avantLeCorps.includes('titre={a.nom}'));
   assert.ok(page.indexOf('<details id="reglages"') > i8);
   assert.ok(page.indexOf('aria-label="Athlète suivant"') > page.indexOf('<details id="reglages"'));
-  // Le formulaire de la carte, derrière son seul « Modifier » ; ses quatre repères (allure au seuil 1 comprise, que la carte ne modifie pas) dans le même volet. Ses zones et son style
-  // sont dans « Réglages », ses courses dans « Ses objectifs ».
-  assert.match(branche9, /\{carte && <CarteSavoir key=\{`\$\{a\.id\}:\$\{carte\.lancer\.planId\}`\} \{\.\.\.carte\.savoir\} lecture=\{<Lignes lignes=\{lignesDuMoteur\} \/>\}\n\s+plusDeReperes=\{contenuReperes\} \/>\}/);
-  assert.match(branche9, /\{carte && <LancerSaPreparation \{\.\.\.carte\.lancer\} \/>\}/);
-  assert.match(branche9, /<ObjectifsAVerifier athleteId=\{a\.id\} lignes=\{lignesObjectifs\} jour=\{jour\} plat \/>/);
-  assert.ok(!/contenuProfil|contenuTest|zonesEtStyle/.test(branche9));
-  assert.equal((branche9.match(/contenuReperes/g) ?? []).length, 1, 'ses repères, une fois, dans le volet de la carte');
 });
 
 test('« Réglages » sous la 9.x : les sections dans l’ordre de ORDRE_DES_REGLAGES_9X, « Retirer cet athlète » en dernier', () => {
@@ -140,11 +124,14 @@ test('« Réglages » sous la 9.x : les sections dans l’ordre de ORDRE_DES_REG
   const iPlus = page.indexOf('  const sectionsEnPlus = (');
   const plus = page.slice(iPlus, page.indexOf('  return (\n    <CadreCoach', iPlus));
   const ordreEnPlus = [
-    ['a_venir', '<PointsAVenir points={pointsAVenir(points)} />'], ['revue', '<section id="revue"'], ['semaine_passee', '<section id="sa-semaine-passee"'],
-    ['anciens_objectifs', 'TEXTES_PAGE_ATHLETE.anciensObjectifs'],
-    ['demande', 'Sa demande de coaching, du'], ['entree', '<CarteEntree entree={entree} plat />'],
+    ['a_venir', '<PointsAVenir points={pointsAVenir(points)} />'], ['revue', '<section id="revue"'], 
+    ['entree', '<CarteEntree entree={entree} plat />'],
+    ['anciens_objectifs', 'TEXTES_PAGE_ATHLETE.anciensObjectifs'], ['demande', 'Sa demande de coaching, du'],
   ].map(([cle, m]) => { assert.ok(plus.includes(m), cle); return [cle, plus.indexOf(m)]; });
-  assert.deepEqual(ordreEnPlus.sort((x, y) => x[1] - y[1]).map(([cle]) => cle), ORDRE_DES_REGLAGES_9X.slice(ORDRE_DES_REGLAGES_9X.indexOf('a_venir'), ORDRE_DES_REGLAGES_9X.indexOf('retirer')));
+  const ecrit = ordreEnPlus.sort((x, y) => x[1] - y[1]).map(([cle]) => cle);
+  assert.deepEqual(ecrit, ['a_venir', 'revue', 'entree', 'anciens_objectifs', 'demande']);
+  // À l'écran : `sectionsDuPasse` d'abord, puis `sectionsEnPlus`.
+  assert.ok(reglages.indexOf('{v9 && sectionsDuPasse}') < reglages.indexOf('{v9 && sectionsEnPlus}'));
   // L'état (les trois pastilles que l'en-tête d'avant donnait) est la première section.
   assert.match(page, /const sectionEtat = \(\s*<section className="py-4 space-y-3">\s*<h3 className="text-sm font-bold">\{TEXTES_PAGE_ATHLETE\.ouEnEstIl\}<\/h3>\s*<div className="flex flex-wrap gap-2">\{lesPastilles\}<\/div>/);
 });
@@ -201,8 +188,8 @@ test('chaque morceau de la 9.x est derrière `v9` : la branche, les deux section
   // Les composants posés plats ne le sont que sous la 9.x ; les cartes d'avant (l'app de l'athlète) ne les reçoivent jamais.
   for (const f of ['app/app/profil/page.tsx', 'app/app/objectif/nouveau/page.tsx', 'app/app/compte/page.tsx']) assert.ok(!/\bplat\b/.test(source(f)), f);
   const plats = page.split('\n').filter((x) => / plat \/>/.test(x));
-  assert.equal(plats.length, 4, 'zones, style, entrée, « Ses courses » (241) : quatre, tous sous la 9.x');
-  assert.ok(plats.some((l) => l.includes('<TableauZones')) && plats.some((l) => l.includes('<StyleCoureur')) && plats.some((l) => l.includes('entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />')) && plats.some((l) => l.includes('<ObjectifsAVerifier')));
+  assert.equal(plats.length, 3, 'zones, style, entrée : trois, tous sous la 9.x');
+  assert.ok(plats.some((l) => l.includes('<TableauZones')) && plats.some((l) => l.includes('<StyleCoureur')) && plats.some((l) => l.includes('entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />')));
   // Les deux premiers sont dans `zonesEtStyle`, calculé derrière `v9` ; le troisième est dans `sectionsEnPlus`, rendu derrière `v9`.
   assert.ok(page.indexOf('const zonesEtStyle = v9 &&') < page.indexOf('<TableauZones zones={zones} lignes={lignesZones} profil={profilZones} titre="Ses zones" plat />'));
 });
@@ -375,7 +362,7 @@ test('la carte : un seul formulaire, un seul bouton ; chaque manque surligné da
   assert.ok(entre('geste-reperes').includes("{frequence('fc_seuil1', fc1)}"));
   // Ses zones et son style : dans « Réglages » (« Ce qu'il lit dans son app »), plus dans la carte.
   assert.ok(!c.includes('zonesEtStyle') && !c.includes('titreDesZones'));
-  assert.match(page, /\{zonesEtStyle && \(\s*<section id="ce-qu-il-lit"[^>]*>\s*<h3 className="text-sm font-bold">\{TEXTES_PAGE_ATHLETE\.ceQuIlLit\}<\/h3>/);
+  assert.match(source('components/app/PageAthleteEnPause.tsx'), /\{zones && \(\s*<Pli titre="Ses zones"[^>]*id="ce-qu-il-lit">\{zones\}<\/Pli>/);
 });
 
 test('la carte reçoit les trois repères de la page ; la 8.x garde ses formulaires et ses lignes du coach (lignesDuProfil)', () => {
@@ -490,12 +477,11 @@ test('ses objectifs : ceux à venir sont vérifiés, ceux dont la course est pas
   assert.equal((page.match(/from\('plans'\)/g) ?? []).length, 2, 'la requête des plans et celle de l’intake, comme avant');
   const c = source('components/app/ObjectifsAVerifier.tsx');
   assert.match(c, /href=\{`\/app\/coach\/plan\/\$\{o\.planId\}`\}/, 'le lien vers la page de l’objectif reste');
-  assert.match(c, /\+ Objectif route/);
-  assert.match(c, /\+ Objectif trail/);
-  assert.match(c, /\{o\.verif \? \(/);
+  assert.ok(!/\+ Objectif/.test(sansCommentaires(c)), 'une course se pose dans Nolio ou dans son app (maquette du 27/12/2026)');
+  assert.match(c, /const repere = \(o: LigneObjectif\) => o\.verif && \(/);
   assert.match(c, /repereDeLObjectif\(o\.verif\)/);
-  assert.ok(c.includes('<PastilleDate iso={o.date} />') && c.includes('{o.nom}'), 'la course et sa date');
-  assert.ok(!/statut|distance|dplus|Démarrer dans Nolio/.test(sansCommentaires(c)), 'seulement ce qui sert à vérifier : ni statut, ni distance, ni bouton de départ');
+  assert.ok(c.includes('<PastilleDate iso={date} />') && c.includes('date={o.date}') && c.includes('{o.nom}'), 'la course et sa date');
+  assert.ok(!/Démarrer dans Nolio/.test(sansCommentaires(c)), 'aucun bouton de départ');
 });
 
 // ─── Les textes : pour le coach seul, en mots simples ─────────────────────────────────────────────────────────────────────
@@ -531,11 +517,11 @@ test('aucun texte nouveau n’est lu par un athlète : le fichier et les trois c
   const grep = (motif, ...dossiers) => execFileSync('grep', ['-rlE', motif, ...dossiers], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
   // « Mes athlètes » (un mot par coaché, 241) en lit la vérification de l'objectif (lib/app/motsDesCoaches.ts), pour le coach seul.
   assert.deepEqual(grep("from '[^']*pageAthleteSimple'", 'app', 'components', 'lib').concat(grep("from '\\./pageAthleteSimple'", 'lib')).sort().filter((f, i, a) => a.indexOf(f) === i), [
-    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/espaceCoach.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PageAthleteEnPause.tsx', 'components/app/PointsPourLui.tsx',
+    PAGE, 'components/app/LancerSaPreparation.tsx', 'lib/app/actionsCoaching.ts', 'lib/app/espaceCoach.ts', 'lib/app/motsDesCoaches.ts', 'components/app/CoursesDePreparation.tsx', 'components/app/ObjectifsAVerifier.tsx', 'components/app/PointsPourLui.tsx',
   ].sort());
   // La carte et son calcul ne sont lus que par l'espace coach : la page, la carte, les gestes du coach.
   assert.deepEqual(grep("from '[^']*carteSavoir'", 'app', 'components', 'lib'), [PAGE, 'components/app/CarteSavoir.tsx', 'lib/app/actionsCoaching.ts'].sort());
-  for (const nom of ['CarteSavoir', 'LancerSaPreparation', 'ObjectifsAVerifier', 'PointsPourLui']) {
+  for (const nom of ['CarteSavoir', 'ObjectifsAVerifier', 'PointsPourLui']) {
     const lecteurs = grep(`components/app/${nom}'`, 'app', 'components', 'lib');
     // La page pendant la pause du coaching (07/12/2026) n'est elle-même lue que par la page du coach.
     assert.deepEqual(lecteurs.filter((f) => f !== 'components/app/PageAthleteEnPause.tsx'), [PAGE], `${nom} : lu par la page de l’athlète du coach seulement`);

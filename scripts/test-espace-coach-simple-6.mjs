@@ -194,9 +194,9 @@ test('la page d’un athlète : « Sa semaine passée » et sa revue ne se rende
   assert.match(page, /\{aUneSemaine && \(\s*<div className="flex-\[1_1_300px\] min-w-0 space-y-3">\s*<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">\s*<Surtitre>Sa semaine passée<\/Surtitre>/);
   assert.ok(page.includes('{accord && a.nolio_athlete_id && septJoursVisibles && ('));
   assert.ok(page.includes('<Surtitre>Ses 7 jours</Surtitre>'));
-  // La section de « Réglages » (9.x) : sans la semaine passée ni ses 7 jours, pas de section vide.
+  // La ligne repliée « Sa semaine passée » (9.x) : sans la semaine passée ni ses 7 jours, rien de vide dedans.
   assert.match(page, /const septJoursAffiches = Boolean\(accord && a\.nolio_athlete_id && septJoursVisibles\);/);
-  assert.ok(page.includes('{(aUneSemaine || septJoursAffiches) && <section id="sa-semaine-passee" className="py-4 scroll-mt-6">{contenuSemainePassee}</section>}'));
+  assert.ok(page.includes('semainePassee={aUneSemaine || septJoursAffiches ? contenuSemainePassee : null}'));
   // La revue : sans réalisé (9.x), pas de « Sa semaine passée : rien de lu » ni de lien vers une section qui n'existe pas.
   assert.ok(page.includes("].filter((x) => aUneSemaine || x.ancre !== '#sa-semaine-passee')"));
   // Page épurée (03/12/2026) : sous la 9.x, plus de « Sa semaine qui arrive » sur la page, donc pas de lien vers elle dans la revue.
@@ -647,8 +647,8 @@ const ANCRES_DE_LA_PAGE_ATHLETE = {
   'champ-gpx': 'haut', // CarteSavoir.tsx : « Il manque : sa trace » (Mes athlètes)
   'champ-semaine': 'haut', // CarteSavoir.tsx : « Il manque : sa semaine » (Mes athlètes)
   'son-entree': 'haut', // PointsPourLui.tsx (la ligne « accord ») ; CarteEntree.tsx dans « Réglages » quand l'entrée est faite (les deux s'excluent)
-  'sa-semaine-passee': 'reglages', // la revue, quand il y a un réalisé
-  'courses-nolio': 'haut', // la revue, quand il y a des courses dans Nolio : la carte est sous ses objectifs (27/11/2026)
+  'sa-semaine-passee': 'haut', // PageAthleteEnPause.tsx (ligne repliée) : la revue, quand il y a un réalisé
+  'courses-nolio': 'haut', // ObjectifsAVerifier.tsx (« Ses courses à venir ») : la revue
   'son-nolio': 'reglages', // « Associer › » (entree.ts), la revue sans Nolio associé
   retirer: 'reglages', // « Retirer › » (espaceCoach.ts)
 };
@@ -672,7 +672,7 @@ test('la liste fermée des ancres : chaque lien du code mène à une ancre connu
   for (const a of Object.keys(ANCRES_DE_LA_PAGE_ATHLETE)) assert.ok(liens.has(a), `#${a} n’est lié nulle part`);
   // Les ids que la page de l'athlète pose sous la 9.x : la page, ses composants du haut, la semaine qui arrive, la carte d'entrée.
   const ids = (texte) => [...sansCommentaires(texte).matchAll(/\bid=(?:"([a-z-]+)"|\{[^}]*'([a-z-]+)'[^}]*\})/g)].map((m) => m[1] ?? m[2]);
-  const composants = ['PointsPourLui', 'SonPointDuDimanche', 'CarteSavoir', 'LancerSaPreparation', 'ObjectifsAVerifier', 'CarteEntree', 'SemaineQuiArrive'].map((n) => source(`components/app/${n}.tsx`)).join('\n');
+  const composants = ['PointsPourLui', 'SonPointDuDimanche', 'CarteSavoir', 'ObjectifsAVerifier', 'PageAthleteEnPause', 'CarteEntree', 'SemaineQuiArrive'].map((n) => source(`components/app/${n}.tsx`)).join('\n');
   const posees = new Set([...ids(page), ...ids(composants)]);
   for (const a of Object.keys(ANCRES_DE_LA_PAGE_ATHLETE)) assert.ok(posees.has(a), `#${a} : pas d’id correspondant sous la 9.x`);
 });
@@ -693,7 +693,7 @@ test('chaque ancre de « Réglages » est posée dans le `details` « Réglages 
   const i8 = page.indexOf('      ) : (\n        <>\n', i9);
   const dehors = idsDe(page.slice(0, i8).replace(plus, ''));
   // En haut, aussi ce que la page pose elle-même dans sa branche 9.x (ses courses dans Nolio, 27/11/2026).
-  const hautDePage = new Set([...idsDe(page.slice(i9, i8)), ...idsDe(source('components/app/PointsPourLui.tsx')), ...idsDe(source('components/app/CarteSavoir.tsx')), ...idsDe(source('components/app/LancerSaPreparation.tsx')), ...idsDe(source('components/app/SemaineQuiArrive.tsx')), ...idsDe(source('components/app/SonPointDuDimanche.tsx')),
+  const hautDePage = new Set([...idsDe(page.slice(i9, i8)), ...idsDe(source('components/app/PointsPourLui.tsx')), ...idsDe(source('components/app/CarteSavoir.tsx')), ...idsDe(source('components/app/ObjectifsAVerifier.tsx')), ...idsDe(source('components/app/PageAthleteEnPause.tsx')), ...idsDe(source('components/app/SemaineQuiArrive.tsx')), ...idsDe(source('components/app/SonPointDuDimanche.tsx')),
     ...[...sansCommentaires(source('components/app/PointsPourLui.tsx')).matchAll(/'(son-entree)'/g)].map((m) => m[1])]);
   for (const [a, ou] of Object.entries(ANCRES_DE_LA_PAGE_ATHLETE)) {
     if (ou === 'reglages') {
@@ -704,8 +704,7 @@ test('chaque ancre de « Réglages » est posée dans le `details` « Réglages 
     }
   }
   // Les sections de « Réglages » qui ne se rendent pas toujours le disent par leur condition : une ancre absente n'est jamais proposée par un lien (la revue le filtre).
-  assert.ok(plus.includes('{(aUneSemaine || septJoursAffiches) && <section id="sa-semaine-passee"'));
-  assert.ok(page.slice(i9, i8).includes('{coursesNolio.length > 0 && <Carte id="courses-nolio"'));
+  assert.ok(page.slice(i9, i8).includes('semainePassee={aUneSemaine || septJoursAffiches ? contenuSemainePassee : null}'));
   assert.ok(page.includes("ancre: v9 && !a.nolio_athlete_id ? '#son-nolio' : '#courses-nolio',"), 'sans Nolio associé, la revue lie « Son compte Nolio » (une ancre qui existe)');
   // « son-entree » : la ligne « accord » du haut et la carte de « Réglages » ne sont jamais là ensemble (essai de la deuxième étape).
   assert.ok(dansReglages.has('son-entree') === false && plus.includes('entreeDansLesReglages(entree) && <CarteEntree entree={entree} plat />'));

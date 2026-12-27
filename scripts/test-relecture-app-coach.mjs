@@ -63,7 +63,9 @@ test('sur sa page, « Rien à faire pour lui » ne s’affiche plus : sans point
   const p = source('components/app/PointsPourLui.tsx');
   assert.match(p, /if \(n \+ contacter\.length \+ manques\.length === 0\) return null;/);
   assert.ok(!p.includes('{t.rienAFaire}'));
-  assert.ok(source('app/app/coach/athlete/[id]/page.tsx').includes('<PointsPourLui lignes={lignesAFaire} accordRecu={donnerLAccord} contacter={contacter} manques={manquesDuDossier} />'));
+  const page = source('app/app/coach/athlete/[id]/page.tsx');
+  for (const x of ['accordRecu: donnerLAccord', 'lignes: pause ? lignesAVoir(lignesAFaire) : lignesAFaire', 'manques: pause ? [] : manquesDuDossier']) assert.ok(page.includes(x), x);
+  assert.match(source('components/app/PageAthleteEnPause.tsx'), /<PointsPourLui \{\.\.\.aVoir\} \/>/);
 });
 
 test('sous la v1, le style de coureur dit ce que le moteur en fait : tour à tour le point faible et le point fort loin de la course, la course près d’elle', () => {
