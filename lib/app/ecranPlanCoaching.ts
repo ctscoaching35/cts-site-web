@@ -59,6 +59,8 @@ export const TEXTES_PLAN = {
   corriger: 'Reporter les corrections à partir de lundi',
   confirmationCorriger: 'Si le moteur a changé depuis ce plan, les séances que tu n’as pas touchées sont mises à jour à partir de lundi, rien n’est supprimé ni déplacé, et tu reçois le détail par e-mail. Sinon, rien ne bouge dans Nolio.',
   confirmerCorriger: 'Oui, reporter',
+  enTrainDePartir: 'Le plan est en train de partir dans Nolio.',
+  patienter: 'Ça peut prendre quelques minutes : reste sur cette page.',
   generePasParti: 'Le plan est généré, mais rien n’est encore parti dans Nolio.',
   envoiEnCours: 'Relance l’envoi : il ne pose que ce qui manque. Le plan généré est gardé, il ne se regénère pas.',
   sansTrace: 'Sans trace GPX, le plan part de la distance et du D+.',

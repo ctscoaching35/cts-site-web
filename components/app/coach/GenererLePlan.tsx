@@ -349,12 +349,12 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
       {avertissement && <p role="alert" className="text-t-detail font-semibold text-indigo">{avertissement}</p>}
       {aReprendre && (
         <Carte className="!p-5 space-y-3">
-          <Surtitre>Envoi à reprendre</Surtitre>
+          <Surtitre>{enCours === 'envoyer' ? 'Envoi en cours' : 'Envoi à reprendre'}</Surtitre>
           <p className="text-sm font-semibold text-indigo">
-            {etat.etat === 'brouillon' ? TEXTES_PLAN.generePasParti : `L’envoi a commencé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''}.`}
+            {enCours === 'envoyer' ? TEXTES_PLAN.enTrainDePartir : etat.etat === 'brouillon' ? TEXTES_PLAN.generePasParti : `L’envoi a commencé${envoyeCeJour ? ' aujourd’hui' : envoyeLe ? ` le ${jourDit(envoyeLe)}` : ''}.`}
           </p>
-          {envoi && <p role="status" className="text-t-detail text-indigo">{envoi.message}{envoi.poses > 0 ? ` ${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.` : ''}</p>}
-          <p className="text-t-detail leading-relaxed text-gris">{TEXTES_PLAN.envoiEnCours}</p>
+          {envoi && enCours !== 'envoyer' && <p role="status" className="text-t-detail text-indigo">{envoi.message}{envoi.poses > 0 ? ` ${envoi.poses} élément${envoi.poses > 1 ? 's' : ''} posé${envoi.poses > 1 ? 's' : ''}.` : ''}</p>}
+          <p className="text-t-detail leading-relaxed text-gris">{enCours === 'envoyer' ? TEXTES_PLAN.patienter : TEXTES_PLAN.envoiEnCours}</p>
           <button type="button" onClick={envoyer} disabled={enCours !== null} className={BOUTON}>{enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.reprendre}</button>
         </Carte>
       )}
