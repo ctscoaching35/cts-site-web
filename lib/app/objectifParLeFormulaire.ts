@@ -4,14 +4,22 @@
  * et l'écriture semaine par semaine reste en pause. Seulement depuis un clic.
  */
 import { NextRequest } from 'next/server';
+import { API_URL, formatDepuisDistance, type ConfigPlan } from '@/lib/plan';
 import { reponsesDe } from './coaching';
 import type { SaisieDuCoach } from './planCoachingMoteur';
 import { clientService } from './supabase';
 
+async function formatDeLaCourse(distance: unknown): Promise<string> {
+  const config = await fetch(`${API_URL}/v1/config`, { cache: 'no-store' }).then((r) => r.json()).catch(() => null) as ConfigPlan | null;
+  return config ? formatDepuisDistance(String(distance ?? ''), config) : '';
+}
+
 export async function envoyerAuFormulaire({ intake, gpx, ...champs }: { intake: Record<string, unknown>; athlete_id?: string; plan_id?: string; gpx?: Blob | null }):
   Promise<{ page?: string; message?: string }> {
   const form = new FormData();
-  form.set('intake', JSON.stringify(intake));
+  // LE FORMAT SE DÉDUIT DE LA DISTANCE, ET PART TOUJOURS (27/12/2026) : le long questionnaire le pose à la saisie ; sans lui, le moteur ne trouve pas la durée « auto » et refuse
+  // (« Une réponse du formulaire n'est pas reconnue »), vu depuis la carte d'une course.
+  form.set('intake', JSON.stringify(intake.format ? intake : { ...intake, format: await formatDeLaCourse(intake.distance_km) }));
   for (const [cle, v] of Object.entries(champs)) if (v) form.set(cle, v);
   if (gpx) form.set('gpx', new File([gpx], 'trace.gpx', { type: 'application/gpx+xml' }));
   const { POST } = await import('@/app/app/coach/athletes/route');
