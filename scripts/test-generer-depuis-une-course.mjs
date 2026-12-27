@@ -48,3 +48,7 @@ test('profil connu : plus de long questionnaire pour une course, ni à la créat
   assert.match(source('app/app/coach/nouveau/page.tsx'), /if \(v9 && suite && court && !demande && r\.discipline !== 'route'\) \{\s*redirect\(/);
   assert.doesNotMatch(source('app/app/coach/plan/[id]/page.tsx'), /coach\/nouveau/);
 });
+
+test('la course part toujours avec son format, déduit de sa distance', () => {
+  assert.match(source('lib/app/objectifParLeFormulaire.ts'), /intake\.format \? intake : \{ \.\.\.intake, format: await formatDeLaCourse\(intake\.distance_km\) \}/);
+});
