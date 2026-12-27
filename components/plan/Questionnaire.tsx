@@ -903,7 +903,7 @@ export default function Questionnaire({
           {/* Les repères en liste (P4, décision coach du 07/11/2026, « A »). */}
           {reperes && !route && (
             <div className="text-sm text-teal mt-2 leading-relaxed">
-              <p>Repères pour une course de {reperes.kmEffort} km-effort (km + D+/100), d’après ses finishers :</p>
+              <p>Repères moyens des courses de {reperes.kmEffort} km-effort (km + D+/100), pas les résultats de celle-ci :</p>
               <dl className="mt-1 tabular-nums">
                 {reperes.bandes.map((b) => (
                   <div key={b.nom} className="flex flex-wrap gap-x-1.5">
