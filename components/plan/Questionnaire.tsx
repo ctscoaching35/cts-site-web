@@ -896,7 +896,7 @@ export default function Questionnaire({
           <label className={labelCls} htmlFor="temps">{route ? 'Chrono visé' : 'Temps cible'}</label>
           <input id="temps" className={inputCls} required={!chronoEstime}
             placeholder={chronoEstime ? `estimé : ${chronoEstime}` : infoRoute ? `ex. ${infoRoute.exemple}` : 'ex. 5h30'} value={c.temps_cible} onChange={(e) => maj('temps_cible')(e.target.value)} />
-          {/* S13 (décision coach du 05/11/2026) : sous la borne « élite » des repères, une phrase, sans case ni refus. */}
+          {/* S13 (décision coach du 05/11/2026) : sous la borne des 10 % de devant, une phrase, sans case ni refus. */}
           {!coach && !route && tempsDeTete(c) && (
             <p role="status" className="bg-sand rounded-r-xl border-l-4 border-[#E3A23B] px-4 py-3 mt-2 text-[0.8125rem] text-indigo leading-relaxed">{PHRASE_TEMPS_DE_TETE}</p>
           )}
@@ -905,6 +905,12 @@ export default function Questionnaire({
             <div className="text-sm text-teal mt-2 leading-relaxed">
               <p>Repères moyens des courses de {reperes.kmEffort} km-effort (km + D+/100), pas les résultats de celle-ci :</p>
               <dl className="mt-1 tabular-nums">
+                {reperes.vainqueur && (
+                  <div className="flex flex-wrap gap-x-1.5">
+                    <dt className="font-semibold">Le vainqueur<span aria-hidden="true"> ·</span></dt>
+                    <dd>{reperes.vainqueur}</dd>
+                  </div>
+                )}
                 {reperes.bandes.map((b) => (
                   <div key={b.nom} className="flex flex-wrap gap-x-1.5">
                     <dt className="font-semibold">{b.nom}<span aria-hidden="true"> ·</span></dt>

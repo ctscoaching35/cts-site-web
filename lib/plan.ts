@@ -195,11 +195,12 @@ const HORS_DU_PARCOURS = 'Ce cas sort du parcours habituel : il se prépare à l
 // la vitesse médiane des finishers selon la taille de la course en km-effort (presque plate jusqu'à 190, puis la
 // deuxième nuit), et cinq bandes de finishers coupées à 10, 30, 60 et 85 % : élite au-dessus de 1,35 fois la médiane,
 // rapide de 1,12 à 1,35, intermédiaire de 0,96 à 1,12, prudent de 0,86 à 0,96, proche des barrières en dessous.
+// Les noms disent la place, pas le niveau (coach, 27/12/2026 : les 10 % les plus rapides ne sont pas « l'élite »).
 export function vitesseMediane(ke: number): number {
   return ke <= 190 ? 8.9 * (ke / 60) ** -0.07 : 8.2 * (ke / 190) ** -0.58;
 }
 const COUPURES = [1.35, 1.12, 0.96, 0.86];
-const NOMS_BANDES = ['élite', 'rapide', 'intermédiaire', 'prudent', 'proche des barrières'];
+const NOMS_BANDES = ['les 10 % de devant', 'devant', 'milieu de peloton', 'fin de peloton', 'près des barrières'];
 const heuresMinutes = (h: number) => {
   const t = Math.round(h * 12) * 5;
   return `${Math.floor(t / 60)}h${String(t % 60).padStart(2, '0')}`;
@@ -213,7 +214,9 @@ const kmEffort = (km: string, dplus: string) => {
 // questionnaire affiche en petite liste ; le même calcul et les mêmes bornes plafonnées. kmEffort : arrondi ; bandes : de
 // l'élite aux proches des barrières, le temps de chacune (« moins de 6h20 », « 6h20 à 7h40 », « plus de 9h55 ») ; fin :
 // la phrase du plafond dépassé, sinon null.
-export type ReperesChrono = { kmEffort: number; bandes: { nom: string; temps: string }[]; fin: string | null };
+export type ReperesChrono = { kmEffort: number; vainqueur: string | null; bandes: { nom: string; temps: string }[]; fin: string | null };
+// Le temps habituel du vainqueur (CTS_CHRONO_RECHERCHE.md : v = 43,9 × KE^-0,206, à 8 % près), entre 40 et 280 km-effort, les courses mesurées.
+const tempsDuVainqueur = (ke: number) => (ke >= 40 && ke <= 280 ? `autour de ${heuresMinutes(ke / (43.9 * ke ** -0.206))}` : null);
 export function reperesChrono(c: Champs, config: ConfigPlan, coach = false): ReperesChrono | null {
   const ke = kmEffort(c.distance_km, c.dplus_m);
   if (!c.format || !(ke > 0)) return null;
@@ -239,13 +242,14 @@ export function reperesChrono(c: Champs, config: ConfigPlan, coach = false): Rep
       : `Au-delà de ${plafond}h, c’est hors du plafond de ce plan : un coaching individualisé est plus adapté.`;
   return {
     kmEffort: Math.round(ke),
+    vainqueur: tempsDuVainqueur(ke),
     bandes: NOMS_BANDES.map((nom, i) => ({ nom: nom.charAt(0).toUpperCase() + nom.slice(1), temps: temps[i] })),
     fin,
   };
 }
 
 // UN TEMPS DE TÊTE DE COURSE (S13, décision coach du 05/11/2026, « A » ; audit A-9, I5) : un temps visé sous la borne
-// « élite » des repères de chrono (les 10 % les plus rapides des finishers de courses de cette taille) se dit sous le
+// la première bande des repères de chrono (les 10 % les plus rapides des finishers de courses de cette taille) se dit sous le
 // champ, sans case ni refus : la préparation se calibre sur ce temps. Hors route (le coach seul la prépare).
 export const PHRASE_TEMPS_DE_TETE = 'C’est un temps de tête de course : vérifie-le, ta préparation en dépend.';
 export function tempsDeTete(c: Champs): boolean {
@@ -286,7 +290,7 @@ export function placementReference(c: Champs, ref: CourseReference): string | nu
     ecart > 2 || ecart < 0.5 ? `les deux courses sont très différentes (${Math.round(keRef)} contre ${Math.round(ke)} km-effort)` : '',
     t > 30 && tRef < 24 ? 'au-delà d’une nuit, la fatigue pèse davantage : vise plutôt la bande d’en dessous' : '',
   ].filter(Boolean);
-  return `Cette course de référence (${Math.round(keRef)} km-effort en ${heuresMinutes(tRef)}) place en bande ${bande} : environ `
+  return `Cette course de référence (${Math.round(keRef)} km-effort en ${heuresMinutes(tRef)}) place dans « ${bande.charAt(0).toUpperCase() + bande.slice(1)} » : environ `
     + `${heuresMinutes(t)} ici (${heuresMinutes(t * 0.94)} à ${heuresMinutes(t * 1.06)}).${reserves.length ? ` À prendre avec prudence : ${reserves.join(' ; ')}.` : ''}`;
 }
 
