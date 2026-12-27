@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic';
 // Les photos (trame, principe 5) : un portrait par coach, montré en entier, à ses proportions (934 × 1400), jamais recadré. Celles
 // du site (about.*.photo) montrent les deux coachs de loin : elles ne servent pas ici, le coaching est individuel.
 const COACHS = [
-  { ...about.juliette, photo: '/app/photos/juliette-montre.jpg', alt: 'Juliette regarde sa montre, au soleil couchant' },
+  { ...about.juliette, photo: '/app/photos/juliette-marches.jpg', alt: 'Juliette, debout sur des marches, son sac de trail sur le dos' },
   { ...about.romain, photo: '/app/photos/romain-portrait.jpg', alt: 'Romain, debout sur des marches, son sac de trail sur le dos' },
 ];
 
