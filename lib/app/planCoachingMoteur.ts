@@ -27,7 +27,7 @@ export const LIBELLES_DES_CHAMPS: Record<string, string> = {
   dmoins_m: 'le dénivelé négatif de la course', gpx: 'la trace GPX', temps_cible: 'le chrono visé', intensite: 'l’expérience en fractionné et seuil',
   mecanique: 'l’expérience en dénivelé', renfo: 'le renforcement', cote_min: 'la plus longue côte', terrain_sl: 'le terrain des sorties longues',
   tapis: 'l’accès à un tapis qui monte', jours_disponibles: 'les jours pour courir', freq_hebdo: 'le nombre de séances par semaine', jour_sl: 'le jour de la sortie longue',
-  sl_actuelle_min: 'la sortie longue d’aujourd’hui', date_debut: 'le jour de départ', date_ecriture: 'le jour d’écriture', questionnaire: 'le questionnaire',
+  sl_actuelle_min: 'la sortie longue de départ', date_debut: 'le jour de départ', date_ecriture: 'le jour d’écriture', questionnaire: 'le questionnaire',
 };
 const libelleDe = (champ: string) => LIBELLES_DES_CHAMPS[champ] ?? champ;
 

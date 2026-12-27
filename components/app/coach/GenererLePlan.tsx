@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, Surtitre } from '../Ui';
 import { donnerLaTraceDuPlan, envoyerLePlan, genererLePlan, preparerLePlan, refaireAPartirDeLundi } from '@/lib/app/actionsPlanCoaching';
 import {
-  champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, phraseDeLaSortieLue, refusDeLaSl, SL_BORNES, slDeDepart, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran, type SortieLue,
+  champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
 } from '@/lib/app/ecranPlanCoaching';
 import { deQui } from '@/lib/app/elision';
 import { CRANS, JOURS, JOURS_COURTS, NOMS_CRANS, TERRAINS } from '@/lib/questionnairePlan';
@@ -81,14 +81,13 @@ function Saisir({ c, valeur, changer }: { c: ChampDeLEcran; valeur: unknown; cha
 
 const Refus = ({ texte }: { texte?: string | null }) => (texte ? <p role="alert" className="mt-1.5 text-t-detail font-semibold text-danger">{texte}</p> : null);
 
-export default function GenererLePlan({ planId, prenom, aujourdhui, initial, saisieInitiale, envoyeLe = null, demonstration = false, alerte = null, sortieLue = null }: {
-  planId: string; prenom: string; aujourdhui: string; initial: Formulaire; saisieInitiale: Saisie; envoyeLe?: string | null; demonstration?: boolean; alerte?: string | null; sortieLue?: SortieLue | null;
+export default function GenererLePlan({ planId, prenom, aujourdhui, initial, saisieInitiale, envoyeLe = null, demonstration = false, alerte = null }: {
+  planId: string; prenom: string; aujourdhui: string; initial: Formulaire; saisieInitiale: Saisie; envoyeLe?: string | null; demonstration?: boolean; alerte?: string | null;
 }) {
   const [f, setF] = useState<Formulaire>(initial);
   const [etat, setEtat] = useState<Etat>(initial.etat);
   const [saisie, setSaisie] = useState<Saisie>(() => ({ ...saisieInitiale,
-    sl_actuelle_min: slProposee(nombre(saisieInitiale.sl_actuelle_min), initial.sl_minimale?.minutes ?? null)
-      ?? slDeDepart(sortieLue, initial.sl_minimale?.minutes ?? null) }));
+    sl_actuelle_min: slProposee(nombre(saisieInitiale.sl_actuelle_min), initial.sl_minimale?.minutes ?? null) }));
   const [trace_, setTrace] = useState<{ enCours: boolean; message: string | null }>({ enCours: false, message: null });
   const [ouverts, setOuverts] = useState<string[]>([]);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -304,11 +303,10 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
           <Refus texte={erreurs.date_debut} />
         </div>
         <div>
-          <label htmlFor="plan-sl" className="block text-t-detail font-bold text-indigo">Sa sortie longue d’aujourd’hui</label>
+          <label htmlFor="plan-sl" className="block text-t-detail font-bold text-indigo">Sortie longue de départ</label>
           <p className="text-t-note text-gris" aria-live="polite">
             {calcul ? 'Calcul de la minimale…' : f.sl_minimale ? (minimale === null ? TEXTES_PLAN.slAffutage : TEXTES_PLAN.slAide(minimale)) : TEXTES_PLAN.slAttente}
           </p>
-          {phraseDeLaSortieLue(sortieLue, minimale) && <p className="text-t-note text-gris">{phraseDeLaSortieLue(sortieLue, minimale)}</p>}
           <span className="mt-1.5 flex flex-wrap items-center gap-2">
             <input id="plan-sl" type="number" inputMode="numeric" min={minimale ?? SL_BORNES.min} max={SL_BORNES.max} step={5} value={sl ?? ''}
               onChange={(e) => changer('sl_actuelle_min', e.target.value === '' ? null : Number(e.target.value))}
