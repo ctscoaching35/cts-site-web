@@ -133,8 +133,9 @@ test('la fiche d’un coaché sous la 9.x : le Hooper noté ; le questionnaire d
 });
 
 test('le plan d’un acheteur : sous la 9.x, le Hooper et la série du samedi de la 8.x tant que son week-end est le même ; sous la 8.x, ce que le passage a posé', () => {
-  const hier = new Date(Date.now() - 86_400_000).toISOString();
-  const avant = { envoye_le: hier, seances: [{ jour_id: 'questionnaire:semaine', nolio_id: 'q_8x', genre: 'note' }, { jour_id: 'questionnaire:hooper', nolio_id: 'q_h_avant', genre: 'note' }] };
+  // Écrit aujourd'hui, pour tomber le même week-end quel que soit le jour où le test tourne.
+  const ceWeekEnd = new Date().toISOString();
+  const avant = { envoye_le: ceWeekEnd, seances: [{ jour_id: 'questionnaire:semaine', nolio_id: 'q_8x', genre: 'note' }, { jour_id: 'questionnaire:hooper', nolio_id: 'q_h_avant', genre: 'note' }] };
   const r = { dimanche: DIMANCHE, semaine: null, hooper: 'q_h' };
   assert.deepEqual(aide.posesDuPlan(r, avant, true), [{ jour_id: 'questionnaire:semaine', nolio_id: 'q_8x', genre: 'note' }, { jour_id: 'questionnaire:hooper', nolio_id: 'q_h', genre: 'note' }]);
   assert.deepEqual(aide.posesDuPlan(r, { ...avant, envoye_le: new Date(Date.now() - 9 * 86_400_000).toISOString() }, true), [{ jour_id: 'questionnaire:hooper', nolio_id: 'q_h', genre: 'note' }]);
@@ -150,7 +151,7 @@ const FICHE = (questionnaires) => ({ id: 'f1', nom: 'Athlète fictif', mode: 'co
 test('le passage du soir sous la 9.x : le Hooper de chaque coaché et de chaque acheteur d’accord, noté en base ; sous la 8.x, les deux questionnaires comme avant', async () => {
   const acheteur = { id: 'p1', coach_id: 'c1', nolio_athlete_id: 'usr_b1', accord_lecture_le: '2026-11-01T00:00:00Z' };
   const base = { athletes_coaches: [FICHE({ dimanche: DIMANCHE, semaine: 'q_8x', hooper: null, mot_le: null, mot_note: null })], plans: [acheteur], coaching: [],
-    nolio_envois: { envoye_le: new Date(Date.now() - 86_400_000).toISOString(), seances: [{ jour_id: 'questionnaire:semaine', nolio_id: 'q_8x_b', genre: 'note' }] } };
+    nolio_envois: { envoye_le: new Date().toISOString(), seances: [{ jour_id: 'questionnaire:semaine', nolio_id: 'q_8x_b', genre: 'note' }] } };
 
   situation({ base });
   const v1 = await dimanches.programmerLesDimanches(120_000, { seulementLeHooper: true });
