@@ -93,9 +93,9 @@ test('les définitions validées, mot pour mot, et jamais le Hooper', () => {
     'Côtes et renfo', 'Séance sur tapis', 'Renfo', 'Week-end choc', 'RPE']);
   const sens = Object.fromEntries(tout.map((m) => [m.mot, m.sens]));
   assert.equal(sens['Côtes et renfo'], 'de la force en côte : des montées enchaînées avec des exercices de renforcement.');
-  assert.equal(sens['Seuil 1'], 'RPE 4-5 : un effort soutenu mais confortable, tu tiens une phrase courte.');
-  assert.equal(sens.Tempo, 'RPE 6 : entre tes deux seuils, quelques mots seulement.');
-  assert.equal(sens.VO2max, 'RPE 8-9 : très dur, un ou deux mots, sur des répétitions de quelques minutes au plus.');
+  assert.equal(sens['Seuil 1'], 'effort de 4 à 5 sur 10 : un effort soutenu mais confortable, tu tiens une phrase courte.');
+  assert.equal(sens.Tempo, 'effort de 6 sur 10 : entre tes deux seuils, quelques mots seulement.');
+  assert.equal(sens.VO2max, 'effort de 8 à 9 sur 10 : très dur, un ou deux mots, sur des répétitions de quelques minutes au plus.');
   // Texte validé par le coach le 24/11/2026 (entrée 197), mot pour mot ; rien des règles internes (« une fois par semaine », « séance à plat »).
   assert.equal(sens['Séance sur tapis'], 'ta séance faite sur ton tapis, incliné. Tout le travail se fait en montée, à la pente indiquée dans la séance ; entre les blocs, tu remets le tapis à plat et tu trottines.');
   assert.ok(!/une fois par semaine|à plat\b.*séance|séance à plat|pour qui n’a pas de longue côte/.test(sens['Séance sur tapis'].replace('tu remets le tapis à plat', '')), 'aucune règle interne dite à l’athlète');
