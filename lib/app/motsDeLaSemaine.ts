@@ -17,12 +17,12 @@ export type MotDeLaSemaine = { mot: string; sens: string };
 // Dans l'ordre de la liste du coach (12/11/2026), RPE en dernier (sa réponse du 12/11). Navettes, « Côtes et renfo »
 // (l'ancien « Myocrossmax », le nom que le moteur écrit depuis le 12/11) et RPE : les définitions du 05/11/2026 (1A).
 const MOTS: [Cle, string, string][] = [
-  ['ef', 'EF', 'endurance fondamentale, RPE 3 : tu tiens une conversation sans gêne.'],
+  ['ef', 'EF', 'endurance fondamentale, effort de 3 sur 10 : tu tiens une conversation sans gêne.'],
   ['sl', 'SL', 'sortie longue, la plus longue de ta semaine, en endurance.'],
-  ['seuil1', 'Seuil 1', 'RPE 4-5 : un effort soutenu mais confortable, tu tiens une phrase courte.'],
-  ['tempo', 'Tempo', 'RPE 6 : entre tes deux seuils, quelques mots seulement.'],
-  ['seuil2', 'Seuil 2', 'RPE 7 : un effort dur, quelques mots seulement, difficilement.'],
-  ['vo2max', 'VO2max', 'RPE 8-9 : très dur, un ou deux mots, sur des répétitions de quelques minutes au plus.'],
+  ['seuil1', 'Seuil 1', 'effort de 4 à 5 sur 10 : un effort soutenu mais confortable, tu tiens une phrase courte.'],
+  ['tempo', 'Tempo', 'effort de 6 sur 10 : entre tes deux seuils, quelques mots seulement.'],
+  ['seuil2', 'Seuil 2', 'effort de 7 sur 10 : un effort dur, quelques mots seulement, difficilement.'],
+  ['vo2max', 'VO2max', 'effort de 8 à 9 sur 10 : très dur, un ou deux mots, sur des répétitions de quelques minutes au plus.'],
   ['allure', 'Allure de course', 'l’allure de ta course, d’après ton chrono visé.'],
   ['navettes', 'Navettes', 'des montées et des descentes répétées sur une même pente, pour habituer tes jambes au relief.'],
   ['myo', 'Côtes et renfo', 'de la force en côte : des montées enchaînées avec des exercices de renforcement.'],
@@ -33,7 +33,7 @@ const MOTS: [Cle, string, string][] = [
   ['tapis', 'Séance sur tapis', 'ta séance faite sur ton tapis, incliné. Tout le travail se fait en montée, à la pente indiquée dans la séance ; entre les blocs, tu remets le tapis à plat et tu trottines.'],
   ['renfo', 'Renfo', 'du renforcement musculaire, à faire chez toi.'],
   ['wec', 'Week-end choc', 'des sorties longues enchaînées, pour apprendre à courir fatigué.'],
-  ['rpe', 'RPE', 'ton effort ressenti, de 0 à 10 : note ton souffle, pas la douleur des jambes.'],
+  ['rpe', 'RPE', 'dans Nolio, ton effort ressenti sur 10 : note ton souffle, pas la douleur des jambes.'],
 ];
 
 // La famille de chaque code (lib/app/codeSeance.ts) ; les sprints, les tests, la course test et la sortie libre n'ont pas

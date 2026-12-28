@@ -50,7 +50,7 @@ const NOTE_TESTS = 'Entre tes résultats dans ton app, page « Tes tests » : te
 // « Vivre ton plan » : les six règles (680), dans la voix du plan. `attention` : l'encadré ambre (686).
 export const VIVRE_TON_PLAN: { titre: string; texte: string; attention?: boolean }[] = [
   { titre: 'Ton plan est fait pour toi', texte: 'Il est écrit d’après tes réponses : ta course, ton expérience, ce que tu cours aujourd’hui, tes jours, ta côte. Il part de ce que tu fais déjà et monte d’un cran à la fois. Il ne change plus : à toi de l’écouter.' },
-  { titre: 'L’effort ressenti d’abord', texte: 'Chaque séance donne une zone et un RPE. Si la montre et tes sensations divergent, le RPE prime : la chaleur, la fatigue et le relief font monter la FC.' },
+  { titre: 'L’effort ressenti d’abord', texte: 'Chaque séance donne une zone et un effort sur 10. Si la montre et tes sensations divergent, l’effort prime : la chaleur, la fatigue et le relief font monter la FC.' },
   { titre: 'Une séance manquée ne se rattrape pas', texte: 'Reprends ton plan là où il en est, sans doubler la suivante ni allonger ta sortie longue.' },
   { titre: 'Un jour sans', texte: 'Fatigue inhabituelle, mauvaise nuit, jambes plus lourdes : fais la séance en endurance, ou plus courte. Si ça dure plus de quelques jours, garde les faciles et passe les dures jusqu’à ce que ça revienne.' },
   { titre: 'Douleur ou maladie', attention: true, texte: 'Une douleur qui change ta foulée ou qui monte pendant la séance : arrête et consulte un professionnel de santé. Avec de la fièvre, aucune séance. Après plus d’une semaine sans courir : une semaine en endurance seulement, aux durées du plan, puis reprends-le là où il en est.' },

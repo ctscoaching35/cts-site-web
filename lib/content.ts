@@ -254,7 +254,7 @@ export const plansOffre = {
     eyebrow: 'Ce que contient ta préparation',
     title: 'Tout ce qu’il faut, rien de trop',
     items: [
-      'Chaque séance détaillée dans Nolio : échauffement, corps de séance, retour au calme, avec l’effort à viser sur l’échelle RPE, et tes repères de fréquence cardiaque ou d’allure quand tu les as.',
+      'Chaque séance détaillée dans Nolio : échauffement, corps de séance, retour au calme, avec l’effort à viser sur 10, et tes repères de fréquence cardiaque ou d’allure quand tu les as.',
       'Des sorties longues qui progressent par paliers, et le terrain de ta course : côtes, descentes, navettes.',
       'Une séance de renforcement par semaine de charge, ses exercices en vidéo dans Nolio.',
       'Tout ton plan dans Nolio dès le départ : tu vois ce qui t’attend jusqu’à la course.',
