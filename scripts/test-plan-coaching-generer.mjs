@@ -106,6 +106,41 @@ test('générer : le plan est gardé dans plans_coaching ; la ligne de l’objec
   assert.equal(m.tables.nolio_envois.length, 0);
 });
 
+test('le plan choisi (796) part à la SL minimale et à la génération, reste gardé avec le brouillon ; devenu impossible, il est retiré', async () => {
+  const semaines = [{ bloc: 'developpement', type: 'assimilation' }, { bloc: 'affutage', type: 'affutage' }];
+  const plans = [{ mois: 4, defaut: true, choisi: false, semaines }, { mois: 6, defaut: false, choisi: true, semaines }];
+  const m = monde();
+  const mt = moteur({ ...OK, '/v1/plan-coaching/sl-minimale': { statut: 200, corps: { sl_minimale_min: 100, plans, version_moteur: '10.7' } } });
+  try {
+    const f = await C.preparerLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: { ...SAISIE, duree_mois: 6 }, aujourdhui: AUJOURDHUI });
+    assert.deepEqual(f.sl_minimale.plans, plans);
+    assert.ok(!('formule_retiree' in f));
+    await C.genererLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: { ...SAISIE, duree_mois: 6 }, aujourdhui: AUJOURDHUI });
+    assert.deepEqual(mt.appels.map((a) => [a.route, a.corps.questionnaire.duree_mois]), [['/v1/plan-coaching/sl-minimale', 6], ['/v1/plan-coaching', 6]]);
+  } finally { mt.rendre(); }
+  const g = m.tables.plans_coaching[0].donnees;
+  assert.equal(g.saisie.duree_mois, 6);
+  assert.equal(g.questionnaire.duree_mois, 6);
+  // Le moteur refuse le choix à ce départ : la même demande repart sans lui, et l'écran le sait.
+  monde();
+  const appels = [];
+  const avant = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const q = JSON.parse(init.body).questionnaire;
+    appels.push(q.duree_mois ?? null);
+    return q.duree_mois ? { status: 422, json: async () => ({ refus: [{ code: 'formule_non_possible', champ: 'duree_mois', message: 'x' }] }) }
+      : { status: 200, json: async () => ({ sl_minimale_min: 90, plans: [plans[1]], version_moteur: '10.7' }) };
+  };
+  try {
+    const f = await C.preparerLePlanDeCoaching({ coachId: 'coach1', planId: 'p1', saisie: { ...SAISIE, duree_mois: 4 }, aujourdhui: AUJOURDHUI });
+    assert.deepEqual(appels, [4, null]);
+    assert.equal(f.formule_retiree, 4);
+    assert.deepEqual(f.refus, []);
+    assert.equal(f.sl_minimale.minutes, 90);
+    assert.ok(!('duree_mois' in f.questionnaire));
+  } finally { globalThis.fetch = avant; }
+});
+
 test('regénérer avant l’envoi remplace le brouillon (une seule ligne), la ligne de l’objectif ne bouge pas ; l’état dit « brouillon »', async () => {
   const m = monde();
   const avant = JSON.stringify(m.tables.plans);

@@ -192,3 +192,29 @@ test('la page de l’objectif ne renvoie plus nulle part (la ligne garde sa form
   assert.doesNotMatch(lire('app/app/coach/plan/[id]/page.tsx'), /redirect\(/);
   for (const f of [ECRAN, PAGE, lire('lib/app/ecranPlanCoaching.ts')]) assert.doesNotMatch(f, /écris à ton coach|contacte ton coach|Écris-nous|échange avec/i);
 });
+
+test('le choix du plan (796) : sous le jour de départ, avant la sortie longue ; phases comptées, plan d’office coché, retrait dit, confirmation qui le nomme', () => {
+  const s = (bloc, n, type = 'charge') => Array.from({ length: n }, () => ({ bloc, type }));
+  const quatre = { mois: 4, defaut: true, choisi: true, semaines: [...s('fondations', 1, 'assimilation'), ...s('developpement', 4), ...s('specifique', 6), ...s('affutage', 2, 'affutage')] };
+  const six = { mois: 6, defaut: false, choisi: false, semaines: [...s('developpement', 1, 'assimilation'), ...s('specifique', 9), ...s('specifique', 1, 'assimilation'), ...s('affutage', 2, 'affutage')] };
+  assert.equal(E.demarreEn(quatre), 'Démarre en fondations');
+  assert.equal(E.demarreEn(six), 'Démarre en développement');
+  assert.deepEqual(E.comptesDesPhases(quatre.semaines).map((c) => [c.phase, c.semaines, c.allegee]), [['fondations', 1, true], ['developpement', 4, false], ['specifique', 6, false], ['affutage', 2, false]]);
+  assert.equal(E.comptesDesPhases(six.semaines)[1].allegee, false);
+  assert.equal(E.planCoche([quatre, six], null).mois, 4);
+  assert.equal(E.planCoche([quatre, six], 6).mois, 6);
+  assert.equal(E.planCoche([six], 4).mois, 6);
+  assert.equal(E.planCoche([], 4), null);
+  assert.equal(E.plansQuiTiennent(2, 13), 'Deux plans tiennent dans ces 13 semaines.');
+  assert.equal(E.choixRetire(4, [six]), 'Avec ce départ, un seul plan est possible. Ton choix est retiré.');
+  assert.match(E.choixRetire(3, [quatre, six]), /le plan 3 mois n’est plus possible\. Ton choix est retiré/);
+  assert.equal(E.TEXTES_PLAN.planChoisi(six), 'Plan 6 mois, démarre en développement.');
+  assert.equal(E.champDuRefus('duree_mois'), 'duree_mois');
+  const etape2 = ECRAN.slice(ECRAN.indexOf('Étape 2'), ECRAN.indexOf('Étape 3'));
+  assert.ok(etape2.indexOf('plan-date-debut') < etape2.indexOf('<ChoixDuPlan') && etape2.indexOf('<ChoixDuPlan') < etape2.indexOf('plan-sl'));
+  assert.match(ECRAN, /coche && plans\.length > 1 && <b>\{TEXTES_PLAN\.planChoisi\(coche\)\}/);
+  assert.match(ECRAN, /if \(cle === 'sl_actuelle_min'\) setRemontee\(false\); else relire\(s\);/);
+  const choix = lire('components/app/coach/ChoixDuPlan.tsx');
+  assert.match(choix, /plans\.length === 1/);
+  assert.match(choix, /type="radio"/);
+});
