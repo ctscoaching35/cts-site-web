@@ -75,6 +75,13 @@ async function tous(route) {
 }
 const idDe = (x) => (x && typeof x === 'object' ? x.id : x) ?? null;
 
+// LES EXERCICES (--exercices ; rien n'est écrit) : la liste de ce que les séances de renfo peuvent nommer, les siens d'abord, puis le
+// catalogue de Nolio. Lue par la pilote pour choisir un exercice qui existe, avec sa vidéo.
+if (process.argv.includes('--exercices')) {
+  for (const e of await tous('library/exercises/')) console.log(JSON.stringify({ nom: e.name, scope: e.scope, video: Boolean(e.video_link), ...e, id: undefined, user: undefined, description: undefined, instructions: undefined }));
+  process.exit(0);
+}
+
 const dossiers = await tous('library/categories/');
 const seances = await tous('library/training_frames/');
 
@@ -119,8 +126,20 @@ if (process.argv.includes('--ordre')) {
 if (process.argv.includes('--verifier')) {
   const texte = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  // Le renfo : un exercice se compare par son nom (Nolio rend son identifiant), puis série par série (dose, côtés, repos, cibles) ;
+  // un circuit (superset, emom, amrap, for_time), par son titre, ses tours et ses durées, puis par ses exercices.
+  const nomsExercices = JSON.stringify(catalogue).includes('"exercice_nom"')
+    ? new Map((await tous('library/exercises/')).map((e) => [e.id, e.name])) : new Map();
+  const secondes = (q) => (q ? Math.round(q.value * ({ s: 1, min: 60, h: 3600 }[q.unit] ?? 1)) : '');
+  const metres = (q) => (q ? Math.round(q.value * (q.unit === 'km' ? 1000 : 1)) : '');
+  const cibles = (l) => JSON.stringify((l ?? []).filter((c) => c.type !== 'no_target')
+    .map((c) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== 'resolved').sort())));
+  const serie = (x) => Array(x.count ?? 1).fill([x.reps ?? '', secondes(x.duration), metres(x.distance), x.laterality ?? '', secondes(x.rest) || '', cibles(x.targets)].join('/'));
+  const exercice = (n) => [n.exercice_nom ?? nomsExercices.get(idDe(n.exercise)) ?? n.exercise?.name ?? '?', n.sets.flatMap(serie).join(' '), texte(n.comment)].join(' | ');
   const plat = (noeuds) => (noeuds ?? []).flatMap((n) => (n.kind === 'repeat'
     ? [`× ${n.times}`, ...plat(n.steps), 'fin']
+    : n.kind === 'exercise' ? [exercice(n)]
+    : Array.isArray(n.exercises) ? [[n.kind, n.name ?? '', n.rounds ?? '', secondes(n.interval), secondes(n.duration), secondes(n.rest), texte(n.comment)].join(' | '), ...n.exercises.map(exercice), 'fin']
     // Nolio rend les distances en km (100 m : 0,1 km) et ajoute le nom des zones (« resolved ») : comparé sans.
     : [[n.intensity, n.duration ? `${n.duration.value}${n.duration.unit}`
       : `${Math.round(n.distance?.value * (n.distance?.unit === 'km' ? 1000 : 1))}m`,
@@ -135,12 +154,25 @@ if (process.argv.includes('--verifier')) {
       for (const x of s.seances) {
         const y = sous && seances.find((z) => z.name === x.name && idDe(z.category) === sous.id);
         if (!y) { ecarts.push(`ABSENTE : ${lieu(d, s)} › ${x.name}`); continue; }
-        const lu = await nolio('GET', `library/training_frames/${y.id}/`);
+        const lu = await nolio('GET', `library/training_frames/${y.id}/?with_description_html=true`);
         const attendu = plat(x.workout);
         const recu = plat(lu.workout);
         const desc = texte(lu.description_html ?? lu.description);
         const pb = [];
-        if (desc !== texte(x.description)) pb.push(`description : « ${desc.slice(0, 120)} »`);
+        if (desc !== texte(x.description_html ?? x.description)) pb.push(`description : « ${desc.slice(0, 120)} »`);
+        if (x.color && String(lu.color ?? '').toLowerCase() !== x.color.toLowerCase()) pb.push(`couleur : ${lu.color ?? 'aucune'} au lieu de ${x.color}`);
+        // La mise en forme (282) : autant de lignes que voulu ; quand le catalogue porte sa consigne en HTML, les mêmes titres soulignés
+        // et les mêmes mots en gras. Le texte seul ne le dit pas : un renfo sans titres soulignés passait la relecture (16/12).
+        const html = String(lu.description_html ?? lu.description ?? '');
+        const paragraphes = (h) => String(h).split(/<\/p>|<\/div>|<br\s*\/?>|\n/).filter((l) => texte(l)).length;
+        const voulu = x.description_html ?? x.description;
+        if (paragraphes(html) !== paragraphes(voulu)) pb.push(`${paragraphes(html)} ligne(s) de texte au lieu de ${paragraphes(voulu)}`);
+        if (x.description_html) {
+          for (const [nom, balise] of [['souligné', /<u\b[^>]*>(.*?)<\/u>/gs], ['en gras', /<(?:strong|b)\b[^>]*>(.*?)<\/(?:strong|b)>/gs]]) {
+            const mots = (h) => [...h.matchAll(balise)].map((m) => texte(m[1])).join(' ');
+            if (mots(html) !== mots(voulu)) pb.push(`${nom} : « ${mots(html)} » au lieu de « ${mots(voulu)} »`);
+          }
+        }
         if (attendu.length !== recu.length) pb.push(`${recu.length} étapes au lieu de ${attendu.length}`);
         attendu.forEach((a, i) => { if (recu[i] !== undefined && recu[i] !== a) pb.push(`étape ${i + 1} : attendu « ${a} », lu « ${recu[i]} »`); });
         if (pb.length) ecarts.push(`${lieu(d, s)} › ${x.name}\n    ${pb.slice(0, 4).join('\n    ')}`);
@@ -211,13 +243,20 @@ async function monterRenfo(workout) {
   exercicesNolio ??= await tous('library/exercises/');
   const idEx = (nom) => (exercicesNolio.find((e) => e.name === nom && e.scope === 'perso') ?? exercicesNolio.find((e) => e.name === nom))?.id;
   const monter = (n) => {
-    if (n.kind === 'superset') return { ...n, exercises: n.exercises.map(monter) };
+    // Les circuits (superset, emom, amrap, for_time) ne prennent que des exercices de la bibliothèque : un exercice absent y serait
+    // refusé, l'écriture s'arrête avant l'envoi. Un bloc répété (repeat) prend tout.
+    if (Array.isArray(n.exercises)) {
+      const absents = n.exercises.map((e) => e.exercice_nom).filter((nom) => nom && !idEx(nom));
+      if (absents.length) throw new Error(`exercice absent de Nolio dans « ${n.name ?? n.kind} » : ${absents.join(', ')}`);
+      return { ...n, exercises: n.exercises.map(monter) };
+    }
+    if (n.kind === 'repeat') return { ...n, steps: n.steps.map(monter) };
     if (n.kind !== 'exercise') return n;
     const { exercice_nom: nom, ...reste } = n;
     const id = idEx(nom);
     if (id) return { ...reste, exercise: id };
     manquants.add(nom);
-    const duree = n.sets.reduce((t, x) => t + (x.duration?.value ?? (x.reps ?? 0) * 4) + x.rest.value, 0);
+    const duree = n.sets.reduce((t, x) => t + (x.duration?.value ?? (x.reps ?? 0) * 4) + (x.rest?.value ?? 0), 0);
     const dose = `${n.sets.length} × ${n.sets[0]?.reps ?? `${n.sets[0]?.duration?.value}″`}`;
     return { kind: 'step', intensity: 'work', duration: { value: duree, unit: 's' }, targets: [{ type: 'no_target' }],
       comment: [`${nom} : ${dose}`, n.comment].filter(Boolean).join(', ') };
@@ -236,15 +275,22 @@ for (const d of catalogue.dossiers) {
         if (!mettreAJour || (filtres && !filtres.some((f) => x.name.includes(f)))) continue;
         journal.push(`mise à jour : ${lieu(d, s)} › ${x.name}`);
         // Nolio refuse une description en texte brut sur une séance qui en a déjà une (« plain text would erase its
-        // formatting ») : la mise à jour l'envoie en HTML, un paragraphe.
-        const { description, ...reste } = x;
-        const html = `<p>${description.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`;
+        // formatting ») : la mise à jour l'envoie en HTML. Le catalogue porte sa consigne mise en forme (`description_html`, la
+        // fonction commune du moteur, décision 282 : un paragraphe par partie, titres soulignés) ; sinon un paragraphe par ligne.
+        const { description, description_html: htmlDuCatalogue, ...reste } = x;
+        const html = htmlDuCatalogue ?? description.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').split('\n').map((l) => `<p>${l}</p>`).join('');
         if (ecrire) await nolio('PATCH', `library/training_frames/${deja.id}/`, { ...reste, workout: await monterRenfo(reste.workout), description_html: html });
       } else {
         journal.push(`créée : ${lieu(d, s)} › ${x.name}`);
         crees.add(id);
         const workout = await monterRenfo(x.workout);
-        if (ecrire) seances.push(await nolio('POST', 'library/training_frames/', { ...x, workout, category: id }));
+        const { description_html: htmlDuCatalogue, ...corps } = x;
+        if (ecrire) {
+          const creee = await nolio('POST', 'library/training_frames/', { ...corps, workout, category: id });
+          // La consigne mise en forme part en HTML juste après (le texte brut, lui, a toujours été accepté à la création).
+          if (htmlDuCatalogue) await nolio('PATCH', `library/training_frames/${creee.id}/`, { description_html: htmlDuCatalogue });
+          seances.push(creee);
+        }
       }
     }
   }
