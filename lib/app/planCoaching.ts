@@ -13,7 +13,7 @@ import type { DonneesCoaching } from './planCoachingDonnees';
 import { garderLePlanDeCoaching, lirePlanDeCoaching } from './planCoachingStockage';
 import {
   estUnRefus, genererPlanDeCoaching, questionnaireDeCoaching, slMinimaleDuCoaching,
-  type ChampDuQuestionnaire, type CourseDeLObjectif, type ProfilDuDossier, type RefusCoach, type SaisieDuCoach,
+  type ChampDuQuestionnaire, type CourseDeLObjectif, type PlanPossible, type ProfilDuDossier, type RefusCoach, type SaisieDuCoach,
 } from './planCoachingMoteur';
 import { clientService } from './supabase';
 
@@ -94,7 +94,9 @@ export type FormulairePlanCoaching = {
   manquants: ChampDuQuestionnaire[]; facultatifs: ChampDuQuestionnaire[];
   course: CourseDeLObjectif; etat: EtatDuPlanCoaching;
   // La SL minimale du jour (moteur) ; calculée seulement quand rien ne manque d'autre que la SL d'aujourd'hui. `refus` : ce que le moteur refuse déjà.
-  sl_minimale: { minutes: number | null; version: string | null } | null; refus: RefusCoach[];
+  sl_minimale: { minutes: number | null; version: string | null; plans?: PlanPossible[] } | null; refus: RefusCoach[];
+  // 796 : le plan choisi (en mois) n'existe plus à ce départ : la réponse est calculée sans lui, l'écran le retire et le dit.
+  formule_retiree?: number;
 };
 export type Echec = { ok: false; message: string; refus?: RefusCoach[] };
 
@@ -107,16 +109,24 @@ export async function preparerLePlanDeCoaching({ coachId, planId, saisie = {}, a
   const l = await objectifDuCoach(planId, coachId);
   if ('erreur' in l) return { ok: false, message: l.erreur };
   const course = courseDeLObjectif(l.plan);
-  const { questionnaire, manquants, facultatifs } = questionnaireDeCoaching({ profil: l.profil, course, saisie });
+  let { questionnaire, manquants, facultatifs } = questionnaireDeCoaching({ profil: l.profil, course, saisie });
   const etat = await etatDuPlanDeCoaching(l);
   const peutCalculer = !manquants.some((m) => m.champ !== 'sl_actuelle_min');
   let sl: FormulairePlanCoaching['sl_minimale'] = null;
   let refus: RefusCoach[] = [];
+  let retiree: number | null = null;
   if (peutCalculer && etat.etat !== 'envoye') {
-    const r = await slMinimaleDuCoaching(questionnaireDeCoaching({ profil: l.profil, course, saisie, pourLaSlMinimale: true }).questionnaire, aujourdhui);
+    const demander = (s: SaisieDuCoach) => slMinimaleDuCoaching(questionnaireDeCoaching({ profil: l.profil, course, saisie: s, pourLaSlMinimale: true }).questionnaire, aujourdhui);
+    let r = await demander(saisie);
+    if (saisie.duree_mois && estUnRefus(r) && r.refus.some((x) => x.champ === 'duree_mois')) {
+      retiree = saisie.duree_mois;
+      const sans = { ...saisie, duree_mois: null };
+      ({ questionnaire, manquants, facultatifs } = questionnaireDeCoaching({ profil: l.profil, course, saisie: sans }));
+      r = await demander(sans);
+    }
     if (estUnRefus(r)) refus = r.refus; else sl = r;
   }
-  return { ok: true, questionnaire, manquants, facultatifs, course, etat, sl_minimale: sl, refus };
+  return { ok: true, questionnaire, manquants, facultatifs, course, etat, sl_minimale: sl, refus, ...(retiree ? { formule_retiree: retiree } : {}) };
 }
 
 // ─── Générer et garder ──────────────────────────────────────────────────────

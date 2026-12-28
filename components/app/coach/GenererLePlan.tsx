@@ -3,9 +3,10 @@
 import clsx from 'clsx';
 import { useRef, useState } from 'react';
 import { BOUTON, BOUTON_SECONDAIRE, Carte, CHAMP, Surtitre } from '../Ui';
+import ChoixDuPlan from './ChoixDuPlan';
 import { donnerLaTraceDuPlan, envoyerLePlan, genererLePlan, preparerLePlan, refaireAPartirDeLundi } from '@/lib/app/actionsPlanCoaching';
 import {
-  champDuRefus, CHAMPS_DE_L_ECRAN, dureeDite, jourDit, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
+  champDuRefus, CHAMPS_DE_L_ECRAN, choixRetire, dureeDite, jourDit, planCoche, refusDeLaSl, SL_BORNES, slProposee, SOURCE_DITE, TEXTES_PLAN, valeurDuQuestionnaire, type ChampDeLEcran,
 } from '@/lib/app/ecranPlanCoaching';
 import { deQui } from '@/lib/app/elision';
 import { CRANS, JOURS, JOURS_COURTS, NOMS_CRANS, TERRAINS } from '@/lib/questionnairePlan';
@@ -94,6 +95,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   const [message, setMessage] = useState<string | null>(alerte);
   const [avertissement, setAvertissement] = useState<string | null>(null);
   const [remontee, setRemontee] = useState(false);
+  const [retire, setRetire] = useState<string | null>(null);
   const [calcul, setCalcul] = useState(false);
   const [enCours, setEnCours] = useState<'generer' | 'envoyer' | null>(null);
   const [aConfirmer, setAConfirmer] = useState(false);
@@ -135,20 +137,24 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   function recevoir(r: Formulaire) {
     setF(r);
     const m = r.sl_minimale ? r.sl_minimale.minutes : null;
+    // 796 : le plan choisi n'existe plus à ce départ : le choix est retiré, et dit.
+    if (r.formule_retiree) setRetire(choixRetire(r.formule_retiree, r.sl_minimale?.plans ?? []));
     setSaisie((s) => {
-      const avant = nombre(s.sl_actuelle_min);
+      const base = r.formule_retiree ? { ...s, duree_mois: null } : s;
+      const avant = nombre(base.sl_actuelle_min);
       const apres = slProposee(avant, m);
       setRemontee(avant !== null && apres !== null && apres > avant);
-      return apres === avant ? s : { ...s, sl_actuelle_min: apres };
+      return apres === avant ? base : { ...base, sl_actuelle_min: apres };
     });
     if (r.refus.length) ranger(r.refus, ''); else { setErreurs({}); setMessage(null); }
   }
 
   function relire(s: Saisie) {
     if (minuterie.current) clearTimeout(minuterie.current);
+    // Dès la saisie : une réponse plus ancienne est écartée, et rien ne se génère sur des plans qui ne sont pas encore recalculés.
+    const n = ++tour.current;
+    setCalcul(true);
     minuterie.current = setTimeout(async () => {
-      const n = ++tour.current;
-      setCalcul(true);
       const r = await preparerLePlan(planId, s);
       if (n !== tour.current) return;
       setCalcul(false);
@@ -160,6 +166,7 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
     const s = { ...saisie, [cle]: v } as Saisie;
     setSaisie(s);
     setErreurs((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== cle)));
+    if (cle === 'date_debut' || cle === 'duree_mois') { setRetire(null); setAConfirmer(false); }
     if (cle === 'sl_actuelle_min') setRemontee(false); else relire(s);
   }
 
@@ -256,6 +263,9 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
   );
 
   const sl = nombre(saisie.sl_actuelle_min);
+  // 796 : les plans possibles à ce départ (rien tant que le moteur ne les rend pas), et celui qui est coché.
+  const plans = f.sl_minimale?.plans ?? [];
+  const coche = planCoche(plans, saisie.duree_mois);
   // Généré sans être parti (un envoi refusé ou coupé avant sa première pose), ou parti en partie : le même état, « envoi à reprendre ».
   const aReprendre = etat.etat === 'brouillon' || (etat.etat === 'envoye' && etat.envoi === 'en_cours');
   const fait = etat.etat === 'envoye' && etat.envoi === 'fait';
@@ -294,14 +304,22 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
       </Carte>
 
       <Carte className="!p-5 space-y-4">
-        <Surtitre>Étape 2 · Départ et sortie longue</Surtitre>
+        <Surtitre>{coche ? 'Étape 2 · Départ, plan et sortie longue' : 'Étape 2 · Départ et sortie longue'}</Surtitre>
         <div>
           <label htmlFor="plan-date-debut" className="block text-t-detail font-bold text-indigo">Jour de départ</label>
           <p className="text-t-note text-gris">N’importe quel jour, d’aujourd’hui à la course.</p>
           <input id="plan-date-debut" type="date" min={aujourdhui} max={f.course.date || undefined} value={String(saisie.date_debut ?? '')}
             onChange={(e) => changer('date_debut', e.target.value)} className={clsx(CHAMP, 'mt-1.5 max-w-[220px]')} />
+          {coche && saisie.date_debut && <p className="mt-1.5 text-t-detail text-gris">{`${capitale(jourDit(String(saisie.date_debut)))} · ${coche.semaines.length} semaine${coche.semaines.length > 1 ? 's' : ''} avant la course`}</p>}
           <Refus texte={erreurs.date_debut} />
         </div>
+        {(retire || coche || erreurs.duree_mois) && (
+          <div>
+            {retire && <p role="status" className="mb-2 rounded-champ border border-ambre-bord bg-ambre-fond px-3.5 py-3 text-t-detail text-ambre-texte">{retire}</p>}
+            {coche && <ChoixDuPlan plans={plans} choisi={coche} depart={String(saisie.date_debut ?? '')} course={f.course.date} choisir={(mois) => changer('duree_mois', mois)} />}
+            <Refus texte={erreurs.duree_mois} />
+          </div>
+        )}
         <div>
           <label htmlFor="plan-sl" className="block text-t-detail font-bold text-indigo">Sortie longue de départ</label>
           <p className="text-t-note text-gris" aria-live="polite">
@@ -324,13 +342,13 @@ export default function GenererLePlan({ planId, prenom, aujourdhui, initial, sai
         <p className="text-t-detail leading-relaxed text-gris">{TEXTES_PLAN.unSeulGeste}</p>
         {/* Un seul bouton vert à l'écran : pendant la confirmation, c'est « Oui, générer et envoyer ». */}
         {!aConfirmer && (
-          <button type="button" onClick={demander} disabled={enCours !== null} className={clsx(BOUTON, 'w-full sm:w-auto')}>
+          <button type="button" onClick={demander} disabled={enCours !== null || calcul} className={clsx(BOUTON, 'w-full sm:w-auto')}>
             {enCours === 'generer' ? 'Écriture du plan…' : enCours === 'envoyer' ? 'Envoi dans Nolio…' : TEXTES_PLAN.genererEtEnvoyer(prenom)}
           </button>
         )}
         {aConfirmer && (
           <div role="alertdialog" aria-label="Confirmer la génération et l’envoi" className="rounded-champ bg-sauge p-4 space-y-3">
-            <p className="text-sm leading-relaxed text-vert-fonce">{TEXTES_PLAN.confirmation(prenom, String(saisie.date_debut ?? ''))}</p>
+            <p className="text-sm leading-relaxed text-vert-fonce">{coche && plans.length > 1 && <b>{TEXTES_PLAN.planChoisi(coche)} </b>}{TEXTES_PLAN.confirmation(prenom, String(saisie.date_debut ?? ''))}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={genererEtEnvoyer} className={BOUTON}>{TEXTES_PLAN.confirmer}</button>
               <button type="button" onClick={() => setAConfirmer(false)} className={BOUTON_SECONDAIRE}>{TEXTES_PLAN.annuler}</button>

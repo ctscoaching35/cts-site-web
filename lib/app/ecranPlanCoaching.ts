@@ -4,6 +4,7 @@
  * l'écran : components/app/coach/GenererLePlan.tsx, la page app/app/coach/plan/[id]/generer.
  */
 import { deQui } from './elision';
+import type { PlanPossible } from './planCoachingMoteur';
 
 // ─── Où en est le plan d'un objectif, sur la page du coaché ─────────────────────
 
@@ -54,6 +55,9 @@ export const TEXTES_PLAN = {
   // La confirmation, avant de générer et d'envoyer : ce qui part, d'où, ce qui ne bouge pas, où il se relit.
   confirmation: (prenom: string, debut: string) =>
     `Le plan entier part d’un coup dans le Nolio ${deQui(prenom)}, du ${jourEnLettres(debut)} à la course. Rien n’est supprimé dans Nolio : les séances déjà programmées restent. Tu le relis et tu le retouches dans Nolio.`,
+  // 796 : le plan choisi, dit en tête de la confirmation quand plusieurs sont possibles.
+  planChoisi: (p: PlanPossible) => `Plan ${p.mois} mois, ${demarreEn(p).replace('Démarre', 'démarre')}.`,
+  dOffice: 'D’office',
   confirmer: 'Oui, générer et envoyer',
   annuler: 'Annuler',
   apresEnvoi: 'Le plan est dans son Nolio : tu le retouches là-bas. Il ne change plus tout seul.',
@@ -110,7 +114,7 @@ export function valeurDuQuestionnaire(q: Record<string, unknown>, champ: string)
 /** Le champ de l'écran qui porte un refus du moteur (« criteres.intensite » comme « intensite ») ; null : à dire en bas, près du bouton. */
 export function champDuRefus(champ: string): string | null {
   const court = champ.replace(/^criteres\./, '');
-  if (court === 'sl_actuelle_min' || court === 'date_debut') return court;
+  if (court === 'sl_actuelle_min' || court === 'date_debut' || court === 'duree_mois') return court;
   return CHAMPS_DE_L_ECRAN.find((c) => c.cle === court)?.cle ?? null;
 }
 
@@ -139,3 +143,38 @@ export function refusDeLaSl(saisie: number | null, minimale: number | null): str
   if (minimale !== null && saisie < minimale) return `Au moins ${dureeDite(minimale)} (${minimale} min) : la sortie longue ne descend pas sous la minimale.`;
   return null;
 }
+
+// ─── Le choix du plan (796) ─────────────────────────────────────────────────────
+
+export type Phase = PlanPossible['semaines'][number]['bloc'];
+export const NOMS_PHASES: Record<Phase, string> = { fondations: 'Fondations', developpement: 'Développement', specifique: 'Spécifique', affutage: 'Affûtage' };
+
+/** Le plan coché : celui que le coach a choisi s'il est possible, sinon celui d'office. */
+export const planCoche = (plans: PlanPossible[], choix: number | null | undefined): PlanPossible | null =>
+  plans.find((p) => p.mois === choix) ?? plans.find((p) => p.defaut) ?? plans[0] ?? null;
+
+export const demarreEn = (p: PlanPossible) => {
+  const phase = p.semaines[0].bloc;
+  return phase === 'affutage' ? 'Démarre à l’affûtage' : `Démarre en ${NOMS_PHASES[phase].toLowerCase()}`;
+};
+
+/** Les semaines reçues, comptées par phase dans l'ordre du plan ; `allegee` : la phase tient en une seule semaine, allégée (la frise, elle, raye toutes les allégées). */
+export function comptesDesPhases(semaines: PlanPossible['semaines']): { phase: Phase; semaines: number; allegee: boolean }[] {
+  return [...new Set(semaines.map((s) => s.bloc))].map((phase) => {
+    const n = semaines.filter((s) => s.bloc === phase);
+    return { phase, semaines: n.length, allegee: n.length === 1 && n[0].type === 'assimilation' };
+  });
+}
+
+export const plansQuiTiennent = (plans: number, semaines: number) =>
+  `${['Deux', 'Trois'][plans - 2] ?? plans} plans tiennent dans ${semaines > 1 ? `ces ${semaines} semaines` : 'cette semaine'}.`;
+
+/** La ligne ambre : le plan choisi n'existe plus au nouveau départ. */
+export const choixRetire = (mois: number, plans: PlanPossible[]) =>
+  `${plans.length === 1 ? 'Avec ce départ, un seul plan est possible.' : `Avec ce départ, le plan ${mois} mois n’est plus possible.`} Ton choix est retiré.`;
+
+/** « 4 janv. » */
+export const jourCourt = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+};

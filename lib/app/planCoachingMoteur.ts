@@ -2,7 +2,7 @@
  * LES APPELS AU MOTEUR POUR LE PLAN D'UN COACHING (21/12, 737 à 746 ; contrat : POST /v1/plan-coaching et /v1/plan-coaching/sl-minimale),
  * côté serveur (le code X-CTS-Cle ne part jamais au navigateur). Sur le modèle de planVenduMoteur.ts. Aucun état, aucune base.
  *
- * Le questionnaire est celui du plan vendu (lib/questionnairePlan.ts, questionnaireDuMoteur) SANS `sl_position` ni `duree_mois`, AVEC `sl_actuelle_min`
+ * Le questionnaire est celui du plan vendu (lib/questionnairePlan.ts, questionnaireDuMoteur) SANS `sl_position` (`duree_mois` : le plan choisi par le coach quand plusieurs sont possibles, 796), AVEC `sl_actuelle_min`
  * (la SL que le coaché court aujourd'hui) et `date_debut` (le jour où le plan commence). Il se construit ici depuis le dossier de l'athlète (son profil),
  * l'objectif (la course) et ce que le coach saisit ; `questionnaireDeCoaching` dit aussi ce qui manque encore, en clair, pour que l'écran le demande.
  */
@@ -27,7 +27,7 @@ export const LIBELLES_DES_CHAMPS: Record<string, string> = {
   dmoins_m: 'le dénivelé négatif de la course', gpx: 'la trace GPX', temps_cible: 'le chrono visé', intensite: 'l’expérience en fractionné et seuil',
   mecanique: 'l’expérience en dénivelé', renfo: 'le renforcement', cote_min: 'la plus longue côte', terrain_sl: 'le terrain des sorties longues',
   tapis: 'l’accès à un tapis qui monte', jours_disponibles: 'les jours pour courir', freq_hebdo: 'le nombre de séances par semaine', jour_sl: 'le jour de la sortie longue',
-  sl_actuelle_min: 'la sortie longue de départ', date_debut: 'le jour de départ', date_ecriture: 'le jour d’écriture', questionnaire: 'le questionnaire',
+  duree_mois: 'le plan', sl_actuelle_min: 'la sortie longue de départ', date_debut: 'le jour de départ', date_ecriture: 'le jour d’écriture', questionnaire: 'le questionnaire',
 };
 const libelleDe = (champ: string) => LIBELLES_DES_CHAMPS[champ] ?? champ;
 
@@ -77,17 +77,28 @@ async function appeler(route: string, questionnaire: Record<string, unknown>, da
 const erreurDuMoteur = (route: string, statut: number) =>
   new Error(statut === 404 ? `Le moteur en ligne ne connaît pas encore ${route} (la mise en ligne du moteur 10.3 est à faire).` : `Le moteur a répondu une erreur (${route} : ${statut}).`);
 
+/** Un plan possible à ce départ (796) : sa formule en mois et les semaines qu'il recevrait. */
+export type PlanPossible = { mois: number; defaut: boolean; choisi: boolean; semaines: { bloc: 'fondations' | 'developpement' | 'specifique' | 'affutage'; type: string }[] };
+const PHASES = ['fondations', 'developpement', 'specifique', 'affutage'];
+// `plans` du moteur, ou rien : un moteur qui ne le rend pas encore, ou une forme inattendue, et l'écran ne propose aucun choix.
+function lirePlans(brut: unknown): PlanPossible[] | null {
+  if (!Array.isArray(brut) || !brut.length) return null;
+  const bon = (p: PlanPossible) => Number.isInteger(p?.mois) && Array.isArray(p.semaines) && p.semaines.length > 0 && p.semaines.every((s) => PHASES.includes(s?.bloc));
+  return (brut as PlanPossible[]).every(bon) ? (brut as PlanPossible[]) : null;
+}
+
 /**
  * La SL minimale que l'app coach propose avant d'écrire le plan : `minutes` (null quand il ne reste que l'affûtage : toute SL de 30 à 360 min passe).
  * Le questionnaire peut ne pas avoir `sl_actuelle_min` (le moteur ne la lit pas) ; il a `date_debut`.
  */
 export async function slMinimaleDuCoaching(questionnaire: Record<string, unknown>, dateEcriture: string):
-  Promise<{ minutes: number | null; version: string | null } | Refus> {
+  Promise<{ minutes: number | null; version: string | null; plans?: PlanPossible[] } | Refus> {
   const { statut, corps } = await appeler('/v1/plan-coaching/sl-minimale', questionnaire, dateEcriture, DELAI_MOTEUR_MS * 3);
   if (statut === 422) return enRefus(corps);
   if (statut !== 200 || !corps || !('sl_minimale_min' in corps)) throw erreurDuMoteur('/v1/plan-coaching/sl-minimale', statut);
   const m = corps.sl_minimale_min;
-  return { minutes: typeof m === 'number' ? m : null, version: typeof corps.version_moteur === 'string' ? corps.version_moteur : null };
+  const plans = lirePlans(corps.plans);
+  return { minutes: typeof m === 'number' ? m : null, version: typeof corps.version_moteur === 'string' ? corps.version_moteur : null, ...(plans ? { plans } : {}) };
 }
 
 /** Le plan entier d'un coaching, tel que le moteur le rend (`coaching: true`, `date_debut`, `semaines[].nolio`) ; refus : leurs messages en clair. */
@@ -125,7 +136,7 @@ export type CourseDeLObjectif = {
 export type ProfilDuDossier = Record<string, unknown>;
 /** Ce que le coach saisit ; chaque champ donné l'emporte sur le profil et l'objectif. */
 export type SaisieDuCoach = {
-  sl_actuelle_min?: number | string | null; date_debut?: string | null;
+  sl_actuelle_min?: number | string | null; date_debut?: string | null; duree_mois?: number | null;
   intensite?: string | null; mecanique?: string | null; renfo?: string | null;
   cote_min?: number | string | null; terrain_sl?: string | null; tapis?: string | null;
   jours_disponibles?: string[] | null; jour_sl?: string | null; freq_hebdo?: number | string | null;
@@ -201,6 +212,7 @@ export function questionnaireDeCoaching(
   mettre('jour_sl', premier(saisie.jour_sl, p.jour_sl));
   if (!pourLaSlMinimale) mettre('sl_actuelle_min', nombre(saisie.sl_actuelle_min));
   mettre('date_debut', saisie.date_debut);
+  mettre('duree_mois', nombre(saisie.duree_mois));      // 796 : seulement quand le coach a choisi ; sinon le moteur prend le plan d'office
   const a = (c: ChampDuQuestionnaire) => {
     const [t, sous] = c.champ.split('.');
     return sous ? Boolean((q[t] as Record<string, unknown> | undefined)?.[sous]) : plein(q[c.champ]);
