@@ -128,3 +128,18 @@ test('une course trop proche pour toute formule : l’écran de la formule dit q
   assert.equal(Q.blocage(4, proche, JOUR), Q.PLAN_TROP_PROCHE);
   assert.match(Q.blocage(4, { ...coureur(), mois: null }, JOUR), /Il manque ta réponse à « ta formule »/);
 });
+
+// JOUR : voir en tête ; les dates de course sont choisies par rapport à lui.
+test('800 : un plan commencé se prend en route jusqu’au spécifique, seulement si aucune formule ne tient en entier', () => {
+  const d = Q.debutFormule('2027-05-30', 4, '2027-03-02');
+  assert.deepEqual([d.entamee, d.entree, Q.dateFr(d.lundiEntree)], [true, 5, '08/03/2027']);
+  assert.equal(Q.formuleFermee('2027-05-30', 4, '2027-03-02', [4]), false);
+  assert.equal(Q.formuleFermee('2027-05-30', 4, '2027-04-12', [4]), true);          // après le début du spécifique
+  assert.equal(Q.formuleFermee('2027-05-30', 4, '2027-03-02', [3, 4]), true);       // le 3 mois tient en entier : lui d’abord
+  assert.equal(Q.formuleFermee('2027-05-30', 3, '2027-03-02', [3, 4]), false);
+});
+
+test('800 : la sortie longue de la semaine d’entrée se lit avec les positions', () => {
+  const p = { pct: 80, depart_min: 80, sl_plus_longue_min: 180, sl_entree_min: 95 };
+  assert.deepEqual(V.classerPositions(200, { positions: [p, p, p, p] }).positions[0], { depart: 80, plusLongue: 180, entree: 95 });
+});
