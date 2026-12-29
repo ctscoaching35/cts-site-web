@@ -241,12 +241,12 @@ export const plansOffre = {
       {
         titre: 'Tu rejoins l’équipe CTS sur Nolio',
         texte:
-          'Nolio est l’application d’entraînement, gratuite, que nous utilisons avec tous nos athlètes. La semaine avant ton départ, Nolio t’invite dans l’équipe CTS, ou te crée un compte. Tes séances arrivent dans son calendrier, et sur ta montre.',
+          'Nolio est l’application d’entraînement, gratuite, que nous utilisons avec tous nos athlètes. Dès ton achat, Nolio t’invite dans l’équipe CTS, ou te crée un compte. Tes séances arrivent dans son calendrier, et sur ta montre.',
       },
       {
         titre: 'Ton plan arrive en entier',
         texte:
-          'Il s’écrit le vendredi avant ta première semaine, ou tout de suite si elle commence dans les 7 jours. Jusque-là, tu peux changer tes réponses d’entraînement dans l’app. Ensuite il ne change plus.',
+          'Il s’écrit dès ton achat. Jusqu’à la veille de ta première semaine, tu peux changer tes réponses d’entraînement dans l’app : il se réécrit. Ensuite il ne change plus.',
       },
     ],
   },

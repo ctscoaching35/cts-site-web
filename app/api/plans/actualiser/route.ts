@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const debut = Date.now();
   // D'abord les plans achetés tôt dont l'écriture du vendredi soir n'a pas abouti (443, 444 ; le passage du soir les écrit,
   // app/api/relance/envoyer). Leur échec n'arrête pas la suite.
-  const achetes = await ecrireLesPlansVendus(undefined, { soir: false })
+  const achetes = await ecrireLesPlansVendus()
     .catch((e) => [{ plan: '', quoi: 'plans achetés non écrits', erreur: e instanceof Error ? e.message : String(e) }]);
   // Puis leur envoi dans Nolio, repris là où il s'est arrêté, et les cibles des tests entrés (444, 689).
   const envois = await envoyerLesPlansVendus(Math.max(0, 150_000 - (Date.now() - debut)))

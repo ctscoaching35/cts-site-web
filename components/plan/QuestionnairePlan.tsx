@@ -324,7 +324,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
         </Coche>
         <p className="text-t-detail text-gris leading-relaxed">
-          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Tu peux changer tes réponses d’entraînement jusqu’au vendredi {Q.dateFr(debut.debut - 3 * 86_400_000)} au soir : il s’écrit alors, d’après elles. </>}
+          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Tu peux changer tes réponses d’entraînement jusqu’au dimanche {Q.dateFr(debut.debut - 86_400_000)} : il se réécrit alors, d’après elles. </>}
           <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
           arrivent dans Nolio : il te faut un compte Nolio, gratuit, créé par l’invitation si tu n’en as pas.
         </p>
@@ -357,7 +357,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
 
   const format = Q.formatDe(e.km);
   const ecran = !verification ? Q.ECRANS[etape]
-    : etape === 0 ? { titre: 'Vérifie tes réponses', sous: 'Ton plan s’écrit d’après elles. Si rien n’a changé, un clic suffit.' }
+    : etape === 0 ? { titre: 'Vérifie tes réponses', sous: 'Ton plan suit ces réponses. Si rien n’a changé, un clic suffit.' }
     : etape === Q.ETAPE_RECAP ? { titre: 'Tes réponses, à jour', sous: 'Relis, et valide.' } : Q.ECRANS[etape];
   const titre = etape === 2 ? (e.prenom.trim() ? `Alors ${e.prenom.trim()}, ${ecran.titre}` : `Alors, ${ecran.titre}`) : ecran.titre;
   const surtitre = verification ? 'Avant ta première semaine' : etape === 0 ? '' : etape <= Q.NB_ETAPES ? `Étape ${etape} sur ${Q.NB_ETAPES}` : 'Avant de payer';

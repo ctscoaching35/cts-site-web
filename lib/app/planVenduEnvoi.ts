@@ -8,11 +8,12 @@
  * (coupure, Nolio muet) se cherche d'abord dans Nolio avant d'être reposée. Un quota (429), une panne (5xx, réseau) ou
  * un refus d'accès (401, 403) arrête proprement ; le passage de la nuit reprend.
  *
- * RIEN NE SE SUPPRIME CHEZ L'ACHETEUR (677, 688) : ce module n'appelle jamais DELETE. Un bandeau déjà posé sur la semaine
+ * RIEN NE SE SUPPRIME CHEZ L'ACHETEUR (677, 688), sauf ce que le site a lui-même posé quand l'acheteur corrige ses réponses
+ * avant le début et que son plan est réécrit (coach, 29/12/2026 : `remplacer`, ci-dessous). Un bandeau déjà posé sur la semaine
  * (409) : le sien est gardé, le nôtre n'est pas posé. Pas la chaîne d'adaptation ni les crons du coaching.
  */
 import { jourParis } from '@/lib/apercu';
-import { compteDuCoach, rangerAcheteurVendu } from './ecriture';
+import { compteDuCoach, rangerAcheteurVendu, retirerDeNolio } from './ecriture';
 import { appelNolio, listeNolio, moiNolio, refusNolio, type ReponseNolio } from './nolio';
 import { majVendu } from './planVenduBase';
 import { SCHEMA_VENDU, type DonneesVendu } from './planVenduDonnees';
@@ -253,6 +254,22 @@ export const CADRE_VENDU: Cadre = {
 
 export type BilanEnvoi = { plan: string; quoi: string; erreur?: string; poses?: number };
 
+// Retire du Nolio de l'acheteur les séances, notes et bandeaux que le site a posés (à partir de demain), puis oublie ces
+// poses ; la course reste. Rend ce qui n'a pas pu partir, ou null.
+async function remplacer(planId: string, p: LignePlanVendu): Promise<string | null> {
+  const lignes = [...await lireLesPoses(planId)].filter(([cle]) => cle !== `${PREFIXE}course`);
+  const envois = lignes.map(([semaine, seances]) => ({ semaine, seances }));
+  const soucis = await retirerDeNolio(planId, { ecrit: { nolioAthlete: p.nolio_athlete_id as string, envois, plan: { course: { date: p.course_date } } } });
+  if (soucis.length) return soucis.join(' ; ');
+  const sansReponse = lignes.flatMap(([, x]) => x).filter((x) => x.tentative).length;
+  if (sansReponse) await prevenir(planId, 'remplacement', `${sansReponse} envoi(s) resté(s) sans réponse de Nolio : regarde son calendrier, il peut y avoir un doublon.`);
+  for (const [cle] of lignes) {
+    const { error } = await clientService().from('nolio_envois').delete().eq('plan_id', planId).eq('semaine', cle);
+    if (error) throw new Error(`nolio_envois : ${error.message}`);
+  }
+  return null;
+}
+
 /** Envoie ce qui manque du plan `planId`, dans le temps `budgetMs`. Rien pour un plan pas écrit ou un athlète pas accepté. */
 export async function envoyerPlanVendu(planId: string, { budgetMs = BUDGET_ENVOI_MS, aujourdhui = jourParis() } = {}): Promise<BilanEnvoi> {
   const debut = Date.now();
@@ -277,17 +294,26 @@ export async function envoyerCeQuiManque(planId: string, budgetMs: number, aujou
   const bilan = (quoi: string, plus: Partial<BilanEnvoi> = {}) => ({ plan: planId, quoi, ...plus });
   if (!p) return bilan(cadre.inconnu);
   if (p.donnees.vendu.arretee_le) return bilan('préparation arrêtée');
-  const plan = p.donnees.vendu.plan as unknown as PlanVendu | null;
-  if (!plan) return bilan('plan pas encore écrit');
+  if (!p.donnees.vendu.plan) return bilan('plan pas encore écrit');
   if (!cadre.pret(p) || !p.nolio_athlete_id) return bilan(cadre.pasPret);
   if (p.course_date < aujourdhui) return bilan('course passée');
-  if (p.donnees.vendu.envoi?.etat === 'fait') return bilan('déjà envoyé');
+  if (p.donnees.vendu.envoi?.etat === 'fait' && !p.donnees.vendu.remplacer) return bilan('déjà envoyé');
   const coachId = await compteDuCoach();
   if (!coachId) throw new Error('compte du coach introuvable');
   if (!await prendreLeVerrou(planId, coachId)) return bilan('envoi déjà en cours');
   let poses = 0;
   let erreurs = 0;
   try {
+    // Le plan réécrit (réponses corrigées) : ce que le site avait posé est retiré, puis tout repart.
+    const aRemplacer = (await cadre.lire(planId))?.donnees.vendu.remplacer;
+    if (aRemplacer) {
+      const soucis = await remplacer(planId, p);
+      if (soucis) return bilan('à reprendre (retrait de l’ancien plan)', { erreur: soucis });
+      // Corrigées encore pendant le retrait : on recommencera.
+      if ((await cadre.lire(planId))?.donnees.vendu.remplacer !== aRemplacer) return bilan('à reprendre (réponses changées)');
+      p.donnees = await majVendu(planId, { remplacer: null, envoi: { etat: 'en_cours' } });
+    }
+    const plan = (await cadre.lire(planId))?.donnees.vendu.plan as unknown as PlanVendu;
     const d = await destinataire(p.nolio_athlete_id);
     const dispo = await cadre.dispo(p);
     const depuis = cadre.plancher(p, aujourdhui);
@@ -326,7 +352,9 @@ export async function envoyerCeQuiManque(planId: string, budgetMs: number, aujou
         if (avant && !avant.tentative && !avant.erreur) continue;
         if (Date.now() - debut > budgetMs) return bilan('à reprendre (temps écoulé)', { poses });
         // Arrêtée pendant l'envoi : plus rien ne part.
-        if ((await cadre.lire(planId))?.donnees.vendu.arretee_le) return bilan('préparation arrêtée', { poses });
+        const maintenant = (await cadre.lire(planId))?.donnees.vendu;
+        if (maintenant?.arretee_le) return bilan('préparation arrêtée', { poses });
+        if (maintenant?.remplacer) return bilan('à reprendre (réponses changées)', { poses });
         const ecrire = async (x: Pose) => {
           const j = ligne.findIndex((y) => y.jour_id === e.id);
           if (j < 0) ligne.push(x); else ligne[j] = x;
@@ -383,7 +411,7 @@ export async function envoyerLesPlansVendus(budgetMs = BUDGET_ENVOI_MS, aujourdh
     if (!v.plan) continue;
     if (reste <= 0) { comptes.push({ plan: String(p.id), quoi: 'remis à la nuit suivante' }); continue; }
     try {
-      if (v.envoi?.etat !== 'fait') comptes.push(await envoyerPlanVendu(String(p.id), { budgetMs: reste, aujourdhui }));
+      if (v.envoi?.etat !== 'fait' || v.remplacer) comptes.push(await envoyerPlanVendu(String(p.id), { budgetMs: reste, aujourdhui }));
       else {
         const n = await mettreAJourLaNutrition(String(p.id), { budgetMs: reste, aujourdhui });
         if (n) comptes.push(n);

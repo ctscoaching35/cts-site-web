@@ -13,6 +13,8 @@ export type Vendu = {
   date_achat: string;
   // Le jour où le plan s'écrit (443) : l'achat, ou le vendredi d'avant sa première semaine.
   ecrire_le: string;
+  // Le plan vient d'être réécrit : ce qui est posé dans Nolio est à remplacer (planVenduEnvoi.ts).
+  remplacer?: string | null;
   // Le `ton_plan` du moteur, tel quel (lib/tonPlan.ts le lit) ; null : pas encore obtenu.
   ton_plan: unknown;
   // Le plan entier de /v1/plan-vendu (le lot 3b le posera dans Nolio) ; null tant qu'il n'est pas écrit.
@@ -47,12 +49,11 @@ export function reponsesRevues(achat: Record<string, unknown>, revues: Record<st
 }
 
 /**
- * Les réponses se modifient de l'achat au jour de l'écriture (J−3 : jusqu'à ce que le plan s'écrive, le soir), pour un
- * plan qui s'écrit après l'achat (443, 444), pas encore écrit ni arrêté.
+ * Les réponses se modifient de l'achat à la veille du début, plan écrit ou non (coach, 29/12/2026 : le plan s'écrit dès
+ * l'achat et se réécrit s'il les corrige ; remplace l'écriture à J−3, 443, 444). Jamais après un arrêt.
  */
 export function verificationOuverte(d: DonneesVendu, jour: string): boolean {
-  const v = d.vendu;
-  return !v.plan && !v.arretee_le && v.ecrire_le > v.date_achat && jour <= v.ecrire_le;
+  return !d.vendu.arretee_le && jour < d.course.date_debut_plan;
 }
 
 /** À partir du lundi J−7, on lui demande de les vérifier : le rappel de l'accueil et les e-mails (444). */

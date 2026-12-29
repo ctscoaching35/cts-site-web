@@ -9,7 +9,6 @@ import { site } from '@/lib/content';
 import { cgvEnHtml, cgvEnTexte } from '@/lib/cgv';
 import { FORMULAIRE_RETRACTATION, vendeur, VERSION_CGV } from '@/lib/vendeur';
 import { EXPEDITEUR, PIED_LEGAL, piedHtml, REPONSE, type Commande } from './emailBienvenue';
-import { invitationAVenir } from './invitation';
 import { ajouterJoursIso, type DonneesVendu, type Rappel } from './planVenduDonnees';
 
 const echapper = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -26,7 +25,6 @@ export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: str
   const { course, vendu } = donnees;
   const prenom = donnees.athlete.nom.trim().split(/\s+/)[0] ?? '';
   const bonjour = prenom ? `Bonjour ${prenom},` : 'Bonjour,';
-  const inviteLe = invitation ? invitationAVenir(course.date_debut_plan, aujourdhui) : null;
   const lignes = [
     `Ta formule : Préparation CTS — ${vendu.duree_mois} mois, pour ${course.nom}, le ${avecAnnee(course.date)}.`,
     `Ta préparation : du ${enLettres(course.date_debut_plan)} jusqu’à ta course.`,
@@ -37,14 +35,14 @@ export function contenuConfirmationPlanVendu(donnees: DonneesVendu, lienApp: str
     `Les conditions générales de vente acceptées avant ton paiement (version du ${VERSION_CGV}) : ${site.url}/cgv`,
   ];
   const paragraphes = [
-    vendu.ecrire_le > vendu.date_achat
-      ? `Ton plan pour ${course.nom} s’écrira le ${enLettres(vendu.ecrire_le)}, trois jours avant ta première semaine, d’après tes réponses. `
-        + 'Tu peux changer tes réponses d’entraînement jusqu’à ce soir-là. '
-        + 'D’ici là, ta page « Ton plan » est dans ton app, onglet « Plan », et tu continues ce que tu cours en ce moment.'
-      : `Ton plan pour ${course.nom} est écrit. Sa vue d’ensemble est dans ton app, onglet « Plan ».`,
+    (vendu.plan
+      ? `Ton plan pour ${course.nom} est écrit. `
+      : `Ton plan pour ${course.nom} est en cours d’écriture : il sera dans ton app au plus tard demain. `)
+      + 'Sa vue d’ensemble est dans ton app, onglet « Plan ». Tu peux changer tes réponses d’entraînement jusqu’au '
+      + `${enLettres(ajouterJoursIso(course.date_debut_plan, -1))} : il se réécrit alors.`,
     invitation
       ? 'Tes séances arriveront dans ton calendrier Nolio, l’application d’entraînement que nous utilisons avec tous nos athlètes. '
-        + `Nolio t’écrira ${inviteLe ? `le ${enLettres(inviteLe)}, une semaine avant ta première semaine, ` : ''}à ${invitation} `
+        + `Nolio t’écrit à ${invitation} `
         + '(pense à regarder dans tes indésirables) : si tu as déjà un compte Nolio, une invitation à rejoindre l’équipe CTS, à accepter ; '
         + 'sinon, les identifiants du compte qu’il vient de te créer, déjà dans l’équipe.'
       : 'Tes séances arriveront dans ton calendrier Nolio.',
@@ -111,24 +109,24 @@ export type EtatNolioVendu = 'arrive' | 'en_route' | 'invitation';
 export function contenuRappelPlanVendu(rappel: Rappel, donnees: DonneesVendu, lien: string, nolio: EtatNolioVendu = 'en_route') {
   const { course, vendu } = donnees;
   const prenom = donnees.athlete.nom.trim().split(/\s+/)[0] ?? '';
-  const ecriture = enLettres(vendu.ecrire_le);
+  const veille = enLettres(ajouterJoursIso(course.date_debut_plan, -1));
   const debut = enLettres(course.date_debut_plan);
   const { sujet, paragraphes, bouton } = {
     j7: {
-      sujet: 'Vérifie tes réponses avant que ton plan s’écrive',
+      sujet: 'Vérifie tes réponses avant le début de ton plan',
       paragraphes: [
-        `Ton plan pour ${course.nom} commence le ${debut}. Il s’écrit le ${ecriture} au soir, d’après tes réponses.`,
-        'Tu les as données à l’achat : vérifie qu’elles disent encore ce que tu cours. Si rien n’a changé, un clic suffit. '
+        `Ton plan pour ${course.nom} commence le ${debut}. Il est écrit d’après les réponses que tu as données à l’achat.`,
+        'Vérifie qu’elles disent encore ce que tu cours. Si rien n’a changé, un clic suffit. '
           + 'Ta course, ton chrono visé et ta formule ne changent pas.',
-        'Sans réponse de ta part, ton plan s’écrit avec tes dernières réponses.',
+        `Tu peux les corriger jusqu’au ${veille} : ton plan se réécrit alors. Sans réponse de ta part, il reste tel quel.`,
       ],
       bouton: 'Vérifier mes réponses',
     },
     j4: {
-      sujet: `Tes réponses : à vérifier avant le ${ecriture}`,
+      sujet: `Tes réponses : à vérifier avant le ${debut}`,
       paragraphes: [
-        `Tu n’as pas encore validé tes réponses pour ${course.nom}. Ton plan s’écrit le ${ecriture} au soir.`,
-        'Si rien n’a changé, un clic suffit. Sans réponse de ta part, il s’écrit avec les réponses de ton achat.',
+        `Tu n’as pas encore validé tes réponses pour ${course.nom}. Ton plan commence le ${debut}.`,
+        `Si rien n’a changé, un clic suffit. Tu peux les corriger jusqu’au ${veille} ; sans réponse de ta part, ton plan reste tel quel.`,
       ],
       bouton: 'Vérifier mes réponses',
     },

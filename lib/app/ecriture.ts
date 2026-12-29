@@ -2815,7 +2815,8 @@ export async function inviterAcheteur(planId: string, emailAchat: string, { prev
     return 'actif';
   }
   // Pas avant le lundi de la semaine qui précède son départ ; le passage quotidien l'invitera ce jour-là.
-  if (jourDInvitation(p.debut_plan as string | null, aujourdhuiParis()) > aujourdhuiParis()) {
+  // Un plan figé : l'invitation part dès l'achat (coach, 29/12/2026 : son plan est écrit, il n'attend pas).
+  if (p.schema !== SCHEMA_VENDU && jourDInvitation(p.debut_plan as string | null, aujourdhuiParis()) > aujourdhuiParis()) {
     await service.from('plans').update({ nolio_statut: 'a_inviter' }).eq('id', planId).eq('nolio_statut', 'en_cours');
     return 'attente';
   }
@@ -2864,16 +2865,19 @@ export async function inviterAcheteur(planId: string, emailAchat: string, { prev
 // départ : un essai chaque jour. Le coach est prévenu le jour où l'invitation devait partir, pas les jours suivants.
 // B-PL-30 : une invitation restée « en cours » plus d'une heure après l'achat (une coupure pendant l'appel) se reprend.
 const UNE_HEURE_MS = 3600_000;
+// Le jour où l'invitation d'un achat est partie (ou doit partir) : celui de l'achat pour un plan figé (29/12/2026).
+const invitationLe = (p: { schema?: unknown; debut_plan?: unknown; cree_le?: unknown }) => (p.schema === SCHEMA_VENDU
+  ? jourParis(p.cree_le as string) : jourDInvitation(p.debut_plan as string | null, jourParis(p.cree_le as string)));
 export async function reinviter(): Promise<Compte[]> {
   const service = clientService();
   const aujourdhui = aujourdhuiParis();
   await service.from('plans').update({ nolio_statut: 'a_inviter' }).eq('nolio_statut', 'en_cours')
     .lt('cree_le', new Date(Date.now() - UNE_HEURE_MS).toISOString());
-  const { data } = await service.from('plans').select('id, compte_id, debut_plan, cree_le').eq('nolio_statut', 'a_inviter')
+  const { data } = await service.from('plans').select('id, compte_id, debut_plan, cree_le, schema').eq('nolio_statut', 'a_inviter')
     .gte('course_date', aujourdhui);
   const comptes: Compte[] = [];
   for (const p of data ?? []) {
-    const jour = jourDInvitation(p.debut_plan as string | null, jourParis(p.cree_le as string));
+    const jour = invitationLe(p);
     if (jour > aujourdhui) continue;
     const { data: u } = await service.auth.admin.getUserById(p.compte_id as string);
     if (!u?.user?.email) continue;
@@ -2893,12 +2897,12 @@ export const JOURS_RELANCE = JOURS_RELANCE_INVITATION;
 export async function relancerInvitations(): Promise<Compte[]> {
   const service = clientService();
   const aujourdhui = aujourdhuiParis();
-  const { data } = await service.from('plans').select('id, compte_id, course_nom, cree_le, debut_plan, nom:donnees->athlete->>nom')
+  const { data } = await service.from('plans').select('id, compte_id, course_nom, cree_le, debut_plan, schema, nom:donnees->athlete->>nom')
     .eq('nolio_statut', 'invite').gte('course_date', aujourdhui);
   const comptes: Compte[] = [];
   for (const p of data ?? []) {
     // Les jours depuis l'invitation (la semaine d'avant le départ pour une course lointaine), plus depuis l'achat.
-    const depuis = joursEntre(jourDInvitation(p.debut_plan as string | null, jourParis(p.cree_le as string)), aujourdhui);
+    const depuis = joursEntre(invitationLe(p), aujourdhui);
     if (depuis !== JOURS_RELANCE) continue;
     try {
       const { data: u } = await service.auth.admin.getUserById(p.compte_id as string);

@@ -26,7 +26,7 @@ import { compteDuCoach, ficheDansLEquipe, planActifDansLEquipe, prevenirCoach } 
 import { envoyerBienvenue, type Commande } from './emailBienvenue';
 import { envoyerConfirmationPlanVendu } from './emailPlanVendu';
 import { SCHEMA_VENDU, sansSante, type DonneesVendu } from './planVenduDonnees';
-import { resumeDuPlanVendu } from './planVenduMoteur';
+import { ecrireAuMoteur, resumeDuPlanVendu } from './planVenduMoteur';
 import { retirerRelance } from './relance';
 import type { Plan } from './plan';
 import { site } from '@/lib/content';
@@ -236,7 +236,7 @@ async function adresseDInvitation(compteId: string, planId: string, adresse: str
 }
 
 // LE PLAN VENDU d'une session payée. Ses réponses vont avec l'achat (le dossier du moteur s'efface à 30 jours), jamais la
-// santé. Semaine 1 à plus de 7 jours (`donnees_url` null) : la page « Ton plan » vient du résumé, avec la date d'achat ; un
+// santé. Départ à plus de 7 jours (`donnees_url` null) : le site fait écrire le plan tout de suite ; sinon la page « Ton plan » vient du résumé ; un
 // résumé indisponible ne bloque pas le rangement, la page le redemande. Un plan par achat, comme les autres.
 async function rangerPlanVendu(o: {
   corps: { questionnaire: Record<string, unknown>; date_achat: string; ecrire_le: string; donnees_url: string | null;
@@ -247,8 +247,14 @@ async function rangerPlanVendu(o: {
   const { corps, compteId, sessionId, simule } = o;
   const { resume } = corps;
   const reponses = sansSante(corps.questionnaire);
-  const ecrit = corps.donnees_url
+  let ecrit = corps.donnees_url
     ? await (await lire(corps.donnees_url)).json() as { plan: Record<string, unknown>; version_moteur?: string } : null;
+  // Le plan s'écrit dès l'achat (coach, 29/12/2026), même pour un départ lointain ; le moteur muet : le passage du soir reprend.
+  if (!ecrit) {
+    ecrit = await ecrireAuMoteur(reponses, corps.date_achat)
+      .then((r) => ('plan' in r ? { plan: r.plan, version_moteur: r.version ?? undefined } : null))
+      .catch((e) => { console.error(`Écriture du plan de l'achat ${sessionId} :`, e instanceof Error ? e.message : e); return null; });
+  }
   const tonPlan = ecrit ? ecrit.plan.ton_plan ?? null
     : await resumeDuPlanVendu(reponses, corps.date_achat).then((r) => ('tonPlan' in r ? r.tonPlan : null)).catch((e) => {
       console.error(`Page « Ton plan » de l'achat ${sessionId} :`, e instanceof Error ? e.message : e);
@@ -258,7 +264,7 @@ async function rangerPlanVendu(o: {
     athlete: { nom: resume.athlete },
     course: { nom: resume.course, date: resume.date_course, date_debut_plan: resume.date_debut_plan },
     vendu: {
-      duree_mois: resume.duree_mois, date_achat: corps.date_achat, ecrire_le: corps.ecrire_le, ton_plan: tonPlan,
+      duree_mois: resume.duree_mois, date_achat: corps.date_achat, ecrire_le: corps.date_achat, ton_plan: tonPlan,
       plan: ecrit?.plan ?? null, version_moteur: ecrit?.version_moteur ?? null,
     },
   };

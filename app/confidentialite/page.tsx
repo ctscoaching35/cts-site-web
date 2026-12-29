@@ -164,12 +164,11 @@ export default async function Confidentialite() {
         {/* Le plan figé (398, réécrit le 19/12/2026) : écrit une fois, envoyé dans Nolio, rien de réalisé n'y est lu. */}
         <Section titre={no('Ton plan dans Nolio')}>
           <p>
-            Ton plan est écrit en une fois, d’après tes réponses, par les règles de la méthode CTS : à l’achat, ou le
-            vendredi qui précède ta première semaine. Il ne change pas ensuite selon ce que tu cours.
+            Ton plan est écrit en une fois, d’après tes réponses, par les règles de la méthode CTS : à l’achat. Si tu corriges
+            tes réponses avant le début, il est réécrit. Il ne change pas ensuite selon ce que tu cours.
           </p>
           <p>
-            Il vit dans Nolio, la plateforme d’entraînement que nous utilisons (une société française). Le lundi de la
-            semaine qui précède ton départ (ou dès ton achat, si ta préparation commence dans les 7 jours), nous
+            Il vit dans Nolio, la plateforme d’entraînement que nous utilisons (une société française). Dès ton achat, nous
             transmettons à Nolio l’adresse e-mail de ton achat, ou celle de ton compte Nolio si tu nous en as donné une
             autre, pour t’inviter dans l’équipe CTS ou te créer un compte. Cette autre adresse, nous la gardons jusqu’à ce
             que tu aies rejoint l’équipe, puis nous l’effaçons de notre côté. Tu restes dans l’équipe jusqu’à la fin de ta
