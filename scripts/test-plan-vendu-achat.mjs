@@ -69,7 +69,7 @@ test('semaine 1 lointaine : les réponses gardées avec l’achat, sans la sant�
   assert.deepEqual(plan.intake, { course_nom: 'Trail des Lacs', date_course: '2027-05-30', distance_km: 28, duree_mois: 3 });
   assert.doesNotMatch(JSON.stringify(m.tables), /blessure|coeur|medecin/);
   assert.equal(plan.donnees.vendu.plan, null);
-  assert.equal(plan.donnees.vendu.ecrire_le, '2027-03-05');
+  assert.equal(plan.donnees.vendu.ecrire_le, '2026-12-18');
   assert.deepEqual(plan.donnees.vendu.ton_plan, TON_PLAN);
   assert.equal(plan.parametres, undefined);
   assert.equal(plan.nolio_statut, 'a_inviter');
@@ -117,50 +117,43 @@ test('semaine 1 proche : le plan entier rangé avec sa page ; le moteur muet au 
   assert.equal(m.tables.plans[0].donnees.vendu.ton_plan, null);
 });
 
-test('le passage de la nuit : rien avant J−7, revérifie à J−7, écrit à J−3 avec date_achat = ecrire_le, une seule fois', async () => {
+test('départ lointain : le plan s’écrit dès l’achat, à la date d’achat, et le passage n’y revient pas', async () => {
   const m = M.nouveauMonde();
-  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME });
+  let appels = moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu': () => [200, { plan: { ton_plan: TON_PLAN, semaines: [] }, version_moteur: '10.0' }] });
   await R.rangerLePlan('test_abc', 'http://site');
-  let appels = moteur({ '/v1/plan-vendu/resume': RESUME, '/v1/plan-vendu': () => [200, { plan: { ton_plan: TON_PLAN, semaines: [] }, version_moteur: '10.0' }] });
-  assert.deepEqual(await P.ecrireLesPlansVendus('2027-02-28'), []);
-  assert.equal(appels.length, 0);
-  assert.equal((await P.ecrireLesPlansVendus('2027-03-01'))[0].quoi, 'réponses revérifiées');
-  assert.equal(appels.at(-1).route, '/v1/plan-vendu/resume');
-  assert.equal((await P.ecrireLesPlansVendus('2027-03-05'))[0].quoi, 'plan écrit');
-  assert.equal(appels.at(-1).route, '/v1/plan-vendu');
-  assert.equal(appels.at(-1).corps.date_achat, '2027-03-05');
+  const envoye = appels.find((a) => a.route === '/v1/plan-vendu');
+  assert.equal(envoye.corps.date_achat, '2026-12-18');
   assert.ok(m.tables.plans[0].donnees.vendu.plan);
   appels = moteur({});
-  assert.deepEqual(await P.ecrireLesPlansVendus('2027-03-06'), []);
+  assert.deepEqual(await P.ecrireLesPlansVendus('2027-03-01'), []);
   assert.equal(appels.length, 0);
   assert.equal(m.alertes.length, 0);
 });
 
-test('un échec ou un refus à l’écriture : retenté le lendemain avec la même date, le coach prévenu une fois', async () => {
+test('moteur en panne à l’achat : retenté par le passage avec la même date, le coach prévenu une fois', async () => {
   const m = M.nouveauMonde();
-  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME });
+  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME, '/v1/plan-vendu': () => [500, {}] });
   await R.rangerLePlan('test_abc', 'http://site');
-  moteur({ '/v1/plan-vendu': () => [500, {}] });
-  await P.ecrireLesPlansVendus('2027-03-05');
-  await P.ecrireLesPlansVendus('2027-03-06');
-  assert.equal(m.alertes.length, 1);
   assert.equal(m.tables.plans[0].donnees.vendu.plan, null);
+  await P.ecrireLesPlansVendus('2026-12-19');
+  await P.ecrireLesPlansVendus('2026-12-20');
+  assert.equal(m.alertes.length, 1);
   moteur({ '/v1/plan-vendu': () => [422, { refus: [{ message: 'Non.' }] }] });
-  assert.equal((await P.ecrireLesPlansVendus('2027-03-07'))[0].erreur, 'Non.');
+  assert.equal((await P.ecrireLesPlansVendus('2026-12-21'))[0].erreur, 'Non.');
   assert.equal(m.alertes.length, 2);
   const appels = moteur({ '/v1/plan-vendu': () => [200, { plan: { semaines: [] } }] });
-  await P.ecrireLesPlansVendus('2027-03-08');
-  assert.equal(appels[0].corps.date_achat, '2027-03-05');
+  await P.ecrireLesPlansVendus('2026-12-22');
+  assert.equal(appels[0].corps.date_achat, '2026-12-18');
 });
 
 test('707 : la stratégie gardée dans la fiche de sa course part avec l’écriture, hors de ses réponses', async () => {
   const m = M.nouveauMonde();
-  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME });
+  moteur({ '/v1/plans': () => [200, reponsePlans()], '/v1/plan-vendu/resume': RESUME, '/v1/plan-vendu': () => [500, {}] });
   await R.rangerLePlan('test_abc', 'http://site');
   const cartes = ['45 à 55 g', '500 à 700 mL', 'Rien', '170 à 200 mg'].map((valeur) => ({ valeur, sous: 'x' }));
   m.tables.courses_gratuites = [{ compte_id: m.tables.plans[0].compte_id, course_date: '2027-05-30', strategie: { entrees: { heures: '4' }, cartes } }];
   const appels = moteur({ '/v1/plan-vendu': () => [200, { plan: { semaines: [] } }] });
-  await P.ecrireLesPlansVendus('2027-03-05');
+  await P.ecrireLesPlansVendus('2026-12-19');
   assert.equal(appels[0].corps.questionnaire.strategie.niveau, 'int');
   const garde = m.tables.plans[0].donnees.vendu;
   assert.equal(garde.nutrition, JSON.stringify(appels[0].corps.questionnaire.strategie));
@@ -196,20 +189,20 @@ test('la confirmation de commande : la commande, la date d’écriture, les CGV 
   const donnees = { athlete: { nom: 'Camille' }, course: { nom: 'Trail des Lacs', date: '2027-05-30', date_debut_plan: '2027-03-08' },
     vendu: { duree_mois: 3, date_achat: '2026-12-18', ecrire_le: '2027-03-05' } };
   const { texte } = E.contenuConfirmationPlanVendu(donnees, 'http://site/app/plan', { montantCentimes: 3900, payeLe: '2026-12-18T10:00:00Z', dureeMois: 3 });
-  assert.match(texte, /s’écrira le vendredi 5 mars/);
+  assert.match(texte, /en cours d’écriture[^]*jusqu’au dimanche 7 mars/);
   assert.match(texte, /39,00 €/);
   assert.match(texte, /L221-25/);
   assert.doesNotMatch(texte.split('─')[0], /Chaque semaine|ajusté|questions|invitation/);
   const invite = E.contenuConfirmationPlanVendu(donnees, 'http://site/app/plan', { montantCentimes: 3900, payeLe: '2026-12-18T10:00:00Z', dureeMois: 3 },
     'n@exemple.fr', '2026-12-18').texte;
-  assert.match(invite, /Nolio t’écrira le lundi 1er mars, une semaine avant ta première semaine, à n@exemple\.fr/);
+  assert.match(invite, /Nolio t’écrit à n@exemple\.fr/);
   assert.doesNotMatch(invite.split('─')[0], /Chaque semaine|ajusté|questions/);
 });
 
 test('les écrans : la page « Ton plan » de l’acheteur, le passage de la nuit, la simulation du coach', () => {
   const lire = (f) => readFileSync(`${RACINE}${f}`, 'utf8');
   assert.match(lire('app/app/plan/page.tsx'), /if \(achete\) return <PlanAchete plan=\{achete\} \/>/);
-  assert.match(lire('app/api/plans/actualiser/route.ts'), /ecrireLesPlansVendus\(undefined, \{ soir: false \}\)/);
+  assert.match(lire('app/api/plans/actualiser/route.ts'), /ecrireLesPlansVendus\(\)/);
   assert.match(lire('app/api/relance/envoyer/route.ts'), /await ecrireLesPlansVendus\(\)/);
   assert.match(lire('components/plan/QuestionnairePlan.tsx'), /fetch\(simuler \? '\/plan\/simuler'/);
   assert.match(lire('app/plan/page.tsx'), /simulation=\{simulation\}/);

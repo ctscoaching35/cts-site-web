@@ -96,6 +96,14 @@ export const moiNolio = async () => ({ id: 'usr_coach', name: 'Coach' });
 export const refusNolio = (r, quoi) => `Nolio a refusé ${quoi} (${r.statut}).`;
 
 export const compteDuCoach = async () => 'coach';
+// Comme lib/app/ecriture.ts : ne retire que les identifiants posés ; rend ce qui n'a pas pu partir.
+export async function retirerDeNolio(_planId, { ecrit }) {
+  const m = monde();
+  if (m.retraitEnEchec) return [m.retraitEnEchec];
+  const poses = new Set(ecrit.envois.flatMap((e) => e.seances).map((x) => x.nolio_id).filter(Boolean));
+  for (const k of Object.keys(m.nolio)) m.nolio[k] = m.nolio[k].filter((x) => !poses.has(x.id));
+  return [];
+}
 export const prevenirCoach = async (sujet, texte, coachId) => { (monde().mails ??= []).push({ sujet, texte, coachId }); };
 export const rangerAcheteurVendu = async () => { monde().rangements += 1; };
 export const signalerIncidentAchat = async (cle, sujet, texte) => {

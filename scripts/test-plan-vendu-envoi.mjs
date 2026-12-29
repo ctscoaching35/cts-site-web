@@ -117,7 +117,7 @@ test('688 : un bandeau déjà posé est gardé, le nôtre ne part pas ; aucun DE
   assert.ok(m.appels.every((a) => a.methode !== 'DELETE'));
   for (const f of ['planVenduEnvoi', 'planVenduCibles', 'planVenduNutrition']) {
     const code = readFileSync(`${RACINE}lib/app/${f}.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-    assert.doesNotMatch(code, /'DELETE'|libererLaSemaine|retirerDeNolio|reprogrammerSortie/);
+    assert.doesNotMatch(code, /'DELETE'|libererLaSemaine|reprogrammerSortie/);
   }
   const ecriture = readFileSync(`${RACINE}lib/app/ecriture.ts`, 'utf8');
   const rangement = ecriture.slice(ecriture.indexOf('export async function rangerAcheteurVendu'), ecriture.indexOf('// Prévenir le coach (P4)'));
@@ -355,4 +355,30 @@ test('714 : la nutrition récrite garde la ligne selon les mêmes valeurs, et ne
   assert.equal((await nutrition()).poses, 2);
   assert.ok(sorties(m).every((s) => s.description_html === `${texte(40)}${LIGNE.FCSEUIL2}`));
   assert.equal(await nutrition(), null);
+});
+
+test('un plan réécrit remplace ce que le site avait posé, et seulement cela ; la course reste', async () => {
+  const m = monde();
+  await envoyer();
+  m.nolio['planned/trainings/'].push({ id: 'a-lui', name: 'Sa sortie', date_start: '2027-02-18' });
+  const nouveau = structuredClone(PLAN);
+  nouveau.semaines[0].nolio.seances[0].nolio.name = 'Séance réécrite';
+  Object.assign(m.tables.plans[0].donnees.vendu, { plan: nouveau, remplacer: 'x1' });
+  assert.equal((await envoyer()).quoi, 'envoyé');
+  const noms = m.nolio['planned/trainings/'].map((x) => x.name).sort();
+  assert.deepEqual(noms, ['Renfo', 'Sa sortie', 'Séance S2-mardi', 'Séance réécrite'].sort());
+  assert.equal(m.nolio['planned/competitions/'].length, 1);
+  assert.equal(m.tables.plans[0].donnees.vendu.remplacer, null);
+  assert.equal((await envoyer()).quoi, 'déjà envoyé');
+});
+
+test('un retrait qui échoue : rien n’est reposé, la marque reste pour la reprise', async () => {
+  const m = monde();
+  await envoyer();
+  m.tables.plans[0].donnees.vendu.remplacer = 'x2';
+  m.retraitEnEchec = 'Nolio a refusé une séance (503).';
+  const avant = posts(m).length;
+  assert.equal((await envoyer()).quoi, 'à reprendre (retrait de l’ancien plan)');
+  assert.equal(posts(m).length, avant);
+  assert.equal(m.tables.plans[0].donnees.vendu.remplacer, 'x2');
 });
