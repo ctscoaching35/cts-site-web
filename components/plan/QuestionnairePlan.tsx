@@ -538,7 +538,8 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     const lu = cle ? positions[cle] : undefined;
     const liste: PositionSL[] | null = lu?.type === 'ok' ? lu.positions : null;
     const choisie = liste && e.sl !== null ? liste[e.sl] : null;
-    const bas = liste?.find((p) => p.depart !== null)?.depart ?? null;
+    const premiere = liste?.find((p) => p.depart !== null);
+    const bas = premiere?.entree ?? premiere?.depart ?? null;
     const dernier = liste ? liste.map((p) => p.depart !== null).lastIndexOf(true) : -1;
     const long = clePlusLong ? positions[clePlusLong] : undefined;
     const basLong = long?.type === 'ok' ? long.positions.find((p) => p.depart !== null)?.depart ?? null : null;
@@ -584,7 +585,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           </BlocSauge>
           {!verification && bas !== null && (!moisPlusLong || basLong !== null) && (
             <p className={aideCls}>
-              {Q.duMin(bas)}, c’est le minimum pour cette course en {e.mois} mois. Pas encore couru {Q.duMin(bas)} ?{' '}
+              {Q.duMin(bas)}, c’est le minimum {debut?.entamee ? 'pour rejoindre ce plan aujourd’hui' : `pour cette course en ${e.mois} mois`}. Pas encore couru {Q.duMin(bas)} ?{' '}
               {moisPlusLong ? `Prends ${moisPlusLong} mois (${Q.duMin(basLong!)}) ou une course plus courte.` : plusLongues.length ? 'Choisis une course plus courte, ou plus lointaine.' : 'Choisis une course plus courte.'}
             </p>
           )}
