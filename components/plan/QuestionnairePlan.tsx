@@ -331,7 +331,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         {debut?.entamee && (
           <Coche coche={enRouteLu} onChange={setEnRouteLu}>
             <b>Ce plan a commencé le lundi {Q.dateFr(debut.debut)} : je le rejoins à la semaine {debut.entree} sur {debut.semaines}{slEntree ? `, et je peux courir aujourd’hui une sortie longue de ${Q.duMin(slEntree)}` : ''}.</b> <b>Obligatoire</b>{' '}
-            <span className="text-gris">Les semaines passées ne se rattrapent pas.</span>
+            <span className="text-gris">Les semaines passées ne se rattrapent pas. Les séances sont déjà soutenues, en montée comme en descente : prends ce plan si tu t’entraînes régulièrement en ce moment.</span>
           </Coche>
         )}
         <p className="text-t-detail text-gris leading-relaxed">
