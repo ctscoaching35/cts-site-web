@@ -47,7 +47,8 @@ export async function lireResumePlanVendu(questionnaire: Record<string, unknown>
  * Les quatre positions de la sortie longue de départ (516) : POST /v1/plan-vendu/positions, côté serveur aussi. Les
  * durées sont en minutes ; `depart_min` vide : la position ne s'écrit pas, le site la grise.
  */
-export type PositionSL = { depart: number | null; plusLongue: number | null };
+// `entree` : plan pris en cours de route (800), la sortie longue de sa 1ʳᵉ semaine reçue.
+export type PositionSL = { depart: number | null; plusLongue: number | null; entree?: number };
 export type ResultatPositions =
   | { type: 'ok'; positions: PositionSL[] }
   | { type: 'refus'; refus: RefusPlan[] }
@@ -63,10 +64,11 @@ export function classerPositions(statut: number, corps: unknown): ResultatPositi
   const liste = corps && typeof corps === 'object' ? (corps as { positions?: unknown }).positions : null;
   if (statut !== 200 || !Array.isArray(liste) || liste.length !== 4) return { type: 'indisponible' };
   const positions = liste.map((p) => {
-    const o = (p && typeof p === 'object' ? p : {}) as { depart_min?: unknown; sl_plus_longue_min?: unknown };
+    const o = (p && typeof p === 'object' ? p : {}) as { depart_min?: unknown; sl_plus_longue_min?: unknown; sl_entree_min?: unknown };
+    const entree = minutes(o.sl_entree_min);
     const depart = minutes(o.depart_min);
     const plusLongue = minutes(o.sl_plus_longue_min);
-    return depart !== null && plusLongue !== null ? { depart, plusLongue } : { depart: null, plusLongue: null };
+    return depart !== null && plusLongue !== null ? { depart, plusLongue, ...(entree !== null ? { entree } : {}) } : { depart: null, plusLongue: null };
   });
   // Quatre positions vides : rien à choisir, ce n'est pas une réponse.
   return positions.some((p) => p.depart !== null) ? { type: 'ok', positions } : { type: 'indisponible' };

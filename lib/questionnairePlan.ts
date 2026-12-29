@@ -124,18 +124,32 @@ export const dateFr = (t: number) => {
   return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 };
 
-/** La semaine 1 d'une formule, à rebours depuis la course (442) ; entamée : elle aurait dû commencer (466). */
-export function debutFormule(date: string, mois: number, aujourdhui: string): { debut: number; semaines: number; entamee: boolean } | null {
+// La prise en cours de route (800) : jusqu'à la 1ʳᵉ semaine du spécifique. La table du moteur (ENTREE_MAX_PAR_FORMULE).
+export const ENTREE_MAX: Record<number, number> = { 3: 8, 4: 9, 6: 13 };
+
+/**
+ * La semaine 1 d'une formule, à rebours depuis la course (442). `entamee` : elle a déjà commencé ; `entree` : la semaine à
+ * laquelle on la prend (1 : en entier), `lundiEntree` son lundi.
+ */
+export function debutFormule(date: string, mois: number, aujourdhui: string):
+  { debut: number; semaines: number; entamee: boolean; entree: number; lundiEntree: number } | null {
   const course = enUtc(date);
   const jour = enUtc(aujourdhui);
   if (Number.isNaN(course) || Number.isNaN(jour)) return null;
   const semaines = mois === 3 ? 12 : mois === 4 ? 16 : 24;
   const debut = lundiDe(course) - (semaines - 1) * 7 * JOUR_MS;
-  const entree = lundiDe(jour) === jour ? jour : lundiDe(jour) + 7 * JOUR_MS;
-  return { debut, semaines, entamee: entree > debut };
+  const lundi = lundiDe(jour) === jour ? jour : lundiDe(jour) + 7 * JOUR_MS;
+  const entamee = lundi > debut;
+  const entree = entamee ? Math.round((lundi - debut) / (7 * JOUR_MS)) + 1 : 1;
+  return { debut, semaines, entamee, entree, lundiEntree: entamee ? lundi : debut };
 }
 
-/** 443 : la semaine 1 à plus de 7 jours, le plan ne s'écrit pas à l'achat mais la semaine d'avant. */
+/** Une formule qui ne se choisit plus : après le début du spécifique, ou entamée alors qu'une autre tient en entier (800). */
+export function formuleFermee(date: string, mois: number, aujourdhui: string, formules: number[]): boolean {
+  const d = debutFormule(date, mois, aujourdhui);
+  if (!d || !d.entamee) return false;
+  return d.entree > ENTREE_MAX[mois] || formules.some((m) => debutFormule(date, m, aujourdhui)?.entamee === false);
+}
 export const ecritPlusTard = (debut: number, aujourdhui: string): boolean => debut - enUtc(aujourdhui) > 7 * JOUR_MS;
 
 // L'aide du chrono (450 à 452, CTS_CHRONO_RECHERCHE.md) : au site seulement.
@@ -181,7 +195,7 @@ export const COEUR_CASE = 'J’ai vu un médecin, et j’ai son accord pour m’
 export const COEUR_ATTENTE = 'Reviens quand tu as son feu vert : ta prépa t’attendra.';
 export const QUESTION_BLESSURE = 'Une blessure ou une douleur t’empêche de courir normalement en ce moment ?';
 export const QUESTION_COEUR = 'À l’effort, as-tu déjà ressenti une douleur dans la poitrine, un malaise ou un essoufflement inhabituel, ou as-tu une maladie du cœur connue ?';
-export const PLAN_TROP_PROCHE = 'Ta course arrive trop vite pour un plan entier. Choisis une course plus lointaine.';
+export const PLAN_TROP_PROCHE = 'Ta course arrive trop vite pour ce plan. Choisis une course plus lointaine.';
 export const MOTEUR_MUET = 'On vérifie ton plan et notre serveur prend son temps. Réessaie dans quelques minutes : tes réponses restent là.';
 
 /** La clé des quatre positions : la course et la formule ; null tant qu'elles ne sont pas complètes. */
@@ -242,10 +256,10 @@ export function blocage(etape: number, e: Etat, aujourdhui: string): string | nu
   }
   if (etape === 4) {
     const t = dureeH(e.heures, e.minutes);
-    const d = e.mois ? debutFormule(e.date, e.mois, aujourdhui) : null;
     // Aucune formule ne tient avant la course : pas de réponse manquante, la course est trop proche.
-    if (t && e.date && formulesDe(t).length && formulesDe(t).every((m) => debutFormule(e.date, m, aujourdhui)?.entamee)) return PLAN_TROP_PROCHE;
-    if (!e.mois || !t || !formulesDe(t).includes(e.mois) || !d || d.entamee) return manquante('ta formule');
+    if (t && e.date && formulesDe(t).length && formulesDe(t).every((m) => formuleFermee(e.date, m, aujourdhui, formulesDe(t)))) return PLAN_TROP_PROCHE;
+    if (!e.mois || !t || !formulesDe(t).includes(e.mois) || !debutFormule(e.date, e.mois, aujourdhui)
+      || formuleFermee(e.date, e.mois, aujourdhui, formulesDe(t))) return manquante('ta formule');
   }
   if (etape === 5) {
     if (!e.intensite) return manquante('tes séances de fractionné ou de seuil');

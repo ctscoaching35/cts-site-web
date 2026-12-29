@@ -123,6 +123,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   const [avis, setAvis] = useState('');
   const [avertissementLu, setAvertissementLu] = useState(false);
   const [debutImmediat, setDebutImmediat] = useState(false);
+  const [enRouteLu, setEnRouteLu] = useState(false);
   const aujourdhui = jourParis();
   const coaching = <a href={lienCoaching} className={lienCls}>Le coaching CTS</a>;
 
@@ -151,7 +152,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
       const n = { ...p, ...patch };
       // Une réponse que l'écran ne propose plus se vide : rien n'est choisi à sa place.
       const t = Q.dureeH(n.heures, n.minutes);
-      if (n.mois && t && (!Q.formulesDe(t).includes(n.mois) || Q.debutFormule(n.date, n.mois, aujourdhui)?.entamee)) n.mois = null;
+      if (n.mois && t && (!Q.formulesDe(t).includes(n.mois) || Q.formuleFermee(n.date, n.mois, aujourdhui, Q.formulesDe(t)))) n.mois = null;
       if (n.sl !== null && n.slCle !== Q.cleDesPositions(n)) n.sl = null;
       const min = Q.formatDe(n.km)?.min ?? 3;
       if (n.seances !== null && (n.seances > n.jours.length || n.seances < min)) n.seances = null;
@@ -200,7 +201,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
   const duree = Q.dureeH(e.heures, e.minutes);
   const cle = Q.cleDesPositions(e);
   const plusLongues = e.mois && duree ? Q.formulesDe(duree).filter((m) => m > e.mois!) : [];
-  const ouvertes = plusLongues.filter((m) => !Q.debutFormule(e.date, m, aujourdhui)?.entamee);
+  const ouvertes = plusLongues.filter((m) => Q.debutFormule(e.date, m, aujourdhui)?.entamee === false);
   const moisPlusLong = !verification && ouvertes.length ? Math.max(...ouvertes) : null;
   const clePlusLong = moisPlusLong ? Q.cleDesPositions(e, moisPlusLong) : null;
 
@@ -305,6 +306,10 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
 
   const prix = e.mois ? config?.prix_eur_par_mois[String(e.mois)] : undefined;
   const debut = e.mois ? Q.debutFormule(e.date, e.mois, aujourdhui) : null;
+  // Plan pris en cours de route (800) : la sortie longue qu'il doit pouvoir courir aujourd'hui.
+  const luChoisi = cle ? positions[cle] : undefined;
+  const slChoisie = luChoisi?.type === 'ok' && e.sl !== null ? luChoisi.positions[e.sl] : null;
+  const slEntree = debut?.entamee ? slChoisie?.entree ?? slChoisie?.depart ?? null : null;
 
   if (apercu && prix !== undefined) {
     const accords = (
@@ -320,9 +325,15 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           je suis majeur (ou j’ai l’accord de mon représentant légal), et je veux générer mon plan. <b>Obligatoire</b>
         </Coche>
         <Coche coche={debutImmediat} onChange={setDebutImmediat}>
-          <b>Je demande que mon accès commence dès mon paiement{debut ? ` (ta première séance : la semaine du ${Q.dateFr(debut.debut)})` : ''}.</b> <b>Obligatoire</b>{' '}
+          <b>Je demande que mon accès commence dès mon paiement{debut ? ` (ta première séance : la semaine du ${Q.dateFr(debut.lundiEntree)})` : ''}.</b> <b>Obligatoire</b>{' '}
           <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
         </Coche>
+        {debut?.entamee && (
+          <Coche coche={enRouteLu} onChange={setEnRouteLu}>
+            <b>Ce plan a commencé le lundi {Q.dateFr(debut.debut)} : je le rejoins à la semaine {debut.entree} sur {debut.semaines}{slEntree ? `, et je peux courir aujourd’hui une sortie longue de ${Q.duMin(slEntree)}` : ''}.</b> <b>Obligatoire</b>{' '}
+            <span className="text-gris">Les semaines passées ne se rattrapent pas.</span>
+          </Coche>
+        )}
         <p className="text-t-detail text-gris leading-relaxed">
           {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Jusqu’au dimanche {Q.dateFr(debut.debut - 86_400_000)}, tu peux changer tes réponses d’entraînement : ton plan est alors réécrit aussitôt. </>}
           <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
@@ -330,7 +341,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         </p>
       </Carte>
     );
-    const manque = [!avertissementLu && 'coche l’avertissement et les conditions de vente', !debutImmediat && 'coche le début de ton accès dès ton paiement'].filter(Boolean);
+    const manque = [!avertissementLu && 'coche l’avertissement et les conditions de vente', !debutImmediat && 'coche le début de ton accès dès ton paiement', debut?.entamee && !enRouteLu && 'coche que tu rejoins le plan en cours de route'].filter(Boolean);
     return (
       <div className="min-h-screen bg-sand">
       <ApercuTonPlan plan={apercu.plan} formule={`Ton plan · ${e.mois} mois`} prixEur={prix} essaiSansPaiement={config?.mode_paiement === 'test'}
@@ -483,16 +494,18 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     );
   } else if (etape === 4) {
     const formules = duree ? Q.formulesDe(duree) : [];
-    const toutesPassees = formules.length > 0 && formules.every((m) => Q.debutFormule(e.date, m, aujourdhui)?.entamee);
+    const toutesPassees = formules.length > 0 && formules.every((m) => Q.formuleFermee(e.date, m, aujourdhui, formules));
     contenu = (
       <Question titre="Ta formule">
         <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ta formule">
           {formules.map((m) => {
             const d = Q.debutFormule(e.date, m, aujourdhui);
+            const fermee = Q.formuleFermee(e.date, m, aujourdhui, formules);
             return (
-              <button key={m} type="button" role="radio" aria-checked={e.mois === m} disabled={d?.entamee} className={carteCls(e.mois === m)} onClick={() => maj({ mois: m })}>
+              <button key={m} type="button" role="radio" aria-checked={e.mois === m} disabled={fermee} className={carteCls(e.mois === m)} onClick={() => maj({ mois: m })}>
                 <b className="block text-indigo">{m} mois</b>
-                {d && (d.entamee ? `trop tard : elle aurait dû commencer le lundi ${Q.dateFr(d.debut)}` : `commence le lundi ${Q.dateFr(d.debut)}`)}
+                {d && (fermee ? `trop tard : elle aurait dû commencer le lundi ${Q.dateFr(d.debut)}`
+                  : d.entamee ? `commencée le lundi ${Q.dateFr(d.debut)} : tu la rejoins à la semaine ${d.entree} sur ${d.semaines}` : `commence le lundi ${Q.dateFr(d.debut)}`)}
               </button>
             );
           })}
@@ -551,11 +564,12 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
     } else {
       contenu = (
         <Question>
+          {debut?.entamee && <p className={aideCls}><b className="text-indigo">Ce plan a commencé le lundi {Q.dateFr(debut.debut)} : tu le rejoins à la semaine {debut.entree} sur {debut.semaines}.</b> Les durées sont celles de cette semaine-là.</p>}
           <p className={aideCls}>Choisis une durée que tu peux faire sans problème. Partir plus de 10 % au-dessus de tes sorties longues du dernier mois augmente le risque de blessure.</p>
-          <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.depart), grise: p.depart === null }))}
+          <Curseur nom="Ta sortie longue de départ" crans={liste.map((p) => ({ libelle: p.depart === null ? '—' : Q.duMin(p.entree ?? p.depart), grise: p.depart === null }))}
             choisi={e.sl} onChoisir={(i) => maj({ sl: i, slCle: cle! })} />
           <div className="grid grid-cols-2 gap-2">
-            {([['Ta 1ʳᵉ sortie longue', choisie?.depart], ['Ta plus longue avant la course', choisie?.plusLongue]] as const).map(([nom, v]) => (
+            {([['Ta 1ʳᵉ sortie longue', choisie?.entree ?? choisie?.depart], ['Ta plus longue avant la course', choisie?.plusLongue]] as const).map(([nom, v]) => (
               <div key={nom} className="flex flex-col justify-between gap-1 rounded-champ border border-bord px-3 py-2 text-t-note text-gris leading-snug">
                 {nom}<b className="block text-t-section text-indigo tabular-nums whitespace-nowrap">{v ? Q.duMin(v) : '…'}</b>
               </div>
@@ -564,7 +578,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <BlocSauge>
             <p className={aideCls}>
               {choisie?.depart && choisie.plusLongue
-                ? `Ton plan démarre avec une sortie longue de ${Q.duMin(choisie.depart)}. Elle s’allonge ensuite, jusqu’à ${Q.duMin(choisie.plusLongue)} pour la plus longue avant ta course.${e.sl === dernier ? ' C’est le départ le plus long pour ta course et ta formule.' : ''}`
+                ? `Ton plan démarre avec une sortie longue de ${Q.duMin(choisie.entree ?? choisie.depart)}. Elle s’allonge ensuite, jusqu’à ${Q.duMin(choisie.plusLongue)} pour la plus longue avant ta course.${e.sl === dernier ? ' C’est le départ le plus long pour ta course et ta formule.' : ''}`
                 : 'Place le curseur : c’est toi qui choisis, rien n’est pré-rempli.'}
             </p>
           </BlocSauge>
@@ -642,10 +656,10 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
         ['D+', unite(e.dplus, 'm')], ['D−', unite(e.dmoins, 'm')], ['Trace GPX', e.gpxNom], ['Temps visé', tempsSaisi ? Q.hm(tempsSaisi) : ''],
       ]],
       ['Ta formule', [
-        ['Formule', e.mois ? `${e.mois} mois` : ''], ['Durée', debut ? `${debut.semaines} semaines` : ''], ['Début', debut ? `lundi ${Q.dateFr(debut.debut)}` : ''],
+        ['Formule', e.mois ? `${e.mois} mois` : ''], ['Durée', debut ? `${debut.semaines} semaines` : ''], ['Début', debut ? `lundi ${Q.dateFr(debut.lundiEntree)}${debut.entamee ? ` (semaine ${debut.entree})` : ''}` : ''],
       ]],
       ['Ton profil', [['Fractionné ou seuil', cran(e.intensite)], ['Dénivelé', cran(e.mecanique)], ['Renforcement', cran(e.renfo)]]],
-      ['Ta sortie longue', [['La première', p?.depart ? Q.duMin(p.depart) : ''], ['La plus longue', p?.plusLongue ? Q.duMin(p.plusLongue) : '']]],
+      ['Ta sortie longue', [['La première', p?.depart ? Q.duMin(p.entree ?? p.depart) : ''], ['La plus longue', p?.plusLongue ? Q.duMin(p.plusLongue) : '']]],
       ['Ta semaine', [
         ['Jours possibles', e.jours.map(court).join(', ')], ['Séances par semaine', e.seances ? String(e.seances) : ''], ['Jour de la sortie longue', court(e.jourSl)],
       ]],
