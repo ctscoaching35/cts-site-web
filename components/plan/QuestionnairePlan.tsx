@@ -324,7 +324,7 @@ export default function QuestionnairePlan({ lienCoaching, simulation = false, ve
           <span className="text-gris">Ton app s’ouvre tout de suite. Tu gardes ton droit de rétractation de 14 jours : si tu l’exerces, tu es remboursé du prix, moins la part des jours de préparation déjà écoulés (aucune retenue avant ta première séance).</span>
         </Coche>
         <p className="text-t-detail text-gris leading-relaxed">
-          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Tu peux changer tes réponses d’entraînement jusqu’au dimanche {Q.dateFr(debut.debut - 86_400_000)} : il se réécrit alors, d’après elles. </>}
+          {debut && Q.ecritPlusTard(debut.debut, aujourdhui) && <><b className="text-indigo">Ton plan commence le lundi {Q.dateFr(debut.debut)}.</b> Jusqu’au dimanche {Q.dateFr(debut.debut - 86_400_000)}, tu peux changer tes réponses d’entraînement : ton plan est alors réécrit aussitôt. </>}
           <b className="text-indigo">Ce que tu achètes :</b> une préparation construite sur tes réponses, sans suivi par un coach. Tes séances
           arrivent dans Nolio : il te faut un compte Nolio, gratuit, créé par l’invitation si tu n’en as pas.
         </p>
