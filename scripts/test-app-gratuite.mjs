@@ -213,11 +213,14 @@ test('le profil : les mêmes refus que l’app des acheteurs (écart, durées, F
   const msg = (s) => { const c = profilG.calculer({ ...profilG.SAISIE_VIDE, ...s }, j); assert.equal(c.ok, false); return c.message; };
   assert.match(msg({ e1t: '3', e1d: '1020', e2t: '6', e2d: '1900' }), /5 minutes/);
   assert.match(msg({ e1t: '1', e1d: '400', e2t: '12', e2d: '3480' }), /2 à 15 minutes/);
-  assert.match(msg({ e1t: '3', e1d: '1020' }), /Effort 2 : la durée manque/);
-  assert.match(msg({ e1t: '', e1d: '700', e2t: '10', e2d: '2000' }), /Effort 1 : la durée manque/);
-  assert.match(msg({ e1t: '3', e1d: '700', e2t: '10' }), /Effort 2 : la distance manque/);
+  assert.match(msg({ e1t: '3', e1d: '1020' }), /Effort 2, durée : la case est vide/);
+  assert.match(msg({ e1t: '', e1d: '700', e2t: '10', e2d: '2000' }), /Effort 1, durée : la case est vide/);
+  assert.match(msg({ e1t: '3', e1d: '700', e2t: '10' }), /Effort 2, distance : la case est vide/);
   // Les durées remplies d'avance ne suffisent pas à commencer un test.
   assert.match(msg({ e1t: '3', e2t: '12' }), /au moins un test/);
+  // Une case illisible est citée, et un refus de calcul dit ce qui a été compris.
+  assert.match(msg({ e1t: '3', e1d: '700', e2t: '1000', e2d: '2000' }), /Effort 2, durée : « 1000 » ne se lit pas/);
+  assert.match(msg({ e1t: '3', e1d: '500', e2t: '10', e2d: '2000' }), /Compris : 500 m en 3:00, puis 2000 m en 10:00\./);
   // Les unités écrites sont acceptées (30/12/2026).
   assert.equal(profilG.calculer({ ...profilG.SAISIE_VIDE, e1t: '3min', e1d: '700m', e2t: '10 min', e2d: '2 km' }, j).ok, true);
   assert.match(msg({ fc1: '300' }), /entre 80 et 220/);
