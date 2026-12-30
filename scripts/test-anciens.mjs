@@ -91,3 +91,14 @@ test('une fiche créée d’elle-même attend son profil (ni questionnaire, ni H
   // Programmée à la main pendant l'attente : le moteur n'écrit rien pour elle.
   assert.equal(sansEcriture({ programmation: 'main', mode: 'coaching', en_attente_profil: true }), true);
 });
+
+test('pas de fiche en double (30/12) : une fiche à ce nom sans lien Nolio empêche d’en créer une seconde', async () => {
+  const { memeNom, ficheSansNolio } = await import('../lib/app/anciens.ts');
+  assert.ok(memeNom('Léa Martin-Roux', 'MARTIN ROUX Lea'));
+  assert.ok(!memeNom('Léa Martin', 'Léo Martin'));
+  assert.ok(!memeNom('', ''));
+  const fiches = [{ id: 'f1', coach_id: COACH, nom: 'Léa Martin', nolio_athlete_id: null }];
+  assert.equal(ficheSansNolio(fiches, 'Martin Léa')?.id, 'f1');
+  const equipe = [{ id: 'usr_a', name: 'Martin Léa' }, { id: 'usr_b', name: 'Sam Petit' }];
+  assert.deepEqual(rapprocher(equipe, fiches).creer.map((m) => m.id), ['usr_b']);
+});

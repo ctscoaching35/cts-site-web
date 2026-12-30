@@ -117,6 +117,9 @@ export const demonstrationOuverte = () => false;
 // ─── ecriture.ts (prevenirCoach), espaceAthlete.ts (ouvrirEspace, adresseDuCompte), nolio : des espions ───────────────────
 export const prevenirCoach = async (sujet, texte, coachId = null) => { monde().mails.push({ sujet, texte, coachId }); };
 export const adresseDuCompte = async (compteId) => monde().emails?.[compteId] ?? null;
+export const fermerEspace = async (coachId, athleteId) => {
+  for (const f of monde().base.tables.athletes_coaches ?? []) if (f.id === athleteId && f.coach_id === coachId) f.compte_id = null;
+};
 export const ouvrirEspace = async (coachId, athlete, email) => {
   monde().appels.push('ouvrirEspace');
   if (monde().ouvrirEspaceEchoue) throw new Error('Brevo 500');

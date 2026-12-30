@@ -598,3 +598,15 @@ test('en coupe : le titre des pages cachées ne transparaît pas (generateMetada
     assert.match(source, /export async function generateMetadata\(\)[\s\S]*return titreCourses\('[^']+'\)/, page);
   }
 });
+
+test('accepter sur la fiche qu’elle a déjà (30/12) : aucune seconde fiche, la fiche garde son nom et son lien Nolio', async () => {
+  const fiche = { id: 'f1000000-0000-4000-8000-000000000001', coach_id: 'coach-romain', nom: 'Test Clara', nolio_athlete_id: 'usr_abc', compte_id: null };
+  const m = poser({ coach: ROMAIN_COACH, tables: { demandes_coaching: [DEMANDE()], profils_gratuits: [PROFIL()], athletes_coaches: [fiche] } });
+  const a = await frais('actionsDemandesCoaching');
+  await assert.rejects(a.accepterDemande('d1000000-0000-4000-8000-000000000001', fiche.id), Redirection);
+  assert.equal(m.base.tables.athletes_coaches.length, 1);
+  assert.equal(m.base.tables.athletes_coaches[0].nolio_athlete_id, 'usr_abc');
+  assert.equal(m.base.tables.athletes_coaches[0].nom, 'Test Clara');
+  assert.deepEqual(m.ouverts.map((o) => o.email), [EMAIL]);
+  assert.equal(m.base.tables.demandes_coaching[0].athlete_id, fiche.id);
+});
