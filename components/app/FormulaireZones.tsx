@@ -3,6 +3,8 @@
 import { useActionState, useState } from 'react';
 import { effacerZones, enregistrerFcSeuil2, enregistrerParole, enregistrerVitesseCritique, type EtatZones } from '@/lib/app/actionsZones';
 import type { CleTest } from '@/lib/app/plan';
+import { refusDuTest, type RefusTest } from '@/lib/app/zones';
+import SaisieEfforts from './SaisieEfforts';
 import { BOUTON, BOUTON_DANGER, BOUTON_SECONDAIRE, CHAMP } from './Ui';
 
 // Q4 (décision coach du 05/11/2026 au soir, « A ») : au style de l'app (champs arrondis, libellés sans capitales, le
@@ -26,29 +28,28 @@ export default function FormulaireZones({
 }) {
   const [etat, action, enCours] = useActionState<EtatZones, FormData>(ACTIONS[cle].bind(null, planId), null);
   const [demo, setDemo] = useState<string | null>(null);
-  const message = demo ?? etat?.message ?? null;
+  // Le 3 min d'abord, l'ordre du test depuis le 07/11/2026 (décision coach).
+  const [efforts, setEfforts] = useState<[[string, string], [string, string]]>([['3:00', ''], ['12:00', '']]);
+  const [refus, setRefus] = useState<RefusTest | null>(null);
+  // Une saisie refusée à l'écran ne part pas ; un ancien message du serveur s'efface devant le refus.
+  const envoyer = (e: React.FormEvent) => {
+    const r = cle === 'vitesse_critique' ? refusDuTest(efforts) : null;
+    setRefus(r);
+    if (r) { e.preventDefault(); return; }
+    if (demonstration) { e.preventDefault(); setDemo('Démonstration : rien ne s’enregistre.'); }
+  };
+  const message = refus ? null : demo ?? etat?.message ?? null;
   return (
-    <form action={action} onSubmit={demonstration ? (e) => { e.preventDefault(); setDemo('Démonstration : rien ne s’enregistre.'); } : undefined}
+    <form action={action} onSubmit={envoyer}
       // Après l'envoi, React viderait les champs : sur un refus, la saisie serait à refaire.
       onReset={(e) => e.preventDefault()}
       className="space-y-3">
       {cle === 'vitesse_critique' ? (
-        <div className="grid grid-cols-2 gap-3">
-          {[1, 2].map((i) => (
-            <fieldset key={i} className="space-y-2 min-w-0">
-              {/* Le 3 min d'abord, l'ordre du test depuis le 07/11/2026 (décision coach). */}
-              <legend className="text-sm font-bold text-indigo mb-1">{i === 1 ? 'Effort court' : 'Effort long'}</legend>
-              <label className="block">
-                <span className={etiquette}>Durée</span>
-                <input name={`duree${i}`} defaultValue={i === 1 ? '3:00' : '12:00'} inputMode="text" className={CHAMP} />
-              </label>
-              <label className="block">
-                <span className={etiquette}>Distance (m)</span>
-                <input name={`distance${i}`} inputMode="decimal" placeholder={i === 1 ? '950' : '3150'} className={CHAMP} />
-              </label>
-            </fieldset>
-          ))}
-        </div>
+        <SaisieEfforts noms={[['duree1', 'distance1'], ['duree2', 'distance2']]} valeurs={efforts} refus={refus}
+          onChange={(i, j, v) => {
+            setRefus(null);
+            setEfforts((avant) => avant.map((x, k) => (k === i ? x.map((y, l) => (l === j ? v : y)) : x)) as [[string, string], [string, string]]);
+          }} />
       ) : (
         <div className="flex flex-wrap gap-3">
           <label className="block w-32">

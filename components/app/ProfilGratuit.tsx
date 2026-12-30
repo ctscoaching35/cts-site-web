@@ -10,9 +10,10 @@ import {
   CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculDesTests, calculer, saisieDepuis,
   type Calcul, type Saisie, type TestsGratuits,
 } from '@/lib/app/profilGratuit';
-import { allure, profilCoureur } from '@/lib/app/zones';
+import { allure, profilCoureur, refusDuTest, type RefusTest } from '@/lib/app/zones';
 import { profilExemple } from '@/lib/app/coureurExemple';
 import { AllerPlusLoin } from './AllerPlusLoin';
+import SaisieEfforts from './SaisieEfforts';
 import { lienDuTest, pageDuTest, presentation, type Presentation, type SlugTest } from '@/lib/app/pagesDesTests';
 import s from './habillage/habillage.module.css';
 import { Ic } from './habillage/Pieces';
@@ -52,6 +53,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const [etape, setEtape] = useState<'resultat' | 'test'>(ouvrirTest ? 'test' : 'resultat');
   const [consent, setConsent] = useState(false);
   const [erreur, setErreur] = useState('');
+  const [refusVc, setRefusVc] = useState<RefusTest | null>(null);
   const [statut, setStatut] = useState('');
   const [enCours, setEnCours] = useState(false);
 
@@ -69,12 +71,16 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   }, [compte, ouvrirTest]);
 
   const champ = (cle: keyof Saisie) => (e: React.ChangeEvent<HTMLInputElement>) => setSaisie((s) => ({ ...s, [cle]: e.target.value }));
-  const ouvrir = () => { setErreur(''); setStatut(''); setEtape('test'); };
+  const ouvrir = () => { setRefusVc(null); setErreur(''); setStatut(''); setEtape('test'); };
 
   async function valider(e: React.FormEvent) {
     e.preventDefault();
     setErreur('');
     setStatut('');
+    // Les durées sont remplies d'avance : le test de vitesse critique n'est commencé qu'à partir d'une distance.
+    const refus = [saisie.e1d, saisie.e2d].some((v) => v.trim() !== '') ? refusDuTest([[saisie.e1t, saisie.e1d], [saisie.e2t, saisie.e2d]]) : null;
+    setRefusVc(refus);
+    if (refus) return;
     const c = calculer(saisie, new Date().toISOString().slice(0, 10), gardee?.tests);
     if (!c.ok) { setErreur(c.message); return; }
     if (compte) {
@@ -95,15 +101,8 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const coin = <CoinGratuit cas={compte ? 'gratuit' : 'visiteur'} email={email} />;
   // Les champs de chaque test : sur sa page (le déroulé est au-dessus) et dans la saisie groupée (un lien vers sa page).
   const saisieVc = (
-    <>
-      <div className={s.deux}>
-        <Champ id="e1t" titre="Effort 1 · min" valeur={saisie.e1t} onChange={champ('e1t')} placeholder="3" inputMode="text" />
-        <Champ id="e1d" titre="Distance · m" valeur={saisie.e1d} onChange={champ('e1d')} placeholder="1020" />
-        <Champ id="e2t" titre="Effort 2 · min" valeur={saisie.e2t} onChange={champ('e2t')} placeholder="12" inputMode="text" />
-        <Champ id="e2d" titre="Distance · m" valeur={saisie.e2d} onChange={champ('e2d')} placeholder="3480" />
-      </div>
-      <p className={s.aide}>D’autres durées marchent : chaque effort de 2 à 15 minutes, au moins 5 minutes d’écart entre les deux.</p>
-    </>
+    <SaisieEfforts noms={[['e1t', 'e1d'], ['e2t', 'e2d']]} valeurs={[[saisie.e1t, saisie.e1d], [saisie.e2t, saisie.e2d]]} refus={refusVc}
+      onChange={(i, j, v) => { setRefusVc(null); setSaisie((s) => ({ ...s, [([['e1t', 'e1d'], ['e2t', 'e2d']] as const)[i][j]]: v })); }} />
   );
   const saisieParole = (
     <>
@@ -181,7 +180,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       <Page className={s.etroite}>
         <header className={clsx(s.bandeau, s.court, s.contours)}>
           <div className={s.heroTop}>
-            <button type="button" className={clsx(s.lienClair, s.retour, s.press)} onClick={() => { setErreur(''); setEtape('resultat'); }}>
+            <button type="button" className={clsx(s.lienClair, s.retour, s.press)} onClick={() => { setRefusVc(null); setErreur(''); setEtape('resultat'); }}>
               <Ic p="chevron" />Retour à mon profil
             </button>
             {coin}

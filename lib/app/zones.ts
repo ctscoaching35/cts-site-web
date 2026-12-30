@@ -267,18 +267,43 @@ export function lireDistance(texte: string): number | null {
   return Math.round(m![2]?.startsWith('k') || (!m![2] && n < 50) ? n * 1000 : n);
 }
 
-// Les deux efforts d'une saisie, ou la case qui ne se lit pas : nommée, avec ce qui a été tapé et comment l'écrire.
-export function lireEfforts(champs: [string, string][], noms = ['Effort court', 'Effort long']): [Effort, Effort] | { erreur: string } {
-  const lus: Effort[] = [];
+// La case d'un effort qui ne se lit pas : laquelle, avec ce qui a été tapé et comment l'écrire. La durée d'abord.
+function caseIllisible([t, d]: [string, string], i: number): { champ: 'duree' | 'distance'; message: string } | null {
   const pourquoi = (tape: string) => (tape.trim() ? `« ${tape.trim()} » ne se lit pas` : 'la case est vide');
-  for (const [i, [t, d]] of champs.entries()) {
-    const duree_s = lireDuree(t);
-    const distance_m = lireDistance(d);
-    if (duree_s === null) return { erreur: `${noms[i]}, durée : ${pourquoi(t)}. Écris par exemple ${i ? '12 ou 12:00' : '3 ou 3:00'}.` };
-    if (distance_m === null) return { erreur: `${noms[i]}, distance : ${pourquoi(d)}. Écris la distance en mètres, par exemple ${i ? '3150' : '950'}.` };
-    lus.push({ duree_s, distance_m });
+  if (lireDuree(t) === null) return { champ: 'duree', message: `Durée : ${pourquoi(t)}. Écris par exemple ${i ? '12 ou 12:00' : '3 ou 3:00'}.` };
+  if (lireDistance(d) === null) return { champ: 'distance', message: `Distance : ${pourquoi(d)}. Écris la distance en mètres, par exemple ${i ? '3150' : '950'}.` };
+  return null;
+}
+
+// Les deux efforts d'une saisie, ou la case qui ne se lit pas, nommée avec son effort (ce que répond le serveur).
+export function lireEfforts(champs: [string, string][], noms = ['Effort 1', 'Effort 2']): [Effort, Effort] | { erreur: string } {
+  const lus: Effort[] = [];
+  for (const [i, c] of champs.entries()) {
+    const refus = caseIllisible(c, i);
+    if (refus) return { erreur: `${noms[i]}, ${refus.message[0].toLowerCase()}${refus.message.slice(1)}` };
+    lus.push({ duree_s: lireDuree(c[0])!, distance_m: lireDistance(c[1])! });
   }
   return lus as [Effort, Effort];
+}
+
+// L'ÉCRAN DE SAISIE (maquette validée par le coach le 30/12/2026) : ce qui est compris sous chaque effort, et le refus
+// placé là où l'athlète doit corriger.
+export function relireEffort([t, d]: [string, string]): string | null {
+  const duree = lireDuree(t);
+  const distance = lireDistance(d);
+  return duree === null || distance === null ? null : `Compris : ${distance} m en ${enMinutes(duree)}`;
+}
+
+export type RefusTest = { effort: 0 | 1; champ: 'duree' | 'distance'; message: string } | { calcul: string };
+export function refusDuTest(champs: [[string, string], [string, string]]): RefusTest | null {
+  for (const i of [0, 1] as const) {
+    const refus = caseIllisible(champs[i], i);
+    if (refus) return { effort: i, ...refus };
+  }
+  const [a, b] = champs.map(([t, d]) => ({ duree_s: lireDuree(t)!, distance_m: lireDistance(d)! }));
+  const vc = vitesseCritique(a, b);
+  // « Compris : … » est déjà écrit sous chaque effort.
+  return 'erreur' in vc ? { calcul: vc.erreur.replace(/^Compris : [^.]*\. /, '') } : null;
 }
 
 // LE PROFIL DU COUREUR (CTS_NOLIO_CADRAGE.md, AP4, décision coach du 19/10/2026 : la règle du calculateur « Ton profil
