@@ -16,6 +16,8 @@ import { etiquettesSansAFaire, lesSeriesAFaire, montrerLInfra, TEXTES_A_FAIRE } 
 import { texteBilan } from '@/lib/app/espaceParAthlete';
 import { creerFicheDepuisNolio } from '@/lib/app/actionsCoaching';
 import { usrAcheteurs } from '@/lib/app/acheteurs';
+import { ficheSansNolio } from '@/lib/app/anciens';
+import { athletesCoaches } from '@/lib/app/coaching';
 import { dateAbregee, dateLongue } from '@/lib/app/plan';
 import { espaceCoachOuvert } from '@/lib/app/supabase';
 import ListeSimple from '@/components/app/ListeSimple';
@@ -56,6 +58,8 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
   // Sans les acheteurs de plans (décision coach du 22/10/2026) : ils sont dans « Chiffres ».
   const acheteurs = await usrAcheteurs(coach.compteId).catch(() => new Set<string>());
   const sansFiche = (nolio ?? []).filter((x) => !relies.has(x.id) && !acheteurs.has(x.id) && !x.name.endsWith('(toi)'));
+  // Une fiche à son nom existe sans lien Nolio : le bouton la relie au lieu d'en créer une seconde (30/12/2026).
+  const fiches = sansFiche.length ? await athletesCoaches(coach.compteId).catch(() => []) : [];
   // Le coach lui-même (décision coach du 24/10/2026) : sa fiche de test, pour vivre l'app d'un coaché sur son Nolio.
   const toi = (nolio ?? []).find((x) => x.name.endsWith('(toi)') && !relies.has(x.id));
   const jour = espace.jour;
@@ -146,7 +150,7 @@ export default async function MesAthletes({ searchParams }: { searchParams: Prom
                       <li key={x.id} className="flex items-center justify-between gap-3 py-1.5">
                         <span>{x.name}</span>
                         <form action={creerFicheDepuisNolio.bind(null, x.id)}>
-                          <button type="submit" className="min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold">Créer sa fiche ›</button>
+                          <button type="submit" className="min-h-10 px-3 rounded-champ border border-vert text-vert text-t-detail font-bold">{ficheSansNolio(fiches, x.name) ? 'Relier à sa fiche ›' : 'Créer sa fiche ›'}</button>
                         </form>
                       </li>
                     ))}

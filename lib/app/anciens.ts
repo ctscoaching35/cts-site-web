@@ -20,6 +20,15 @@ export type Rapprochement = { creer: MembreNolio[]; partis: string[]; revenus: s
 const USR = /^usr_[A-Za-z0-9]+$/;
 const RIEN: Rapprochement = { creer: [], partis: [], revenus: [] };
 
+// Le même nom, quel que soit l'ordre (Nolio donne souvent le nom avant le prénom), les accents, les majuscules et les tirets.
+const motsDuNom = (nom: unknown) => String(nom ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
+export const memeNom = (a: unknown, b: unknown) => motsDuNom(a) !== '' && motsDuNom(a) === motsDuNom(b);
+// La fiche à ce nom qui n'est pas encore reliée à Nolio (créée en acceptant une demande, ou à la main) : on la relie, on n'en
+// crée pas une seconde (30/12/2026).
+export const ficheSansNolio = <F extends { nom?: string; nolio_athlete_id?: string | null; questionnaires?: unknown }>(fiches: F[], nom: string): F | null =>
+  fiches.find((f) => !f.nolio_athlete_id && !retiree(f) && memeNom(f.nom, nom)) ?? null;
+
 // equipe : la liste de athletesNolio (le coach en dernier, « (toi) ») ; null quand Nolio n'a pas répondu ou a renvoyé une
 // erreur. fiches : toutes les fiches, de tous les coachs (une fiche chez un autre coach suffit : pas de seconde fiche).
 // acheteurs : les comptes Nolio des acheteurs de plans (lib/app/acheteurs.ts, usrAcheteurs).
@@ -35,7 +44,7 @@ export function rapprocherEquipe({ equipe, fiches, acheteurs, coachId }: {
   const avecFiche = new Set(fiches.map((f) => String(f.nolio_athlete_id ?? '')));
   const vus = new Set<string>();
   const creer = membres.filter((x) => {
-    if (avecFiche.has(x.id) || acheteurs.has(x.id) || vus.has(x.id)) return false;
+    if (avecFiche.has(x.id) || acheteurs.has(x.id) || vus.has(x.id) || ficheSansNolio(fiches, x.name)) return false;
     vus.add(x.id);
     return true;
   });

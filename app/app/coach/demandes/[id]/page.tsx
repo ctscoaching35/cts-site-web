@@ -4,6 +4,8 @@ import ActionsDemande from '@/components/app/ActionsDemande';
 import CadreCoach from '@/components/app/CadreCoach';
 import DemandeLue from '@/components/app/DemandeLue';
 import { Carte } from '@/components/app/Ui';
+import { memeNom, retiree } from '@/lib/app/anciens';
+import { athletesCoaches } from '@/lib/app/coaching';
 import { coachDesDemandes, demandeParId, jointesDuCompte } from '@/lib/app/demandesCoaching';
 import { modeAppGratuite } from '@/lib/app/gratuitRegles';
 import { exigerCoach } from '@/lib/app/nolio';
@@ -29,6 +31,9 @@ export default async function Demande({ params }: { params: Promise<{ id: string
   const v9 = await moteurEstV9().catch(() => false);
   const mots = motsDuCoach(v9);
   const nom = String(d.reponses.nom ?? '').trim() || 'cette personne';
+  // Les fiches qu'elle pourrait déjà avoir : sans compte d'app, ni retirées ni passées en plan.
+  const libres = (await athletesCoaches(coach.compteId)).filter((f) => !f.compte_id && f.mode !== 'plan' && !retiree(f));
+  const memeFiche = libres.find((f) => memeNom(f.nom, d.reponses.nom))?.id ?? '';
   return (
     <CadreCoach actif="demandes" titre={nom} surtitre="Demande de coaching" retour={{ href: '/app/coach/demandes', libelle: 'Les demandes' }}
       phrase={<>
@@ -42,7 +47,8 @@ export default async function Demande({ params }: { params: Promise<{ id: string
           {d.athlete_id && <Link href={`/app/coach/athlete/${d.athlete_id}`} className="inline-flex items-center min-h-11 text-sm font-bold text-vert">Ouvrir sa fiche ›</Link>}
         </Carte>
       ) : (
-        <ActionsDemande demandeId={d.id} nom={nom} ficheCree={mots.demandes.ficheCree} />
+        <ActionsDemande demandeId={d.id} nom={nom} ficheCree={mots.demandes.ficheCree}
+          fiches={libres.map((f) => ({ id: f.id, nom: f.nom }))} memeFiche={memeFiche} />
       )}
 
       <DemandeLue d={d} jointes={jointes} v9={v9} />

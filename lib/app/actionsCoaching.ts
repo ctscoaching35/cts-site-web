@@ -11,7 +11,7 @@ import { fermerEspace, ouvrirEspace } from './espaceAthlete';
 import { objectifEcrit, retirerDeNolio, zonesDeLaFicheVersNolio, zonesVersNolio } from './ecriture';
 import { athletesNolio, coachConnecte, moiNolio } from './nolio';
 import { usrAcheteurs } from './acheteurs';
-import { retiree } from './anciens';
+import { ficheSansNolio, retiree } from './anciens';
 import { retirerFiche, supprimerPlans } from './retrait';
 import { allureDepuisVitesse, lireAllure } from './allureCoach';
 import { lireSaisieCoureur, profilAvecLaCarte } from './carteSavoir';
@@ -70,6 +70,14 @@ export async function creerFicheDepuisNolio(nolioId: string): Promise<void> {
     const membre = (await athletesNolio()).find((x) => x.id === nolioId);
     if (!membre || (await usrAcheteurs(coach.compteId)).has(nolioId)) return;
     const nom = membre.name.replace(/\(toi\)$/, '(test)');
+    // Une fiche à ce nom sans lien Nolio : elle est reliée, pas doublée.
+    const { data: siennes } = await service.from('athletes_coaches').select('*').eq('coach_id', coach.compteId);
+    const sienne = ficheSansNolio((siennes ?? []) as { id: string; nom?: string; nolio_athlete_id?: string | null; questionnaires?: unknown }[], nom);
+    if (sienne) {
+      await service.from('athletes_coaches').update({ nolio_athlete_id: nolioId }).eq('id', sienne.id).eq('coach_id', coach.compteId);
+      revalidatePath('/app/coach');
+      redirect(`/app/coach/athlete/${sienne.id}`);
+    }
     const { data, error } = await service.from('athletes_coaches')
       .insert({ coach_id: coach.compteId, nom, nolio_athlete_id: nolioId }).select('id').single();
     if (error || !data) {
