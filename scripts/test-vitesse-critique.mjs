@@ -39,8 +39,8 @@ test('le cas du 07/11 : 12 min = 3600 m, 3 min = 922 m, enregistré avec un aver
   assert.equal(Math.round(r.d_prime_m), 29);
   assert.equal(r.avertissement,
     'Le 3 min ne semble pas couru à fond : la vitesse critique peut être un peu haute et le profil « plutôt endurant » exagéré.');
-  // L'athlète et la lecture automatique : toujours refusé.
-  assert.ok('erreur' in vitesseCritique(douze(3600), trois(922)));
+  // L'athlète et la lecture automatique : accepté aussi depuis le 30/12 (plus de seuil de 3 %).
+  assert.ok(!('erreur' in vitesseCritique(douze(3600), trois(922))));
 });
 
 test('un test dans les bornes : le même calcul que vitesseCritique, sans avertissement', () => {
@@ -84,4 +84,15 @@ test('la lecture des tours ne dépend pas de l’ordre : le 3 min d’abord, pui
   assert.deepEqual(apres, avant);
   assert.equal(apres.source, 'tours');
   assert.ok(Math.abs(apres.vc_ms - 2150 / 540) < 1e-9);
+});
+
+test('30/12 : seul ce qui ne se calcule pas est refusé à l’athlète ; l’inhabituel est averti', async () => {
+  const { avertissementVc } = await import('../lib/app/zones.ts');
+  const e = (duree_s, distance_m) => ({ duree_s, distance_m });
+  for (const [a, b] of [[e(300, 1500), e(720, 3500)], [e(600, 2900), e(900, 4250)], [e(720, 3600), e(180, 910)]])
+    assert.ok(!('erreur' in vitesseCritique(a, b)));
+  assert.match(vitesseCritique(e(720, 3600), e(180, 900)).erreur, /pas plus rapide que le long/);
+  assert.equal(avertissementVc(71), null);
+  assert.match(avertissementVc(10), /très proches/);
+  assert.match(avertissementVc(616), /très éloignés/);
 });
