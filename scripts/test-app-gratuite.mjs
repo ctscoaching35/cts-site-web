@@ -325,3 +325,16 @@ test('saisie du test (30/12) : la relecture de chaque effort et le refus là où
     { effort: 0, champ: 'distance', message: 'Distance : la case est vide. Écris la distance en mètres, par exemple 950.' });
   assert.deepEqual(refusDuTest([['3', '700'], ['6', '1350']]), { calcul: 'Il faut au moins 5 minutes de différence entre les deux efforts.' });
 });
+
+test('les tests de FC (30/12) : écritures courantes, refus qui nomment le test, rien de tronqué', async () => {
+  const { calculer, saisieSure, SAISIE_VIDE } = await import('../lib/app/profilGratuit.ts');
+  const essai = (s) => calculer(saisieSure({ ...SAISIE_VIDE, ...s }), '2026-12-30');
+  assert.equal(essai({ fc1: '152 bpm' }).tests.parole.fc_seuil1, 152);
+  assert.equal(essai({ fc1: '152,4' }).tests.parole.fc_seuil1, 152);
+  assert.match(essai({ fc1: 'cent' }).message, /^Test de la parole : « cent » ne va pas/);
+  assert.match(essai({ al1: '6:00' }).message, /^Test de la parole : ta FC manque/);
+  assert.match(essai({ fc1: '152', al1: '600' }).message, /l’allure « 600 » ne va pas/);
+  const vc = { e1t: '3', e1d: '900', e2t: '12 minutes 30', e2d: '3100' };
+  assert.equal(essai(vc).tests.vc.efforts[1].duree_s, 750);
+  assert.match(essai({ ...vc, fc1: '165', fc2: '168' }).message, /entre 143 et 156\.$/);
+});
