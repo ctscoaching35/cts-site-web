@@ -12,17 +12,17 @@ import { ficheDuCompte } from './demandes';
 import { objectifEcrit, plansALaMain, zonesDeLaFicheVersNolio, zonesVersNolio } from './ecriture';
 import { modifierLesChamps } from './dossier';
 import { clientServeur, clientService } from './supabase';
-import { lireEfforts, MESSAGE_SEUILS, seuilsIncoherents, vitesseCritique } from './zones';
+import { lireEfforts, lireFc, messageSeuils, refusFc, seuilsIncoherents, vitesseCritique } from './zones';
 
 export type EtatZones = { message: string; ok: boolean } | null;
 
 const aujourdhui = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
 // Un test de FC se vérifie contre l'autre seuil, déjà gardé ; la vitesse critique seule n'est pas concernée.
-function seuilsRefuses(valeurs: Record<string, unknown>, garde: { fc_seuil1?: unknown; fc_seuil2?: unknown } | null | undefined): boolean {
-  if (!('fc_seuil1' in valeurs) && !('fc_seuil2' in valeurs)) return false;
+function seuilsRefuses(valeurs: Record<string, unknown>, garde: { fc_seuil1?: unknown; fc_seuil2?: unknown } | null | undefined): string | null {
+  if (!('fc_seuil1' in valeurs) && !('fc_seuil2' in valeurs)) return null;
   const fc = (cle: 'fc_seuil1' | 'fc_seuil2') => Number(valeurs[cle] ?? garde?.[cle]) || null;
-  return seuilsIncoherents(fc('fc_seuil1'), fc('fc_seuil2'));
+  return seuilsIncoherents(fc('fc_seuil1'), fc('fc_seuil2')) ? messageSeuils(fc('fc_seuil2')!) : null;
 }
 
 async function enregistrer(planId: string, consentement: boolean, valeurs: Record<string, unknown>): Promise<EtatZones> {
@@ -35,7 +35,8 @@ async function enregistrer(planId: string, consentement: boolean, valeurs: Recor
   const { data: plan } = await supabase.from('plans').select('id').eq('id', planId).maybeSingle();
   if (!plan) return { ok: false, message: 'Cette préparation n’est pas dans ton compte.' };
   const { data: existant } = await supabase.from('zones').select('plan_id, fc_seuil1, fc_seuil2').eq('plan_id', planId).maybeSingle();
-  if (seuilsRefuses(valeurs, existant)) return { ok: false, message: MESSAGE_SEUILS };
+  const refusSeuils = seuilsRefuses(valeurs, existant);
+  if (refusSeuils) return { ok: false, message: refusSeuils };
   if (!existant && !consentement)
     return { ok: false, message: 'Coche la case pour que City to Summit garde tes valeurs : sans ton accord, rien n’est enregistré.' };
   const { error } = await clientService()
@@ -67,7 +68,8 @@ async function enregistrerSurLaFiche(compteId: string, planId: string, valeurs: 
   if (!fiche || !moi) return null;
   if (!(await accordDeLAthlete(moi.coach_id, moi.id)))
     return { ok: false, message: 'Ton coach attend encore ton accord pour garder tes repères : réponds oui à son message, puis reviens ici.' };
-  if (seuilsRefuses(valeurs, fiche)) return { ok: false, message: MESSAGE_SEUILS };
+  const refusSeuils = seuilsRefuses(valeurs, fiche);
+  if (refusSeuils) return { ok: false, message: refusSeuils };
   const le = aujourdhui();
   const r3 = (x: unknown) => Math.round(Number(x) * 1000) / 1000;
   const sources = { ...fiche.reperes_sources };
@@ -107,16 +109,14 @@ async function enregistrerSurLaFiche(compteId: string, planId: string, valeurs: 
     : 'C’est enregistré, je le vois : tes zones changent dès maintenant, tes séances à partir de la semaine que je prépare dimanche.' };
 }
 
-const lireFc = (brut: FormDataEntryValue | null) => {
-  const fc = Number(String(brut ?? '').trim());
-  return Number.isInteger(fc) && fc >= 80 && fc <= 220 ? fc : null;
-};
-
 // L'allure du palier, en deux champs (minutes, secondes) par km, comme le calculateur : un clavier de téléphone
 // en chiffres n'a pas de « : ». undefined si les deux sont vides, null si elle est illisible ou hors de 2:30 à 12:00.
 const lireAllurePalier = (form: FormData) => {
-  const m = String(form.get('allure_min') ?? '').trim();
-  const sec = String(form.get('allure_sec') ?? '').trim();
+  let m = String(form.get('allure_min') ?? '').trim();
+  let sec = String(form.get('allure_sec') ?? '').trim();
+  // « 6:30 » écrit en entier dans la première case se lit aussi.
+  const entiere = !sec && /^(\d{1,2})\s*[:'’.,h]\s*(\d{2})$/.exec(m);
+  if (entiere) [m, sec] = [entiere[1], entiere[2]];
   if (!m && !sec) return undefined;
   if (!/^\d{1,2}$/.test(m) || !/^\d{0,2}$/.test(sec) || Number(sec || 0) > 59) return null;
   const t = Number(m) * 60 + Number(sec || 0);
@@ -124,8 +124,9 @@ const lireAllurePalier = (form: FormData) => {
 };
 
 export async function enregistrerParole(planId: string, _e: EtatZones, form: FormData): Promise<EtatZones> {
-  const fc = lireFc(form.get('fc'));
-  if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
+  const tape = String(form.get('fc') ?? '');
+  const fc = lireFc(tape);
+  if (fc === null) return { ok: false, message: refusFc('Test de la parole', tape) };
   const v = lireAllurePalier(form);
   if (v === null) return { ok: false, message: 'Écris ton allure en minutes et secondes, entre 2:30 et 12:00 par km : par exemple 6 et 00 pour 6:00/km.' };
   return enregistrer(planId, form.get('consentement') === 'on', {
@@ -134,8 +135,9 @@ export async function enregistrerParole(planId: string, _e: EtatZones, form: For
 }
 
 export async function enregistrerFcSeuil2(planId: string, _e: EtatZones, form: FormData): Promise<EtatZones> {
-  const fc = lireFc(form.get('fc'));
-  if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
+  const tape = String(form.get('fc') ?? '');
+  const fc = lireFc(tape);
+  if (fc === null) return { ok: false, message: refusFc('FC au seuil 2', tape) };
   return enregistrer(planId, form.get('consentement') === 'on', { fc_seuil2: fc, fc_seuil2_le: aujourdhui() });
 }
 

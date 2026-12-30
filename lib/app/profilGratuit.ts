@@ -5,7 +5,7 @@
  * l'app des acheteurs. Pur : le même calcul tourne dans le navigateur (le visiteur, qui n'enregistre rien) et sur le serveur
  * (le compte gratuit, qui garde ses tests).
  */
-import { MESSAGE_SEUILS, PROFIL_VIDE, lireDuree, lireEfforts, seuilsIncoherents, vitesseCritique, type Effort, type Profil } from './zones';
+import { PROFIL_VIDE, lireDuree, lireEfforts, lireFc, messageSeuils, refusFc, seuilsIncoherents, vitesseCritique, type Effort, type Profil } from './zones';
 
 import { EXPERIENCES, type Experience } from '../grilleExperience';
 export { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '../grilleExperience';
@@ -32,11 +32,6 @@ export type Calcul =
   | { ok: false; message: string };
 
 const plein = (t: string) => t.trim() !== '';
-const lireFc = (t: string) => {
-  const fc = Number(t.trim());
-  return Number.isInteger(fc) && fc >= 80 && fc <= 220 ? fc : null;
-};
-
 export const aDesFc = (s: Pick<Saisie, 'fc1' | 'fc2'>) => plein(s.fc1) || plein(s.fc2);
 export const aDesTests = (t: TestsGratuits) => Boolean(t.vc || t.parole || t.fc2);
 export const aDesFcGardees = (t: TestsGratuits) => Boolean(t.parole || t.fc2);
@@ -67,12 +62,12 @@ export function calculer(s: Saisie, jour: string, gardes: TestsGratuits = {}): C
   }
   if (plein(s.fc1) || plein(s.al1)) {
     const fc = lireFc(s.fc1);
-    if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
+    if (fc === null) return { ok: false, message: refusFc('Test de la parole', s.fc1) };
     let v: number | null = null;
     if (plein(s.al1)) {
       const t = lireDuree(s.al1);
       if (t === null || t < 150 || t > 720)
-        return { ok: false, message: 'Écris ton allure en minutes et secondes, entre 2:30 et 12:00 par km : par exemple 6:00.' };
+        return { ok: false, message: `Test de la parole : l’allure « ${s.al1.trim()} » ne va pas. Écris-la en minutes et secondes par km, entre 2:30 et 12:00, par exemple 6:00.` };
       v = Math.round((1000 / t) * 1000) / 1000;
     }
     tests.parole = { fc_seuil1: fc, v_seuil1_ms: v, le: jour };
@@ -80,11 +75,11 @@ export function calculer(s: Saisie, jour: string, gardes: TestsGratuits = {}): C
   }
   if (plein(s.fc2)) {
     const fc = lireFc(s.fc2);
-    if (fc === null) return { ok: false, message: 'Entre ta FC en battements par minute, entre 80 et 220.' };
+    if (fc === null) return { ok: false, message: refusFc('FC au seuil 2', s.fc2) };
     // Comme dans l'app des acheteurs (testOuvert) : la FC au seuil 2 attend la vitesse critique.
     if (!tests.vc) return { ok: false, message: 'Ta FC au seuil 2 se mesure une fois ta vitesse critique connue : entre d’abord ton test de vitesse critique.' };
     // Sans elle, la fenêtre du Tempo en FC se vide.
-    if (seuilsIncoherents(tests.parole?.fc_seuil1, fc)) return { ok: false, message: MESSAGE_SEUILS };
+    if (seuilsIncoherents(tests.parole?.fc_seuil1, fc)) return { ok: false, message: messageSeuils(fc) };
     tests.fc2 = { fc_seuil2: fc, le: jour };
     profil = { ...profil, fc_seuil2: fc, fc_seuil2_le: jour };
   }
@@ -122,7 +117,7 @@ export function saisieDepuis(t: TestsGratuits): Saisie {
 // Une saisie lue d'un envoi du navigateur : jamais crue sur parole.
 export function saisieSure(brut: unknown): Saisie {
   const o = (brut && typeof brut === 'object' ? brut : {}) as Record<string, unknown>;
-  const t = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).slice(0, 12) : '');
+  const t = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).slice(0, 30) : '');
   return {
     e1t: t('e1t'), e1d: t('e1d'), e2t: t('e2t'), e2d: t('e2d'), fc1: t('fc1'), al1: t('al1'), fc2: t('fc2'),
   };

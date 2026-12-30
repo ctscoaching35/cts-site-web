@@ -259,6 +259,19 @@ export function lireDuree(texte: string): number | null {
   return s < 60 ? Number(m[1]) * 60 + s : null;
 }
 
+// « 152 », « 152 bpm », « 152,4 » -> battements par minute, de 80 à 220 ; null si illisible ou hors de ces bornes.
+export function lireFc(texte: string): number | null {
+  const m = /^(\d{2,3}(?:[.,]\d+)?)\s*(?:bpm|puls(?:ations?)?)?$/i.exec(texte.trim());
+  const fc = m ? Math.round(Number(m[1].replace(',', '.'))) : NaN;
+  return fc >= 80 && fc <= 220 ? fc : null;
+}
+// Le refus d'une FC dit de quel test il s'agit et ce qui a été tapé.
+export const refusFc = (test: string, tape: string) =>
+  `${test} : ${tape.trim() ? `« ${tape.trim()} » ne va pas` : 'ta FC manque'}. Écris ta FC en battements par minute, entre 80 et 220, par exemple 152.`;
+// Les deux seuils qui ne collent pas : avec les chiffres, pour voir lequel revoir.
+export const messageSeuils = (fc2: number) =>
+  `${MESSAGE_SEUILS} Avec ${fc2} au seuil 2, ton seuil 1 devrait être entre ${Math.ceil(fc2 * 0.85)} et ${Math.floor(fc2 * 0.93)}.`;
+
 // « 700 », « 700 m », « 2 km », « 3,15 » : sans unité, sous 50 on lit des kilomètres.
 export function lireDistance(texte: string): number | null {
   const m = /^(\d+(?:\.\d+)?)(k|kms?|kilomètres?|kilometres?|m|mètres?|metres?)?$/.exec(texte.replace(/\s/g, '').replace(',', '.').toLowerCase());
