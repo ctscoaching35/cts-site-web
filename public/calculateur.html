@@ -240,12 +240,12 @@ tr.clair td.nomzone { color: var(--navy); }
     efforts.sort(function (a, b) { return a.t - b.t; });
     var court = efforts[0], long = efforts[efforts.length - 1];
     if (long.t - court.t < 300) return { erreur: 'Tes efforts doivent être bien écartés : au moins 5 minutes entre le plus court et le plus long.' };
-    if (court.d / court.t < 1.03 * (long.d / long.t)) return { erreur: refaire };
     var n = efforts.length, tm = 0, dm = 0, sxy = 0, sxx = 0;
     efforts.forEach(function (e) { tm += e.t / n; dm += e.d / n; });
     efforts.forEach(function (e) { sxy += (e.t - tm) * (e.d - dm); sxx += (e.t - tm) * (e.t - tm); });
     var vc = sxy / sxx, dp = dm - vc * tm;
-    if (vc < 2 || vc > 7 || dp < 20 || dp > 600) return { erreur: refaire };
+    // Plus de seuil de 3 % ni de bornes qui refusent (décision coach du 30/12/2026) : seul ce qui ne se calcule pas.
+    if (!(dp >= 1) || vc < 2 || vc > 7) return { erreur: refaire };
     // Coefficient de Riegel : 1 + la pente de ln(vitesse) en fonction de ln(durée), RAMENÉ au test de
     // référence (5:00, 12:00, 16:40) quelles que soient les durées courues (décision coach du
     // 13/10/2026) : c'est le coefficient que donneraient ces trois efforts pour cette VC et cette D′.
@@ -305,6 +305,7 @@ tr.clair td.nomzone { color: var(--navy); }
       r = vitesseCritique(e);
       if (r.erreur) { m2 = r.erreur; r = null; }
     }
+    if (r && (r.dp < 20 || r.dp > 600)) m2 = 'Tes efforts sont inhabituels : l’un d’eux n’a peut-être pas été couru à fond, ta vitesse critique est moins sûre.';
     if (r && e.length === 3 && r.ecart > 0.02) m2 = 'Un de tes trois efforts s’écarte de la droite : il est sans doute à refaire.';
     if (r) ok2 = 'Ta vitesse critique : ' + kmh(r.vc) + N + 'km/h, soit ' + allure(r.vc) + '/km. Ton profil complet est plus bas.';
     $('allure95').textContent = r ? ' (' + allure(r.vc * 0.95) + '/km)' : '';

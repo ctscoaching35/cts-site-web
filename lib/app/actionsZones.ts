@@ -44,6 +44,7 @@ async function enregistrer(planId: string, consentement: boolean, valeurs: Recor
     .upsert({ plan_id: planId, compte_id: compteId, ...valeurs, maj_le: new Date().toISOString() });
   if (error) {
     console.error(`Tes zones, plan ${planId} :`, error.message);
+    // La table des zones borne encore D′ (20 à 600 m) tant que la migration du 30/12/2026 n'est pas passée.
     return { ok: false, message: 'L’enregistrement n’a pas abouti. Réessaie dans un moment.' };
   }
   // ZN1 : les mêmes zones dans Nolio, pour un plan écrit semaine par semaine.

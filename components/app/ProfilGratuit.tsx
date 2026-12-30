@@ -10,7 +10,7 @@ import {
   CONSEILS_GRATUITS, SAISIE_VIDE, aDesFc, aDesTests, calculDesTests, calculer, saisieDepuis,
   type Calcul, type Saisie, type TestsGratuits,
 } from '@/lib/app/profilGratuit';
-import { allure, profilCoureur, refusDuTest, type RefusTest } from '@/lib/app/zones';
+import { allure, avertissementVc, profilCoureur, refusDuTest, type RefusTest } from '@/lib/app/zones';
 import { profilExemple } from '@/lib/app/coureurExemple';
 import { AllerPlusLoin } from './AllerPlusLoin';
 import SaisieEfforts from './SaisieEfforts';
@@ -208,6 +208,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   const c = calcul && calcul.ok ? calcul : null;
   const profil = c?.profil;
   const coureur = profil ? profilCoureur(profil) : null;
+  const doute = avertissementVc(profil?.d_prime_m);
   const conseil = coureur && coureur.coefficient < 0.9 ? CONSEILS_GRATUITS.rapide : CONSEILS_GRATUITS.endurant;
   const tests = c?.tests ?? {};
   const reperes: [string, string | null, string, string, SlugTest][] = [
@@ -273,6 +274,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
       </Bandeau>
       <Corps>
         {statut && <p role="status" className={s.mq}>{statut}</p>}
+        {doute && <div className={s.refusCalcul}>{doute}</div>}
         {!c ? (
           <>
             <section className={s.carte}>

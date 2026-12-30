@@ -194,15 +194,23 @@ export function vitesseCritique(a: Effort, b: Effort): { vc_ms: number; d_prime_
   if ([court, long].some((e) => e.duree_s < 120 || e.duree_s > 900))
     return { erreur: `${lu} Chaque effort doit durer de 2 à 15 minutes.` };
   if (long.duree_s - court.duree_s < 300) return { erreur: `${lu} Il faut au moins 5 minutes de différence entre les deux efforts.` };
-  if (court.distance_m / court.duree_s < 1.03 * (long.distance_m / long.duree_s))
-    return { erreur: `${lu} Sur l’effort court, tu dois aller nettement plus vite que sur le long : vérifie tes distances, ou refais le test.` };
   const vc_ms = (long.distance_m - court.distance_m) / (long.duree_s - court.duree_s);
   const d_prime_m = court.distance_m - vc_ms * court.duree_s;
+  // Sans écart, rien ne se calcule (30/12/2026, décision coach : plus de seuil de 3 % ni de bornes qui refusent, ils
+  // bloquaient des tests vrais ; D′ hors de 20 à 600 m donne un avertissement, avertissementVc).
+  if (!(d_prime_m >= 1))
+    return { erreur: `${lu} Ton effort court n’est pas plus rapide que le long : vérifie tes deux distances, ou refais le test.` };
   if (vc_ms < 2 || vc_ms > 7)
     return { erreur: `${lu} La vitesse obtenue n’est pas possible : vérifie tes deux distances (en mètres).` };
-  if (d_prime_m < 20 || d_prime_m > 600)
-    return { erreur: `${lu} L’écart entre tes deux efforts est trop ${d_prime_m < 20 ? 'faible' : 'grand'} : vérifie tes distances, ou refais le test en courant chaque effort à fond et de façon régulière.` };
   return { vc_ms, d_prime_m };
+}
+
+// Un test accepté mais inhabituel : la phrase sous la vitesse critique, chez l'athlète ; null sinon.
+export function avertissementVc(d_prime_m: number | null | undefined): string | null {
+  if (d_prime_m == null || (d_prime_m >= 20 && d_prime_m <= 600)) return null;
+  return d_prime_m < 20
+    ? 'Tes deux efforts sont très proches en allure : l’un d’eux n’a peut-être pas été couru à fond, et ta vitesse critique est moins sûre. Tu peux refaire le test.'
+    : 'Tes deux efforts sont très éloignés en allure : l’un d’eux n’a peut-être pas été couru à fond, et ta vitesse critique est moins sûre. Tu peux refaire le test.';
 }
 
 // LE TEST SAISI PAR LE COACH (décision coach du 07/11/2026 : « Je devrais pouvoir rentrer le test avec n'importe quelle

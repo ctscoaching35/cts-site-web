@@ -14,7 +14,7 @@ import { contexte, lien, type Recherche } from '@/lib/app/contexte';
 import { dateLongue, type CleTest } from '@/lib/app/plan';
 import { ecartObjectifVc, texteEcartObjectifVc } from '@/lib/app/objectifVc';
 import {
-  allure, fcSeuil2HorsPlan, kmh, QUAND_FC_SEUIL2_HORS_PLAN, QUAND_FC_SEUIL2_HORS_PLAN_COACHE, remplir, testFait, testOuvert, testsProposes, texteRecoupement,
+  allure, avertissementVc, fcSeuil2HorsPlan, kmh, QUAND_FC_SEUIL2_HORS_PLAN, QUAND_FC_SEUIL2_HORS_PLAN_COACHE, remplir, testFait, testOuvert, testsProposes, texteRecoupement,
   valeursChange, type Profil,
 } from '@/lib/app/zones';
 
@@ -87,6 +87,7 @@ export default async function TesZones({ searchParams }: { searchParams: Recherc
                   Ta valeur : {fait.valeur}{fait.le ? ` · le ${dateLongue(fait.le, true)}` : ''}
                 </p>
               ) : <p className="text-sm text-gris">Pas encore de valeur.</p>}
+              {t.cle === 'vitesse_critique' && avertissementVc(profil.d_prime_m) && <p className={s.refusCalcul}>{avertissementVc(profil.d_prime_m)}</p>}
               {/* C12 (moteur 8.462, revue des plans du 12/11/2026) : sur la route, un objectif à plus de 5 % de ce que sa
                   vitesse critique prédit, dit à l'athlète avec une cible proposée ; il garde son choix (BROUILLON). */}
               {t.cle === 'vitesse_critique' && (() => {
