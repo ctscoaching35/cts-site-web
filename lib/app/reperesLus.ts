@@ -41,3 +41,18 @@ export function reprendreDeNolio(m: MetriqueLue, actuelle: number | null | undef
 // par valeur ; les zones de FC, avec les deux FC seulement, et d'allure, avec la VC, zonesNolio.ts).
 export const aDesReperes = (f: { vc_ms?: number | null; fc_seuil1?: number | null; fc_seuil2?: number | null }) =>
   Boolean(f.vc_ms || f.fc_seuil1 || f.fc_seuil2);
+
+// Ce que le site fait de sa valeur dans Nolio (30/12/2026). Nolio garde une valeur par métrique et par jour : un test
+// corrigé le jour même restait à sa première valeur (vitesse critique à 4:07/km, zones à 3:29). La valeur du jour que le
+// site a écrite lui-même se corrige ; celle d'une autre main, ou plus récente, reste.
+export const DESCRIPTION_REPERE = 'Repère CTS (app)';
+export type ValeurNolio = { id?: string; date_start?: string; value?: number | null; description?: string | null };
+
+export function ecritureDuRepere(derniere: ValeurNolio | undefined, valeur: number, date: string,
+  egal: (a: number, b: number) => boolean): 'ajouter' | 'corriger' | null {
+  if (!derniere || derniere.value === null || derniere.value === undefined) return 'ajouter';
+  if (egal(Number(derniere.value), valeur)) return null;
+  const sa = String(derniere.date_start ?? '').slice(0, 10);
+  if (sa < date) return 'ajouter';
+  return sa === date && derniere.id && derniere.description === DESCRIPTION_REPERE ? 'corriger' : null;
+}

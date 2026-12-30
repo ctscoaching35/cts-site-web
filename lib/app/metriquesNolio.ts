@@ -6,10 +6,12 @@
  *
  * L'inverse de reperesNolio.ts (Nolio vers l'app, chaque nuit) : une valeur de l'app part dans Nolio, datée du jour de
  * son test (sinon du jour), quand Nolio n'a rien, ou une valeur plus ancienne et différente ; jamais par-dessus une
- * valeur de Nolio plus récente ou du même jour (Nolio l'emporte, et la nuit la ramène dans l'app). Appelée avec les
+ * valeur de Nolio plus récente, ni par-dessus une valeur du même jour qu'il n'a pas écrite (Nolio l'emporte, et la nuit
+ * la ramène dans l'app) ; la sienne du jour se corrige (ecritureDuRepere). Appelée avec les
  * zones (zonesNolio.ecrireZonesNolio) : aux mêmes moments, repère enregistré, test lu, rattrapage de nuit. Côté serveur.
  */
 import { appelNolio, refusNolio } from './nolio';
+import { DESCRIPTION_REPERE, ecritureDuRepere, type ValeurNolio } from './reperesLus';
 import { decalageSeuil1, type Profil } from './zones';
 import type { Zones } from './plan';
 
@@ -49,13 +51,14 @@ export async function ecrireMetriquesNolio(usr: string, moi: boolean, p: Profil,
       soucis.push(refusNolio(r, `la lecture de ${m.nom}`));
       continue;
     }
-    const derniere = ((r.corps?.data ?? []) as { date_start?: string; value?: number | null }[])[0];
-    const sa = derniere && derniere.value !== null && derniere.value !== undefined ? Number(derniere.value) : null;
-    const saDate = String(derniere?.date_start ?? '').slice(0, 10);
-    if (sa !== null && (m.egal(sa, valeur) || saDate >= date)) continue;
-    const e = await appelNolio('POST', `metrics/values/${qui ? `?${qui}` : ''}`, {
-      item: m.item, value: valeur, date_start: date, description: 'Repère CTS (app)',
-    });
+    const derniere = ((r.corps?.data ?? []) as ValeurNolio[])[0];
+    const quoi = ecritureDuRepere(derniere, valeur, date, m.egal);
+    if (!quoi) continue;
+    const e = quoi === 'corriger'
+      ? await appelNolio('PATCH', `metrics/values/${derniere!.id}/${qui ? `?${qui}` : ''}`, { value: valeur })
+      : await appelNolio('POST', `metrics/values/${qui ? `?${qui}` : ''}`, {
+        item: m.item, value: valeur, date_start: date, description: DESCRIPTION_REPERE,
+      });
     if (e.statut !== 201 && e.statut !== 200) soucis.push(refusNolio(e, `l'écriture de ${m.nom}`));
   }
   return soucis;
