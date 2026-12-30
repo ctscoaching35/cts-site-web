@@ -312,3 +312,16 @@ test('« Comment t’en servir » vit dans la carte d’identité, sous la phras
     assert.doesNotMatch(texte, /(Loin|Près) de ton objectif|Appuie-toi sur ta vitesse|Appuie-toi sur ton endurance|on s'appuie sur ton point fort/i, f);
   }
 });
+
+test('saisie du test (30/12) : la relecture de chaque effort et le refus là où corriger', async () => {
+  const { refusDuTest, relireEffort } = await import('../lib/app/zones.ts');
+  assert.equal(relireEffort(['3min', '700m']), 'Compris : 700 m en 3:00');
+  assert.equal(relireEffort(['6 min', '1,35 km']), 'Compris : 1350 m en 6:00');
+  assert.equal(relireEffort(['3', '']), null);
+  assert.equal(refusDuTest([['3', '700'], ['10', '2000']]), null);
+  assert.deepEqual(refusDuTest([['3', '700'], ['douze', '2000']]),
+    { effort: 1, champ: 'duree', message: 'Durée : « douze » ne se lit pas. Écris par exemple 12 ou 12:00.' });
+  assert.deepEqual(refusDuTest([['3', ''], ['12', '2000']]),
+    { effort: 0, champ: 'distance', message: 'Distance : la case est vide. Écris la distance en mètres, par exemple 950.' });
+  assert.deepEqual(refusDuTest([['3', '700'], ['6', '1350']]), { calcul: 'Il faut au moins 5 minutes de différence entre les deux efforts.' });
+});
