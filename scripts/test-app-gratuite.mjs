@@ -213,7 +213,13 @@ test('le profil : les mêmes refus que l’app des acheteurs (écart, durées, F
   const msg = (s) => { const c = profilG.calculer({ ...profilG.SAISIE_VIDE, ...s }, j); assert.equal(c.ok, false); return c.message; };
   assert.match(msg({ e1t: '3', e1d: '1020', e2t: '6', e2d: '1900' }), /5 minutes/);
   assert.match(msg({ e1t: '1', e1d: '400', e2t: '12', e2d: '3480' }), /2 à 15 minutes/);
-  assert.match(msg({ e1t: '3', e1d: '1020' }), /durée .* distance/);
+  assert.match(msg({ e1t: '3', e1d: '1020' }), /Effort 2 : la durée manque/);
+  assert.match(msg({ e1t: '', e1d: '700', e2t: '10', e2d: '2000' }), /Effort 1 : la durée manque/);
+  assert.match(msg({ e1t: '3', e1d: '700', e2t: '10' }), /Effort 2 : la distance manque/);
+  // Les durées remplies d'avance ne suffisent pas à commencer un test.
+  assert.match(msg({ e1t: '3', e2t: '12' }), /au moins un test/);
+  // Les unités écrites sont acceptées (30/12/2026).
+  assert.equal(profilG.calculer({ ...profilG.SAISIE_VIDE, e1t: '3min', e1d: '700m', e2t: '10 min', e2d: '2 km' }, j).ok, true);
   assert.match(msg({ fc1: '300' }), /entre 80 et 220/);
   assert.match(msg({ fc1: '150', al1: '1:00' }), /entre 2:30 et 12:00/);
   assert.match(msg({ fc2: '170' }), /vitesse critique/);
