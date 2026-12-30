@@ -185,16 +185,23 @@ export function prochaineSeanceTest(plan: Plan, cle: CleTest, aPartirDe: string)
 // Deux efforts maximaux : CS = (d2 − d1) / (t2 − t1), D′ = d1 − CS·t1 (Galbraith et al., 2014).
 export type Effort = { distance_m: number; duree_s: number };
 
+const enMinutes = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
 export function vitesseCritique(a: Effort, b: Effort): { vc_ms: number; d_prime_m: number } | { erreur: string } {
   const [court, long] = a.duree_s <= b.duree_s ? [a, b] : [b, a];
-  const refaire = 'Les deux efforts ne collent pas ensemble : refais le test, en partant moins vite sur le long.';
+  // Chaque refus dit ce qui a été compris et quoi vérifier.
+  const lu = `Compris : ${Math.round(court.distance_m)} m en ${enMinutes(court.duree_s)}, puis ${Math.round(long.distance_m)} m en ${enMinutes(long.duree_s)}.`;
   if ([court, long].some((e) => e.duree_s < 120 || e.duree_s > 900))
-    return { erreur: 'Chaque effort doit durer de 2 à 15 minutes.' };
-  if (long.duree_s - court.duree_s < 300) return { erreur: 'Les deux efforts doivent être bien écartés : au moins 5 minutes de différence.' };
-  if (court.distance_m / court.duree_s < 1.03 * (long.distance_m / long.duree_s)) return { erreur: refaire };
+    return { erreur: `${lu} Chaque effort doit durer de 2 à 15 minutes.` };
+  if (long.duree_s - court.duree_s < 300) return { erreur: `${lu} Il faut au moins 5 minutes de différence entre les deux efforts.` };
+  if (court.distance_m / court.duree_s < 1.03 * (long.distance_m / long.duree_s))
+    return { erreur: `${lu} Sur l’effort court, tu dois aller nettement plus vite que sur le long : vérifie tes distances, ou refais le test.` };
   const vc_ms = (long.distance_m - court.distance_m) / (long.duree_s - court.duree_s);
   const d_prime_m = court.distance_m - vc_ms * court.duree_s;
-  if (vc_ms < 2 || vc_ms > 7 || d_prime_m < 20 || d_prime_m > 600) return { erreur: refaire };
+  if (vc_ms < 2 || vc_ms > 7)
+    return { erreur: `${lu} La vitesse obtenue n’est pas possible : vérifie tes deux distances (en mètres).` };
+  if (d_prime_m < 20 || d_prime_m > 600)
+    return { erreur: `${lu} L’écart entre tes deux efforts est trop ${d_prime_m < 20 ? 'faible' : 'grand'} : vérifie tes distances, ou refais le test en courant chaque effort à fond et de façon régulière.` };
   return { vc_ms, d_prime_m };
 }
 
@@ -236,34 +243,36 @@ export const seuilsIncoherents = (fc1: number | null | undefined, fc2: number | 
   fc1 != null && fc2 != null && (fc1 < fc2 * 0.85 || fc1 > fc2 * 0.93);
 
 // « 12 », « 12:00 », « 11:42 » -> secondes ; « 3150 », « 3,15 » (km) -> mètres.
-// Les unités écrites sont acceptées (30/12/2026 : des tests refusés pour « 3min » et « 700m ») : « 10 », « 10:00 »,
-// « 10 min », « 3 min 30 », « 3'30" ».
+// Toutes les façons courantes d'écrire sont acceptées (30/12/2026 : des tests refusés pour « 3min » et « 700m ») :
+// « 10 », « 10:00 », « 10 min », « 3 min 30 », « 3m30 », « 3'30" », « 3.30 », « 180 s ». « 1000 » ne l'est pas : on ne
+// sait pas si c'est 10:00 ou mille secondes.
 export function lireDuree(texte: string): number | null {
-  const net = texte.trim().toLowerCase()
-    .replace(/\s*(minutes?|min|mn)\s*/, ':')
-    .replace(/\s*(secondes?|sec|s|["”]+)$/, '')
-    .replace(/[:'’]$/, '');
-  const m = /^(\d{1,2})(?:[:'’h](\d{1,2}))?$/.exec(net);
+  const net = texte.trim().toLowerCase().replace(/\s*\/\s*km$/, '').replace(/[’′]/g, "'").replace(/[”″]|''/g, '"');
+  const secondes = /^(\d{2,3})\s*(s|sec|secondes?)$/.exec(net);
+  if (secondes) return Number(secondes[1]);
+  const m = /^(\d{1,2})(?:\s*(?:minutes?|min|mn|m|'|:|h)\s*(?:(\d{1,2})\s*(?:secondes?|sec|s|")?)?|[.,](\d{2}))?$/.exec(net);
   if (!m) return null;
-  return Number(m[1]) * 60 + Number(m[2] ?? 0);
+  const s = Number(m[2] ?? m[3] ?? 0);
+  return s < 60 ? Number(m[1]) * 60 + s : null;
 }
 
 // « 700 », « 700 m », « 2 km », « 3,15 » : sans unité, sous 50 on lit des kilomètres.
 export function lireDistance(texte: string): number | null {
-  const m = /^(\d+(?:\.\d+)?)(km|kms|m|mètres?|metres?)?$/.exec(texte.replace(/\s/g, '').replace(',', '.').toLowerCase());
+  const m = /^(\d+(?:\.\d+)?)(k|kms?|kilomètres?|kilometres?|m|mètres?|metres?)?$/.exec(texte.replace(/\s/g, '').replace(',', '.').toLowerCase());
   const n = m ? Number(m[1]) : NaN;
   if (!(n > 0)) return null;
   return Math.round(m![2]?.startsWith('k') || (!m![2] && n < 50) ? n * 1000 : n);
 }
 
-// Les deux efforts d'une saisie, ou la case qui ne se lit pas, nommée.
+// Les deux efforts d'une saisie, ou la case qui ne se lit pas : nommée, avec ce qui a été tapé et comment l'écrire.
 export function lireEfforts(champs: [string, string][], noms = ['Effort court', 'Effort long']): [Effort, Effort] | { erreur: string } {
   const lus: Effort[] = [];
+  const pourquoi = (tape: string) => (tape.trim() ? `« ${tape.trim()} » ne se lit pas` : 'la case est vide');
   for (const [i, [t, d]] of champs.entries()) {
     const duree_s = lireDuree(t);
     const distance_m = lireDistance(d);
-    if (duree_s === null) return { erreur: `${noms[i]} : la durée manque ou ne se lit pas (écris 12 ou 12:00).` };
-    if (distance_m === null) return { erreur: `${noms[i]} : la distance manque ou ne se lit pas (écris 3150 ou 3,15 km).` };
+    if (duree_s === null) return { erreur: `${noms[i]}, durée : ${pourquoi(t)}. Écris par exemple ${i ? '12 ou 12:00' : '3 ou 3:00'}.` };
+    if (distance_m === null) return { erreur: `${noms[i]}, distance : ${pourquoi(d)}. Écris la distance en mètres, par exemple ${i ? '3150' : '950'}.` };
     lus.push({ duree_s, distance_m });
   }
   return lus as [Effort, Effort];

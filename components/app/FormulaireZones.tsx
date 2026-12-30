@@ -40,7 +40,7 @@ export default function FormulaireZones({
               <legend className="text-sm font-bold text-indigo mb-1">{i === 1 ? 'Effort court' : 'Effort long'}</legend>
               <label className="block">
                 <span className={etiquette}>Durée</span>
-                <input name={`duree${i}`} defaultValue={i === 1 ? '3:00' : '12:00'} inputMode="numeric" className={CHAMP} />
+                <input name={`duree${i}`} defaultValue={i === 1 ? '3:00' : '12:00'} inputMode="text" className={CHAMP} />
               </label>
               <label className="block">
                 <span className={etiquette}>Distance (m)</span>
