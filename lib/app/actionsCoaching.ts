@@ -371,18 +371,14 @@ export async function enregistrerProfil(athleteId: string, _e: EtatCoach, form: 
 export async function enregistrerTestVc(athleteId: string, _e: EtatCoach, form: FormData): Promise<EtatCoach> {
   const coach = await coachConnecte();
   if (!coach) return { ok: false, message: 'Ta session a expiré : reconnecte-toi.' };
-  const { lireDistance, lireDuree, vitesseCritiqueCoach } = await import('./zones');
+  const { lireEfforts, vitesseCritiqueCoach } = await import('./zones');
   const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
   const le = String(form.get('le') ?? '') || jour;
   const ilYA60 = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(le) || le > jour || le < ilYA60) return { ok: false, message: 'La date du test doit tomber dans les deux derniers mois.' };
-  const efforts = [1, 2].map((i) => ({
-    duree_s: lireDuree(String(form.get(`duree${i}`) ?? '')),
-    distance_m: lireDistance(String(form.get(`distance${i}`) ?? '')),
-  }));
-  if (efforts.some((e) => e.duree_s === null || e.distance_m === null))
-    return { ok: false, message: 'Entre la durée (12 ou 12:00) et la distance (3150 m ou 3,15 km) de chaque effort.' };
-  const vc = vitesseCritiqueCoach(efforts[0] as { duree_s: number; distance_m: number }, efforts[1] as { duree_s: number; distance_m: number });
+  const efforts = lireEfforts([1, 2].map((i) => [String(form.get(`duree${i}`) ?? ''), String(form.get(`distance${i}`) ?? '')]));
+  if ('erreur' in efforts) return { ok: false, message: efforts.erreur };
+  const vc = vitesseCritiqueCoach(...efforts);
   if ('erreur' in vc) return { ok: false, message: vc.erreur };
   if (!(await accordDeLAthlete(coach.compteId, athleteId)))
     return { ok: false, message: await pasEncoreSonAccordAuCoach() };

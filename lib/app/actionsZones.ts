@@ -12,7 +12,7 @@ import { ficheDuCompte } from './demandes';
 import { objectifEcrit, plansALaMain, zonesDeLaFicheVersNolio, zonesVersNolio } from './ecriture';
 import { modifierLesChamps } from './dossier';
 import { clientServeur, clientService } from './supabase';
-import { lireDistance, lireDuree, MESSAGE_SEUILS, seuilsIncoherents, vitesseCritique } from './zones';
+import { lireEfforts, MESSAGE_SEUILS, seuilsIncoherents, vitesseCritique } from './zones';
 
 export type EtatZones = { message: string; ok: boolean } | null;
 
@@ -140,13 +140,9 @@ export async function enregistrerFcSeuil2(planId: string, _e: EtatZones, form: F
 }
 
 export async function enregistrerVitesseCritique(planId: string, _e: EtatZones, form: FormData): Promise<EtatZones> {
-  const efforts = [1, 2].map((i) => ({
-    duree_s: lireDuree(String(form.get(`duree${i}`) ?? '')),
-    distance_m: lireDistance(String(form.get(`distance${i}`) ?? '')),
-  }));
-  if (efforts.some((e) => e.duree_s === null || e.distance_m === null))
-    return { ok: false, message: 'Entre la durée (12 ou 12:00) et la distance (3150 m ou 3,15 km) de chaque effort.' };
-  const [a, b] = efforts as { duree_s: number; distance_m: number }[];
+  const efforts = lireEfforts([1, 2].map((i) => [String(form.get(`duree${i}`) ?? ''), String(form.get(`distance${i}`) ?? '')]));
+  if ('erreur' in efforts) return { ok: false, message: efforts.erreur };
+  const [a, b] = efforts;
   const vc = vitesseCritique(a, b);
   if ('erreur' in vc) return { ok: false, message: vc.erreur };
   return enregistrer(planId, form.get('consentement') === 'on', {

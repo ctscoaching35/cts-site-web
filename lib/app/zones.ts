@@ -236,16 +236,37 @@ export const seuilsIncoherents = (fc1: number | null | undefined, fc2: number | 
   fc1 != null && fc2 != null && (fc1 < fc2 * 0.85 || fc1 > fc2 * 0.93);
 
 // « 12 », « 12:00 », « 11:42 » -> secondes ; « 3150 », « 3,15 » (km) -> mètres.
+// Les unités écrites sont acceptées (30/12/2026 : des tests refusés pour « 3min » et « 700m ») : « 10 », « 10:00 »,
+// « 10 min », « 3 min 30 », « 3'30" ».
 export function lireDuree(texte: string): number | null {
-  const m = /^\s*(\d{1,2})(?:[:'h](\d{1,2}))?\s*$/.exec(texte);
+  const net = texte.trim().toLowerCase()
+    .replace(/\s*(minutes?|min|mn)\s*/, ':')
+    .replace(/\s*(secondes?|sec|s|["”]+)$/, '')
+    .replace(/[:'’]$/, '');
+  const m = /^(\d{1,2})(?:[:'’h](\d{1,2}))?$/.exec(net);
   if (!m) return null;
   return Number(m[1]) * 60 + Number(m[2] ?? 0);
 }
 
+// « 700 », « 700 m », « 2 km », « 3,15 » : sans unité, sous 50 on lit des kilomètres.
 export function lireDistance(texte: string): number | null {
-  const n = Number(texte.replace(/\s/g, '').replace(',', '.'));
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return n < 50 ? Math.round(n * 1000) : Math.round(n);
+  const m = /^(\d+(?:\.\d+)?)(km|kms|m|mètres?|metres?)?$/.exec(texte.replace(/\s/g, '').replace(',', '.').toLowerCase());
+  const n = m ? Number(m[1]) : NaN;
+  if (!(n > 0)) return null;
+  return Math.round(m![2]?.startsWith('k') || (!m![2] && n < 50) ? n * 1000 : n);
+}
+
+// Les deux efforts d'une saisie, ou la case qui ne se lit pas, nommée.
+export function lireEfforts(champs: [string, string][], noms = ['Effort court', 'Effort long']): [Effort, Effort] | { erreur: string } {
+  const lus: Effort[] = [];
+  for (const [i, [t, d]] of champs.entries()) {
+    const duree_s = lireDuree(t);
+    const distance_m = lireDistance(d);
+    if (duree_s === null) return { erreur: `${noms[i]} : la durée manque ou ne se lit pas (écris 12 ou 12:00).` };
+    if (distance_m === null) return { erreur: `${noms[i]} : la distance manque ou ne se lit pas (écris 3150 ou 3,15 km).` };
+    lus.push({ duree_s, distance_m });
+  }
+  return lus as [Effort, Effort];
 }
 
 // LE PROFIL DU COUREUR (CTS_NOLIO_CADRAGE.md, AP4, décision coach du 19/10/2026 : la règle du calculateur « Ton profil

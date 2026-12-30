@@ -5,7 +5,7 @@
  * l'app des acheteurs. Pur : le même calcul tourne dans le navigateur (le visiteur, qui n'enregistre rien) et sur le serveur
  * (le compte gratuit, qui garde ses tests).
  */
-import { MESSAGE_SEUILS, PROFIL_VIDE, lireDistance, lireDuree, seuilsIncoherents, vitesseCritique, type Effort, type Profil } from './zones';
+import { MESSAGE_SEUILS, PROFIL_VIDE, lireDuree, lireEfforts, seuilsIncoherents, vitesseCritique, type Effort, type Profil } from './zones';
 
 import { EXPERIENCES, type Experience } from '../grilleExperience';
 export { EXPERIENCES, PHRASE_SOUS_LA_GRILLE, type Experience } from '../grilleExperience';
@@ -50,15 +50,16 @@ export function calculer(s: Saisie, jour: string, gardes: TestsGratuits = {}): C
   const tests: TestsGratuits = {};
   let profil: Profil = { ...PROFIL_VIDE };
   const sansEfforts = gardes.vc && !gardes.vc.efforts[0].duree_s ? gardes.vc : null;
-  if (sansEfforts && ![s.e1t, s.e1d, s.e2t, s.e2d].some(plein)) {
+  // Les durées sont remplies d'avance (3 et 12) : un test n'est commencé qu'à partir d'une distance.
+  const effortsSaisis = [s.e1d, s.e2d].some(plein);
+  if (sansEfforts && !effortsSaisis) {
     tests.vc = sansEfforts;
     profil = { ...profil, vc_ms: sansEfforts.vc_ms, d_prime_m: sansEfforts.d_prime_m, vc_le: sansEfforts.le };
   }
-  if ([s.e1t, s.e1d, s.e2t, s.e2d].some(plein)) {
-    const efforts = [[s.e1t, s.e1d], [s.e2t, s.e2d]].map(([t, d]) => ({ duree_s: lireDuree(t ?? ''), distance_m: lireDistance(d ?? '') }));
-    if (efforts.some((e) => e.duree_s === null || e.distance_m === null))
-      return { ok: false, message: 'Entre la durée (12 ou 12:00) et la distance (3150 m ou 3,15 km) de chaque effort.' };
-    const [a, b] = efforts as [Effort, Effort];
+  if (effortsSaisis) {
+    const efforts = lireEfforts([[s.e1t, s.e1d], [s.e2t, s.e2d]], ['Effort 1', 'Effort 2']);
+    if ('erreur' in efforts) return { ok: false, message: efforts.erreur };
+    const [a, b] = efforts;
     const vc = vitesseCritique(a, b);
     if ('erreur' in vc) return { ok: false, message: vc.erreur };
     tests.vc = { efforts: [a, b], vc_ms: vc.vc_ms, d_prime_m: vc.d_prime_m, le: jour };

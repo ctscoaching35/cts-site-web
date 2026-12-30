@@ -42,9 +42,11 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
   apres?: React.ReactNode;
 }) {
   const router = useRouter();
+  // Les deux durées du test, remplies d'avance comme dans l'app des acheteurs : en gris, on les croyait déjà saisies.
+  const avecDurees = (x: Saisie): Saisie => ({ ...x, e1t: x.e1t || '3', e2t: x.e2t || '12' });
   const depart: Saisie = gardee ? saisieDepuis(gardee.tests) : SAISIE_VIDE;
   const calculDepart = gardee ? calculDesTests(gardee.tests) : null;
-  const [saisie, setSaisie] = useState<Saisie>(depart);
+  const [saisie, setSaisie] = useState<Saisie>(avecDurees(depart));
   const [calcul, setCalcul] = useState<Calcul | null>(calculDepart?.ok ? calculDepart : null);
   // La carte d'abord, même vide ; « ?test=1 » ouvre la saisie.
   const [etape, setEtape] = useState<'resultat' | 'test'>(ouvrirTest ? 'test' : 'resultat');
@@ -59,7 +61,7 @@ export default function ProfilGratuit({ compte, gardee, consentementDonne, ouvri
     const b = lireBrouillon();
     if (brouillonVide(b) || !b) return;
     const c = calculer(b, '');
-    setSaisie(b);
+    setSaisie(avecDurees(b));
     if (c.ok) {
       setCalcul(c);
       if (!ouvrirTest) setEtape('resultat');
