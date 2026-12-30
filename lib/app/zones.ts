@@ -248,6 +248,9 @@ export const seuilsIncoherents = (fc1: number | null | undefined, fc2: number | 
 // sait pas si c'est 10:00 ou mille secondes.
 export function lireDuree(texte: string): number | null {
   const net = texte.trim().toLowerCase().replace(/\s*\/\s*km$/, '').replace(/[’′]/g, "'").replace(/[”″]|''/g, '"');
+  // « 0:10:00 », comme une montre l'affiche : les heures à zéro ne comptent pas.
+  const montre = /^0{1,2}[:h](\d{2})[:'](\d{2})$/.exec(net);
+  if (montre) return Number(montre[2]) < 60 ? Number(montre[1]) * 60 + Number(montre[2]) : null;
   const secondes = /^(\d{2,3})\s*(s|sec|secondes?)$/.exec(net);
   if (secondes) return Number(secondes[1]);
   const m = /^(\d{1,2})(?:\s*(?:minutes?|min|mn|m|'|:|h)\s*(?:(\d{1,2})\s*(?:secondes?|sec|s|")?)?|[.,](\d{2}))?$/.exec(net);
