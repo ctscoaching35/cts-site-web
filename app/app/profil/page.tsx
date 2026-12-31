@@ -70,7 +70,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     const recherche = await searchParams;
     // La démonstration (développement seulement) : ?compte=1 montre la carte d'un profil inventé, après les tests.
     if (!supabaseConfigure() && demonstrationOuverte() && (recherche.compte === '1' || recherche.coache === '1')) {
-      gardee = { tests: await testsDeDemonstration(), consentementFc: true, liste: false } as unknown as NonNullable<typeof gardee>;
+      gardee = { tests: await testsDeDemonstration(), consentementFc: true, accordDonne: true, liste: false } as unknown as NonNullable<typeof gardee>;
     }
     // Un coaché (06/12/2026) : l'app gratuite, plus « Ton profil de traileur » sous ses tests. En démonstration : ?coache=1.
     const coacheEnDemo = !supabaseConfigure() && demonstrationOuverte() && recherche.coache === '1';
@@ -81,7 +81,7 @@ export default async function MonProfil({ searchParams }: { searchParams: Recher
     }
     return (
       <ProfilGratuit compte={acces.cas === 'gratuit' || coacheEnDemo} gardee={gardee ? { tests: gardee.tests } : null} email={acces.email}
-        consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={recherche.test === '1'} planOuvert={await planOuvert()} apres={apres} />
+        consentementDonne={Boolean(gardee?.accordDonne)} ouvrirTest={recherche.test === '1'} planOuvert={await planOuvert()} apres={apres} />
     );
   }
   const ctx = await contexte(searchParams, { sansObjectif: true });

@@ -20,6 +20,6 @@ export default async function PageDuTest({ params }: { params: Promise<{ test: s
   const gardee = acces.cas === 'gratuit' && acces.compteId ? await profilDuCompteGratuit(acces.compteId) : null;
   return (
     <ProfilGratuit compte={acces.cas === 'gratuit'} gardee={gardee ? { tests: gardee.tests } : null} email={acces.email}
-      consentementDonne={Boolean(gardee?.consentementFc)} ouvrirTest={false} planOuvert={await planOuvert()} test={page.slug} />
+      consentementDonne={Boolean(gardee?.accordDonne)} ouvrirTest={false} planOuvert={await planOuvert()} test={page.slug} />
   );
 }
